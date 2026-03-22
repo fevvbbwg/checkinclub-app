@@ -15,14 +15,13 @@ import { router } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 
-export default function FindIdScreen() {
-    const [userName, setUserName] = useState('');
+export default function FindPasswordScreen() {
+    const [userId, setUserId] = useState('');
     const [phone, setPhone] = useState('');
 
-    const handleFindId = async () => {
-        // 1. 유효성 검사
-        if (!userName || !phone) {
-            Alert.alert('알림', '이름과 전화번호를 모두 입력해주세요.');
+    const handleFindPassword = async () => {
+        if (!userId || !phone) {
+            Alert.alert('알림', '아이디와 전화번호를 모두 입력해주세요.');
             return;
         }
 
@@ -32,13 +31,11 @@ export default function FindIdScreen() {
             return;
         }
 
-        // TODO: 백엔드 아이디 찾기 API 연동
-        // 예: const response = await api.post('/find-id', { userName, phone });
-        console.log('Find ID Request:', { userName, phone });
+        // TODO: 백엔드 비밀번호 찾기 API 연동
+        console.log('Find Password Request:', { userId, phone });
 
-        // 성공 가정 로직
-        Alert.alert('아이디 찾기 성공', '회원님의 아이디는 [ user123 ] 입니다.', [
-            { text: '로그인하기', onPress: () => router.replace('/Login/Login') }
+        Alert.alert('안내', '입력하신 전화번호로 임시 비밀번호가 발송되었습니다.', [
+            { text: '확인', onPress: () => router.replace('/login/LoginScreen') }
         ]);
     };
 
@@ -50,17 +47,18 @@ export default function FindIdScreen() {
         >
             <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
                 <View style={styles.headerContainer}>
-                    <Text style={styles.title}>아이디 찾기</Text>
-                    <Text style={styles.subtitle}>가입 시 등록한 이름과 전화번호를 입력해주세요.</Text>
+                    <Text style={styles.title}>비밀번호 찾기</Text>
+                    <Text style={styles.subtitle}>가입 시 등록한 아이디와 전화번호를 입력해주세요.</Text>
                 </View>
 
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
-                        placeholder="이름"
+                        placeholder="아이디"
                         placeholderTextColor="#7A879E"
-                        value={userName}
-                        onChangeText={setUserName}
+                        value={userId}
+                        onChangeText={setUserId}
+                        autoCapitalize="none"
                     />
                     <TextInput
                         style={styles.input}
@@ -72,8 +70,8 @@ export default function FindIdScreen() {
                     />
                 </View>
 
-                <TouchableOpacity style={styles.submitButton} onPress={handleFindId}>
-                    <Text style={styles.submitButtonText}>아이디 찾기</Text>
+                <TouchableOpacity style={styles.submitButton} onPress={handleFindPassword}>
+                    <Text style={styles.submitButtonText}>임시 비밀번호 발급</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -84,7 +82,6 @@ export default function FindIdScreen() {
     );
 }
 
-// 👇 여기가 빠져 있어서 났던 에러입니다!
 const styles = StyleSheet.create({
     container: {
         flex: 1,
