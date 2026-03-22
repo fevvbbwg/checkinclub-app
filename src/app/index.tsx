@@ -98,7 +98,10 @@ const styles = StyleSheet.create({
   },
 });*/
 import { Redirect } from 'expo-router';
+import {useLogin} from "@hooks/login/useLogin";
 
 export default function Index() {
-  return <Redirect href="/Login/Login" />;
+
+
+    return <Redirect href="/login/LoginScreen" />;
 }
