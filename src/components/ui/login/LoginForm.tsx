@@ -1,31 +1,18 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Dimensions, Alert } from 'react-native';
-import { router } from 'expo-router';
+import React from 'react';
+import {
+    View,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    StyleSheet,
+    Dimensions,
+} from 'react-native';
 
 const { width } = Dimensions.get('window');
 
-export default function LoginScreen() {
-    const [userId, setUserId] = useState('');
-    const [password, setPassword] = useState('');
-
-    const handleLogin = async () => {
-        // 1. 빈 값 체크
-        if (!userId || !password) {
-            Alert.alert('알림', '아이디와 비밀번호를 모두 입력해주세요.');
-            return;
-        }
-
-        // TODO: 백엔드 로그인 API 연동
-        console.log('Login Data:', { userId, password });
-
-        // 2. 로그인 성공 시 메인 화면으로 이동
-        // (뒤로가기로 다시 로그인 화면에 오는 것을 막기 위해 replace 사용)
-        router.replace('/Main/MainScreen');
-    };
-
+export default function LoginForm(props: any) {
     return (
         <View style={styles.container}>
-            {/* 상단 로고 및 타이틀 영역 */}
             <View style={styles.headerContainer}>
                 <View style={styles.logoPlaceholder}>
                     <Text style={styles.logoPlaceholderText}>로고</Text>
@@ -36,47 +23,44 @@ export default function LoginScreen() {
                 </Text>
             </View>
 
-            {/* 입력 폼 영역 */}
             <View style={styles.inputContainer}>
                 <TextInput
                     style={styles.input}
                     placeholder="아이디"
                     placeholderTextColor="#7A879E"
-                    value={userId}
-                    onChangeText={setUserId}
+                    value={props.userId}
+                    onChangeText={props.setUserId}
                     autoCapitalize="none"
                 />
                 <TextInput
                     style={styles.input}
                     placeholder="비밀번호"
                     placeholderTextColor="#7A879E"
-                    secureTextEntry={true}
-                    value={password}
-                    onChangeText={setPassword}
+                    secureTextEntry
+                    value={props.password}
+                    onChangeText={props.setPassword}
                 />
             </View>
 
-            {/* 하단 링크 */}
             <View style={styles.footerLinkContainer}>
-                <TouchableOpacity onPress={() => router.push('/Login/FindId')}>
+                <TouchableOpacity onPress={props.moveToFindId}>
                     <Text style={styles.footerLinkText}>아이디 찾기</Text>
                 </TouchableOpacity>
 
                 <Text style={styles.divider}>|</Text>
 
-                <TouchableOpacity onPress={() => router.push('/Login/FindPassword')}>
+                <TouchableOpacity onPress={props.moveToFindPassword}>
                     <Text style={styles.footerLinkText}>비밀번호 찾기</Text>
                 </TouchableOpacity>
 
                 <Text style={styles.divider}>|</Text>
 
-                <TouchableOpacity onPress={() => router.push('/Login/SignUp')}>
+                <TouchableOpacity onPress={props.moveToSignUp}>
                     <Text style={styles.footerLinkText}>회원가입</Text>
                 </TouchableOpacity>
             </View>
 
-            {/* 로그인 버튼 (수정 완료!) */}
-            <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
+            <TouchableOpacity style={styles.loginButton} onPress={props.onSubmit}>
                 <Text style={styles.loginButtonText}>로그인</Text>
             </TouchableOpacity>
         </View>
