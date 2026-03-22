@@ -1,3 +1,4 @@
+/*
 import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import React from 'react';
@@ -179,3 +180,4 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 });
+*/
