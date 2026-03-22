@@ -15,14 +15,14 @@ import { router } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 
-export default function FindPasswordScreen() {
-    const [userId, setUserId] = useState('');
+export default function FindIdScreen() {
+    const [userName, setUserName] = useState('');
     const [phone, setPhone] = useState('');
 
-    const handleFindPassword = async () => {
+    const handleFindId = async () => {
         // 1. 유효성 검사
-        if (!userId || !phone) {
-            Alert.alert('알림', '아이디와 전화번호를 모두 입력해주세요.');
+        if (!userName || !phone) {
+            Alert.alert('알림', '이름과 전화번호를 모두 입력해주세요.');
             return;
         }
 
@@ -32,13 +32,11 @@ export default function FindPasswordScreen() {
             return;
         }
 
-        // TODO: 백엔드 비밀번호 찾기 API 연동
-        // 예: const response = await api.post('/find-password', { userId, phone });
-        console.log('Find Password Request:', { userId, phone });
+        // TODO: 백엔드 아이디 찾기 API 연동
+        console.log('Find ID Request:', { userName, phone });
 
-        // 성공 가정 로직
-        Alert.alert('안내', '입력하신 전화번호로 임시 비밀번호가 발송되었습니다.', [
-            { text: '확인', onPress: () => router.replace('/Login/Login') }
+        Alert.alert('아이디 찾기 성공', '회원님의 아이디는 [ user123 ] 입니다.', [
+            { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') }
         ]);
     };
 
@@ -50,18 +48,17 @@ export default function FindPasswordScreen() {
         >
             <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
                 <View style={styles.headerContainer}>
-                    <Text style={styles.title}>비밀번호 찾기</Text>
-                    <Text style={styles.subtitle}>가입 시 등록한 아이디와 전화번호를 입력해주세요.</Text>
+                    <Text style={styles.title}>아이디 찾기</Text>
+                    <Text style={styles.subtitle}>가입 시 등록한 이름과 전화번호를 입력해주세요.</Text>
                 </View>
 
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
-                        placeholder="아이디"
+                        placeholder="이름"
                         placeholderTextColor="#7A879E"
-                        value={userId}
-                        onChangeText={setUserId}
-                        autoCapitalize="none"
+                        value={userName}
+                        onChangeText={setUserName}
                     />
                     <TextInput
                         style={styles.input}
@@ -73,8 +70,8 @@ export default function FindPasswordScreen() {
                     />
                 </View>
 
-                <TouchableOpacity style={styles.submitButton} onPress={handleFindPassword}>
-                    <Text style={styles.submitButtonText}>임시 비밀번호 발급</Text>
+                <TouchableOpacity style={styles.submitButton} onPress={handleFindId}>
+                    <Text style={styles.submitButtonText}>아이디 찾기</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -85,7 +82,6 @@ export default function FindPasswordScreen() {
     );
 }
 
-// 아이디 찾기와 동일한 스타일을 하단에 추가했습니다!
 const styles = StyleSheet.create({
     container: {
         flex: 1,
