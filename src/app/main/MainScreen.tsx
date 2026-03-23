@@ -9,15 +9,15 @@ import {
     SafeAreaView,
     Platform
 } from 'react-native';
+import { router } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 
-// TODO: 백엔드 API 연결 시 사용할 더미 데이터
-const userName = "단추"; // 예시: 로그인한 사용자의 이름
+const userName = "단추";
 const motivationMessage = {
     title: "오늘의 동기부여 메시지",
     message: "오늘 하루도 화이팅!!\n작은 행동이 모여 큰 변화를 만들어 낼 수 있습니다. 시작해보세요!",
-    icon: "P" // 예시: 프로필 아바타 이미지
+    icon: "P"
 };
 const goalsInProgress = [
     { raceTeam: "경주단 이름", title: "운동 30일 달성", progress: 75, dDay: -7, continuousCheckIn: 6 },
@@ -44,7 +44,6 @@ export default function MainScreen() {
         setCurrentDate(`${year}.${month}.${day}.`);
     }, []);
 
-    // 💡 게이지바 비율 계산 함수 (TS 에러 해결 완료)
     const getGaugeWidth = (percentage: number) => {
         return `${percentage}%` as any;
     };
@@ -53,7 +52,6 @@ export default function MainScreen() {
         <SafeAreaView style={styles.container}>
             <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
 
-                {/* 1. 최상단 헤더 */}
                 <View style={styles.headerContainer}>
                     <Text style={styles.appNameText}>CheckInClub</Text>
                     <View style={styles.headerRight}>
@@ -62,7 +60,6 @@ export default function MainScreen() {
                     </View>
                 </View>
 
-                {/* 2. 환영 인사 및 동기부여 섹션 */}
                 <View style={styles.welcomeSection}>
                     <Text style={styles.greetingTitle}>반가워요!</Text>
                     <Text style={styles.greetingName}>{userName}님!</Text>
@@ -79,11 +76,9 @@ export default function MainScreen() {
                     </View>
                 </View>
 
-                {/* 3. 진행 중인 목표 섹션 */}
                 <View style={styles.sectionContainer}>
                     <Text style={styles.sectionTitle}>진행 중인 목표</Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScrollContent}>
-                        {/* TODO: 백엔드 목표 목록 데이터 연동 필요 */}
                         {goalsInProgress.map((goal, index) => (
                             <View key={index} style={styles.goalCard}>
                                 <View style={styles.raceNameView}><Text style={styles.raceNameText}>{goal.raceTeam}</Text></View>
@@ -99,10 +94,8 @@ export default function MainScreen() {
                     </ScrollView>
                 </View>
 
-                {/* 4. 오늘 할 액션 목록 섹션 */}
                 <View style={styles.sectionContainer}>
                     <Text style={styles.sectionTitle}>오늘 할 액션 목록</Text>
-                    {/* TODO: 백엔드 오늘 할 액션 목록 데이터 연동 필요 */}
                     {toActions.map((action, index) => (
                         <View key={index} style={styles.actionCard}>
                             <View style={styles.actionHeader}>
@@ -131,11 +124,9 @@ export default function MainScreen() {
                     ))}
                 </View>
 
-                {/* 5. 최근 체크인 활동 섹션 */}
                 <View style={styles.sectionContainer}>
                     <Text style={styles.sectionTitle}>최근 체크인 활동</Text>
                     <View style={styles.activitiesCard}>
-                        {/* TODO: 백엔드 최근 체크인 활동 데이터 연동 필요 */}
                         {recentActivities.map((activity, index) => (
                             <View key={index} style={styles.activityItem}>
                                 <Text style={styles.activityTypeText}>{activity.type}</Text>
@@ -145,11 +136,9 @@ export default function MainScreen() {
                     </View>
                 </View>
 
-                {/* 6. AI 코칭 카드 섹션 */}
                 <View style={styles.sectionContainer}>
                     <Text style={styles.sectionTitle}>AI 코칭 카드</Text>
                     <View style={styles.aiCoachCard}>
-                        {/* TODO: 백엔드 AI 코칭 메시지 데이터 연동 필요 */}
                         <View style={styles.aiCoachHeader}>
                             <View style={styles.motivationIcon}><Text style={styles.motivationIconText}>P</Text></View>
                             <Text style={styles.aiCoachMessageText}>{aiCoachMessage}</Text>
@@ -158,17 +147,14 @@ export default function MainScreen() {
                     </View>
                 </View>
 
-                {/* 7. 빠른 체크인 버튼 섹션 */}
                 <View style={styles.sectionContainer}>
                     <TouchableOpacity style={styles.quickCheckInButton}>
                         <Text style={styles.quickCheckInButtonText}>빠른 체크인 (목표 추가하기)</Text>
                     </TouchableOpacity>
                 </View>
 
-                {/* 8. 미완료 목표 알림 섹션 (최하단) */}
                 <View style={styles.sectionContainer}>
                     <View style={styles.oopsFooterCard}>
-                        {/* TODO: 백엔드 데이터 연동 필요 (사용자명, 미완료 목표 여부 등) */}
                         <Text style={styles.oopsFooterText}>또는 <Text style={styles.footerUserName}>{userName}</Text>님, 어제 목표 체크인을 하지 않았습니다.
                             {"\n"}오늘 10분 운동부터 시작할까요?</Text>
                     </View>
@@ -176,13 +162,20 @@ export default function MainScreen() {
 
             </ScrollView>
 
-            {/* 9. 하단 네비게이션 탭 */}
+            {/* 하단 탭 (프로필바) */}
             <View style={styles.bottomNavContainer}>
-                {/* TODO: 백엔드 라우팅 연동 필요 */}
-                <TouchableOpacity style={styles.navTab}><Text style={[styles.navTabText, styles.navTabActive]}>홈</Text></TouchableOpacity>
-                <TouchableOpacity style={styles.navTab}><Text style={styles.navTabText}>경주단</Text></TouchableOpacity>
-                <TouchableOpacity style={styles.navTab}><Text style={styles.navTabText}>AI 코치</Text></TouchableOpacity>
-                <TouchableOpacity style={styles.navTab}><Text style={styles.navTabText}>프로필</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.navTab} onPress={() => router.replace('/main/MainScreen')}>
+                    <Text style={[styles.navTabText, styles.navTabActive]}>홈</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.navTab} onPress={() => router.replace('/Crew/FindCrewScreen')}>
+                    <Text style={styles.navTabText}>경주단</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.navTab}>
+                    <Text style={styles.navTabText}>AI 코치</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.navTab}>
+                    <Text style={styles.navTabText}>프로필</Text>
+                </TouchableOpacity>
             </View>
 
         </SafeAreaView>
@@ -192,7 +185,7 @@ export default function MainScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#11151C', // 다크 네이비 테마 유지
+        backgroundColor: '#11151C',
     },
     scrollContainer: {
         flexGrow: 1,
@@ -211,7 +204,6 @@ const styles = StyleSheet.create({
         fontSize: 22,
         fontWeight: 'bold',
         letterSpacing: 0.5,
-        // CHECK-IN CLUB 앱 타이틀 네온 포인트 추가
         textShadowColor: '#E53935',
         textShadowOffset: { width: 0, height: 0 },
         textShadowRadius: 8,
@@ -267,7 +259,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 8,
         padding: 16,
-        // 카드의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -338,7 +329,6 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         padding: 16,
         marginRight: 16,
-        // 카드의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -388,7 +378,6 @@ const styles = StyleSheet.create({
     gaugeBarFill: {
         height: '100%',
         backgroundColor: '#E53935',
-        // 게이지바 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -419,7 +408,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 8,
         padding: 16,
-        // 카드의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -447,7 +435,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 4,
-        // 카드의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -461,10 +448,9 @@ const styles = StyleSheet.create({
         }),
     },
     statusBoxText: {
-        color: '#E53935', // 레드 포인트
+        color: '#E53935',
         fontSize: 12,
         fontWeight: 'bold',
-        // 네온 포인트 추가
         textShadowColor: '#E53935',
         textShadowOffset: { width: 0, height: 0 },
         textShadowRadius: 8,
@@ -511,7 +497,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 8,
-        // 버튼의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -544,7 +529,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 8,
         padding: 16,
-        // 카드의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -578,7 +562,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 8,
         padding: 16,
-        // 카드의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -614,7 +597,6 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         fontSize: 14,
         fontWeight: 'bold',
-        // 네온 포인트 추가
         textShadowColor: '#E53935',
         textShadowOffset: { width: 0, height: 0 },
         textShadowRadius: 8,
@@ -626,7 +608,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 8,
-        // 버튼의 테두리 네온사인 포인트 추가
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -652,8 +633,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 8,
         padding: 16,
-        marginBottom: 100, // 하단 네비게이션 공간 확보
-        // 카드의 테두리 네온사인 포인트 추가
+        marginBottom: 100,
         ...Platform.select({
             ios: {
                 shadowColor: '#E53935',
@@ -672,7 +652,6 @@ const styles = StyleSheet.create({
         lineHeight: 20,
     },
     footerUserName: {
-        // 어제 목표... name 네온 포인트 추가
         textShadowColor: '#E53935',
         textShadowOffset: { width: 0, height: 0 },
         textShadowRadius: 8,
@@ -698,7 +677,6 @@ const styles = StyleSheet.create({
     },
     navTabActive: {
         color: '#FFFFFF',
-        // 활성화된 탭 네온 포인트 추가
         textShadowColor: '#E53935',
         textShadowOffset: { width: 0, height: 0 },
         textShadowRadius: 8,
