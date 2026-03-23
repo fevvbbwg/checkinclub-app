@@ -20,7 +20,6 @@ export default function FindIdScreen() {
     const [phone, setPhone] = useState('');
 
     const handleFindId = async () => {
-        // 1. 유효성 검사
         if (!userName || !phone) {
             Alert.alert('알림', '이름과 전화번호를 모두 입력해주세요.');
             return;
@@ -36,7 +35,8 @@ export default function FindIdScreen() {
         console.log('Find ID Request:', { userName, phone });
 
         Alert.alert('아이디 찾기 성공', '회원님의 아이디는 [ user123 ] 입니다.', [
-            { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') }
+            // 💡 파일명에 맞게 LoginScreen으로 경로 수정 완료!
+            { text: '로그인하기', onPress: () => router.replace('/Login/LoginScreen') }
         ]);
     };
 
@@ -59,6 +59,7 @@ export default function FindIdScreen() {
                         placeholderTextColor="#7A879E"
                         value={userName}
                         onChangeText={setUserName}
+                        // color="#FFFFFF" 속성 제거 (style로 이동)
                     />
                     <TextInput
                         style={styles.input}
@@ -67,6 +68,7 @@ export default function FindIdScreen() {
                         keyboardType="phone-pad"
                         value={phone}
                         onChangeText={setPhone}
+                        // color="#FFFFFF" 속성 제거 (style로 이동)
                     />
                 </View>
 
@@ -103,6 +105,9 @@ const styles = StyleSheet.create({
         fontSize: 28,
         fontWeight: 'bold',
         marginBottom: 10,
+        textShadowColor: '#E53935',
+        textShadowOffset: { width: 0, height: 0 },
+        textShadowRadius: 8,
     },
     subtitle: {
         color: '#A0AAB5',
@@ -122,9 +127,9 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         paddingHorizontal: 16,
         marginBottom: 16,
-        color: '#FFFFFF',
         fontSize: 16,
         borderRadius: 8,
+        color: '#FFFFFF', // 💡 타이핑할 때 글자색이 하얗게 나오도록 이곳으로 이동 완료!
     },
     submitButton: {
         width: '100%',
@@ -134,6 +139,17 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 8,
         marginBottom: 20,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#E53935',
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 0.8,
+                shadowRadius: 10,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
     },
     submitButtonText: {
         color: '#FFFFFF',
