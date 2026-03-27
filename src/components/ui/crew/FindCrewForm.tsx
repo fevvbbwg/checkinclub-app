@@ -4,6 +4,9 @@ import {
     TextInput, ScrollView, Image, Dimensions, Platform
 } from 'react-native';
 
+// 👇 공통 부품 불러오기!
+import MainButtonNav from '@components/common/MainButtonNav';
+
 const { width } = Dimensions.get('window');
 
 const DUMMY_CREWS = [
@@ -112,21 +115,8 @@ export default function FindCrewForm(props: any) {
 
             {props.activeTab === 'my' ? renderMyCrewContent() : renderFindCrewContent()}
 
-            {/* 하단 탭 (프로필바) */}
-            <View style={styles.bottomNavContainer}>
-                <TouchableOpacity style={styles.navTab} onPress={props.moveToHome}>
-                    <Text style={styles.navTabText}>홈</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navTab} onPress={props.moveToCrew}>
-                    <Text style={[styles.navTabText, styles.navTabActive]}>경주단</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navTab}>
-                    <Text style={styles.navTabText}>AI 코치</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navTab}>
-                    <Text style={styles.navTabText}>프로필</Text>
-                </TouchableOpacity>
-            </View>
+            <MainButtonNav currentTab="crew" />
+
         </SafeAreaView>
     );
 }
@@ -167,8 +157,5 @@ const styles = StyleSheet.create({
     joinButtonText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 14 },
     createButton: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 8, paddingVertical: 16, alignItems: 'center', marginTop: 10, marginBottom: 30 },
     createButtonText: { color: '#A0AAB5', fontWeight: 'bold', fontSize: 16 },
-    bottomNavContainer: { width: '100%', height: 80, backgroundColor: '#1A212D', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', position: 'absolute', bottom: 0, paddingBottom: 15 },
-    navTab: { alignItems: 'center' },
-    navTabText: { color: '#A0AAB5', fontSize: 12, fontWeight: 'bold' },
-    navTabActive: { color: '#FFFFFF', textShadowColor: '#E53935', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 8 },
+    // 하단 탭 관련 스타일 싹 날림!
 });
