@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { router } from 'expo-router';
 
 export const useFindCrew = () => {
 
@@ -8,19 +7,15 @@ export const useFindCrew = () => {
 
     useEffect(() => {
         if (activeTab === 'find') {
-
+            // 추천 크루 통신
         } else {
-
+            // 내 크루 통신
         }
     }, [activeTab]);
 
     const handleJoinCrew = (crewId: number) => {
-
         console.log(`${crewId}번 크루 가입 요청`);
     };
-
-    const moveToHome = () => router.replace('/main/MainScreen');
-    const moveToCrew = () => router.replace('/Crew/FindCrewScreen');
 
     return {
         activeTab,
@@ -28,7 +23,5 @@ export const useFindCrew = () => {
         searchKeyword,
         setSearchKeyword,
         handleJoinCrew,
-        moveToHome,
-        moveToCrew,
     };
 };
