@@ -36,7 +36,7 @@ export default function FindIdScreen() {
 
         Alert.alert('아이디 찾기 성공', '회원님의 아이디는 [ user123 ] 입니다.', [
             // 💡 파일명에 맞게 LoginScreen으로 경로 수정 완료!
-            { text: '로그인하기', onPress: () => router.replace('/Login/LoginScreen') }
+            { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') }
         ]);
     };
 
