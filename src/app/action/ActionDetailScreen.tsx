@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
         padding: 12, borderWidth: 1, borderColor: '#2A3441',
     },
     verifyLabel: { color: '#7A879E', fontSize: 11, marginBottom: 4 },
-    verifyText: { color: '#93C5FD', fontSize: 13 },x
+    verifyText: { color: '#93C5FD', fontSize: 13 },
     statsCard: {
         backgroundColor: '#1A212D', borderRadius: 12,
         padding: 20, marginBottom: 16,
