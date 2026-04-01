@@ -1,4 +1,4 @@
-import { ActionResponse } from '../types/goal';
+import { ActionDetail, ActionResponse } from '../types/goal';
 import apiClient from './api';
 
 const actionService = {

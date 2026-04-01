@@ -13,7 +13,8 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
     async (config) => {
         const token = await AsyncStorage.getItem('token');
-        if (token) {
+        const isPublicUrl = ['/users/signup', '/users/login'].includes(config.url || '');
+        if (token && !isPublicUrl) {
             config.headers.Authorization = `Bearer ${token}`;
         }
         
