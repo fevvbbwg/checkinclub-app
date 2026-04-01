@@ -1,14 +1,14 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
 import React from 'react';
 import {
-    View,
+    Dimensions,
+    Platform,
+    StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
-    StyleSheet,
-    Dimensions,
-    Platform
+    View
 } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
 
 const { width } = Dimensions.get('window');
 
@@ -27,8 +27,16 @@ export default function SignupForm(props: any) {
 
             <View style={styles.inputContainer}>
                 <TextInput style={styles.input} placeholder="아이디" value={props.userId} onChangeText={props.setUserId} />
-                <TextInput style={styles.input} placeholder="비밀번호" secureTextEntry value={props.password} onChangeText={props.setPassword} />
-                <TextInput style={styles.input} placeholder="비밀번호 확인" secureTextEntry value={props.passwordConfirm} onChangeText={props.setPasswordConfirm} />
+                <TextInput style={styles.input} placeholder="비밀번호" secureTextEntry value={props.password} onChangeText={props.setPassword}
+                    textContentType="none"
+                    autoComplete="off"
+                    importantForAutofill="no"
+                />
+                <TextInput style={styles.input} placeholder="비밀번호 확인" secureTextEntry value={props.passwordConfirm} onChangeText={props.setPasswordConfirm}
+                    textContentType="none"
+                    autoComplete="off"
+                    importantForAutofill="no"
+                />
                 <TextInput style={styles.input} placeholder="이름" value={props.userName} onChangeText={props.setUserName} />
                 <TextInput style={styles.input} placeholder="전화번호" value={props.phone} onChangeText={props.setPhone} />
                 <TextInput style={styles.input} placeholder="이메일" value={props.email} onChangeText={props.setEmail} />

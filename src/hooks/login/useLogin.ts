@@ -1,24 +1,32 @@
-import {Alert} from "react-native";
-import {router} from "expo-router";
-import {useState} from "react";
-
+import authService from "@services/authService";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Alert } from "react-native";
 
 export const useLogin = () => {
     const [userId, setUserId] = useState('');
     const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const handleLogin =  async () => {
-        if (!userId || !password) {
-            Alert.alert('알림' , '아이디와 비밀번호를 모두 입력해주세요.');
+    const handleLogin = async () => {
+        if (!userId.trim() || !password.trim()) {
+            Alert.alert('알림', '아이디와 비밀번호를 모두 입력해주세요.');
             return;
         }
-        try {
-            // TODO: API 연결
-            console.log('login:', { userId, password });
+        setLoading(true);
 
+        try {
+            await authService.login({
+                username: userId,
+                password
+            })
+            console.log('login:', { userId, password });
             router.replace('/main/MainScreen');
-        } catch (error) {
+        } catch (error: any) {
+            const msg = error.response?.data?.message || '로그인에 실패했어요. 다시 시도해주세요';
             Alert.alert('로그인 실패');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -28,12 +36,13 @@ export const useLogin = () => {
 
     return {
         userId,
-        password,
         setUserId,
+        password,
         setPassword,
+        loading,
         handleLogin,
-        moveToSignUp,
         moveToFindId,
         moveToFindPassword,
+        moveToSignUp,
     };
 };

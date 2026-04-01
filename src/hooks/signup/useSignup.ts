@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import authService from '@services/authService';
 import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert } from 'react-native';
+
 
 export const useSignup = () => {
     const [userId, setUserId] = useState('');
@@ -14,71 +16,86 @@ export const useSignup = () => {
     const [birthDateString, setBirthDateString] = useState('');
     const [showDatePicker, setShowDatePicker] = useState(false);
 
-    const validate = () => {
-        if (!userId || !password || !passwordConfirm || !userName || !phone || !email || !birthDateString) {
-            Alert.alert('알림', '모든 항목을 입력해주세요.');
-            return false;
-        }
+    const [loading, setLoading] = useState(false);
 
-        if (password !== passwordConfirm) {
-            Alert.alert('비밀번호 불일치');
-            return false;
+    const onChangeDate = (_: any, selectedDate?: Date) => {
+        setShowDatePicker(false);
+        if (selectedDate) {
+            setBirthDate(selectedDate);
+            const formatted = selectedDate.toLocaleDateString('ko-KR', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            });
+            setBirthDateString(formatted);
         }
-
-        if (!/^[0-9]{10,11}$/.test(phone)) {
-            Alert.alert('전화번호 형식 오류');
-            return false;
-        }
-
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            Alert.alert('이메일 형식 오류');
-            return false;
-        }
-
-        return true;
     };
+
+    const validate = (): string | null => {
+        if (!userId.trim()) return '아이디를 입력해주세요';
+        if (userId.length < 2) return '아이디는 2자 이상이어야 해요';
+        if (!password) return '비밀번호를 입력해주세요';
+        if (password.length < 6) return '비밀번호는 6자 이상이어야 해요';
+        if (password !== passwordConfirm) return '비밀번호가 일치하지 않아요';
+        if (!userName.trim()) return '이름을 입력해주세요';
+        if (!phone.trim()) return '전화번호를 입력해주세요';
+        if (!email.trim()) return '이메일을 입력해주세요';
+        if (!email.includes('@')) return '올바른 이메일 형식이 아니에요';
+        return null;
+    };
+
 
     const handleSignup = async () => {
-        if (!validate()) return;
+        const error = validate();
+        if (error) {
+            Alert.alert('입력 오류', error);
+            return;
+        }
 
+        setLoading(true);
         try {
-            console.log('signup:', {
-                userId, password, userName, phone, email, birthDate: birthDateString
+            await authService.signup({
+                username: userId,
+                password,
+                email,
+                phone,
+                nickname: userName,
             });
 
-            Alert.alert('회원가입 완료', '', [
-                { text: '확인', onPress: () => router.replace('/') }
-            ]);
-        } catch {
-            Alert.alert('회원가입 실패');
+            Alert.alert(
+                ' 사용자(레이서) 등록 완료!',
+                '가입이 완료되었어요. 로그인해주세요!',
+                [{ text: '로그인하러 가기', onPress: () => router.replace('/login/LoginScreen') }]
+            );
+        } catch (error: any) {
+            const msg =
+                error.response?.data?.message ||
+                '회원가입에 실패했어요. 다시 시도해주세요';
+            Alert.alert('회원가입 실패', msg);
+        } finally {
+            setLoading(false);
         }
     };
 
-    const onChangeDate = (event: any, selectedDate?: Date) => {
-        const current = selectedDate || birthDate;
-
-        if (Platform.OS === 'android') {
-            setShowDatePicker(false);
-        }
-
-        setBirthDate(current);
-
-        const y = current.getFullYear();
-        const m = String(current.getMonth() + 1).padStart(2, '0');
-        const d = String(current.getDate()).padStart(2, '0');
-
-        setBirthDateString(`${y}-${m}-${d}`);
-    };
+    const moveToLogin = () => router.replace('/login/LoginScreen');
 
     return {
-        userId, password, passwordConfirm, userName, phone, email,
-        birthDateString, showDatePicker,
 
-        setUserId, setPassword, setPasswordConfirm, setUserName, setPhone, setEmail,
+        userId, setUserId,
+        password, setPassword,
+        passwordConfirm, setPasswordConfirm,
+        userName, setUserName,
+        phone, setPhone,
+        email, setEmail,
+
+        birthDate,
+        birthDateString,
+        showDatePicker,
         setShowDatePicker,
-
-        handleSignup,
         onChangeDate,
-        moveToLogin: () => router.replace('/'),
+
+        loading,
+        handleSignup,
+        moveToLogin,
     };
 };
