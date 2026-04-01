@@ -8,8 +8,10 @@ export interface LoginRequest {
 
 export interface SignupRequest {
     username: string;
-    email: string;
     password: string;
+    email: string;
+    phone: string;
+    nickname: string;
 }
 
 const authService = {

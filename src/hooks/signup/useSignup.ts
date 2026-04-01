@@ -1,7 +1,7 @@
+import authService from '@services/authService';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import authService from '@services/authService';
 
 
 export const useSignup = () => {
@@ -56,8 +56,10 @@ export const useSignup = () => {
         try {
             await authService.signup({
                 username: userId,
-                email,
                 password,
+                email,
+                phone,
+                nickname: userName,
             });
 
             Alert.alert(
