@@ -75,7 +75,7 @@ export default function MainForm(props: any) {
                 <View style={styles.welcomeSection}>
                     <Text style={styles.greetingTitle}>반가워요!</Text>
                     <Text style={styles.greetingName}>
-                        {dashboard?.username ?? '레이서'}님!
+                        {dashboard?.nickname ?? '레이서'}님!
                     </Text>
                     <Text style={styles.motivationTitle}>
                         오늘 하루도 열심히 달려봐요~
