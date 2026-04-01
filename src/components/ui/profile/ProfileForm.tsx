@@ -6,6 +6,7 @@ import {
 
 // 👇 공통 부품 불러오기!
 import MainButtonNav from '@components/common/MainButtonNav';
+import { Ionicons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 
@@ -16,10 +17,10 @@ const currentXp = 3750;
 const maxXp = 5000;
 
 const xpStats = [
-    { icon: "🔥", value: "23", title: "연속 출석" },
-    { icon: "✅", value: "32", title: "완료한 레이스" },
-    { icon: "🎯", value: "15", title: "진행 중" },
-    { icon: "🏅", value: "18", title: "획득 메달" },
+    { iconName: "flame" as any, color: "#E53935", value: "23", title: "연속 출석" },
+    { iconName: "checkmark-circle" as any, color: "#22C55E", value: "32", title: "완료한 레이스" },
+    { iconName: "flag" as any, color: "#3B82F6", value: "15", title: "진행 중" },
+    { iconName: "medal" as any, color: "#F59E0B", value: "18", title: "획득 메달" },
 ];
 
 const profileOptions = [
@@ -88,7 +89,9 @@ export default function ProfileForm(props: any) {
                 <View style={styles.statsGrid}>
                     {xpStats.map((stat, index) => (
                         <View key={index} style={styles.statBox}>
-                            <Text style={styles.statIcon}>{stat.icon}</Text>
+                            <View style={{ marginBottom: 8 }}>
+                                <Ionicons name={stat.iconName} size={24} color={stat.color} />
+                            </View>
                             <Text style={styles.statValue}>{stat.value}</Text>
                             <Text style={styles.statTitle}>{stat.title}</Text>
                         </View>
@@ -168,7 +171,7 @@ export default function ProfileForm(props: any) {
                                 <Text style={styles.activeCrewTitle}>{mostActiveCrew.title}</Text>
                                 <Text style={styles.activeCrewSub}>{mostActiveCrew.checkins}</Text>
                             </View>
-                            <Text style={styles.trophyIcon}>🏆</Text>
+                            <Ionicons name="trophy" size={24} color="#F59E0B" />
                         </View>
                         <View style={styles.activeCrewStatsRow}>
                             {mostActiveCrew.stats.map((stat, index) => (
