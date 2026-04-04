@@ -34,8 +34,8 @@ export default function FindPasswordScreen() {
         // TODO: 백엔드 비밀번호 찾기 API 연동
         console.log('Find Password Request:', { userId, phone });
 
-        Alert.alert('안내', '입력하신 전화번호로 임시 비밀번호가 발송되었습니다.', [
-            { text: '확인', onPress: () => router.replace('/login/LoginScreen') }
+        Alert.alert('안내', '', [
+            { text: '확인', onPress: () => router.replace('/Login/LoginScreen') }
         ]);
     };
 
@@ -71,7 +71,7 @@ export default function FindPasswordScreen() {
                 </View>
 
                 <TouchableOpacity style={styles.submitButton} onPress={handleFindPassword}>
-                    <Text style={styles.submitButtonText}>임시 비밀번호 발급</Text>
+                    <Text style={styles.submitButtonText}>비밀번호 찾기</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>

@@ -15,7 +15,8 @@ export const useFindCrew = () => {
     }, [activeTab]);
 
     const handleJoinCrew = (crewId: number) => {
-        console.log(`${crewId}번 크루 가입 요청`);
+        console.log(`${crewId}번 크루 가입 화면으로 이동!`);
+        router.push('/Crew/CrewJoinScreen');
     };
 
     const handleCreateCrew = () => {
