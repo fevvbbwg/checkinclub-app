@@ -153,7 +153,7 @@ export default function SignupForm(props: any) {
                 onPress={props.onSubmit}
                 activeOpacity={0.85}
             >
-                <Text style={S.btnPrimaryText}>로그인</Text>
+                <Text style={S.btnPrimaryText}>회원가입</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
