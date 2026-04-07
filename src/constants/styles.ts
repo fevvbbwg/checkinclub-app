@@ -124,6 +124,19 @@ export const createStyles = (colors: AppColors) =>
             textAlignVertical: 'top' as const,
             minHeight: 100,
         },
+        badge: {
+            paddingHorizontal: Spacing.sm,
+            paddingVertical: Spacing.xs,
+            borderRadius: Radius.sm,
+            borderWidth: 1,
+            borderColor: colors.border100,
+            backgroundColor: colors.bg400,
+            alignSelf: 'flex-start' as const,
+        },
+        badgeText: {
+            ...Typography.caption,
+            color: colors.text300,
+        },
 
         badgeRed: {
             paddingHorizontal: Spacing.sm,
