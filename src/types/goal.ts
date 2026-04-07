@@ -110,3 +110,19 @@ export interface ActionDetail {
     isDoneToday: boolean;
     checkInHistory: CheckInHistory[];
 }
+export interface AIRecommendationResponse {
+    recommendationId: number;
+    interventionId: number;
+    recommendedTitle: string;
+    recommendedDescription: string;
+    recommendedRecurrenceRule: string;
+    aiReasoning: string;
+    expectedSuccessRate: number;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    analysisContent: string;
+    triggerReason: string;
+    originalGoalId: number;
+    originalActionId: number;
+
+    createdAt: string;
+}
