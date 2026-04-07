@@ -57,7 +57,6 @@ export default function LoginScreen() {
         <View style={[styles.container, { backgroundColor: C.bg100 }]}>
             <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-            {/*<View style={[styles.glow, { backgroundColor: C.primaryGlow }]} />*/}
             <View style={[styles.glow, { backgroundColor: C.primaryGlow }]}>
 
                 <Ionicons

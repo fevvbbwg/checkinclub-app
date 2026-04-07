@@ -1,56 +1,188 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+    View, Text, TouchableOpacity,
+    StyleSheet, Platform,
+} from 'react-native';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '@/context/ThemeContext';
+import { Spacing, Radius } from '@/constants/theme';
 
 interface BottomNavProps {
-    currentTab: 'home' | 'crew' | 'ai' | 'profile';
+    currentTab: 'home' | 'crew' | 'ai' | 'dashboard' | 'profile';
 }
 
-export default function BottomNav({ currentTab }: BottomNavProps) {
+const TABS = [
+    {
+        key: 'home',
+        label: '홈',
+        icon: 'home-outline' as const,
+        iconActive: 'home' as const,
+        onPress: () => router.replace('/main/MainScreen'),
+    },
+    {
+        key: 'crew',
+        label: '크루',
+        icon: 'people-outline' as const,
+        iconActive: 'people' as const,
+        onPress: () => router.replace('/Crew/FindCrewScreen'),
+    },
+    {
+        key: 'ai',
+        label: 'AI 감독관',
+        icon: 'hardware-chip-outline' as const,
+        iconActive: 'hardware-chip' as const,
+        onPress: () => router.replace('/aiChat/AIChattingScreen'),
+        isCenterAction: true,
+    },
+    {
+        key: 'dashboard',
+        label: '대시보드',
+        icon: 'bar-chart-outline' as const,
+        iconActive: 'bar-chart' as const,
+        onPress: () => router.replace('/dashboard/DashboardScreen'),
+    },
+    {
+        key: 'profile',
+        label: '프로필',
+        icon: 'person-outline' as const,
+        iconActive: 'person' as const,
+        onPress: () => router.replace('/profile/ProfileScreen'),
+    },
+] as const;
+
+export default function MainBottomNav({ currentTab }: BottomNavProps) {
+    const { theme } = useTheme();
+    const C = theme.colors;
+
     return (
-        <View style={styles.bottomNavContainer}>
-            <TouchableOpacity style={styles.navTab} onPress={() => router.replace('/main/MainScreen')}>
-                <Text style={[styles.navTabText, currentTab === 'home' && styles.navTabActive]}>홈</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.navTab} onPress={() => router.replace('/Crew/FindCrewScreen')}>
-                <Text style={[styles.navTabText, currentTab === 'crew' && styles.navTabActive]}>경주단</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.navTab} onPress={() => {/* router.replace('/Ai/AiScreen') */}}>
-                <Text style={[styles.navTabText, currentTab === 'ai' && styles.navTabActive]}>AI 코치</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.navTab} onPress={() => router.replace('/profile/ProfileScreen')}>
-                <Text style={[styles.navTabText, currentTab === 'profile' && styles.navTabActive]}>프로필</Text>
-            </TouchableOpacity>
+        <View style={styles.wrapper}>
+            <View style={[
+                styles.container,
+                {
+                    backgroundColor: C.bg300,
+                    borderColor: C.border100,
+                    ...theme.shadows.modal,
+                }
+            ]}>
+                {TABS.map((tab) => {
+                    const isActive = currentTab === tab.key;
+                    const isCenter = 'isCenterAction' in tab && tab.isCenterAction;
+
+                    if (isCenter) {
+                        return (
+                            <View key={tab.key} style={styles.centerWrapper}>
+                                <TouchableOpacity
+                                    style={[
+                                        styles.centerBtn,
+                                        {
+                                            backgroundColor: C.primary,
+                                            ...theme.shadows.redStrong,
+                                        }
+                                    ]}
+                                    onPress={tab.onPress}
+                                    activeOpacity={0.8}
+                                >
+                                    <Ionicons
+                                        name={isActive ? tab.iconActive : tab.icon}
+                                        size={26}
+                                        color="#ffffff"
+                                    />
+                                </TouchableOpacity>
+                                <Text style={[
+                                    styles.centerLabel,
+                                    { color: isActive ? C.primary : C.text400 },
+                                ]}>
+                                    {tab.label}
+                                </Text>
+                            </View>
+                        );
+                    }
+
+                    return (
+                        <TouchableOpacity
+                            key={tab.key}
+                            style={styles.tab}
+                            onPress={tab.onPress}
+                            activeOpacity={0.7}
+                        >
+                            {isActive && (
+                                <View style={[
+                                    styles.activeBackground,
+                                    { backgroundColor: C.primaryGlow }
+                                ]} />
+                            )}
+                            <Ionicons
+                                name={isActive ? tab.iconActive : tab.icon}
+                                size={22}
+                                color={isActive ? C.primary : C.text400}
+                            />
+                            <Text style={[
+                                styles.label,
+                                { color: isActive ? C.primary : C.text400 },
+                                isActive && { fontWeight: '700' },
+                            ]}>
+                                {tab.label}
+                            </Text>
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    bottomNavContainer: {
-        width: '100%',
-        height: 80,
-        backgroundColor: '#1A212D',
-        flexDirection: 'row',
-        justifyContent: 'space-around',
-        alignItems: 'center',
+    wrapper: {
         position: 'absolute',
-        bottom: 0,
-        paddingBottom: 15,
-        borderTopWidth: 1,
-        borderTopColor: '#2A3441',
+        bottom: Platform.OS === 'ios' ? 24 : 16,
+        left: Spacing.xl,
+        right: Spacing.xl,
     },
-    navTab: {
+    container: {
+        flexDirection: 'row',
+        borderRadius: Radius.xxl,
+        borderWidth: 1,
+        paddingVertical: Spacing.md,
+        paddingHorizontal: Spacing.sm,
         alignItems: 'center',
     },
-    navTabText: {
-        color: '#A0AAB5',
-        fontSize: 12,
-        fontWeight: 'bold',
+
+    tab: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: Spacing.sm,
+        gap: Spacing.xs,
+        borderRadius: Radius.lg,
+        overflow: 'hidden',
     },
-    navTabActive: {
-        color: '#FFFFFF',
-        textShadowColor: '#E53935',
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 8,
+    activeBackground: {
+        position: 'absolute',
+        top: 0, left: 0, right: 0, bottom: 0,
+        borderRadius: Radius.lg,
+    },
+    label: {
+        fontSize: 10,
+        fontWeight: '600',
+    },
+
+    centerWrapper: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: -28,
+    },
+    centerBtn: {
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: Spacing.xs,
+    },
+    centerLabel: {
+        fontSize: 10,
+        fontWeight: '600',
     },
 });
