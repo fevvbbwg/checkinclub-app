@@ -65,7 +65,7 @@ export const useSignup = () => {
             Alert.alert(
                 ' 사용자(레이서) 등록 완료!',
                 '가입이 완료되었어요. 로그인해주세요!',
-                [{ text: '로그인하러 가기', onPress: () => router.replace('/Login/LoginScreen') }]
+                [{ text: '로그인하러 가기', onPress: () => router.replace('/login/LoginScreen') }]
             );
         } catch (error: any) {
             const msg =
@@ -77,7 +77,7 @@ export const useSignup = () => {
         }
     };
 
-    const moveToLogin = () => router.replace('/Login/LoginScreen');
+    const moveToLogin = () => router.replace('/login/LoginScreen');
 
     return {
 
