@@ -1,168 +1,156 @@
 import React, { useState } from 'react';
 import {
-    View,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    StyleSheet,
-    Dimensions,
-    KeyboardAvoidingView,
-    ScrollView,
-    Platform,
-    Alert
+    View, Text, TextInput, TouchableOpacity,
+    StyleSheet, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import { router } from 'expo-router';
-
-const { width } = Dimensions.get('window');
+import { useTheme } from '@/context/ThemeContext';
+import { createStyles } from '@/constants/styles';
+import { Spacing, Radius } from '@/constants/theme';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function FindIdScreen() {
+    const { theme } = useTheme();
+    const S = createStyles(theme.colors);
+    const C = theme.colors;
+
     const [userName, setUserName] = useState('');
     const [phone, setPhone] = useState('');
+    const [focusedField, setFocusedField] = useState<string | null>(null);
 
     const handleFindId = async () => {
         if (!userName || !phone) {
             Alert.alert('알림', '이름과 전화번호를 모두 입력해주세요.');
             return;
         }
-
         const phoneRegex = /^[0-9]{10,11}$/;
         if (!phoneRegex.test(phone)) {
             Alert.alert('알림', '올바른 전화번호를 입력해주세요. (- 제외)');
             return;
         }
-
-        // TODO: 백엔드 아이디 찾기 API 연동
         console.log('Find ID Request:', { userName, phone });
-
         Alert.alert('아이디 찾기 성공', '회원님의 아이디는 [ user123 ] 입니다.', [
-            // 💡 파일명에 맞게 LoginScreen으로 경로 수정 완료!
             { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') }
         ]);
     };
 
     return (
         <KeyboardAvoidingView
-            style={styles.container}
+            style={[styles.container, { backgroundColor: C.bg100 }]}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
         >
-            <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
-                <View style={styles.headerContainer}>
-                    <Text style={styles.title}>아이디 찾기</Text>
-                    <Text style={styles.subtitle}>가입 시 등록한 이름과 전화번호를 입력해주세요.</Text>
-                </View>
+            <View style={[styles.glow, { backgroundColor: C.primaryGlow }]}>
+                <Ionicons
+                    name="flag-outline"
+                    size={170}
+                    color={C.primaryBorder}
+                    style={styles.glowIcon}
+                />
+            </View>
 
-                <View style={styles.inputContainer}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="이름"
-                        placeholderTextColor="#7A879E"
-                        value={userName}
-                        onChangeText={setUserName}
-                        // color="#FFFFFF" 속성 제거 (style로 이동)
-                    />
-                    <TextInput
-                        style={styles.input}
-                        placeholder="전화번호 (- 없이 입력)"
-                        placeholderTextColor="#7A879E"
-                        keyboardType="phone-pad"
-                        value={phone}
-                        onChangeText={setPhone}
-                        // color="#FFFFFF" 속성 제거 (style로 이동)
-                    />
-                </View>
+            <View style={styles.inner}>
 
-                <TouchableOpacity style={styles.submitButton} onPress={handleFindId}>
-                    <Text style={styles.submitButtonText}>아이디 찾기</Text>
+                <TouchableOpacity
+                    style={styles.backBtn}
+                    onPress={() => router.back()}
+                >
+                    <Ionicons name="chevron-back" size={20} color={C.primary} />
+                    <Text style={[S.bodyS, S.textRed]}>돌아가기</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                    <Text style={styles.backButtonText}>로그인 화면으로 돌아가기</Text>
-                </TouchableOpacity>
-            </ScrollView>
+                <View style={styles.titleSection}>
+
+                    <Text style={[S.h2, { letterSpacing: 1.5, marginBottom: Spacing.sm }]}>
+                        <Text style={S.textRed}>CHECK-IN</Text>{' '}
+                        <Text style={{ color: C.text100 }}>CLUB</Text>
+                    </Text>
+
+                    <View style={[S.divider, { marginBottom: Spacing.xxxl }]} />
+
+                    <Ionicons name="person-outline" size={36} color={C.primary} />
+                    <Text style={[S.h3, { marginTop: Spacing.md }]}>아이디 찾기</Text>
+                    <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.sm }]}>
+                        가입 시 등록한 이름과{'\n'}전화번호를 입력해주세요.
+                    </Text>
+                </View>
+
+                <View style={[styles.card, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+
+                    <View style={S.inputWrapper}>
+                        <Text style={S.inputLabel}>이름</Text>
+                        <TextInput
+                            style={[S.input, focusedField === 'name' && S.inputFocused]}
+                            placeholder="가입 시 등록한 이름"
+                            placeholderTextColor={C.text500}
+                            value={userName}
+                            onChangeText={setUserName}
+                            onFocus={() => setFocusedField('name')}
+                            onBlur={() => setFocusedField(null)}
+                        />
+                    </View>
+
+                    <View style={[S.inputWrapper, { marginBottom: Spacing.xl }]}>
+                        <Text style={S.inputLabel}>전화번호</Text>
+                        <TextInput
+                            style={[S.input, focusedField === 'phone' && S.inputFocused]}
+                            placeholder="- 없이 입력"
+                            placeholderTextColor={C.text500}
+                            keyboardType="phone-pad"
+                            value={phone}
+                            onChangeText={setPhone}
+                            onFocus={() => setFocusedField('phone')}
+                            onBlur={() => setFocusedField(null)}
+                        />
+                    </View>
+
+                    <TouchableOpacity
+                        style={[S.btnPrimary, theme.shadows.red]}
+                        onPress={handleFindId}
+                        activeOpacity={0.85}
+                    >
+                        <Text style={S.btnPrimaryText}>아이디 찾기</Text>
+                    </TouchableOpacity>
+
+                </View>
+            </View>
         </KeyboardAvoidingView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
+    container: { flex: 1 },
+    glow: {
+        position: 'absolute',
+        width: 300,
+        height: 300,
+        borderRadius: 150,
+        top: -60,
+        right: -80,
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+    },
+    glowIcon: {
+        opacity: 0.5,
+        transform: [{ rotate: '-15deg' }],
+        marginTop: Spacing.xxl,
+    },
+    inner: {
         flex: 1,
-        backgroundColor: '#11151C',
+        paddingHorizontal: Spacing.xxl,
+        paddingTop: Spacing.xxxl + Spacing.xl,
     },
-    scrollContainer: {
-        flexGrow: 1,
-        justifyContent: 'center',
-        paddingHorizontal: width * 0.08,
-        paddingVertical: 40,
-    },
-    headerContainer: {
-        width: '100%',
+    backBtn: {
+        flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 40,
+        marginBottom: Spacing.xxxl,
     },
-    title: {
-        color: '#FFFFFF',
-        fontSize: 28,
-        fontWeight: 'bold',
-        marginBottom: 10,
-        textShadowColor: '#E53935',
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 8,
+    titleSection: {
+        marginBottom: Spacing.xxxl,
     },
-    subtitle: {
-        color: '#A0AAB5',
-        fontSize: 14,
-        textAlign: 'center',
-        lineHeight: 20,
-    },
-    inputContainer: {
-        width: '100%',
-        marginBottom: 20,
-    },
-    input: {
-        width: '100%',
-        height: 55,
-        backgroundColor: '#1A212D',
-        borderColor: '#2A3441',
+    card: {
+        borderRadius: Radius.xl,
         borderWidth: 1,
-        paddingHorizontal: 16,
-        marginBottom: 16,
-        fontSize: 16,
-        borderRadius: 8,
-        color: '#FFFFFF', // 💡 타이핑할 때 글자색이 하얗게 나오도록 이곳으로 이동 완료!
-    },
-    submitButton: {
-        width: '100%',
-        height: 55,
-        backgroundColor: '#E53935',
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: 8,
-        marginBottom: 20,
-        ...Platform.select({
-            ios: {
-                shadowColor: '#E53935',
-                shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: 0.8,
-                shadowRadius: 10,
-            },
-            android: {
-                elevation: 5,
-            },
-        }),
-    },
-    submitButtonText: {
-        color: '#FFFFFF',
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
-    backButton: {
-        alignItems: 'center',
-        paddingVertical: 10,
-    },
-    backButtonText: {
-        color: '#A0AAB5',
-        fontSize: 14,
-        textDecorationLine: 'underline',
+        padding: Spacing.xxl,
     },
 });
