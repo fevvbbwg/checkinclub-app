@@ -1,155 +1,106 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-    View,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    StyleSheet,
-    Dimensions,
+    View, Text, TextInput,
+    TouchableOpacity, StyleSheet,
 } from 'react-native';
-
-const { width } = Dimensions.get('window');
+import { useTheme } from '@/context/ThemeContext';
+import { createStyles } from '@/constants/styles';
+import { Spacing } from '@/constants/theme';
+import {Ionicons} from "@expo/vector-icons";
 
 export default function LoginForm(props: any) {
+    const { theme } = useTheme();
+    const S = createStyles(theme.colors);
+    const C = theme.colors;
+
+    const [focusedField, setFocusedField] = useState<string | null>(null);
+
     return (
         <View style={styles.container}>
-            <View style={styles.headerContainer}>
-                <View style={styles.logoPlaceholder}>
-                    <Text style={styles.logoPlaceholderText}>로고</Text>
-                </View>
 
-                <Text style={styles.title}>
-                    CHECK-IN <Text style={styles.titleHighlight}>CLUB</Text>
-                </Text>
-            </View>
+            <Text style={[styles.title, { color: C.text200 }]}>LOGIN</Text>
 
-            <View style={styles.inputContainer}>
+            <View style={S.inputWrapper}>
+                <Text style={S.inputLabel}>아이디</Text>
                 <TextInput
-                    style={styles.input}
-                    placeholder="아이디"
-                    placeholderTextColor="#7A879E"
+                    style={[S.input, focusedField === 'id' && S.inputFocused]}
+                    placeholder="아이디를 입력하세요"
+                    placeholderTextColor={C.text500}
                     value={props.userId}
                     onChangeText={props.setUserId}
+                    onFocus={() => setFocusedField('id')}
+                    onBlur={() => setFocusedField(null)}
                     autoCapitalize="none"
                 />
+            </View>
+
+            <View style={[S.inputWrapper, { marginBottom: Spacing.xl }]}>
+                <Text style={S.inputLabel}>비밀번호</Text>
                 <TextInput
-                    style={styles.input}
-                    placeholder="비밀번호"
-                    placeholderTextColor="#7A879E"
+                    style={[S.input, focusedField === 'pw' && S.inputFocused]}
+                    placeholder="비밀번호를 입력하세요"
+                    placeholderTextColor={C.text500}
                     secureTextEntry
                     value={props.password}
                     onChangeText={props.setPassword}
+                    onFocus={() => setFocusedField('pw')}
+                    onBlur={() => setFocusedField(null)}
                 />
             </View>
 
-            <View style={styles.footerLinkContainer}>
+            <TouchableOpacity
+                style={[S.btnPrimary, theme.shadows.red]}
+                onPress={props.onSubmit}
+                activeOpacity={0.85}
+            >
+                <Text style={S.btnPrimaryText}>로그인</Text>
+            </TouchableOpacity>
+
+            <View style={styles.linkRow}>
                 <TouchableOpacity onPress={props.moveToFindId}>
-                    <Text style={styles.footerLinkText}>아이디 찾기</Text>
+                    <Text style={[S.bodyS, { color: C.text400 }]}>아이디 찾기</Text>
                 </TouchableOpacity>
-
-                <Text style={styles.divider}>|</Text>
-
+                <View style={[styles.linkSep, { backgroundColor: C.border200 }]} />
                 <TouchableOpacity onPress={props.moveToFindPassword}>
-                    <Text style={styles.footerLinkText}>비밀번호 찾기</Text>
+                    <Text style={[S.bodyS, { color: C.text400 }]}>비밀번호 찾기</Text>
                 </TouchableOpacity>
-
-                <Text style={styles.divider}>|</Text>
-
+                <View style={[styles.linkSep, { backgroundColor: C.border200 }]} />
                 <TouchableOpacity onPress={props.moveToSignUp}>
-                    <Text style={styles.footerLinkText}>회원가입</Text>
+                    <Text style={[S.bodyS, S.textRed, { fontWeight: '600' }]}>
+                        회원가입
+                    </Text>
                 </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.loginButton} onPress={props.onSubmit}>
-                <Text style={styles.loginButtonText}>로그인</Text>
-            </TouchableOpacity>
+
+
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
-        backgroundColor: '#11151C',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: width * 0.08,
-    },
-    headerContainer: {
-        width: '100%',
-        alignItems: 'center',
-        marginBottom: 40,
-    },
-    logoPlaceholder: {
-        width: 140,
-        height: 140,
-        backgroundColor: '#1A212D',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: 24,
-        borderWidth: 1,
-        borderColor: '#2A3441',
-    },
-    logoPlaceholderText: {
-        color: '#7A879E',
-        fontSize: 16,
-        fontWeight: 'bold',
+        paddingHorizontal: Spacing.xxl,
+        paddingTop: Spacing.lg,
+        paddingBottom: Spacing.huge,
     },
     title: {
-        color: '#FFFFFF',
-        fontSize: 32,
-        fontWeight: 'bold',
-        letterSpacing: 1,
-        textAlign: 'center',
+        fontSize: 30,
+        fontWeight: '600',
+        alignSelf: 'center',
+        marginTop: Spacing.xl,
+        marginBottom: Spacing.xxl,
     },
-    titleHighlight: {
-        color: '#E53935',
-    },
-    inputContainer: {
-        width: '100%',
-        marginBottom: 20,
-    },
-    input: {
-        width: '100%',
-        height: 55,
-        backgroundColor: '#1A212D',
-        borderColor: '#2A3441',
-        borderWidth: 1,
-        paddingHorizontal: 16,
-        marginBottom: 16,
-        color: '#FFFFFF',
-        fontSize: 16,
-        borderRadius: 8,
-    },
-    footerLinkContainer: {
+    linkRow: {
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        width: '100%',
-        marginBottom: 30,
+        marginTop: Spacing.xl,
     },
-    footerLinkText: {
-        color: '#A0AAB5',
-        fontSize: 13,
-        paddingHorizontal: 10,
+    linkSep: {
+        width: 1,
+        height: 12,
+        marginHorizontal: Spacing.sm,
     },
-    divider: {
-        color: '#2A3441',
-        fontSize: 12,
-    },
-    loginButton: {
-        width: '100%',
-        height: 55,
-        backgroundColor: '#E53935',
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: 8,
-        marginBottom: 20,
-    },
-    loginButtonText: {
-        color: '#FFFFFF',
-        fontSize: 18,
-        fontWeight: 'bold',
-        letterSpacing: 1,
-    },
+
 });
