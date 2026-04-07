@@ -1,10 +1,12 @@
 import React from 'react';
 import {
-    View, Text, StyleSheet, SafeAreaView, TouchableOpacity,
-    TextInput, ScrollView, Image, Dimensions, Platform
+    View, Text, StyleSheet, SafeAreaView,
+    TouchableOpacity, TextInput, ScrollView,
+    Image, Dimensions,
 } from 'react-native';
-
-import MainButtonNav from '@components/common/MainButtonNav';
+import { useTheme } from '@/context/ThemeContext';
+import { createStyles } from '@/constants/styles';
+import { Spacing, Radius } from '@/constants/theme';
 
 const { width } = Dimensions.get('window');
 
@@ -16,143 +18,245 @@ const DUMMY_CREWS = [
 const CATEGORIES = ['전체', '운동', '독서', '명상', '개인 성장', '건강', '외국어', '공부'];
 
 export default function FindCrewForm(props: any) {
+    const { theme } = useTheme();
+    const S = createStyles(theme.colors);
+    const C = theme.colors;
 
     const renderCrewCard = (crew: any, isHorizontal = false) => (
-        <View key={crew.id} style={[styles.cardContainer, isHorizontal && styles.horizontalCard]}>
+        <View key={crew.id} style={[
+            styles.card,
+            isHorizontal && styles.horizontalCard,
+            { backgroundColor: C.bg300, borderColor: C.border100 },
+            theme.shadows.card,
+        ]}>
             <Image source={{ uri: crew.img }} style={styles.cardImage} />
             {crew.match && (
-                <View style={styles.matchBadge}>
-                    <Text style={styles.matchText}>{crew.match} MATCH</Text>
+                <View style={[styles.matchBadge, {
+                    backgroundColor: C.bg300,
+                    borderColor: C.primaryBorder,
+                }]}>
+                    <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
+                        {crew.match} MATCH
+                    </Text>
                 </View>
             )}
-            <View style={styles.cardContent}>
-                <Text style={styles.cardTitle}>{crew.title}</Text>
-                <Text style={styles.cardDesc}>{crew.desc}</Text>
-                <View style={styles.memberInfo}>
-                    <View style={styles.avatarCircle} />
-                    <View style={[styles.avatarCircle, { marginLeft: -10 }]} />
-                    <Text style={styles.memberText}>{crew.members}</Text>
+            <View style={{ padding: Spacing.lg }}>
+                <Text style={[S.h4, { marginBottom: Spacing.xs }]}>{crew.title}</Text>
+                <Text style={[S.bodyS, { marginBottom: Spacing.md }]}>{crew.desc}</Text>
+                <View style={[S.rowCenter, { marginBottom: Spacing.lg }]}>
+                    <View style={[styles.avatarCircle, { backgroundColor: C.text400 }]} />
+                    <View style={[styles.avatarCircle, {
+                        backgroundColor: C.text300,
+                        marginLeft: -10,
+                    }]} />
+                    <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.sm }]}>
+                        {crew.members}
+                    </Text>
                 </View>
                 <TouchableOpacity
-                    style={styles.joinButton}
+                    style={[S.btnPrimary, { height: 44 }, theme.shadows.red]}
                     onPress={() => props.handleJoinCrew(crew.id)}
                 >
-                    <Text style={styles.joinButtonText}>모임 들어가기</Text>
+                    <Text style={S.btnPrimaryText}>모임 들어가기</Text>
                 </TouchableOpacity>
             </View>
         </View>
     );
 
-    const renderFindCrewContent = () => (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-            <View style={styles.searchContainer}>
+    const renderFindContent = () => (
+        <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+        >
+            <View style={[S.inputWrapper]}>
                 <TextInput
-                    style={styles.searchInput}
-                    placeholder="Search public squads"
-                    placeholderTextColor="#7A879E"
+                    style={[S.input]}
+                    placeholder="경주단 검색"
+                    placeholderTextColor={C.text500}
                     value={props.searchKeyword}
                     onChangeText={props.setSearchKeyword}
                 />
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ marginBottom: Spacing.xxl }}
+            >
                 {CATEGORIES.map((cat, idx) => (
-                    <TouchableOpacity key={idx} style={[styles.categoryBadge, idx === 0 && styles.categoryBadgeActive]}>
-                        <Text style={[styles.categoryText, idx === 0 && styles.categoryTextActive]}>{cat}</Text>
+                    <TouchableOpacity
+                        key={idx}
+                        style={[styles.catBadge, {
+                            backgroundColor: C.bg300,
+                            borderColor: idx === 0 ? C.primary : C.border100,
+                        }]}
+                    >
+                        <Text style={[S.caption, {
+                            color: idx === 0 ? C.primary : C.text400,
+                            fontWeight: '600',
+                        }]}>
+                            {cat}
+                        </Text>
                     </TouchableOpacity>
                 ))}
             </ScrollView>
 
-            <Text style={styles.sectionTitle}>추천 경주단</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
+            <Text style={S.sectionTitle}>추천 경주단</Text>
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ marginBottom: Spacing.md }}
+            >
                 {DUMMY_CREWS.map(crew => renderCrewCard(crew, true))}
             </ScrollView>
 
-            <Text style={styles.sectionTitle}>인기 경주단</Text>
+            <Text style={S.sectionTitle}>인기 경주단</Text>
             {DUMMY_CREWS.map(crew => renderCrewCard(crew))}
 
-            <TouchableOpacity style={styles.createButton} onPress={props.handleCreateCrew}>
-                <Text style={styles.createButtonText}>+ 새로운 경주단 만들기</Text>
+            <TouchableOpacity
+                style={[styles.createBtn, {
+                    backgroundColor: C.bg300,
+                    borderColor: C.border100,
+                }]}
+                onPress={props.handleCreateCrew}
+            >
+                <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>
+                    + 새로운 경주단 만들기
+                </Text>
             </TouchableOpacity>
         </ScrollView>
     );
 
-    const renderMyCrewContent = () => (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    const renderMyContent = () => (
+        <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+        >
             {DUMMY_CREWS.map(crew => renderCrewCard(crew))}
-
-            <TouchableOpacity style={styles.createButton} onPress={props.handleCreateCrew}>
-                <Text style={styles.createButtonText}>+ 새로운 경주단 만들기</Text>
+            <TouchableOpacity
+                style={[styles.createBtn, {
+                    backgroundColor: C.bg300,
+                    borderColor: C.border100,
+                }]}
+                onPress={props.handleCreateCrew}
+            >
+                <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>
+                    + 새로운 경주단 만들기
+                </Text>
             </TouchableOpacity>
         </ScrollView>
     );
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.header}>
-                <Text style={styles.headerLogo}>CheckInClub</Text>
-                <TouchableOpacity style={styles.profileCircle}>
-                    <Text style={styles.profileText}>P</Text>
-                </TouchableOpacity>
+        <SafeAreaView style={S.screen}>
+
+            <View style={[S.rowBetween, styles.header]}>
+                <Text style={[S.h3, { letterSpacing: 0.5 }]}>
+                    <Text style={S.textRed}>CHECK-IN</Text> CLUB
+                </Text>
+                <View style={[styles.profileCircle, { backgroundColor: C.primary }]}>
+                    <Text style={{ color: '#fff', fontWeight: 'bold' }}>P</Text>
+                </View>
             </View>
 
-            <View style={styles.tabContainer}>
-                <TouchableOpacity
-                    style={[styles.tabButton, props.activeTab === 'my' && styles.activeTabButton]}
-                    onPress={() => props.setActiveTab('my')}
-                >
-                    <Text style={[styles.tabText, props.activeTab === 'my' && styles.activeTabText]}>내 크루</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    style={[styles.tabButton, props.activeTab === 'find' && styles.activeTabButton]}
-                    onPress={() => props.setActiveTab('find')}
-                >
-                    <Text style={[styles.tabText, props.activeTab === 'find' && styles.activeTabText]}>크루 찾기</Text>
-                </TouchableOpacity>
+            <View style={[styles.tabContainer, {
+                backgroundColor: C.bg300,
+                borderColor: C.border100,
+            }]}>
+                {(['my', 'find'] as const).map((tab) => (
+                    <TouchableOpacity
+                        key={tab}
+                        style={[
+                            styles.tabBtn,
+                            props.activeTab === tab && { backgroundColor: C.primary },
+                        ]}
+                        onPress={() => props.setActiveTab(tab)}
+                    >
+                        <Text style={[
+                            S.caption,
+                            { color: props.activeTab === tab ? '#fff' : C.text400, fontWeight: '700' },
+                        ]}>
+                            {tab === 'my' ? '내 크루' : '크루 찾기'}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
             </View>
 
-            {props.activeTab === 'my' ? renderMyCrewContent() : renderFindCrewContent()}
-
-            <MainButtonNav currentTab="crew" />
+            {props.activeTab === 'my' ? renderMyContent() : renderFindContent()}
 
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#11151C' },
-    header: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', padding: 16, position: 'relative', marginBottom: 10 },
-    headerLogo: { fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', textShadowColor: '#E53935', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 8 },
-    profileCircle: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#7A879E', position: 'absolute', right: 16, justifyContent: 'center', alignItems: 'center' },
-    profileText: { color: '#11151C', fontWeight: 'bold', fontSize: 16 },
-    tabContainer: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 20, borderWidth: 1, borderColor: '#2A3441', borderRadius: 8, overflow: 'hidden', backgroundColor: '#1A212D' },
-    tabButton: { flex: 1, paddingVertical: 12, alignItems: 'center', backgroundColor: '#1A212D' },
-    activeTabButton: { backgroundColor: '#E53935' },
-    tabText: { fontSize: 14, color: '#A0AAB5', fontWeight: '600' },
-    activeTabText: { color: '#FFFFFF' },
-    scrollContent: { paddingHorizontal: 16, paddingBottom: 100 },
-    searchContainer: { marginBottom: 16 },
-    searchInput: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 14, color: '#FFFFFF' },
-    categoryScroll: { marginBottom: 24 },
-    categoryBadge: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, marginRight: 8, height: 38, justifyContent: 'center' },
-    categoryBadgeActive: { borderColor: '#E53935' },
-    categoryText: { color: '#A0AAB5', fontSize: 13, fontWeight: '500' },
-    categoryTextActive: { color: '#FFFFFF', textShadowColor: '#E53935', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
-    sectionTitle: { fontSize: 16, fontWeight: 'bold', marginBottom: 16, color: '#FFFFFF' },
-    horizontalScroll: { marginBottom: 10 },
-    cardContainer: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, marginBottom: 16, overflow: 'hidden', ...Platform.select({ ios: { shadowColor: '#E53935', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.5, shadowRadius: 8 }, android: { elevation: 4 } }) },
-    horizontalCard: { width: width * 0.7, marginRight: 16, marginBottom: 8 },
-    cardImage: { width: '100%', height: 120, backgroundColor: '#2A3441' },
-    matchBadge: { position: 'absolute', top: 100, right: 12, backgroundColor: '#1A212D', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, borderWidth: 1, borderColor: '#E53935' },
-    matchText: { color: '#E53935', fontSize: 10, fontWeight: 'bold', textShadowColor: '#E53935', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
-    cardContent: { padding: 16 },
-    cardTitle: { fontSize: 16, fontWeight: 'bold', marginBottom: 6, color: '#FFFFFF' },
-    cardDesc: { fontSize: 13, color: '#A0AAB5', marginBottom: 14, lineHeight: 18 },
-    memberInfo: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
-    avatarCircle: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#7A879E', borderWidth: 2, borderColor: '#1A212D' },
-    memberText: { fontSize: 12, color: '#7A879E', marginLeft: 8 },
-    joinButton: { backgroundColor: '#E53935', borderRadius: 8, paddingVertical: 12, alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#E53935', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 10 }, android: { elevation: 5 } }) },
-    joinButtonText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 14 },
-    createButton: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 8, paddingVertical: 16, alignItems: 'center', marginTop: 10, marginBottom: 30 },
-    createButtonText: { color: '#A0AAB5', fontWeight: 'bold', fontSize: 16 },
+    header: {
+        paddingHorizontal: Spacing.xl,
+        paddingVertical: Spacing.md,
+    },
+    profileCircle: {
+        width: 34, height: 34,
+        borderRadius: 17,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    tabContainer: {
+        flexDirection: 'row',
+        marginHorizontal: Spacing.xl,
+        marginBottom: Spacing.xl,
+        borderWidth: 1,
+        borderRadius: Radius.md,
+        padding: Spacing.xs,
+        overflow: 'hidden',
+    },
+    tabBtn: {
+        flex: 1,
+        paddingVertical: Spacing.md,
+        alignItems: 'center',
+        borderRadius: Radius.sm,
+    },
+    scrollContent: {
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: 180,
+    },
+    catBadge: {
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.sm,
+        borderRadius: Radius.full,
+        borderWidth: 1,
+        marginRight: Spacing.sm,
+    },
+    card: {
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        marginBottom: Spacing.lg,
+        overflow: 'hidden',
+    },
+    horizontalCard: {
+        width: width * 0.7,
+        marginRight: Spacing.lg,
+        marginBottom: Spacing.sm,
+    },
+    cardImage: {
+        width: '100%', height: 120,
+    },
+    matchBadge: {
+        position: 'absolute',
+        top: 100, right: Spacing.md,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: Spacing.xs,
+        borderRadius: Radius.sm,
+        borderWidth: 1,
+    },
+    avatarCircle: {
+        width: 22, height: 22,
+        borderRadius: 11,
+    },
+    createBtn: {
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        paddingVertical: Spacing.lg,
+        alignItems: 'center',
+        marginTop: Spacing.sm,
+        marginBottom: Spacing.xxxl,
+    },
 });

@@ -1,14 +1,12 @@
 import React from 'react';
 import {
-    View, Text, StyleSheet, Dimensions, TouchableOpacity,
-    ScrollView, SafeAreaView, Platform, Image
+    View, Text, StyleSheet, TouchableOpacity,
+    ScrollView, SafeAreaView, Platform,
 } from 'react-native';
-
-// 👇 공통 부품 불러오기!
-import MainButtonNav from '@components/common/MainButtonNav';
 import { Ionicons } from '@expo/vector-icons';
-
-const { width } = Dimensions.get('window');
+import { useTheme } from '@/context/ThemeContext';
+import { createStyles } from '@/constants/styles';
+import { Spacing, Radius } from '@/constants/theme';
 
 const userName = "레이서 단추";
 const userHandle = "@speadracer";
@@ -24,7 +22,8 @@ const xpStats = [
 ];
 
 const profileOptions = [
-    "프로필 편집", "내 레이스 현황", "업적 & 뱃지", "자동차 컬렉션", "내 경주단", "체크인 히스토리", "설정"
+    "프로필 편집", "내 레이스 현황", "업적 & 뱃지",
+    "자동차 컬렉션", "내 경주단", "체크인 히스토리", "설정"
 ];
 
 const myCrews = [
@@ -44,97 +43,130 @@ const mostActiveCrew = {
     title: "챌린지 마스터",
     checkins: "이번 달 12회 체크인",
     stats: [
-        { value: "92 %", label: "진행률" },
+        { value: "92%", label: "진행률" },
         { value: "15", label: "멤버" },
         { value: "3위", label: "순위" },
     ]
 };
 
 export default function ProfileForm(props: any) {
+    const { theme } = useTheme();
+    const S = createStyles(theme.colors);
+    const C = theme.colors;
+
     const getXpBarWidth = () => `${(currentXp / maxXp) * 100}%` as any;
     const getProgressBarWidth = (progress: string) => progress as any;
 
     return (
-        <SafeAreaView style={styles.container}>
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-
-                <View style={styles.profileHeader}>
-                    <View style={styles.avatarContainer}>
-                        <Text style={styles.avatarText}>P</Text>
+        <SafeAreaView style={S.screen}>
+            <ScrollView
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={[S.rowCenter, { marginBottom: Spacing.xxl }]}>
+                    <View style={[styles.avatar, {
+                        backgroundColor: C.bg300,
+                        borderColor: C.primary,
+                    }]}>
+                        <Text style={[styles.avatarText, { color: C.primary }]}>P</Text>
                     </View>
-                    <View style={styles.profileInfo}>
-                        <View style={styles.nameRow}>
-                            <Text style={styles.userName}>{userName}</Text>
-                            <TouchableOpacity style={styles.editButton}>
-                                <Text style={styles.editButtonText}>편집</Text>
+                    <View style={{ flex: 1 }}>
+                        <View style={[S.rowBetween, { marginBottom: Spacing.xs }]}>
+                            <Text style={S.h3}>{userName}</Text>
+                            <TouchableOpacity style={[styles.editBtn, {
+                                backgroundColor: C.bg300,
+                                borderColor: C.border100,
+                            }]}>
+                                <Text style={[S.caption, { color: C.text300 }]}>편집</Text>
                             </TouchableOpacity>
                         </View>
-                        <Text style={styles.userHandle}>{userHandle}</Text>
-                        <View style={styles.badgePill}>
-                            <Text style={styles.badgePillText}></Text>
+                        <Text style={[S.caption, { color: C.text400, marginBottom: Spacing.sm }]}>
+                            {userHandle}
+                        </Text>
+                        <View style={[styles.badgePill, { backgroundColor: '#E29E2C' }]}>
+                            <Text style={styles.badgePillText}>🏆 레이서</Text>
                         </View>
                     </View>
                 </View>
 
-                <View style={styles.xpSection}>
-                    <View style={styles.xpTextRow}>
-                        <Text style={styles.levelText}>레벨 {currentLevel}</Text>
-                        <Text style={styles.xpText}>{currentXp} / {maxXp} EXP</Text>
+                <View style={{ marginBottom: Spacing.xxl }}>
+                    <View style={[S.rowBetween, { marginBottom: Spacing.sm }]}>
+                        <Text style={[S.caption, { fontWeight: '700' }]}>레벨 {currentLevel}</Text>
+                        <Text style={[S.caption, { color: C.text400 }]}>{currentXp} / {maxXp} EXP</Text>
                     </View>
-                    <View style={styles.gaugeBarBase}>
-                        <View style={[styles.gaugeBarFill, { width: getXpBarWidth() }]} />
+                    <View style={S.gaugeTrackLg}>
+                        <View style={[S.gaugeFill, { width: getXpBarWidth() }]} />
                     </View>
                 </View>
 
                 <View style={styles.statsGrid}>
                     {xpStats.map((stat, index) => (
-                        <View key={index} style={styles.statBox}>
-                            <View style={{ marginBottom: 8 }}>
-                                <Ionicons name={stat.iconName} size={24} color={stat.color} />
-                            </View>
-                            <Text style={styles.statValue}>{stat.value}</Text>
-                            <Text style={styles.statTitle}>{stat.title}</Text>
+                        <View key={index} style={[styles.statBox, {
+                            backgroundColor: C.bg300,
+                            borderColor: C.border100,
+                        }]}>
+                            <Ionicons name={stat.iconName} size={24} color={stat.color} />
+                            <Text style={[styles.statValue, { color: C.primary }]}>{stat.value}</Text>
+                            <Text style={[S.caption, { color: C.text400 }]}>{stat.title}</Text>
                         </View>
                     ))}
                 </View>
 
-                <View style={styles.menuList}>
+                <View style={[styles.menuList, {
+                    backgroundColor: C.bg300,
+                    borderColor: C.border100,
+                }]}>
                     {profileOptions.map((option, index) => (
-                        <TouchableOpacity key={index} style={styles.menuItem}>
-                            <Text style={styles.menuText}>{option}</Text>
-                            <Text style={styles.menuArrow}>→</Text>
+                        <TouchableOpacity
+                            key={index}
+                            style={[styles.menuItem, { borderBottomColor: C.border100 }]}
+                        >
+                            <Text style={[S.body, { color: C.text100 }]}>{option}</Text>
+                            <Ionicons name="chevron-forward" size={16} color={C.text400} />
                         </TouchableOpacity>
                     ))}
                 </View>
 
-                <View style={styles.tabContainer}>
-                    <TouchableOpacity
-                        style={[styles.tabButton, props.activeTab === 'crew' && styles.activeTabButton]}
-                        onPress={() => props.setActiveTab('crew')}
-                    >
-                        <Text style={[styles.tabText, props.activeTab === 'crew' && styles.activeTabText]}>내 경주단</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        style={[styles.tabButton, props.activeTab === 'feed' && styles.activeTabButton]}
-                        onPress={() => props.setActiveTab('feed')}
-                    >
-                        <Text style={[styles.tabText, props.activeTab === 'feed' && styles.activeTabText]}>증거물 피드</Text>
-                    </TouchableOpacity>
+                <View style={[styles.tabContainer, { backgroundColor: C.bg300 }]}>
+                    {(['crew', 'feed'] as const).map((tab) => (
+                        <TouchableOpacity
+                            key={tab}
+                            style={[
+                                styles.tabBtn,
+                                props.activeTab === tab && { backgroundColor: C.primary },
+                            ]}
+                            onPress={() => props.setActiveTab(tab)}
+                        >
+                            <Text style={[
+                                S.caption,
+                                { color: props.activeTab === tab ? '#fff' : C.text400, fontWeight: '700' },
+                            ]}>
+                                {tab === 'crew' ? '내 경주단' : '증거물 피드'}
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
                 </View>
 
                 {props.activeTab === 'crew' ? (
-                    <View style={styles.crewList}>
+                    <View>
                         {myCrews.map((crew, index) => (
-                            <View key={index} style={styles.crewListItem}>
-                                <View style={styles.crewListImage} />
-                                <View style={styles.crewListInfo}>
-                                    <View style={styles.crewListHeader}>
-                                        <Text style={styles.crewListTitle}>{crew.title}</Text>
-                                        <Text style={styles.crewListProgressText}>{crew.progress}</Text>
+                            <View key={index} style={[styles.crewItem, {
+                                backgroundColor: C.bg300,
+                                borderColor: C.border100,
+                            }]}>
+                                <View style={[styles.crewImage, { backgroundColor: C.bg400 }]} />
+                                <View style={{ flex: 1 }}>
+                                    <View style={[S.rowBetween, { marginBottom: Spacing.xs }]}>
+                                        <Text style={S.h5}>{crew.title}</Text>
+                                        <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
+                                            {crew.progress}
+                                        </Text>
                                     </View>
-                                    <Text style={styles.crewListMembers}>{crew.members}</Text>
-                                    <View style={styles.smallGaugeBase}>
-                                        <View style={[styles.smallGaugeFill, { width: getProgressBarWidth(crew.progress) }]} />
+                                    <Text style={[S.caption, { color: C.text400, marginBottom: Spacing.sm }]}>
+                                        {crew.members}
+                                    </Text>
+                                    <View style={S.gaugeTrack}>
+                                        <View style={[S.gaugeFill, { width: getProgressBarWidth(crew.progress) }]} />
                                     </View>
                                 </View>
                             </View>
@@ -143,41 +175,50 @@ export default function ProfileForm(props: any) {
                 ) : (
                     <View style={styles.feedGrid}>
                         {feedActivities.map((feed, index) => (
-                            <View key={index} style={styles.feedCard}>
-                                <View style={styles.feedImagePlaceholder}>
-                                    <Text style={styles.feedImageText}>크루 이미지</Text>
+                            <View key={index} style={[styles.feedCard, {
+                                backgroundColor: C.bg300,
+                                borderColor: C.border100,
+                            }]}>
+                                <View style={[styles.feedImage, { backgroundColor: C.bg400 }]}>
+                                    <Text style={[S.caption, { color: C.text400 }]}>이미지</Text>
                                 </View>
-                                <View style={styles.feedInfo}>
-                                    <Text style={styles.feedTitle}>{feed.title}</Text>
-                                    <Text style={styles.feedTime}>{feed.time}</Text>
+                                <View style={{ padding: Spacing.md }}>
+                                    <Text style={[S.caption, { fontWeight: '700', marginBottom: Spacing.xs }]}>
+                                        {feed.title}
+                                    </Text>
+                                    <Text style={[S.caption, { color: C.text400 }]}>{feed.time}</Text>
                                 </View>
                             </View>
                         ))}
                     </View>
                 )}
 
-                <TouchableOpacity style={styles.viewAllButton}>
-                    <Text style={styles.viewAllButtonText}>모든 경주단 보기</Text>
+                <TouchableOpacity style={[styles.viewAllBtn, {
+                    backgroundColor: C.bg300,
+                    borderColor: C.border100,
+                }]}>
+                    <Text style={[S.body, { fontWeight: '700' }]}>모든 경주단 보기</Text>
                 </TouchableOpacity>
 
-                <View style={styles.activeCrewSection}>
-                    <Text style={styles.sectionTitle}>가장 활발한 경주단</Text>
-                    <View style={styles.activeCrewCard}>
-                        <View style={styles.activeCrewHeader}>
-                            <View style={styles.activeCrewImage}>
-                                <Text style={styles.feedImageText}>이미지</Text>
-                            </View>
-                            <View style={styles.activeCrewTitleBox}>
-                                <Text style={styles.activeCrewTitle}>{mostActiveCrew.title}</Text>
-                                <Text style={styles.activeCrewSub}>{mostActiveCrew.checkins}</Text>
+                <View style={{ marginBottom: Spacing.xl }}>
+                    <Text style={[S.sectionTitle]}>가장 활발한 경주단</Text>
+                    <View style={[S.card, theme.shadows.card]}>
+                        <View style={[S.rowCenter, { marginBottom: Spacing.xl }]}>
+                            <View style={[styles.crewImage, { backgroundColor: C.bg400, marginRight: Spacing.md }]} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={[S.h4, { marginBottom: Spacing.xs }]}>{mostActiveCrew.title}</Text>
+                                <Text style={[S.caption, { color: C.text400 }]}>{mostActiveCrew.checkins}</Text>
                             </View>
                             <Ionicons name="trophy" size={24} color="#F59E0B" />
                         </View>
-                        <View style={styles.activeCrewStatsRow}>
+                        <View style={[S.divider, { marginBottom: Spacing.lg }]} />
+                        <View style={[S.rowBetween]}>
                             {mostActiveCrew.stats.map((stat, index) => (
-                                <View key={index} style={styles.activeCrewStatBox}>
-                                    <Text style={styles.activeCrewStatValue}>{stat.value}</Text>
-                                    <Text style={styles.activeCrewStatLabel}>{stat.label}</Text>
+                                <View key={index} style={{ alignItems: 'center' }}>
+                                    <Text style={[S.h4, { color: C.primary }]}>{stat.value}</Text>
+                                    <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
+                                        {stat.label}
+                                    </Text>
                                 </View>
                             ))}
                         </View>
@@ -185,79 +226,116 @@ export default function ProfileForm(props: any) {
                 </View>
 
             </ScrollView>
-
-            <MainButtonNav currentTab="profile" />
-
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#11151C' },
-    // 하단 탭 공간 확보
-    scrollContent: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 40, paddingBottom: 100 },
-    profileHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },
-    avatarContainer: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#1A212D', borderColor: '#E53935', borderWidth: 2, justifyContent: 'center', alignItems: 'center', marginRight: 16 },
-    avatarText: { color: '#E53935', fontSize: 24, fontWeight: 'bold' },
-    profileInfo: { flex: 1 },
-    nameRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-    userName: { color: '#FFFFFF', fontSize: 22, fontWeight: 'bold' },
-    editButton: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 4 },
-    editButtonText: { color: '#A0AAB5', fontSize: 12, fontWeight: 'bold' },
-    userHandle: { color: '#A0AAB5', fontSize: 14, marginBottom: 8 },
-    badgePill: { alignSelf: 'flex-start', backgroundColor: '#E29E2C', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
-    badgePillText: { color: '#000000', fontSize: 12, fontWeight: 'bold' },
-    xpSection: { marginBottom: 24 },
-    xpTextRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-    levelText: { color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' },
-    xpText: { color: '#A0AAB5', fontSize: 12 },
-    gaugeBarBase: { width: '100%', height: 8, backgroundColor: '#2A3441', borderRadius: 4, overflow: 'hidden' },
-    gaugeBarFill: { height: '100%', backgroundColor: '#E53935', ...Platform.select({ ios: { shadowColor: '#E53935', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 10 }, android: { elevation: 5 } }) },
-    statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 24 },
-    statBox: { width: '48%', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginBottom: 12 },
-    statIcon: { fontSize: 20, marginBottom: 8 },
-    statValue: { color: '#E53935', fontSize: 18, fontWeight: 'bold', marginBottom: 4, textShadowColor: '#E53935', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 8 },
-    statTitle: { color: '#A0AAB5', fontSize: 12 },
-    menuList: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, marginBottom: 24 },
-    menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#2A3441' },
-    menuText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
-    menuArrow: { color: '#A0AAB5', fontSize: 16 },
-    tabContainer: { flexDirection: 'row', marginBottom: 16, backgroundColor: '#1A212D', borderRadius: 20, padding: 4 },
-    tabButton: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 16 },
-    activeTabButton: { backgroundColor: '#E53935' },
-    tabText: { color: '#A0AAB5', fontSize: 14, fontWeight: 'bold' },
-    activeTabText: { color: '#FFFFFF' },
-    crewList: { marginBottom: 16 },
-    crewListItem: { flexDirection: 'row', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
-    crewListImage: { width: 60, height: 60, backgroundColor: '#2A3441', borderRadius: 8, marginRight: 12 },
-    crewListInfo: { flex: 1, justifyContent: 'center' },
-    crewListHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-    crewListTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' },
-    crewListProgressText: { color: '#E53935', fontSize: 12, fontWeight: 'bold' },
-    crewListMembers: { color: '#A0AAB5', fontSize: 10, marginBottom: 8 },
-    smallGaugeBase: { width: '100%', height: 6, backgroundColor: '#2A3441', borderRadius: 3, overflow: 'hidden' },
-    smallGaugeFill: { height: '100%', backgroundColor: '#E53935' },
-    feedGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 16 },
-    feedCard: { width: '48%', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, overflow: 'hidden', marginBottom: 16 },
-    feedImagePlaceholder: { width: '100%', height: 100, backgroundColor: '#2A3441', justifyContent: 'center', alignItems: 'center' },
-    feedImageText: { color: '#7A879E', fontSize: 14, fontWeight: 'bold' },
-    feedInfo: { padding: 12 },
-    feedTitle: { color: '#FFFFFF', fontSize: 12, fontWeight: 'bold', marginBottom: 4 },
-    feedTime: { color: '#A0AAB5', fontSize: 10 },
-    viewAllButton: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginBottom: 30 },
-    viewAllButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' },
-    activeCrewSection: { marginBottom: 20 },
-    sectionTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', marginBottom: 12 },
-    activeCrewCard: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, padding: 16 },
-    activeCrewHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-    activeCrewImage: { width: 50, height: 50, backgroundColor: '#2A3441', borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-    activeCrewTitleBox: { flex: 1 },
-    activeCrewTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
-    activeCrewSub: { color: '#A0AAB5', fontSize: 12 },
-    trophyIcon: { fontSize: 24 },
-    activeCrewStatsRow: { flexDirection: 'row', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: '#2A3441', paddingTop: 16 },
-    activeCrewStatBox: { alignItems: 'center' },
-    activeCrewStatValue: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
-    activeCrewStatLabel: { color: '#A0AAB5', fontSize: 12 },
-    // 하단 탭 관련 스타일은 싹 제거되었습니다!
+    scrollContent: {
+        flexGrow: 1,
+        paddingHorizontal: Spacing.xl,
+        paddingTop: Spacing.xxl,
+        paddingBottom: 180,
+    },
+    avatar: {
+        width: 80, height: 80,
+        borderRadius: 40,
+        borderWidth: 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.lg,
+    },
+    avatarText: { fontSize: 28, fontWeight: 'bold' },
+    editBtn: {
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.xs,
+        borderRadius: Radius.sm,
+        borderWidth: 1,
+    },
+    badgePill: {
+        alignSelf: 'flex-start',
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.xs,
+        borderRadius: Radius.full,
+    },
+    badgePillText: { color: '#000', fontSize: 12, fontWeight: 'bold' },
+    statsGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        marginBottom: Spacing.xxl,
+    },
+    statBox: {
+        width: '48%',
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        paddingVertical: Spacing.lg,
+        alignItems: 'center',
+        marginBottom: Spacing.md,
+        gap: Spacing.sm,
+    },
+    statValue: { fontSize: 20, fontWeight: 'bold' },
+    menuList: {
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        paddingHorizontal: Spacing.lg,
+        marginBottom: Spacing.xxl,
+    },
+    menuItem: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: Spacing.lg,
+        borderBottomWidth: 1,
+    },
+    tabContainer: {
+        flexDirection: 'row',
+        borderRadius: Radius.xxl,
+        padding: Spacing.xs,
+        marginBottom: Spacing.lg,
+    },
+    tabBtn: {
+        flex: 1,
+        paddingVertical: Spacing.md,
+        alignItems: 'center',
+        borderRadius: Radius.xl,
+    },
+    crewItem: {
+        flexDirection: 'row',
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        padding: Spacing.md,
+        marginBottom: Spacing.md,
+        gap: Spacing.md,
+    },
+    crewImage: {
+        width: 60, height: 60,
+        borderRadius: Radius.md,
+        marginRight: Spacing.md,
+    },
+    feedGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        marginBottom: Spacing.lg,
+    },
+    feedCard: {
+        width: '48%',
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        overflow: 'hidden',
+        marginBottom: Spacing.lg,
+    },
+    feedImage: {
+        width: '100%', height: 100,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    viewAllBtn: {
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        paddingVertical: Spacing.lg,
+        alignItems: 'center',
+        marginBottom: Spacing.xxl,
+    },
 });

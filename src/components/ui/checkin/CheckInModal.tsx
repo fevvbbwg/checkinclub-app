@@ -1,18 +1,15 @@
 import React from 'react';
 import {
-    ActivityIndicator,
-    Image,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
+    ActivityIndicator, Image, KeyboardAvoidingView,
+    Modal, Platform, ScrollView, StyleSheet,
     Text, TextInput, TouchableOpacity,
-    TouchableWithoutFeedback,
-    View,
+    TouchableWithoutFeedback, View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { TodayAction } from '../../../types/goal';
+import { useTheme } from '@/context/ThemeContext';
+import { createStyles } from '@/constants/styles';
+import { Spacing, Radius } from '@/constants/theme';
 
 interface CheckInModalProps {
     visible: boolean;
@@ -27,9 +24,13 @@ interface CheckInModalProps {
 }
 
 export default function CheckInModal({
-    visible, action, note, setNote,
-    photo, loading, onPhotoPress, onSubmit, onClose,
-}: CheckInModalProps) {
+                                         visible, action, note, setNote,
+                                         photo, loading, onPhotoPress, onSubmit, onClose,
+                                     }: CheckInModalProps) {
+    const { theme } = useTheme();
+    const S = createStyles(theme.colors);
+    const C = theme.colors;
+
     if (!action) return null;
 
     return (
@@ -40,41 +41,59 @@ export default function CheckInModal({
             onRequestClose={onClose}
         >
             <View style={styles.modalContainer}>
+
                 <TouchableWithoutFeedback onPress={onClose}>
-                    <View style={styles.overlay} />
+                    <View style={[styles.overlay, { backgroundColor: C.overlay }]} />
                 </TouchableWithoutFeedback>
 
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                     style={styles.keyboardView}
                 >
-                    <View style={styles.modal}>
+                    <View style={[
+                        styles.modal,
+                        { backgroundColor: C.bg300, borderColor: C.border100 },
+                        theme.shadows.modal,
+                    ]}>
                         <ScrollView showsVerticalScrollIndicator={false}>
-                            <View style={styles.handle} />
-                            <View style={styles.actionInfo}>
-                                <Text style={styles.goalLabel}>
-                                    <Ionicons name="flag" size={12} color="#A0AAB5" /> {action.goalTitle}
-                                </Text>
-                                <Text style={styles.actionTitle}>
+
+                            <View style={[styles.handle, { backgroundColor: C.border200 }]} />
+
+                            <View style={{ marginBottom: Spacing.lg }}>
+                                <View style={[S.rowCenter, { marginBottom: Spacing.xs }]}>
+                                    <Ionicons name="flag-outline" size={12} color={C.text400} />
+                                    <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.xs }]}>
+                                        {action.goalTitle}
+                                    </Text>
+                                </View>
+                                <Text style={[S.h3, { marginBottom: Spacing.sm }]}>
                                     {action.actionTitle}
                                 </Text>
-                                <Text style={styles.verifyGuide}>
-                                    <Ionicons name="camera" size={13} color="#93C5FD" /> {action.verificationGuide}
-                                </Text>
+                                <View style={[S.rowCenter, { marginBottom: Spacing.md }]}>
+                                    <Ionicons name="camera-outline" size={13} color={C.info} />
+                                    <Text style={[S.caption, { color: C.info, marginLeft: Spacing.xs }]}>
+                                        {action.verificationGuide}
+                                    </Text>
+                                </View>
                                 {action.currentStreak > 0 && (
-                                    <View style={styles.streakBadge}>
-                                        <Text style={styles.streakText}>
-                                            <Ionicons name="flame" size={13} color="#F59E0B" /> {action.currentStreak}일 연속 완주 중!
+                                    <View style={[S.badgeWarning, S.rowCenter]}>
+                                        <Ionicons name="flame" size={13} color={C.warning} />
+                                        <Text style={[S.badgeWarningText, { marginLeft: Spacing.xs }]}>
+                                            {action.currentStreak}일 연속 완주 중!
                                         </Text>
                                     </View>
                                 )}
                             </View>
 
-                            <View style={styles.divider} />
+                            <View style={[S.divider, { marginBottom: Spacing.xl }]} />
 
-                            <Text style={styles.sectionLabel}><Ionicons name="camera" size={13} color="#A0AAB5" /> 인증 사진 (선택)</Text>
+                            <View style={[S.rowCenter, { marginBottom: Spacing.md }]}>
+                                <Ionicons name="camera-outline" size={13} color={C.text300} />
+                                <Text style={[S.label, { marginLeft: Spacing.xs }]}>인증 사진 (선택)</Text>
+                            </View>
+
                             <TouchableOpacity
-                                style={styles.photoArea}
+                                style={[styles.photoArea, { borderRadius: Radius.lg, overflow: 'hidden' }]}
                                 onPress={onPhotoPress}
                                 disabled={loading}
                             >
@@ -86,63 +105,80 @@ export default function CheckInModal({
                                             resizeMode="cover"
                                         />
                                         <View style={styles.photoChangeOverlay}>
-                                            <Text style={styles.photoChangeText}>
-                                                탭해서 변경
-                                            </Text>
+                                            <Text style={[S.caption, { color: '#fff' }]}>탭해서 변경</Text>
                                         </View>
                                     </View>
                                 ) : (
-                                    <View style={styles.photoPlaceholder}>
-                                        <Ionicons name="camera" size={32} color="#A0AAB5" style={{ marginBottom: 8 }} />
-                                        <Text style={styles.photoPlaceholderText}>
+                                    <View style={[
+                                        styles.photoPlaceholder,
+                                        { backgroundColor: C.bg500, borderColor: C.border100 }
+                                    ]}>
+                                        <Ionicons name="camera-outline" size={32} color={C.text400} />
+                                        <Text style={[S.bodyS, { color: C.text300, marginTop: Spacing.sm }]}>
                                             사진 추가하기
                                         </Text>
-                                        <Text style={styles.photoPlaceholderSub}>
+                                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
                                             카메라 또는 갤러리
                                         </Text>
                                     </View>
                                 )}
                             </TouchableOpacity>
-                            <Text style={styles.sectionLabel}><Ionicons name="create" size={13} color="#A0AAB5" /> 오늘 한마디 (선택)</Text>
+
+                            <View style={[S.rowCenter, { marginBottom: Spacing.md }]}>
+                                <Ionicons name="create-outline" size={13} color={C.text300} />
+                                <Text style={[S.label, { marginLeft: Spacing.xs }]}>오늘 한마디 (선택)</Text>
+                            </View>
+
                             <TextInput
-                                style={styles.noteInput}
+                                style={[
+                                    S.textArea,
+                                    { marginBottom: Spacing.xs }
+                                ]}
                                 placeholder="오늘 어떻게 완주했나요? (예: 한강 러닝 30분 완료!)"
-                                placeholderTextColor="#7A879E"
+                                placeholderTextColor={C.text500}
                                 value={note}
                                 onChangeText={setNote}
                                 multiline
                                 maxLength={200}
                                 editable={!loading}
                             />
-                            <Text style={styles.noteCount}>{note.length}/200</Text>
+                            <Text style={[S.caption, { color: C.text400, textAlign: 'right', marginBottom: Spacing.xl }]}>
+                                {note.length}/200
+                            </Text>
 
                             <TouchableOpacity
                                 style={[
-                                    styles.submitBtn,
-                                    loading && styles.submitBtnDisabled,
+                                    S.btnPrimary,
+                                    loading && { backgroundColor: C.text400 },
+                                    !loading && theme.shadows.red,
+                                    { marginBottom: Spacing.sm },
                                 ]}
                                 onPress={onSubmit}
                                 disabled={loading}
                             >
                                 {loading ? (
-                                    <View style={styles.loadingRow}>
+                                    <View style={S.rowCenter}>
                                         <ActivityIndicator color="#fff" size="small" />
-                                        <Text style={styles.submitBtnText}>
-                                            {'  '}AI 피드백 생성 중...
+                                        <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
+                                            AI 피드백 생성 중...
                                         </Text>
                                     </View>
                                 ) : (
-                                    <Text style={styles.submitBtnText}>
-                                        <Ionicons name="flag" size={16} color="#FFFFFF" /> 완주 인증하기
-                                    </Text>
+                                    <View style={S.rowCenter}>
+                                        <Ionicons name="flag" size={16} color="#fff" />
+                                        <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
+                                            완주 인증하기
+                                        </Text>
+                                    </View>
                                 )}
                             </TouchableOpacity>
+
                             <TouchableOpacity
-                                style={styles.cancelBtn}
+                                style={[S.btnOutline, { marginBottom: Spacing.sm }]}
                                 onPress={onClose}
                                 disabled={loading}
                             >
-                                <Text style={styles.cancelBtnText}>취소</Text>
+                                <Text style={S.btnOutlineText}>취소</Text>
                             </TouchableOpacity>
 
                         </ScrollView>
@@ -154,13 +190,8 @@ export default function CheckInModal({
 }
 
 const styles = StyleSheet.create({
-    modalContainer: {
-        flex: 1,
-    },
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-    },
+    modalContainer: { flex: 1 },
+    overlay: { flex: 1 },
     keyboardView: {
         position: 'absolute',
         bottom: 0,
@@ -169,106 +200,46 @@ const styles = StyleSheet.create({
         maxHeight: '90%',
     },
     modal: {
-        backgroundColor: '#1A212D',
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        padding: 24,
-        paddingBottom: Platform.OS === 'ios' ? 40 : 24,
+        borderTopLeftRadius: Radius.xxl,
+        borderTopRightRadius: Radius.xxl,
+        padding: Spacing.xxl,
+        paddingBottom: Platform.OS === 'ios' ? 40 : Spacing.xxl,
         borderTopWidth: 1,
-        borderColor: '#2A3441',
+        borderLeftWidth: 1,
+        borderRightWidth: 1,
     },
     handle: {
-        width: 40, height: 4,
-        backgroundColor: '#2A3441',
+        width: 40,
+        height: 4,
         borderRadius: 2,
         alignSelf: 'center',
-        marginBottom: 20,
+        marginBottom: Spacing.xl,
     },
-    actionInfo: { marginBottom: 16 },
-    goalLabel: { color: '#7A879E', fontSize: 12, marginBottom: 4 },
-    actionTitle: {
-        color: '#FFFFFF', fontSize: 20,
-        fontWeight: 'bold', marginBottom: 8,
-    },
-    verifyGuide: { color: '#93C5FD', fontSize: 13, marginBottom: 10 },
-    streakBadge: {
-        backgroundColor: '#2A1F00',
-        borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6,
-        alignSelf: 'flex-start',
-    },
-    streakText: { color: '#F59E0B', fontSize: 13, fontWeight: 'bold' },
-    divider: { height: 1, backgroundColor: '#2A3441', marginBottom: 20 },
-
-    sectionLabel: {
-        color: '#A0AAB5', fontSize: 13,
-        fontWeight: '600', marginBottom: 10,
-    },
-
     photoArea: {
-        borderRadius: 12, overflow: 'hidden',
-        marginBottom: 20,
+        marginBottom: Spacing.xl,
     },
     photoPlaceholder: {
         height: 140,
-        backgroundColor: '#11151C',
-        borderRadius: 12,
+        borderRadius: Radius.lg,
         borderWidth: 1,
-        borderColor: '#2A3441',
         borderStyle: 'dashed',
         alignItems: 'center',
         justifyContent: 'center',
     },
-    photoPlaceholderIcon: { fontSize: 32, marginBottom: 8 },
-    photoPlaceholderText: {
-        color: '#A0AAB5', fontSize: 14, fontWeight: '600',
-    },
-    photoPlaceholderSub: {
-        color: '#7A879E', fontSize: 12, marginTop: 4,
-    },
     photoPreview: {
-        width: '100%', height: 180,
-        borderRadius: 12,
+        width: '100%',
+        height: 180,
+        borderRadius: Radius.lg,
     },
     photoChangeOverlay: {
-        position: 'absolute', bottom: 0,
-        left: 0, right: 0,
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
         backgroundColor: 'rgba(0,0,0,0.5)',
-        padding: 8, alignItems: 'center',
-        borderBottomLeftRadius: 12,
-        borderBottomRightRadius: 12,
+        padding: Spacing.sm,
+        alignItems: 'center',
+        borderBottomLeftRadius: Radius.lg,
+        borderBottomRightRadius: Radius.lg,
     },
-    photoChangeText: {
-        color: '#fff', fontSize: 12,
-    },
-    noteInput: {
-        backgroundColor: '#11151C',
-        borderRadius: 10, padding: 14,
-        color: '#FFFFFF', fontSize: 15,
-        borderWidth: 1, borderColor: '#2A3441',
-        minHeight: 80, textAlignVertical: 'top',
-        marginBottom: 4,
-    },
-    noteCount: {
-        color: '#7A879E', fontSize: 11,
-        textAlign: 'right', marginBottom: 20,
-    },
-    submitBtn: {
-        backgroundColor: '#E53935',
-        borderRadius: 10, padding: 16,
-        alignItems: 'center', marginBottom: 10,
-        ...Platform.select({
-            ios: {
-                shadowColor: '#E53935',
-                shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: 0.8,
-                shadowRadius: 10,
-            },
-            android: { elevation: 5 },
-        }),
-    },
-    submitBtnDisabled: { backgroundColor: '#6B7280' },
-    submitBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-    loadingRow: { flexDirection: 'row', alignItems: 'center' },
-    cancelBtn: { padding: 12, alignItems: 'center' },
-    cancelBtnText: { color: '#7A879E', fontSize: 15 },
 });
