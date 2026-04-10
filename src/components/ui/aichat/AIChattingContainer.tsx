@@ -9,7 +9,8 @@ import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing, Radius } from '@/constants/theme';
-import { ChatMessage, useAIChatting } from '@hooks/aiSupervisor/useAIChatting';
+import { useAIChatting } from '@hooks/aiChat/useAIChatting';
+import { ChatMessage } from '@/types/aiChat';
 
 export default function AIChattingContainer() {
     const { theme, isDark, toggleTheme } = useTheme();
@@ -18,12 +19,14 @@ export default function AIChattingContainer() {
 
     const {
         messages, input, setInput,
-        loading, scrollRef,
+        loading, initialLoading, scrollRef,
         sendMessage, handleQuickReply,
     } = useAIChatting();
 
     return (
+
         <SafeAreaView style={S.screen}>
+
             <KeyboardAvoidingView
                 style={{ flex: 1 }}
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -65,6 +68,22 @@ export default function AIChattingContainer() {
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
+                    {initialLoading ? (
+                        <View style={{ paddingTop: 40, alignItems: 'center' }}>
+                            <ActivityIndicator size="small" color={C.primary} />
+                            <Text style={[S.bodyS, { color: C.text300, marginTop: 8 }]}>
+                                AI 감독관을 호출하는 중이에요...
+                            </Text>
+                        </View>
+                    ) : (
+                        messages.map((msg) => (
+                            <MessageBubble
+                                key={msg.id}
+                                message={msg}
+                                onQuickReply={handleQuickReply}
+                            />
+                        ))
+                    )}
                     {messages.map((msg) => (
                         <MessageBubble
                             key={msg.id}
