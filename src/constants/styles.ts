@@ -7,6 +7,7 @@ export const createStyles = (colors: AppColors) =>
         screen: {
             flex: 1,
             backgroundColor: colors.bg100,
+            paddingTop: Spacing.xxxl
         },
         scrollContent: {
             flexGrow: 1,
