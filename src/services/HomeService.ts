@@ -1,12 +1,12 @@
 import { DashboardResponse } from '../types/goal';
 import apiClient from './api';
 
-const dashboardService = {
+const homeService = {
 
     getDashboard: async (): Promise<DashboardResponse> => {
-        const response = await apiClient.get('/dashboard');
+        const response = await apiClient.get('/home');
         return response.data.data;
     },
 };
 
-export default dashboardService;
+export default homeService;

@@ -1,4 +1,4 @@
-import dashboardService from '@services/DashboardService';
+import homeService from '@services/HomeService';
 import checkInService from '@services/checkinService';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
@@ -29,7 +29,7 @@ export const useMain = () => {
     const loadDashboard = useCallback(async () => {
         try {
             setLoading(true);
-            const data = await dashboardService.getDashboard();
+            const data = await homeService.getDashboard();
             setDashboard(data);
         } catch (error: any) {
             Alert.alert('오류', '데이터를 불러오지 못했어요');
