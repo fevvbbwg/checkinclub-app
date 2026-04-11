@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 export const useCrewJoin = () => {
-
     const crewInfo = {
         title: "아침 6시 기상 100일 챌린지",
         category: "생활습관",
@@ -12,8 +11,8 @@ export const useCrewJoin = () => {
         desc: "매일 아침 6시에 일어나서 하루를 시작하는 사람들의 모임입니다. 미라클 모닝 함께해요!"
     };
 
-    const [level, setLevel] = useState(''); // 나의 현재 수준
-    const [commitment, setCommitment] = useState(''); // 나의 각오/참여도
+    const [level, setLevel] = useState('');
+    const [commitment, setCommitment] = useState('');
 
     const handleBack = () => {
         router.back();
@@ -25,24 +24,24 @@ export const useCrewJoin = () => {
             return;
         }
 
-        console.log('--- 크루 가입 및 사전 설문 데이터 ---');
-        console.log({ crewTitle: crewInfo.title, level, commitment });
-
-        // TODO: [백엔드 연동] 크루 가입 요청 API 호출
-
         Alert.alert(
             '가입 완료 🎉',
-            `'${crewInfo.title}' 경주단에 합류했습니다!\n이제 레이서님의 맞춤 행동을 설계해 볼까요?`
+            `'${crewInfo.title}' 경주단에 합류했습니다!`
         );
 
-        router.replace('/Crew/ActionSetupScreen');
+        router.replace({
+            pathname: '/Crew/MyCrewScreen',
+            params: {
+                id: 8888,
+                title: crewInfo.title,
+                desc: crewInfo.desc,
+                isNew: 'true'
+            }
+        });
     };
 
     return {
-        crewInfo,
-        level, setLevel,
-        commitment, setCommitment,
-        handleBack,
-        handleJoinSubmit,
+        crewInfo, level, setLevel, commitment, setCommitment,
+        handleBack, handleJoinSubmit,
     };
 };

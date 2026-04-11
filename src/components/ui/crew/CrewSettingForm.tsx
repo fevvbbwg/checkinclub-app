@@ -1,0 +1,168 @@
+import React from 'react';
+import {
+    View, Text, TextInput, TouchableOpacity, Switch,
+    StyleSheet, ScrollView, SafeAreaView
+} from 'react-native';
+
+interface CrewSettingsFormProps {
+    formState: {
+        crewName: string; setCrewName: (val: string) => void;
+        crewCategory: string; setCrewCategory: (val: string) => void;
+        crewDescription: string; setCrewDescription: (val: string) => void;
+        isPublic: boolean; setIsPublic: (val: boolean) => void;
+    };
+    members: any[];
+    actions: {
+        handleGoBack: () => void;
+        handleUpdateCrewInfo: () => void;
+        handleKickMember: (id: number, name: string) => void;
+        handleDeleteCrew: () => void;
+    };
+}
+
+export default function CrewSettingsForm({ formState, members, actions }: CrewSettingsFormProps) {
+    const {
+        crewName, setCrewName,
+        crewCategory, setCrewCategory,
+        crewDescription, setCrewDescription,
+        isPublic, setIsPublic
+    } = formState;
+
+    return (
+        <SafeAreaView style={styles.container}>
+            {/* 1. 커스텀 헤더 */}
+            <View style={styles.header}>
+                <TouchableOpacity onPress={actions.handleGoBack} style={styles.backBtn}>
+                    <Text style={styles.backBtnText}>{'< 뒤로'}</Text>
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>CheckInClub 설정</Text>
+                <View style={styles.headerRightSpace} />
+            </View>
+
+            <ScrollView contentContainerStyle={styles.scrollContent}>
+
+                {/* 2. 크루 정보 수정 카드 */}
+                <View style={styles.card}>
+                    <Text style={styles.sectionTitle}>크루 정보수정</Text>
+
+                    <View style={styles.formRow}>
+                        <TouchableOpacity style={styles.imagePicker}>
+                            <Text style={styles.imagePickerText}>+</Text>
+                        </TouchableOpacity>
+
+                        <View style={styles.inputColumn}>
+                            <TextInput
+                                style={styles.input}
+                                value={crewName}
+                                onChangeText={setCrewName}
+                                placeholder="크루 이름"
+                            />
+                            <TextInput
+                                style={styles.input}
+                                value={crewCategory}
+                                onChangeText={setCrewCategory}
+                                placeholder="크루 카테고리"
+                            />
+                        </View>
+                    </View>
+
+                    <TextInput
+                        style={[styles.input, styles.textArea]}
+                        value={crewDescription}
+                        onChangeText={setCrewDescription}
+                        multiline
+                        placeholder="크루 설명"
+                    />
+
+                    <View style={styles.switchRow}>
+                        <View style={styles.switchWrapper}>
+                            <Text style={styles.switchLabel}>공개 활성화</Text>
+                            <Switch value={isPublic} onValueChange={setIsPublic} />
+                        </View>
+                        <TouchableOpacity style={styles.submitButton} onPress={actions.handleUpdateCrewInfo}>
+                            <Text style={styles.submitButtonText}>정보 수정하기</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+                {/* 3. 멤버 관리 영역 */}
+                <View style={styles.memberSection}>
+                    <Text style={styles.sectionTitle}>멤버 관리 ({members.length}명)</Text>
+
+                    {members.map(member => (
+                        <View key={member.id} style={styles.memberRow}>
+                            <View style={styles.memberAvatar} />
+                            <Text style={styles.memberName}>{member.name}</Text>
+                            <View style={styles.roleBadge}>
+                                <Text style={styles.roleText}>{member.role}</Text>
+                            </View>
+
+                            {/* 리더가 아니고, 나 자신도 아니면 강퇴 버튼 활성화 */}
+                            {member.role !== '리더' && !member.isMe ? (
+                                <TouchableOpacity
+                                    style={styles.kickButton}
+                                    onPress={() => actions.handleKickMember(member.id, member.name)}
+                                >
+                                    <Text style={styles.kickButtonText}>강퇴</Text>
+                                </TouchableOpacity>
+                            ) : (
+                                <View style={styles.kickButtonPlaceholder} />
+                            )}
+                        </View>
+                    ))}
+                </View>
+
+                {/* 4. 크루 삭제 버튼 */}
+                <TouchableOpacity style={styles.deleteCrewButton} onPress={actions.handleDeleteCrew}>
+                    <Text style={styles.deleteCrewText}>크루 삭제하기</Text>
+                </TouchableOpacity>
+
+            </ScrollView>
+        </SafeAreaView>
+    );
+}
+
+
+const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: '#F8F9FA' },
+
+    // Header
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE' },
+    headerTitle: { fontSize: 18, fontWeight: 'bold' },
+    backBtn: { padding: 5 },
+    backBtnText: { fontSize: 16, color: '#333' },
+    headerRightSpace: { width: 50 }, // 균형 맞추기용 빈 공간
+
+    scrollContent: { padding: 16, paddingBottom: 40 },
+
+    card: { backgroundColor: '#FFF', borderRadius: 12, padding: 20, marginBottom: 24, borderWidth: 1, borderColor: '#E0E0E0' },
+    sectionTitle: { fontSize: 16, fontWeight: 'bold', marginBottom: 16, color: '#333' },
+
+    formRow: { flexDirection: 'row', marginBottom: 12 },
+    imagePicker: { width: 80, height: 80, backgroundColor: '#F1F3F5', justifyContent: 'center', alignItems: 'center', borderRadius: 8, marginRight: 12, borderWidth: 1, borderColor: '#DDD', borderStyle: 'dashed' },
+    imagePickerText: { fontSize: 24, color: '#999' },
+    inputColumn: { flex: 1, justifyContent: 'space-between' },
+    input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 6, padding: 10, backgroundColor: '#FFF', fontSize: 14 },
+    textArea: { height: 80, textAlignVertical: 'top', marginTop: 10 },
+
+    switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 15 },
+    switchWrapper: { flexDirection: 'row', alignItems: 'center' },
+    switchLabel: { marginRight: 10, fontSize: 14, color: '#555', fontWeight: '500' },
+    submitButton: { backgroundColor: '#495057', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6 },
+    submitButtonText: { color: '#FFF', fontWeight: 'bold', fontSize: 14 },
+
+
+    memberSection: { marginBottom: 32, backgroundColor: '#FFF', borderRadius: 12, padding: 20, borderWidth: 1, borderColor: '#E0E0E0' },
+    memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F1F3F5' },
+    memberAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#E9ECEF', marginRight: 12 },
+    memberName: { flex: 1, fontSize: 15, fontWeight: '500', color: '#333' },
+    roleBadge: { backgroundColor: '#F1F3F5', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 12, marginRight: 10 },
+    roleText: { fontSize: 12, color: '#555', fontWeight: 'bold' },
+    kickButton: { backgroundColor: '#FFE3E3', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6 },
+    kickButtonText: { fontSize: 12, color: '#FA5252', fontWeight: 'bold' },
+    kickButtonPlaceholder: { width: 45 },
+
+    // Delete Button
+    deleteCrewButton: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1, borderColor: '#FFA8A8', borderRadius: 8, backgroundColor: '#FFF5F5' },
+    deleteCrewText: { color: '#FA5252', fontWeight: 'bold', fontSize: 14 }
+});
