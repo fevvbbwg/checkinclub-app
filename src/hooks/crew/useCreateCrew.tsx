@@ -4,10 +4,8 @@ import { Alert } from 'react-native';
 
 export const useCreateCrew = () => {
     const [currentStep, setCurrentStep] = useState(1);
-
     const [category, setCategory] = useState('');
     const [customCategory, setCustomCategory] = useState('');
-
     const [crewName, setCrewName] = useState('');
     const [duration, setDuration] = useState(30);
     const [isPublic, setIsPublic] = useState(true);
@@ -23,7 +21,6 @@ export const useCreateCrew = () => {
                 return;
             }
         }
-
         if (currentStep === 2 && !crewName) {
             Alert.alert('알림', '크루 이름을 입력해주세요!');
             return;
@@ -42,29 +39,34 @@ export const useCreateCrew = () => {
     };
 
     const handleCreateCrew = () => {
-
         const finalCategory = category === '직접입력' ? customCategory : category;
 
-        console.log('--- 크루 생성 데이터 ---');
-        console.log({ category: finalCategory, crewName, duration, isPublic });
-
+        // 💡 Alert 설정에 버튼(buttons) 배열을 추가합니다.
         Alert.alert(
             '생성 완료 🏁',
-            `'${crewName}' 경주단이 생성되었습니다!\n레이스를 시작합니다.`
+            `'${crewName}' 경주단이 생성되었습니다!`,
+            [
+                {
+                    text: '확인',
+                    onPress: () => {
+
+                        router.replace({
+                            pathname: '/Crew/MyCrewScreen',
+                            params: {
+                                id: Math.floor(Math.random() * 10000),
+                                title: crewName,
+                                desc: `${duration}일 동안 진행되는 [${finalCategory}] 목표 달성 크루입니다!`,
+                                isNew: 'true'
+                            }
+                        });
+                    }
+                }
+            ]
         );
-
-        router.replace('/Crew/ActionSetupScreen');
     };
-
     return {
-        currentStep,
-        category, setCategory,
-        customCategory, setCustomCategory,
-        crewName, setCrewName,
-        duration, setDuration,
-        isPublic, setIsPublic,
-        handleNextStep,
-        handlePrevStep,
-        handleCreateCrew,
+        currentStep, category, setCategory, customCategory, setCustomCategory,
+        crewName, setCrewName, duration, setDuration, isPublic, setIsPublic,
+        handleNextStep, handlePrevStep, handleCreateCrew,
     };
 };

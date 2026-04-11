@@ -22,7 +22,7 @@ export default function FindCrewForm(props: any) {
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    const renderCrewCard = (crew: any, isHorizontal = false) => (
+    const renderCrewCard = (crew: any, isHorizontal = false, isMyCrew = false) => (
         <View key={crew.id} style={[
             styles.card,
             isHorizontal && styles.horizontalCard,
@@ -53,21 +53,21 @@ export default function FindCrewForm(props: any) {
                         {crew.members}
                     </Text>
                 </View>
+
                 <TouchableOpacity
                     style={[S.btnPrimary, { height: 44 }, theme.shadows.red]}
-                    onPress={() => props.handleJoinCrew(crew.id)}
+                    onPress={() => props.handleCrewPress(crew.id)}
                 >
-                    <Text style={S.btnPrimaryText}>모임 들어가기</Text>
+                    <Text style={S.btnPrimaryText}>
+                        {isMyCrew ? '크루 확인하기' : '모임 들어가기'}
+                    </Text>
                 </TouchableOpacity>
             </View>
         </View>
     );
 
     const renderFindContent = () => (
-        <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}
-        >
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
             <View style={[S.inputWrapper]}>
                 <TextInput
                     style={[S.input]}
@@ -78,78 +78,45 @@ export default function FindCrewForm(props: any) {
                 />
             </View>
 
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={{ marginBottom: Spacing.xxl }}
-            >
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.xxl }}>
                 {CATEGORIES.map((cat, idx) => (
                     <TouchableOpacity
                         key={idx}
-                        style={[styles.catBadge, {
-                            backgroundColor: C.bg300,
-                            borderColor: idx === 0 ? C.primary : C.border100,
-                        }]}
+                        style={[styles.catBadge, { backgroundColor: C.bg300, borderColor: idx === 0 ? C.primary : C.border100 }]}
                     >
-                        <Text style={[S.caption, {
-                            color: idx === 0 ? C.primary : C.text400,
-                            fontWeight: '600',
-                        }]}>
-                            {cat}
-                        </Text>
+                        <Text style={[S.caption, { color: idx === 0 ? C.primary : C.text400, fontWeight: '600' }]}>{cat}</Text>
                     </TouchableOpacity>
                 ))}
             </ScrollView>
 
             <Text style={S.sectionTitle}>추천 경주단</Text>
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={{ marginBottom: Spacing.md }}
-            >
-                {DUMMY_CREWS.map(crew => renderCrewCard(crew, true))}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.md }}>
+                {DUMMY_CREWS.map(crew => renderCrewCard(crew, true, false))}
             </ScrollView>
 
             <Text style={S.sectionTitle}>인기 경주단</Text>
-            {DUMMY_CREWS.map(crew => renderCrewCard(crew))}
+            {/* 크루 찾기 탭이므로 isMyCrew는 false로 전달 */}
+            {DUMMY_CREWS.map(crew => renderCrewCard(crew, false, false))}
 
-            <TouchableOpacity
-                style={[styles.createBtn, {
-                    backgroundColor: C.bg300,
-                    borderColor: C.border100,
-                }]}
-                onPress={props.handleCreateCrew}
-            >
-                <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>
-                    + 새로운 경주단 만들기
-                </Text>
+            <TouchableOpacity style={[styles.createBtn, { backgroundColor: C.bg300, borderColor: C.border100 }]} onPress={props.handleCreateCrew}>
+                <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>+ 새로운 경주단 만들기</Text>
             </TouchableOpacity>
         </ScrollView>
     );
 
     const renderMyContent = () => (
-        <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}
-        >
-            {DUMMY_CREWS.map(crew => renderCrewCard(crew))}
-            <TouchableOpacity
-                style={[styles.createBtn, {
-                    backgroundColor: C.bg300,
-                    borderColor: C.border100,
-                }]}
-                onPress={props.handleCreateCrew}
-            >
-                <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>
-                    + 새로운 경주단 만들기
-                </Text>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+            {/* 💡 내 크루 탭이므로 isMyCrew를 true로 전달! */}
+            {DUMMY_CREWS.map(crew => renderCrewCard(crew, false, true))}
+
+            <TouchableOpacity style={[styles.createBtn, { backgroundColor: C.bg300, borderColor: C.border100 }]} onPress={props.handleCreateCrew}>
+                <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>+ 새로운 경주단 만들기</Text>
             </TouchableOpacity>
         </ScrollView>
     );
 
     return (
         <SafeAreaView style={S.screen}>
-
             <View style={[S.rowBetween, styles.header]}>
                 <Text style={[S.h3, { letterSpacing: 0.5 }]}>
                     <Text style={S.textRed}>CHECK-IN</Text> CLUB
@@ -159,23 +126,14 @@ export default function FindCrewForm(props: any) {
                 </View>
             </View>
 
-            <View style={[styles.tabContainer, {
-                backgroundColor: C.bg300,
-                borderColor: C.border100,
-            }]}>
+            <View style={[styles.tabContainer, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
                 {(['my', 'find'] as const).map((tab) => (
                     <TouchableOpacity
                         key={tab}
-                        style={[
-                            styles.tabBtn,
-                            props.activeTab === tab && { backgroundColor: C.primary },
-                        ]}
+                        style={[styles.tabBtn, props.activeTab === tab && { backgroundColor: C.primary }]}
                         onPress={() => props.setActiveTab(tab)}
                     >
-                        <Text style={[
-                            S.caption,
-                            { color: props.activeTab === tab ? '#fff' : C.text400, fontWeight: '700' },
-                        ]}>
+                        <Text style={[S.caption, { color: props.activeTab === tab ? '#fff' : C.text400, fontWeight: '700' }]}>
                             {tab === 'my' ? '내 크루' : '크루 찾기'}
                         </Text>
                     </TouchableOpacity>
@@ -183,80 +141,22 @@ export default function FindCrewForm(props: any) {
             </View>
 
             {props.activeTab === 'my' ? renderMyContent() : renderFindContent()}
-
         </SafeAreaView>
     );
 }
 
+// 스타일 부분은 기존과 동일하게 유지하시면 됩니다.
 const styles = StyleSheet.create({
-    header: {
-        paddingHorizontal: Spacing.xl,
-        paddingVertical: Spacing.md,
-    },
-    profileCircle: {
-        width: 34, height: 34,
-        borderRadius: 17,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    tabContainer: {
-        flexDirection: 'row',
-        marginHorizontal: Spacing.xl,
-        marginBottom: Spacing.xl,
-        borderWidth: 1,
-        borderRadius: Radius.md,
-        padding: Spacing.xs,
-        overflow: 'hidden',
-    },
-    tabBtn: {
-        flex: 1,
-        paddingVertical: Spacing.md,
-        alignItems: 'center',
-        borderRadius: Radius.sm,
-    },
-    scrollContent: {
-        paddingHorizontal: Spacing.xl,
-        paddingBottom: 180,
-    },
-    catBadge: {
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.sm,
-        borderRadius: Radius.full,
-        borderWidth: 1,
-        marginRight: Spacing.sm,
-    },
-    card: {
-        borderRadius: Radius.lg,
-        borderWidth: 1,
-        marginBottom: Spacing.lg,
-        overflow: 'hidden',
-    },
-    horizontalCard: {
-        width: width * 0.7,
-        marginRight: Spacing.lg,
-        marginBottom: Spacing.sm,
-    },
-    cardImage: {
-        width: '100%', height: 120,
-    },
-    matchBadge: {
-        position: 'absolute',
-        top: 100, right: Spacing.md,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.xs,
-        borderRadius: Radius.sm,
-        borderWidth: 1,
-    },
-    avatarCircle: {
-        width: 22, height: 22,
-        borderRadius: 11,
-    },
-    createBtn: {
-        borderRadius: Radius.lg,
-        borderWidth: 1,
-        paddingVertical: Spacing.lg,
-        alignItems: 'center',
-        marginTop: Spacing.sm,
-        marginBottom: Spacing.xxxl,
-    },
+    header: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md },
+    profileCircle: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+    tabContainer: { flexDirection: 'row', marginHorizontal: Spacing.xl, marginBottom: Spacing.xl, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.xs, overflow: 'hidden' },
+    tabBtn: { flex: 1, paddingVertical: Spacing.md, alignItems: 'center', borderRadius: Radius.sm },
+    scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: 180 },
+    catBadge: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.full, borderWidth: 1, marginRight: Spacing.sm },
+    card: { borderRadius: Radius.lg, borderWidth: 1, marginBottom: Spacing.lg, overflow: 'hidden' },
+    horizontalCard: { width: width * 0.7, marginRight: Spacing.lg, marginBottom: Spacing.sm },
+    cardImage: { width: '100%', height: 120 },
+    matchBadge: { position: 'absolute', top: 100, right: Spacing.md, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
+    avatarCircle: { width: 22, height: 22, borderRadius: 11 },
+    createBtn: { borderRadius: Radius.lg, borderWidth: 1, paddingVertical: Spacing.lg, alignItems: 'center', marginTop: Spacing.sm, marginBottom: Spacing.xxxl },
 });
