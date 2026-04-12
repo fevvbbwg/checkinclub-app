@@ -19,15 +19,26 @@ export const useLogin = () => {
             await authService.login({
                 username: userId,
                 password
-            })
+            });
             console.log('login:', { userId, password });
             router.replace('/main/MainScreen');
         } catch (error: any) {
             const msg = error.response?.data?.message || '로그인에 실패했어요. 다시 시도해주세요';
-            Alert.alert('로그인 실패');
+            Alert.alert('로그인 실패', msg);
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleGoogleLogin = async () => {
+        console.log('구글 로그인 시도');
+        Alert.alert('알림', '구글 로그인 기능은 준비 중입니다.');
+    };
+
+
+    const handleKakaoLogin = async () => {
+        console.log('카카오 로그인 시도');
+        Alert.alert('알림', '카카오 로그인 기능은 준비 중입니다.');
     };
 
     const moveToSignUp = () => router.push('/signup/SignUpScreen');
@@ -44,5 +55,7 @@ export const useLogin = () => {
         moveToFindId,
         moveToFindPassword,
         moveToSignUp,
+        handleGoogleLogin,
+        handleKakaoLogin,
     };
 };

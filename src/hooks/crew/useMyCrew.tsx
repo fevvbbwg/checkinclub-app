@@ -45,7 +45,7 @@ export const useMyCrew = () => {
     }));
 
     const handleGoToSettings = () => {
-        router.push('/Crew/CrewSettingScreen');
+        router.push('/crew/CrewSettingScreen');
     };
 
     return {
