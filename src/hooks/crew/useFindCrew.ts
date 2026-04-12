@@ -18,20 +18,20 @@ export const useFindCrew = () => {
             console.log(`${crewId}번 내 크루 화면으로 이동!`);
 
             router.push({
-                pathname: '/Crew/MyCrewScreen',
+                pathname: '/crew/MyCrewScreen',
                 params: { id: crewId }
             });
         } else {
             console.log(`${crewId}번 크루 가입 화면으로 이동!`);
             router.push({
-                pathname: '/Crew/CrewJoinScreen',
+                pathname: '/crew/CrewJoinScreen',
                 params: { id: crewId }
             });
         }
     };
 
     const handleCreateCrew = () => {
-        router.push('/Crew/CreateCrewScreen');
+        router.push('/crew/CreateCrewScreen');
     };
 
     return {

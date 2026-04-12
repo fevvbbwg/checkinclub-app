@@ -25,7 +25,7 @@ const TABS = [
         label: '크루',
         icon: 'people-outline' as const,
         iconActive: 'people' as const,
-        onPress: () => router.replace('/Crew/FindCrewScreen'),
+        onPress: () => router.replace('/crew/FindCrewScreen'),
     },
     {
         key: 'ai',

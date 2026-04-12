@@ -30,7 +30,7 @@ export const useCrewJoin = () => {
         );
 
         router.replace({
-            pathname: '/Crew/MyCrewScreen',
+            pathname: '/crew/MyCrewScreen',
             params: {
                 id: 8888,
                 title: crewInfo.title,

@@ -51,7 +51,7 @@ export const useCreateCrew = () => {
                     onPress: () => {
 
                         router.replace({
-                            pathname: '/Crew/MyCrewScreen',
+                            pathname: '/crew/CreateCrewScreen',
                             params: {
                                 id: Math.floor(Math.random() * 10000),
                                 title: crewName,

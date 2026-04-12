@@ -6,7 +6,7 @@ import {
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing } from '@/constants/theme';
-import {Ionicons} from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function LoginForm(props: any) {
     const { theme } = useTheme();
@@ -50,7 +50,7 @@ export default function LoginForm(props: any) {
 
             <TouchableOpacity
                 style={[S.btnPrimary, theme.shadows.red]}
-                onPress={props.onSubmit}
+                onPress={props.handleLogin}
                 activeOpacity={0.85}
             >
                 <Text style={S.btnPrimaryText}>로그인</Text>
@@ -72,7 +72,33 @@ export default function LoginForm(props: any) {
                 </TouchableOpacity>
             </View>
 
+            {/* 🔥 소셜 로그인 구분선 추가 */}
+            <View style={styles.dividerContainer}>
+                <View style={[styles.dividerLine, { backgroundColor: C.border200 }]} />
+                <Text style={[styles.dividerText, { color: C.text400 }]}>또는</Text>
+                <View style={[styles.dividerLine, { backgroundColor: C.border200 }]} />
+            </View>
 
+            {/* 🔥 카카오 로그인 버튼 */}
+            <TouchableOpacity
+                style={[styles.socialBtn, styles.kakaoBtn]}
+                onPress={props.handleKakaoLogin}
+                activeOpacity={0.85}
+            >
+                {/* 카카오 아이콘 (필요시 커스텀 이미지로 교체 가능) */}
+                <Ionicons name="chatbubble" size={18} color="#000000" style={styles.socialIcon} />
+                <Text style={styles.kakaoBtnText}>카카오로 시작하기</Text>
+            </TouchableOpacity>
+
+            {/* 🔥 구글 로그인 버튼 */}
+            <TouchableOpacity
+                style={[styles.socialBtn, styles.googleBtn, { borderColor: C.border200 }]}
+                onPress={props.handleGoogleLogin}
+                activeOpacity={0.85}
+            >
+                <Ionicons name="logo-google" size={18} color="#000000" style={styles.socialIcon} />
+                <Text style={styles.googleBtnText}>Google로 시작하기</Text>
+            </TouchableOpacity>
 
         </View>
     );
@@ -103,4 +129,46 @@ const styles = StyleSheet.create({
         marginHorizontal: Spacing.sm,
     },
 
+    dividerContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginVertical: Spacing.xl,
+    },
+    dividerLine: {
+        flex: 1,
+        height: 1,
+    },
+    dividerText: {
+        marginHorizontal: 10,
+        fontSize: 14,
+    },
+    socialBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 14,
+        borderRadius: 8,
+        marginBottom: Spacing.sm,
+    },
+    socialIcon: {
+        position: 'absolute',
+        left: 20,
+    },
+    kakaoBtn: {
+        backgroundColor: '#FEE500',
+    },
+    kakaoBtnText: {
+        color: '#000000',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    googleBtn: {
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+    },
+    googleBtnText: {
+        color: '#000000',
+        fontSize: 16,
+        fontWeight: '600',
+    },
 });
