@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import {
-    View, Text, TextInput, TouchableOpacity,
-    StyleSheet, KeyboardAvoidingView, Platform, Alert,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
-import { Spacing, Radius } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function FindPasswordScreen() {
@@ -29,8 +35,8 @@ export default function FindPasswordScreen() {
             return;
         }
         console.log('Find Password Request:', { userId, phone });
-        Alert.alert('안내', '', [
-            { text: '확인', onPress: () => router.replace('/login/LoginScreen') }
+        Alert.alert('안내', '임시 비밀번호 안내를 진행합니다.', [
+            { text: '확인', onPress: () => router.replace('/login/LoginScreen') },
         ]);
     };
 
@@ -49,23 +55,18 @@ export default function FindPasswordScreen() {
             </View>
 
             <View style={styles.inner}>
-
-                <TouchableOpacity
-                    style={styles.backBtn}
-                    onPress={() => router.back()}
-                >
+                <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
                     <Ionicons name="chevron-back" size={20} color={C.primary} />
                     <Text style={[S.bodyS, S.textRed]}>돌아가기</Text>
                 </TouchableOpacity>
 
                 <View style={styles.titleSection}>
-
                     <Text style={[S.h2, { letterSpacing: 1.5, marginBottom: Spacing.sm }]}>
                         <Text style={S.textRed}>CHECK-IN</Text>{' '}
                         <Text style={{ color: C.text100 }}>CLUB</Text>
                     </Text>
 
-                    <View style={[S.divider, {marginBottom: Spacing.xxxl  }]} />
+                    <View style={[S.divider, { marginBottom: Spacing.xxxl }]} />
 
                     <Ionicons name="lock-closed-outline" size={36} color={C.primary} />
                     <Text style={[S.h3, { marginTop: Spacing.md }]}>비밀번호 찾기</Text>
@@ -75,7 +76,6 @@ export default function FindPasswordScreen() {
                 </View>
 
                 <View style={[styles.card, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
-
                     <View style={S.inputWrapper}>
                         <Text style={S.inputLabel}>아이디</Text>
                         <TextInput
@@ -111,7 +111,6 @@ export default function FindPasswordScreen() {
                     >
                         <Text style={S.btnPrimaryText}>비밀번호 찾기</Text>
                     </TouchableOpacity>
-
                 </View>
             </View>
         </KeyboardAvoidingView>

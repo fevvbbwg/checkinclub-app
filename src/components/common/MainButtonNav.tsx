@@ -1,12 +1,15 @@
 import React from 'react';
 import {
-    View, Text, TouchableOpacity,
-    StyleSheet, Platform,
+    Platform,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
-import { Spacing, Radius } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 
 interface BottomNavProps {
     currentTab: 'home' | 'crew' | 'ai' | 'dashboard' | 'profile';
@@ -25,11 +28,11 @@ const TABS = [
         label: '크루',
         icon: 'people-outline' as const,
         iconActive: 'people' as const,
-        onPress: () => router.replace('/crew/FindCrewScreen'),
+        onPress: () => router.replace('/Crew/FindCrewScreen'),
     },
     {
         key: 'ai',
-        label: 'AI 감독관',
+        label: 'AI 코치',
         icon: 'hardware-chip-outline' as const,
         iconActive: 'hardware-chip' as const,
         onPress: () => router.replace('/aiChat/AIChattingScreen'),
@@ -63,7 +66,7 @@ export default function MainBottomNav({ currentTab }: BottomNavProps) {
                     backgroundColor: C.bg300,
                     borderColor: C.border100,
                     ...theme.shadows.modal,
-                }
+                },
             ]}>
                 {TABS.map((tab) => {
                     const isActive = currentTab === tab.key;
@@ -78,7 +81,7 @@ export default function MainBottomNav({ currentTab }: BottomNavProps) {
                                         {
                                             backgroundColor: C.primary,
                                             ...theme.shadows.redStrong,
-                                        }
+                                        },
                                     ]}
                                     onPress={tab.onPress}
                                     activeOpacity={0.8}
@@ -109,7 +112,7 @@ export default function MainBottomNav({ currentTab }: BottomNavProps) {
                             {isActive && (
                                 <View style={[
                                     styles.activeBackground,
-                                    { backgroundColor: C.primaryGlow }
+                                    { backgroundColor: C.primaryGlow },
                                 ]} />
                             )}
                             <Ionicons
@@ -147,7 +150,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.sm,
         alignItems: 'center',
     },
-
     tab: {
         flex: 1,
         alignItems: 'center',
@@ -159,14 +161,16 @@ const styles = StyleSheet.create({
     },
     activeBackground: {
         position: 'absolute',
-        top: 0, left: 0, right: 0, bottom: 0,
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         borderRadius: Radius.lg,
     },
     label: {
         fontSize: 10,
         fontWeight: '600',
     },
-
     centerWrapper: {
         flex: 1,
         alignItems: 'center',

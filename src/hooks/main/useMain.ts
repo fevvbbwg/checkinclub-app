@@ -1,6 +1,5 @@
 import homeService from '@services/HomeService';
 import checkInService from '@services/checkinService';
-import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
@@ -9,8 +8,6 @@ import { DashboardResponse, TodayAction } from '../../types/goal';
 export const useMain = () => {
     const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
     const [loading, setLoading] = useState(true);
-    const [checkingInId, setCheckingInId] = useState<number | null>(null);
-
     const [modalVisible, setModalVisible] = useState(false);
     const [selectedAction, setSelectedAction] = useState<TodayAction | null>(null);
     const [checkInNote, setCheckInNote] = useState('');
@@ -31,8 +28,8 @@ export const useMain = () => {
             setLoading(true);
             const data = await homeService.getDashboard();
             setDashboard(data);
-        } catch (error: any) {
-            Alert.alert('오류', '데이터를 불러오지 못했어요');
+        } catch (error) {
+            Alert.alert('오류', '대시보드 데이터를 불러오지 못했습니다.');
         } finally {
             setLoading(false);
         }
@@ -52,48 +49,19 @@ export const useMain = () => {
     };
 
     const handlePickPhoto = async () => {
-        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (status !== 'granted') {
-            Alert.alert('권한 필요', '사진 접근 권한이 필요');
-            return;
-        }
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            allowsEditing: true,
-            aspect: [4, 3],
-            quality: 0.7,
-        });
-        if (!result.canceled) {
-            setCheckInPhoto(result.assets[0].uri);
-        }
+        Alert.alert('사진 기능 비활성화', '현재는 이미지 선택 패키지가 없어 메모만으로 체크인할 수 있습니다.');
     };
 
     const handleTakePhoto = async () => {
-        const { status } = await ImagePicker.requestCameraPermissionsAsync();
-        if (status !== 'granted') {
-            Alert.alert('권한 필요', '카메라 접근 권한이 필요');
-            return;
-        }
-        const result = await ImagePicker.launchCameraAsync({
-            allowsEditing: true,
-            aspect: [4, 3],
-            quality: 0.7,
-        });
-        if (!result.canceled) {
-            setCheckInPhoto(result.assets[0].uri);
-        }
+        Alert.alert('사진 기능 비활성화', '현재는 카메라 패키지가 없어 메모만으로 체크인할 수 있습니다.');
     };
 
     const handlePhotoPress = () => {
-        Alert.alert(
-            '인증 사진',
-            '사진을 어떻게 추가할까요?',
-            [
-                { text: '카메라로 촬영', onPress: handleTakePhoto },
-                { text: '갤러리에서 선택', onPress: handlePickPhoto },
-                { text: '취소', style: 'cancel' },
-            ]
-        );
+        Alert.alert('인증 사진', '사진을 어떻게 추가할까요?', [
+            { text: '카메라로 촬영', onPress: handleTakePhoto },
+            { text: '갤러리에서 선택', onPress: handlePickPhoto },
+            { text: '취소', style: 'cancel' },
+        ]);
     };
 
     const handleCheckInSubmit = async () => {
@@ -112,13 +80,12 @@ export const useMain = () => {
             setCheckInPhoto(null);
 
             Alert.alert(
-                '완주!',
-                `${result.aiFeedback}\n\n최고기록: ${result.currentStreak}일 연속 완주!\n+${result.distanceEarned}km 획득!`,
-                [{ text: '계속 달리기!', onPress: loadDashboard }]
+                '체크인 완료',
+                `${result.aiFeedback}\n\n연속 기록: ${result.currentStreak}일\n+${result.distanceEarned}km 획득`,
+                [{ text: '확인', onPress: loadDashboard }]
             );
         } catch (error: any) {
-            const msg =
-                error.response?.data?.message || '체크인 중 오류가 발생했어요';
+            const msg = error.response?.data?.message || '체크인 중 오류가 발생했습니다.';
             Alert.alert('알림', msg);
         } finally {
             setCheckingIn(false);
@@ -136,13 +103,11 @@ export const useMain = () => {
     const moveToCreateGoal = () => router.push('/goal/create/CreateGoalScreen');
 
     const getGaugeWidth = (percentage: number) =>
-        `${Math.min(Number(percentage), 100)}%` as any;
+        `${Math.min(Number(percentage), 100)}%` as `${number}%`;
 
     const completionPercent =
         dashboard && dashboard.todayTotalCount > 0
-            ? Math.round(
-                (dashboard.todayCompletedCount / dashboard.todayTotalCount) * 100
-            )
+            ? Math.round((dashboard.todayCompletedCount / dashboard.todayTotalCount) * 100)
             : 0;
 
     return {
@@ -155,7 +120,8 @@ export const useMain = () => {
         moveToCreateGoal,
         modalVisible,
         selectedAction,
-        checkInNote, setCheckInNote,
+        checkInNote,
+        setCheckInNote,
         checkInPhoto,
         checkingIn,
         handleCheckInPress,

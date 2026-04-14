@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 
 export const useFindCrew = () => {
@@ -7,31 +7,27 @@ export const useFindCrew = () => {
 
     useEffect(() => {
         if (activeTab === 'find') {
-
-        } else {
-
+            return;
         }
     }, [activeTab]);
 
     const handleCrewPress = (crewId: number) => {
         if (activeTab === 'my') {
-            console.log(`${crewId}번 내 크루 화면으로 이동!`);
-
             router.push({
-                pathname: '/crew/MyCrewScreen',
-                params: { id: crewId }
+                pathname: '/Crew/MyCrewScreen' as never,
+                params: { id: crewId } as never,
             });
-        } else {
-            console.log(`${crewId}번 크루 가입 화면으로 이동!`);
-            router.push({
-                pathname: '/crew/CrewJoinScreen',
-                params: { id: crewId }
-            });
+            return;
         }
+
+        router.push({
+            pathname: '/Crew/CrewJoinScreen' as never,
+            params: { id: crewId } as never,
+        });
     };
 
     const handleCreateCrew = () => {
-        router.push('/crew/CreateCrewScreen');
+        router.push('/Crew/CreateCrewScreen' as never);
     };
 
     return {

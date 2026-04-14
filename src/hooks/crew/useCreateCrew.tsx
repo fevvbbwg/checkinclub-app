@@ -13,18 +13,20 @@ export const useCreateCrew = () => {
     const handleNextStep = () => {
         if (currentStep === 1) {
             if (!category) {
-                Alert.alert('알림', '카테고리를 선택해주세요!');
+                Alert.alert('알림', '카테고리를 선택해주세요.');
                 return;
             }
             if (category === '직접입력' && !customCategory.trim()) {
-                Alert.alert('알림', '나만의 카테고리를 직접 입력해주세요!');
+                Alert.alert('알림', '카테고리를 직접 입력해주세요.');
                 return;
             }
         }
+
         if (currentStep === 2 && !crewName) {
-            Alert.alert('알림', '크루 이름을 입력해주세요!');
+            Alert.alert('알림', '크루 이름을 입력해주세요.');
             return;
         }
+
         if (currentStep < 3) {
             setCurrentStep(currentStep + 1);
         }
@@ -41,32 +43,42 @@ export const useCreateCrew = () => {
     const handleCreateCrew = () => {
         const finalCategory = category === '직접입력' ? customCategory : category;
 
-        // 💡 Alert 설정에 버튼(buttons) 배열을 추가합니다.
         Alert.alert(
-            '생성 완료 🏁',
-            `'${crewName}' 경주단이 생성되었습니다!`,
+            '생성 완료',
+            `'${crewName}' 크루가 생성되었습니다.`,
             [
                 {
                     text: '확인',
                     onPress: () => {
-
                         router.replace({
-                            pathname: '/crew/CreateCrewScreen',
+                            pathname: '/Crew/CreateCrewScreen',
                             params: {
                                 id: Math.floor(Math.random() * 10000),
                                 title: crewName,
-                                desc: `${duration}일 동안 진행되는 [${finalCategory}] 목표 달성 크루입니다!`,
-                                isNew: 'true'
-                            }
+                                desc: `${duration}일 동안 진행되는 [${finalCategory}] 목표 달성 크루입니다.`,
+                                isNew: 'true',
+                            },
                         });
-                    }
-                }
+                    },
+                },
             ]
         );
     };
+
     return {
-        currentStep, category, setCategory, customCategory, setCustomCategory,
-        crewName, setCrewName, duration, setDuration, isPublic, setIsPublic,
-        handleNextStep, handlePrevStep, handleCreateCrew,
+        currentStep,
+        category,
+        setCategory,
+        customCategory,
+        setCustomCategory,
+        crewName,
+        setCrewName,
+        duration,
+        setDuration,
+        isPublic,
+        setIsPublic,
+        handleNextStep,
+        handlePrevStep,
+        handleCreateCrew,
     };
 };

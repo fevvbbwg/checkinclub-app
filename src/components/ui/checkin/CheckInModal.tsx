@@ -24,9 +24,9 @@ interface CheckInModalProps {
 }
 
 export default function CheckInModal({
-                                         visible, action, note, setNote,
-                                         photo, loading, onPhotoPress, onSubmit, onClose,
-                                     }: CheckInModalProps) {
+    visible, action, note, setNote,
+    photo, loading, onPhotoPress, onSubmit, onClose,
+}: CheckInModalProps) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
@@ -41,7 +41,6 @@ export default function CheckInModal({
             onRequestClose={onClose}
         >
             <View style={styles.modalContainer}>
-
                 <TouchableWithoutFeedback onPress={onClose}>
                     <View style={[styles.overlay, { backgroundColor: C.overlay }]} />
                 </TouchableWithoutFeedback>
@@ -56,7 +55,6 @@ export default function CheckInModal({
                         theme.shadows.modal,
                     ]}>
                         <ScrollView showsVerticalScrollIndicator={false}>
-
                             <View style={[styles.handle, { backgroundColor: C.border200 }]} />
 
                             <View style={{ marginBottom: Spacing.lg }}>
@@ -79,7 +77,7 @@ export default function CheckInModal({
                                     <View style={[S.badgeWarning, S.rowCenter]}>
                                         <Ionicons name="flame" size={13} color={C.warning} />
                                         <Text style={[S.badgeWarningText, { marginLeft: Spacing.xs }]}>
-                                            {action.currentStreak}일 연속 완주 중!
+                                            {action.currentStreak}일 연속 진행 중
                                         </Text>
                                     </View>
                                 )}
@@ -111,7 +109,7 @@ export default function CheckInModal({
                                 ) : (
                                     <View style={[
                                         styles.photoPlaceholder,
-                                        { backgroundColor: C.bg500, borderColor: C.border100 }
+                                        { backgroundColor: C.bg500, borderColor: C.border100 },
                                     ]}>
                                         <Ionicons name="camera-outline" size={32} color={C.text400} />
                                         <Text style={[S.bodyS, { color: C.text300, marginTop: Spacing.sm }]}>
@@ -126,15 +124,12 @@ export default function CheckInModal({
 
                             <View style={[S.rowCenter, { marginBottom: Spacing.md }]}>
                                 <Ionicons name="create-outline" size={13} color={C.text300} />
-                                <Text style={[S.label, { marginLeft: Spacing.xs }]}>오늘 한마디 (선택)</Text>
+                                <Text style={[S.label, { marginLeft: Spacing.xs }]}>오늘의 메모 (선택)</Text>
                             </View>
 
                             <TextInput
-                                style={[
-                                    S.textArea,
-                                    { marginBottom: Spacing.xs }
-                                ]}
-                                placeholder="오늘 어떻게 완주했나요? (예: 한강 러닝 30분 완료!)"
+                                style={[S.textArea, { marginBottom: Spacing.xs }]}
+                                placeholder="오늘 어떻게 진행했는지 간단히 남겨보세요."
                                 placeholderTextColor={C.text500}
                                 value={note}
                                 onChangeText={setNote}
@@ -167,7 +162,7 @@ export default function CheckInModal({
                                     <View style={S.rowCenter}>
                                         <Ionicons name="flag" size={16} color="#fff" />
                                         <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
-                                            완주 인증하기
+                                            체크인 인증하기
                                         </Text>
                                     </View>
                                 )}
@@ -180,7 +175,6 @@ export default function CheckInModal({
                             >
                                 <Text style={S.btnOutlineText}>취소</Text>
                             </TouchableOpacity>
-
                         </ScrollView>
                     </View>
                 </KeyboardAvoidingView>

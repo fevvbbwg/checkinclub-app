@@ -1,5 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient from './api';
+import tokenStorage from './tokenStorage';
 
 export interface LoginRequest {
     username: string;
@@ -20,7 +20,7 @@ const authService = {
         const response = await apiClient.post('/users/login', data);
         const token = response.data.accessToken;
         if (token) {
-            await AsyncStorage.setItem('token', token);
+            await tokenStorage.setItem('token', token);
         }
         return token;
     },
@@ -29,15 +29,15 @@ const authService = {
     },
 
     logout: async (): Promise<void> => {
-        await AsyncStorage.removeItem('token');
+        await tokenStorage.removeItem('token');
     },
 
     getToken: async (): Promise<string | null> => {
-        return await AsyncStorage.getItem('token');
+        return await tokenStorage.getItem('token');
     },
 
     isLoggedIn: async (): Promise<boolean> => {
-        const token = await AsyncStorage.getItem('token');
+        const token = await tokenStorage.getItem('token');
         return !!token;
     },
 };
