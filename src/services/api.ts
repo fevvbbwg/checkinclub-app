@@ -1,5 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
+import tokenStorage from './tokenStorage';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 const API_TIMEOUT = parseInt(process.env.EXPO_PUBLIC_API_TIMEOUT || '15000', 10);
@@ -12,7 +12,7 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
     async (config) => {
-        const token = await AsyncStorage.getItem('token');
+        const token = await tokenStorage.getItem('token');
         const isPublicUrl = ['/users/signup', '/users/login'].includes(config.url || '');
         if (token && !isPublicUrl) {
             config.headers.Authorization = `Bearer ${token}`;
@@ -31,7 +31,7 @@ apiClient.interceptors.response.use(
     (response) => response,
     async (error) => {
         if (error.response?.status === 401) {
-            await AsyncStorage.removeItem('token');
+            await tokenStorage.removeItem('token');
         }
         return Promise.reject(error);
     }

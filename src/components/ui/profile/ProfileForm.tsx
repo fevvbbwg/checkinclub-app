@@ -1,61 +1,71 @@
 import React from 'react';
 import {
-    View, Text, StyleSheet, TouchableOpacity,
-    ScrollView, SafeAreaView, Platform,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
-import { Spacing, Radius } from '@/constants/theme';
-
-const userName = "레이서 단추";
-const userHandle = "@speadracer";
-const currentLevel = 30;
-const currentXp = 3750;
-const maxXp = 5000;
-
-const xpStats = [
-    { iconName: "flame" as any, color: "#E53935", value: "23", title: "연속 출석" },
-    { iconName: "checkmark-circle" as any, color: "#22C55E", value: "32", title: "완료한 레이스" },
-    { iconName: "flag" as any, color: "#3B82F6", value: "15", title: "진행 중" },
-    { iconName: "medal" as any, color: "#F59E0B", value: "18", title: "획득 메달" },
-];
+import { Radius, Spacing } from '@/constants/theme';
+import { FeedActivity, ProfileCrew, ProfileResponse, ProfileStatItem } from '../../../types/profile';
 
 const profileOptions = [
-    "프로필 편집", "내 레이스 현황", "업적 & 뱃지",
-    "자동차 컬렉션", "내 경주단", "체크인 히스토리", "설정"
+    'Edit Profile',
+    'Race History',
+    'Achievements',
+    'Garage Collection',
+    'My Crews',
+    'Check-in History',
+    'Settings',
 ];
 
-const myCrews = [
-    { title: "새벽 뜀걸음", progress: "85%", members: "12명 참여중" },
-    { title: "건강한 습관", progress: "67%", members: "8명 참여중" },
-    { title: "챌린지 마스터", progress: "92%", members: "4명 참여중" },
+const statVisuals = [
+    { iconName: 'flame' as const, color: '#E53935' },
+    { iconName: 'checkmark-circle' as const, color: '#22C55E' },
+    { iconName: 'flag' as const, color: '#3B82F6' },
+    { iconName: 'medal' as const, color: '#F59E0B' },
 ];
 
-const feedActivities = [
-    { title: "오늘도 5KM 완주!", time: "06:30" },
-    { title: "아침 조깅 성공", time: "06:15" },
-    { title: "운동 완료!", time: "07:00" },
-    { title: "헬스장 데이", time: "18:30" },
-];
+interface ProfileFormProps {
+    activeTab: 'crew' | 'feed';
+    setActiveTab: (tab: 'crew' | 'feed') => void;
+    profile: ProfileResponse;
+    feedActivities: FeedActivity[];
+    loading: boolean;
+}
 
-const mostActiveCrew = {
-    title: "챌린지 마스터",
-    checkins: "이번 달 12회 체크인",
-    stats: [
-        { value: "92%", label: "진행률" },
-        { value: "15", label: "멤버" },
-        { value: "3위", label: "순위" },
-    ]
-};
-
-export default function ProfileForm(props: any) {
+export default function ProfileForm({
+    activeTab,
+    setActiveTab,
+    profile,
+    feedActivities,
+    loading,
+}: ProfileFormProps) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    const getXpBarWidth = () => `${(currentXp / maxXp) * 100}%` as any;
-    const getProgressBarWidth = (progress: string) => progress as any;
+    const userName = profile.nickname || profile.username || 'Profile';
+    const userHandle = profile.userHandle || '@guest';
+    const currentLevel = profile.vehicleLevel ?? 1;
+    const currentXp = profile.currentXp ?? 0;
+    const maxXp = Math.max(profile.maxXp ?? 1000, 1);
+    const crews = profile.crews ?? [];
+    const mostActiveCrew = profile.mostActiveCrew ?? null;
+    const avatarLetter = (userName.trim().charAt(0) || 'P').toUpperCase();
+
+    const displayStats = (profile.stats ?? []).map((stat: ProfileStatItem, index: number) => ({
+        ...stat,
+        iconName: statVisuals[index]?.iconName ?? 'ellipse',
+        color: statVisuals[index]?.color ?? C.primary,
+    }));
+
+    const getXpBarWidth = () => `${Math.min((currentXp / maxXp) * 100, 100)}%` as `${number}%`;
+    const getProgressBarWidth = (progress: string) => progress as `${number}%`;
 
     return (
         <SafeAreaView style={S.screen}>
@@ -68,7 +78,7 @@ export default function ProfileForm(props: any) {
                         backgroundColor: C.bg300,
                         borderColor: C.primary,
                     }]}>
-                        <Text style={[styles.avatarText, { color: C.primary }]}>P</Text>
+                        <Text style={[styles.avatarText, { color: C.primary }]}>{avatarLetter}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
                         <View style={[S.rowBetween, { marginBottom: Spacing.xs }]}>
@@ -77,22 +87,22 @@ export default function ProfileForm(props: any) {
                                 backgroundColor: C.bg300,
                                 borderColor: C.border100,
                             }]}>
-                                <Text style={[S.caption, { color: C.text300 }]}>편집</Text>
+                                <Text style={[S.caption, { color: C.text300 }]}>Edit</Text>
                             </TouchableOpacity>
                         </View>
                         <Text style={[S.caption, { color: C.text400, marginBottom: Spacing.sm }]}>
                             {userHandle}
                         </Text>
                         <View style={[styles.badgePill, { backgroundColor: '#E29E2C' }]}>
-                            <Text style={styles.badgePillText}>🏆 레이서</Text>
+                            <Text style={styles.badgePillText}>{profile.vehicleName || 'Starter'}</Text>
                         </View>
                     </View>
                 </View>
 
                 <View style={{ marginBottom: Spacing.xxl }}>
                     <View style={[S.rowBetween, { marginBottom: Spacing.sm }]}>
-                        <Text style={[S.caption, { fontWeight: '700' }]}>레벨 {currentLevel}</Text>
-                        <Text style={[S.caption, { color: C.text400 }]}>{currentXp} / {maxXp} EXP</Text>
+                        <Text style={[S.caption, { fontWeight: '700' }]}>{`Level ${currentLevel}`}</Text>
+                        <Text style={[S.caption, { color: C.text400 }]}>{`${currentXp} / ${maxXp} EXP`}</Text>
                     </View>
                     <View style={S.gaugeTrackLg}>
                         <View style={[S.gaugeFill, { width: getXpBarWidth() }]} />
@@ -100,14 +110,14 @@ export default function ProfileForm(props: any) {
                 </View>
 
                 <View style={styles.statsGrid}>
-                    {xpStats.map((stat, index) => (
+                    {displayStats.map((stat, index) => (
                         <View key={index} style={[styles.statBox, {
                             backgroundColor: C.bg300,
                             borderColor: C.border100,
                         }]}>
-                            <Ionicons name={stat.iconName} size={24} color={stat.color} />
+                            <Ionicons name={stat.iconName as any} size={24} color={stat.color} />
                             <Text style={[styles.statValue, { color: C.primary }]}>{stat.value}</Text>
-                            <Text style={[S.caption, { color: C.text400 }]}>{stat.title}</Text>
+                            <Text style={[S.caption, { color: C.text400 }]}>{stat.label}</Text>
                         </View>
                     ))}
                 </View>
@@ -133,63 +143,73 @@ export default function ProfileForm(props: any) {
                             key={tab}
                             style={[
                                 styles.tabBtn,
-                                props.activeTab === tab && { backgroundColor: C.primary },
+                                activeTab === tab && { backgroundColor: C.primary },
                             ]}
-                            onPress={() => props.setActiveTab(tab)}
+                            onPress={() => setActiveTab(tab)}
                         >
                             <Text style={[
                                 S.caption,
-                                { color: props.activeTab === tab ? '#fff' : C.text400, fontWeight: '700' },
+                                { color: activeTab === tab ? '#fff' : C.text400, fontWeight: '700' },
                             ]}>
-                                {tab === 'crew' ? '내 경주단' : '증거물 피드'}
+                                {tab === 'crew' ? 'My Crews' : 'Activity Feed'}
                             </Text>
                         </TouchableOpacity>
                     ))}
                 </View>
 
-                {props.activeTab === 'crew' ? (
+                {activeTab === 'crew' ? (
                     <View>
-                        {myCrews.map((crew, index) => (
-                            <View key={index} style={[styles.crewItem, {
-                                backgroundColor: C.bg300,
-                                borderColor: C.border100,
-                            }]}>
-                                <View style={[styles.crewImage, { backgroundColor: C.bg400 }]} />
-                                <View style={{ flex: 1 }}>
-                                    <View style={[S.rowBetween, { marginBottom: Spacing.xs }]}>
-                                        <Text style={S.h5}>{crew.title}</Text>
-                                        <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
-                                            {crew.progress}
+                        {crews.length === 0 ? (
+                            <EmptyState label={loading ? 'Loading crews...' : 'No crews yet.'} />
+                        ) : (
+                            crews.map((crew: ProfileCrew) => (
+                                <View key={crew.crewId} style={[styles.crewItem, {
+                                    backgroundColor: C.bg300,
+                                    borderColor: C.border100,
+                                }]}>
+                                    <View style={[styles.crewImage, { backgroundColor: C.bg400 }]} />
+                                    <View style={{ flex: 1 }}>
+                                        <View style={[S.rowBetween, { marginBottom: Spacing.xs }]}>
+                                            <Text style={S.h5}>{crew.crewName}</Text>
+                                            <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
+                                                {crew.progress}
+                                            </Text>
+                                        </View>
+                                        <Text style={[S.caption, { color: C.text400, marginBottom: Spacing.sm }]}>
+                                            {`${crew.currentMembersCount}/${crew.maxMembers} members`}
                                         </Text>
-                                    </View>
-                                    <Text style={[S.caption, { color: C.text400, marginBottom: Spacing.sm }]}>
-                                        {crew.members}
-                                    </Text>
-                                    <View style={S.gaugeTrack}>
-                                        <View style={[S.gaugeFill, { width: getProgressBarWidth(crew.progress) }]} />
+                                        <View style={S.gaugeTrack}>
+                                            <View style={[S.gaugeFill, { width: getProgressBarWidth(crew.progress) }]} />
+                                        </View>
                                     </View>
                                 </View>
-                            </View>
-                        ))}
+                            ))
+                        )}
                     </View>
                 ) : (
                     <View style={styles.feedGrid}>
-                        {feedActivities.map((feed, index) => (
-                            <View key={index} style={[styles.feedCard, {
-                                backgroundColor: C.bg300,
-                                borderColor: C.border100,
-                            }]}>
-                                <View style={[styles.feedImage, { backgroundColor: C.bg400 }]}>
-                                    <Text style={[S.caption, { color: C.text400 }]}>이미지</Text>
+                        {feedActivities.length === 0 ? (
+                            <EmptyState label={loading ? 'Loading feed...' : 'No activity yet.'} />
+                        ) : (
+                            feedActivities.map((feed) => (
+                                <View key={feed.checkInId} style={[styles.feedCard, {
+                                    backgroundColor: C.bg300,
+                                    borderColor: C.border100,
+                                }]}>
+                                    <View style={[styles.feedImage, { backgroundColor: C.bg400 }]}>
+                                        <Text style={[S.caption, { color: C.text400 }]}>Feed</Text>
+                                    </View>
+                                    <View style={{ padding: Spacing.md }}>
+                                        <Text style={[S.caption, { fontWeight: '700', marginBottom: Spacing.xs }]}>
+                                            {feed.actionTitle || feed.goalTitle}
+                                        </Text>
+                                        <Text style={[S.caption, { color: C.text400 }]}>
+                                            {formatFeedDate(feed.checkinDate)}
+                                        </Text>
+                                    </View>
                                 </View>
-                                <View style={{ padding: Spacing.md }}>
-                                    <Text style={[S.caption, { fontWeight: '700', marginBottom: Spacing.xs }]}>
-                                        {feed.title}
-                                    </Text>
-                                    <Text style={[S.caption, { color: C.text400 }]}>{feed.time}</Text>
-                                </View>
-                            </View>
-                        ))}
+                            ))
+                        )}
                     </View>
                 )}
 
@@ -197,23 +217,27 @@ export default function ProfileForm(props: any) {
                     backgroundColor: C.bg300,
                     borderColor: C.border100,
                 }]}>
-                    <Text style={[S.body, { fontWeight: '700' }]}>모든 경주단 보기</Text>
+                    <Text style={[S.body, { fontWeight: '700' }]}>View All</Text>
                 </TouchableOpacity>
 
                 <View style={{ marginBottom: Spacing.xl }}>
-                    <Text style={[S.sectionTitle]}>가장 활발한 경주단</Text>
+                    <Text style={S.sectionTitle}>Top Crew</Text>
                     <View style={[S.card, theme.shadows.card]}>
                         <View style={[S.rowCenter, { marginBottom: Spacing.xl }]}>
                             <View style={[styles.crewImage, { backgroundColor: C.bg400, marginRight: Spacing.md }]} />
                             <View style={{ flex: 1 }}>
-                                <Text style={[S.h4, { marginBottom: Spacing.xs }]}>{mostActiveCrew.title}</Text>
-                                <Text style={[S.caption, { color: C.text400 }]}>{mostActiveCrew.checkins}</Text>
+                                <Text style={[S.h4, { marginBottom: Spacing.xs }]}>
+                                    {mostActiveCrew?.crewName || '-'}
+                                </Text>
+                                <Text style={[S.caption, { color: C.text400 }]}>
+                                    {mostActiveCrew?.recentCheckins || ''}
+                                </Text>
                             </View>
                             <Ionicons name="trophy" size={24} color="#F59E0B" />
                         </View>
                         <View style={[S.divider, { marginBottom: Spacing.lg }]} />
-                        <View style={[S.rowBetween]}>
-                            {mostActiveCrew.stats.map((stat, index) => (
+                        <View style={S.rowBetween}>
+                            {(mostActiveCrew?.stats ?? []).map((stat, index) => (
                                 <View key={index} style={{ alignItems: 'center' }}>
                                     <Text style={[S.h4, { color: C.primary }]}>{stat.value}</Text>
                                     <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
@@ -224,10 +248,28 @@ export default function ProfileForm(props: any) {
                         </View>
                     </View>
                 </View>
-
             </ScrollView>
         </SafeAreaView>
     );
+}
+
+function EmptyState({ label }: { label: string }) {
+    return (
+        <View style={styles.emptyState}>
+            <Text style={styles.emptyStateText}>{label}</Text>
+        </View>
+    );
+}
+
+function formatFeedDate(value?: string) {
+    if (!value) return '';
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+
+    return date.toLocaleDateString();
 }
 
 const styles = StyleSheet.create({
@@ -238,7 +280,8 @@ const styles = StyleSheet.create({
         paddingBottom: 180,
     },
     avatar: {
-        width: 80, height: 80,
+        width: 80,
+        height: 80,
         borderRadius: 40,
         borderWidth: 2,
         alignItems: 'center',
@@ -309,25 +352,23 @@ const styles = StyleSheet.create({
         gap: Spacing.md,
     },
     crewImage: {
-        width: 60, height: 60,
+        width: 60,
+        height: 60,
         borderRadius: Radius.md,
         marginRight: Spacing.md,
     },
     feedGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
         marginBottom: Spacing.lg,
     },
     feedCard: {
-        width: '48%',
         borderRadius: Radius.lg,
         borderWidth: 1,
         overflow: 'hidden',
         marginBottom: Spacing.lg,
     },
     feedImage: {
-        width: '100%', height: 100,
+        width: '100%',
+        height: 100,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -337,5 +378,14 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.lg,
         alignItems: 'center',
         marginBottom: Spacing.xxl,
+    },
+    emptyState: {
+        paddingVertical: Spacing.xl,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    emptyStateText: {
+        color: '#9CA3AF',
+        fontSize: 13,
     },
 });

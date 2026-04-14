@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import {
-    View, Text, TextInput, TouchableOpacity,
-    StyleSheet, KeyboardAvoidingView, Platform, Alert,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
-import { Spacing, Radius } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function FindIdScreen() {
@@ -30,7 +36,7 @@ export default function FindIdScreen() {
         }
         console.log('Find ID Request:', { userName, phone });
         Alert.alert('아이디 찾기 성공', '회원님의 아이디는 [ user123 ] 입니다.', [
-            { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') }
+            { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') },
         ]);
     };
 
@@ -49,17 +55,12 @@ export default function FindIdScreen() {
             </View>
 
             <View style={styles.inner}>
-
-                <TouchableOpacity
-                    style={styles.backBtn}
-                    onPress={() => router.back()}
-                >
+                <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
                     <Ionicons name="chevron-back" size={20} color={C.primary} />
                     <Text style={[S.bodyS, S.textRed]}>돌아가기</Text>
                 </TouchableOpacity>
 
                 <View style={styles.titleSection}>
-
                     <Text style={[S.h2, { letterSpacing: 1.5, marginBottom: Spacing.sm }]}>
                         <Text style={S.textRed}>CHECK-IN</Text>{' '}
                         <Text style={{ color: C.text100 }}>CLUB</Text>
@@ -75,7 +76,6 @@ export default function FindIdScreen() {
                 </View>
 
                 <View style={[styles.card, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
-
                     <View style={S.inputWrapper}>
                         <Text style={S.inputLabel}>이름</Text>
                         <TextInput
@@ -110,7 +110,6 @@ export default function FindIdScreen() {
                     >
                         <Text style={S.btnPrimaryText}>아이디 찾기</Text>
                     </TouchableOpacity>
-
                 </View>
             </View>
         </KeyboardAvoidingView>

@@ -1,26 +1,23 @@
 import { useState } from 'react';
-// 🔥 useRouter 추가
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 export type TabType = 'dashboard' | 'feed' | 'member' | 'analysis' | 'profile';
 
 export const useMyCrew = () => {
-
     const params = useLocalSearchParams();
-    const router = useRouter(); // 🔥 라우터 선언
+    const router = useRouter();
     const crewId = Number(params.id) || 1;
 
     const [activeTab, setActiveTab] = useState<TabType>('dashboard');
 
-    const displayTitle = params.title ? String(params.title) : '새벽 코딩 경주단';
-    const displayDesc = params.desc ? String(params.desc) : '매일 아침을 여는 얼리버드 개발자 모임';
+    const displayTitle = params.title ? String(params.title) : '새벽 코딩 크루';
+    const displayDesc = params.desc ? String(params.desc) : '매일 아침 함께하는 개발 습관 모임';
     const isNewCrew = params.isNew === 'true';
 
-    // 3. 화면 상단에 그릴 크루 정보 (동적 반영)
     const crewInfo = {
         title: displayTitle,
         description: displayDesc,
-        rule: '매일 오전 6시~8시, 1개 이상 Action 인증',
+        rule: '매일 오전 6시~8시 1개 이상 Action 인증',
         myName: '단추',
         myLevel: 'Lv.3',
         consecutiveDays: isNewCrew ? 0 : 7,
@@ -45,7 +42,7 @@ export const useMyCrew = () => {
     }));
 
     const handleGoToSettings = () => {
-        router.push('/crew/CrewSettingScreen');
+        router.push('/Crew/CrewSettingScreen' as never);
     };
 
     return {

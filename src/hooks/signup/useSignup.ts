@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-
 export const useSignup = () => {
     const [userId, setUserId] = useState('');
     const [password, setPassword] = useState('');
@@ -44,7 +43,6 @@ export const useSignup = () => {
         return null;
     };
 
-
     const handleSignup = async () => {
         const error = validate();
         if (error) {
@@ -63,8 +61,8 @@ export const useSignup = () => {
             });
 
             Alert.alert(
-                ' 사용자(레이서) 등록 완료!',
-                '가입이 완료되었어요. 로그인해주세요!',
+                '사용자 등록 완료',
+                '가입이 완료되었어요. 로그인해주세요.',
                 [{ text: '로그인하러 가기', onPress: () => router.replace('/login/LoginScreen') }]
             );
         } catch (error: any) {
@@ -80,20 +78,23 @@ export const useSignup = () => {
     const moveToLogin = () => router.replace('/login/LoginScreen');
 
     return {
-
-        userId, setUserId,
-        password, setPassword,
-        passwordConfirm, setPasswordConfirm,
-        userName, setUserName,
-        phone, setPhone,
-        email, setEmail,
-
+        userId,
+        setUserId,
+        password,
+        setPassword,
+        passwordConfirm,
+        setPasswordConfirm,
+        userName,
+        setUserName,
+        phone,
+        setPhone,
+        email,
+        setEmail,
         birthDate,
         birthDateString,
         showDatePicker,
         setShowDatePicker,
         onChangeDate,
-
         loading,
         handleSignup,
         moveToLogin,
