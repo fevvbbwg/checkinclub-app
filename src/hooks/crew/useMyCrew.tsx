@@ -1,48 +1,64 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import crewService from '@/services/CrewService'; // 서비스 경로 확인
 
 export type TabType = 'dashboard' | 'feed' | 'member' | 'analysis' | 'profile';
 
 export const useMyCrew = () => {
     const params = useLocalSearchParams();
     const router = useRouter();
-    const crewId = Number(params.id) || 1;
 
+    // 1. 전달받은 crewId 확인
+    const crewId = Number(params.id);
+
+    // 2. 상태(State) 관리
     const [activeTab, setActiveTab] = useState<TabType>('dashboard');
+    const [crewDetail, setCrewDetail] = useState<any>(null); // 서버 데이터를 담을 곳
+    const [loading, setLoading] = useState(true);
 
-    const displayTitle = params.title ? String(params.title) : '새벽 코딩 크루';
-    const displayDesc = params.desc ? String(params.desc) : '매일 아침 함께하는 개발 습관 모임';
-    const isNewCrew = params.isNew === 'true';
+    // 3. 서버에서 상세 데이터 로드
+    useEffect(() => {
+        const fetchCrewDetail = async () => {
+            if (!crewId) return;
 
+            setLoading(true);
+            try {
+                // 백엔드 API 호출: GET /api/query/crews/{crewId}
+                const data = await crewService.getCrewDetail(crewId);
+                setCrewDetail(data);
+            } catch (error) {
+                console.error("크루 상세 조회 실패:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCrewDetail();
+    }, [crewId]);
+
+    // 4. 화면에 뿌려줄 정보 정리
     const crewInfo = {
-        title: displayTitle,
-        description: displayDesc,
-        rule: '매일 오전 6시~8시 1개 이상 Action 인증',
+        title: crewDetail?.name || '로딩 중...',
+        description: crewDetail?.description || '설명을 불러오는 중입니다.',
+        rule: '매일 오전 6시~8시, 1개 이상 Action 인증',
+        currentMembers: crewDetail?.currentMembersCount || 0,
+        maxMembers: crewDetail?.maxMembers || 0,
+        trackTheme: crewDetail?.trackTheme || '기본',
         myName: '단추',
         myLevel: 'Lv.3',
-        consecutiveDays: isNewCrew ? 0 : 7,
-        myProgress: isNewCrew ? 0 : 75,
+        consecutiveDays: 0,
+        myProgress: 0,
     };
 
-    const memberProgress = [
-        { id: 1, name: '나', progress: isNewCrew ? 0 : 75, isMe: true },
-        { id: 2, name: '철수', progress: 40, isMe: false },
-        { id: 3, name: '영희', progress: 90, isMe: false },
-        { id: 4, name: '민수', progress: 20, isMe: false },
+    const memberProgress = crewDetail?.members || [
+        { id: 1, name: '나', progress: 0, isMe: true },
     ];
 
-    const myActions = [
-        { id: 1, title: '알고리즘 1문제', desc: '백준 실버 이상 풀기' },
-        { id: 2, title: 'React Native', desc: '강의 1강 수강하기' },
-    ];
-
-    const members = Array.from({ length: 6 }).map((_, i) => ({
-        id: i + 1,
-        name: `멤버 ${i + 1}`,
-    }));
+    const myActions = crewDetail?.actions || [];
+    const members = crewDetail?.members || [];
 
     const handleGoToSettings = () => {
-        router.push('/Crew/CrewSettingScreen' as never);
+        router.push('/crew/CrewSettingScreen');
     };
 
     return {
@@ -53,6 +69,7 @@ export const useMyCrew = () => {
         memberProgress,
         myActions,
         members,
+        loading,
         handleGoToSettings,
     };
 };

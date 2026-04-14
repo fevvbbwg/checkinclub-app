@@ -2,18 +2,13 @@ import React from 'react';
 import {
     View, Text, StyleSheet, SafeAreaView,
     TouchableOpacity, TextInput, ScrollView,
-    Image, Dimensions,
+    Image, Dimensions, ActivityIndicator
 } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing, Radius } from '@/constants/theme';
 
 const { width } = Dimensions.get('window');
-
-const DUMMY_CREWS = [
-    { id: 1, title: '30-Day 스쿼트', desc: 'Join 1.2k members building routines.', match: '94%', members: '+1.2k others', img: 'https://via.placeholder.com/300x150/1A212D/A0AAB5?text=Squat' },
-    { id: 2, title: '얼리버드 코딩 마스터', desc: '아침 일찍 코딩 습관 기르기', match: '88%', members: '+450 others', img: 'https://via.placeholder.com/300x150/1A212D/A0AAB5?text=Coding' },
-];
 
 const CATEGORIES = ['전체', '운동', '독서', '명상', '개인 성장', '건강', '외국어', '공부'];
 
@@ -22,41 +17,36 @@ export default function FindCrewForm(props: any) {
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
+    // 💡 방어 코드: props.crews가 없을 경우 빈 배열로 초기화
+    const safeCrews = Array.isArray(props.crews) ? props.crews : [];
+
     const renderCrewCard = (crew: any, isHorizontal = false, isMyCrew = false) => (
-        <View key={crew.id} style={[
+        <View key={crew.crewId} style={[
             styles.card,
             isHorizontal && styles.horizontalCard,
             { backgroundColor: C.bg300, borderColor: C.border100 },
             theme.shadows.card,
         ]}>
-            <Image source={{ uri: crew.img }} style={styles.cardImage} />
-            {crew.match && (
-                <View style={[styles.matchBadge, {
-                    backgroundColor: C.bg300,
-                    borderColor: C.primaryBorder,
-                }]}>
-                    <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
-                        {crew.match} MATCH
-                    </Text>
-                </View>
-            )}
+            <Image
+                source={{ uri: crew.coverImageUrl || 'https://via.placeholder.com/300x150/1A212D/A0AAB5?text=Check-In+Club' }}
+                style={styles.cardImage}
+            />
+
             <View style={{ padding: Spacing.lg }}>
-                <Text style={[S.h4, { marginBottom: Spacing.xs }]}>{crew.title}</Text>
-                <Text style={[S.bodyS, { marginBottom: Spacing.md }]}>{crew.desc}</Text>
+                <Text style={[S.h4, { marginBottom: Spacing.xs }]}>{crew.crewName}</Text>
+                <Text style={[S.bodyS, { marginBottom: Spacing.md, color: C.text400 }]}>
+                    {crew.progress || '새로운 목표를 향해 달리는 중'}
+                </Text>
+
                 <View style={[S.rowCenter, { marginBottom: Spacing.lg }]}>
-                    <View style={[styles.avatarCircle, { backgroundColor: C.text400 }]} />
-                    <View style={[styles.avatarCircle, {
-                        backgroundColor: C.text300,
-                        marginLeft: -10,
-                    }]} />
-                    <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.sm }]}>
-                        {crew.members}
+                    <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
+                        👤 {crew.currentMembersCount} / {crew.maxMembers} 멤버 참여 중
                     </Text>
                 </View>
 
                 <TouchableOpacity
                     style={[S.btnPrimary, { height: 44 }, theme.shadows.red]}
-                    onPress={() => props.handleCrewPress(crew.id)}
+                    onPress={() => props.handleCrewPress(crew.crewId)}
                 >
                     <Text style={S.btnPrimaryText}>
                         {isMyCrew ? '크루 확인하기' : '모임 들어가기'}
@@ -90,13 +80,18 @@ export default function FindCrewForm(props: any) {
             </ScrollView>
 
             <Text style={S.sectionTitle}>추천 경주단</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.md }}>
-                {DUMMY_CREWS.map(crew => renderCrewCard(crew, true, false))}
-            </ScrollView>
+            {props.loading ? (
+                <ActivityIndicator color={C.primary} style={{ marginVertical: 20 }} />
+            ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.md }}>
+                    {/* 💡 safeCrews 사용 */}
+                    {safeCrews.map((crew: any) => renderCrewCard(crew, true, false))}
+                </ScrollView>
+            )}
 
             <Text style={S.sectionTitle}>인기 경주단</Text>
-            {/* 크루 찾기 탭이므로 isMyCrew는 false로 전달 */}
-            {DUMMY_CREWS.map(crew => renderCrewCard(crew, false, false))}
+            {/* 💡 safeCrews 사용 */}
+            {safeCrews.map((crew: any) => renderCrewCard(crew, false, false))}
 
             <TouchableOpacity style={[styles.createBtn, { backgroundColor: C.bg300, borderColor: C.border100 }]} onPress={props.handleCreateCrew}>
                 <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>+ 새로운 경주단 만들기</Text>
@@ -106,8 +101,16 @@ export default function FindCrewForm(props: any) {
 
     const renderMyContent = () => (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-            {/* 💡 내 크루 탭이므로 isMyCrew를 true로 전달! */}
-            {DUMMY_CREWS.map(crew => renderCrewCard(crew, false, true))}
+            {props.loading ? (
+                <ActivityIndicator color={C.primary} style={{ marginTop: 50 }} />
+            ) : safeCrews.length > 0 ? (
+                // 💡 safeCrews 사용
+                safeCrews.map((crew: any) => renderCrewCard(crew, false, true))
+            ) : (
+                <View style={{ alignItems: 'center', marginTop: 50 }}>
+                    <Text style={[S.body, { color: C.text500 }]}>가입된 경주단이 없습니다.</Text>
+                </View>
+            )}
 
             <TouchableOpacity style={[styles.createBtn, { backgroundColor: C.bg300, borderColor: C.border100 }]} onPress={props.handleCreateCrew}>
                 <Text style={[S.body, { color: C.text300, fontWeight: '700' }]}>+ 새로운 경주단 만들기</Text>
@@ -145,7 +148,6 @@ export default function FindCrewForm(props: any) {
     );
 }
 
-// 스타일 부분은 기존과 동일하게 유지하시면 됩니다.
 const styles = StyleSheet.create({
     header: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md },
     profileCircle: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
@@ -157,6 +159,5 @@ const styles = StyleSheet.create({
     horizontalCard: { width: width * 0.7, marginRight: Spacing.lg, marginBottom: Spacing.sm },
     cardImage: { width: '100%', height: 120 },
     matchBadge: { position: 'absolute', top: 100, right: Spacing.md, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
-    avatarCircle: { width: 22, height: 22, borderRadius: 11 },
     createBtn: { borderRadius: Radius.lg, borderWidth: 1, paddingVertical: Spacing.lg, alignItems: 'center', marginTop: Spacing.sm, marginBottom: Spacing.xxxl },
 });
