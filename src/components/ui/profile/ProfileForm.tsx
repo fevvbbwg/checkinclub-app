@@ -1,17 +1,17 @@
 import React from 'react';
 import {
-    SafeAreaView,
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
-import { FeedActivity, ProfileCrew, ProfileResponse, ProfileStatItem } from '../../../types/profile';
+import { FeedActivity, ProfileResponse, Crew as ProfileCrew, Stat as ProfileStatItem } from '../../../types/profile';
 
 const profileOptions = [
     'Edit Profile',
@@ -39,12 +39,12 @@ interface ProfileFormProps {
 }
 
 export default function ProfileForm({
-    activeTab,
-    setActiveTab,
-    profile,
-    feedActivities,
-    loading,
-}: ProfileFormProps) {
+                                        activeTab,
+                                        setActiveTab,
+                                        profile,
+                                        feedActivities,
+                                        loading,
+                                    }: ProfileFormProps) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
@@ -73,6 +73,7 @@ export default function ProfileForm({
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
+                {/* 1. 프로필 상단 영역 */}
                 <View style={[S.rowCenter, { marginBottom: Spacing.xxl }]}>
                     <View style={[styles.avatar, {
                         backgroundColor: C.bg300,
@@ -99,6 +100,7 @@ export default function ProfileForm({
                     </View>
                 </View>
 
+                {/* 2. 경험치 바 영역 */}
                 <View style={{ marginBottom: Spacing.xxl }}>
                     <View style={[S.rowBetween, { marginBottom: Spacing.sm }]}>
                         <Text style={[S.caption, { fontWeight: '700' }]}>{`Level ${currentLevel}`}</Text>
@@ -109,6 +111,7 @@ export default function ProfileForm({
                     </View>
                 </View>
 
+                {/* 3. 내 통계 그리드 영역 */}
                 <View style={styles.statsGrid}>
                     {displayStats.map((stat, index) => (
                         <View key={index} style={[styles.statBox, {
@@ -122,6 +125,7 @@ export default function ProfileForm({
                     ))}
                 </View>
 
+                {/* 4. 옵션 메뉴 리스트 */}
                 <View style={[styles.menuList, {
                     backgroundColor: C.bg300,
                     borderColor: C.border100,
@@ -137,6 +141,7 @@ export default function ProfileForm({
                     ))}
                 </View>
 
+                {/* 5. 탭 버튼 (My Crews / Activity Feed) */}
                 <View style={[styles.tabContainer, { backgroundColor: C.bg300 }]}>
                     {(['crew', 'feed'] as const).map((tab) => (
                         <TouchableOpacity
@@ -157,6 +162,7 @@ export default function ProfileForm({
                     ))}
                 </View>
 
+                {/* 6. 탭 내용 영역 */}
                 {activeTab === 'crew' ? (
                     <View>
                         {crews.length === 0 ? (
@@ -220,6 +226,7 @@ export default function ProfileForm({
                     <Text style={[S.body, { fontWeight: '700' }]}>View All</Text>
                 </TouchableOpacity>
 
+                {/* 7. 가장 활동적인 크루(Top Crew) 영역 */}
                 <View style={{ marginBottom: Spacing.xl }}>
                     <Text style={S.sectionTitle}>Top Crew</Text>
                     <View style={[S.card, theme.shadows.card]}>
@@ -230,7 +237,7 @@ export default function ProfileForm({
                                     {mostActiveCrew?.crewName || '-'}
                                 </Text>
                                 <Text style={[S.caption, { color: C.text400 }]}>
-                                    {mostActiveCrew?.recentCheckins || ''}
+                                    {mostActiveCrew?.progress || '진행 정보 없음'}
                                 </Text>
                             </View>
                             <Ionicons name="trophy" size={24} color="#F59E0B" />

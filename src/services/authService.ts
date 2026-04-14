@@ -1,5 +1,5 @@
 import apiClient from './api';
-import tokenStorage from './tokenStorage';
+import tokenStorage from '../types/tokenStorage';
 
 export interface LoginRequest {
     username: string;
