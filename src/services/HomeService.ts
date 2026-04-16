@@ -5,6 +5,7 @@ const homeService = {
 
     getDashboard: async (): Promise<DashboardResponse> => {
         const response = await apiClient.get('/home');
+        console.log(response.data.data);
         return response.data.data;
     },
 };
