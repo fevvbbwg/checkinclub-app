@@ -1,8 +1,29 @@
 export interface CreateGoalRequest {
     title: string;
-    userContext?: string;
     description?: string;
+    userContext?: string;
+    lifestyle?: string;
+    availableTime?: string;
+    hardTime?: string;
+    experienceLevel?: string;
+    pastAttempt?: string;
+    motivation?: string;
+    extraNote?: string;
+    startDate: string;
+    targetDate: string;
 }
+
+export type ActionKind = 'EXECUTION' | 'MEASUREMENT';
+export type TaskStatus = 'PENDING' | 'COMPLETED' | 'SKIPPED' | 'MISSED';
+
+export type VerificationMethod =
+    | 'CHECK_ONLY'
+    | 'TEXT_ONLY'
+    | 'PHOTO_ONLY'
+    | 'PHOTO_TEXT'
+    | 'NUMERIC_ONLY'
+    | 'NUMERIC_PHOTO'
+    | string;
 
 export const GOAL_TYPE_INFO: Record<string, { icon: string; label: string }> = {
     TYPE_A: { icon: 'flag', label: '수치 도달형' },
@@ -11,24 +32,28 @@ export const GOAL_TYPE_INFO: Record<string, { icon: string; label: string }> = {
     TYPE_D: { icon: 'flame', label: '습관 지속형' },
 };
 
+
 export interface GoalResponse {
     goalId: number;
     goalType: 'TYPE_A' | 'TYPE_B' | 'TYPE_C' | 'TYPE_D';
     title: string;
     description?: string;
     raceCourse: string;
-    status: 'ACTIVE' | 'PAUSED' | 'COMPLETED';
+    status: 'GOAL_ACTIVE' | 'PAUSED' | 'COMPLETED' | 'DELETED';
     completionRate: number;
     typeSpecificData: Record<string, any>;
-    targetDate?: string;
+    startDate: string;
+    targetDate: string;
     progressMessage: string;
     daysRemaining: number;
+    dDayLabel?: string;
     createdAt: string;
 }
 
 export interface ActionResponse {
     actionId: number;
     goalId: number;
+    userId?: number;
     title: string;
     description: string;
     verificationGuide: string;
@@ -36,25 +61,33 @@ export interface ActionResponse {
     difficultyLevel: number;
     currentStreak: number;
     successfulCheckins: number;
+    totalCheckins?: number;
     completionRate: number;
     status: string;
-    nextCheckinDue: string;
+    nextCheckinDue?: string;
+    createdAt?: string;
+    kind?: ActionKind;
+    verificationMethod?: VerificationMethod;
 }
 
 export interface CheckInRequest {
-    note?: string;
     valueReported?: number;
+    note?: string;
     proofImageUrl?: string;
 }
 
 export interface CheckInResponse {
     checkInId: number;
+    taskId: number;
     actionTitle: string;
+    actionKind: 'EXECUTION' | 'MEASUREMENT';
     aiFeedback: string;
     currentStreak: number;
     distanceEarned: number;
     goalCompletionRate: number;
 }
+
+
 
 export interface TodayAction {
     actionId: number;
@@ -67,18 +100,45 @@ export interface TodayAction {
     difficultyLevel: number;
 }
 
+export interface TodayTask {
+    goalTitle?: string;
+    taskId: number;
+    actionId: number;
+    goalId: number;
+    title: string;
+    description?: string;
+    actionKind: 'EXECUTION' | 'MEASUREMENT';
+    verificationMethod:
+        | 'CHECK_ONLY'
+        | 'TEXT_ONLY'
+        | 'PHOTO_ONLY'
+        | 'PHOTO_TEXT'
+        | 'NUMERIC_ONLY'
+        | 'NUMERIC_PHOTO';
+    status: 'PENDING' | 'COMPLETED' | 'SKIPPED' | 'MISSED';
+    nextCheckinDue?: string;
+}
+
+export interface DailyInspirationResponse {
+    quote: string;
+    author: string;
+    aiAdvice: string;
+}
+
 export interface DashboardResponse {
     userId: number;
     username: string;
+    nickname: string;
     vehicleName: string;
     vehicleLevel: number;
     totalDistance: number;
     currentStreak: number;
     energy: number;
     activeGoals: GoalResponse[];
-    todayActions: TodayAction[];
+    todayTasks: TodayTask[];
     todayCompletedCount: number;
     todayTotalCount: number;
+    dailyInspiration?: DailyInspirationResponse;
 }
 
 export interface CheckInHistory {
@@ -110,6 +170,7 @@ export interface ActionDetail {
     isDoneToday: boolean;
     checkInHistory: CheckInHistory[];
 }
+
 export interface AIRecommendationResponse {
     recommendationId: number;
     interventionId: number;
@@ -123,6 +184,88 @@ export interface AIRecommendationResponse {
     triggerReason: string;
     originalGoalId: number;
     originalActionId: number;
-
     createdAt: string;
+}
+export interface CheckInFeedItem {
+    checkInId: number;
+    taskId?: number;
+    actionId?: number;
+    goalId?: number;
+    goalTitle?: string;
+    actionTitle: string;
+    actionKind: 'EXECUTION' | 'MEASUREMENT';
+    checkinDate: string;
+    checkinTime: string;
+    note?: string;
+    proofImageUrl?: string;
+    aiFeedback?: string;
+    status: string;
+    valueReported?: number;
+    distanceEarned: number;
+}
+export interface GoalFeedResponse {
+    goalId: number;
+    goalTitle: string;
+    goalType?: string;
+    completionRate: number;
+    targetDate?: string;
+    startDate?: string;
+    daysRemaining: number;
+    progressMessage?: string;
+    totalFeedCount: number;
+    currentStreak: number;
+    feedItems: CheckInFeedItem[];
+}
+export interface GoalDayTaskItem {
+    taskId: number;
+    actionId?: number | null;
+    title: string;
+    description?: string;
+    actionKind?: string | null;
+    verificationMethod?: string | null;
+    status: 'PENDING' | 'COMPLETED' | 'MISSED' | string;
+}
+
+export interface GoalDayTasksResponse {
+    goalId: number;
+    goalTitle: string;
+    date: string;
+    totalTaskCount: number;
+    completedTaskCount: number;
+    missedTaskCount: number;
+    pendingTaskCount: number;
+    tasks: GoalDayTaskItem[];
+}
+
+export interface GoalCheckinsResponse {
+    goalId: number;
+    goalTitle: string;
+    goalType: string;
+    completionRate: number;
+    daysRemaining: number;
+    progressMessage: string;
+    todayCompletedCount: number;
+    todayTotalCount: number;
+    todayTasks: TodayTask[];
+    recentCheckins: CheckInFeedItem[];
+}
+export type HeatmapLevel = 'NONE' | 'LOW' | 'MID' | 'HIGH' | 'FUTURE';
+
+export interface GoalHeatmapDay {
+    date: string;
+    totalTaskCount: number;
+    completedTaskCount: number;
+    completionRate: number;
+    level: HeatmapLevel;
+    future: boolean;
+}
+
+export interface GoalHeatmapResponse {
+    goalId: number;
+    goalTitle: string;
+    startDate: string;
+    endDate: string;
+    totalDays: number;
+    completedDays: number;
+    days: GoalHeatmapDay[];
 }
