@@ -1,17 +1,22 @@
 import homeService from '@services/HomeService';
 import checkInService from '@services/checkinService';
+import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { DashboardResponse, TodayAction } from '../../types/goal';
+import { DashboardResponse, TodayTask } from '../../types/goal';
 
 export const useMain = () => {
     const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
     const [loading, setLoading] = useState(true);
+
     const [modalVisible, setModalVisible] = useState(false);
-    const [selectedAction, setSelectedAction] = useState<TodayAction | null>(null);
+    const [selectedTask, setSelectedTask] = useState<TodayTask | null>(null);
+
     const [checkInNote, setCheckInNote] = useState('');
     const [checkInPhoto, setCheckInPhoto] = useState<string | null>(null);
+    const [valueReported, setValueReported] = useState('');
+
     const [checkingIn, setCheckingIn] = useState(false);
     const [currentDate, setCurrentDate] = useState('');
 
@@ -28,8 +33,13 @@ export const useMain = () => {
             setLoading(true);
             const data = await homeService.getDashboard();
             setDashboard(data);
-        } catch (error) {
-            Alert.alert('오류', '대시보드 데이터를 불러오지 못했습니다.');
+        } catch (error: any) {
+            console.log('home load error', error);
+            console.log('home load error response', error?.response?.data);
+            Alert.alert(
+                '오류',
+                error?.response?.data?.message || '대시보드 데이터를 불러오지 못했습니다.'
+            );
         } finally {
             setLoading(false);
         }
@@ -41,19 +51,69 @@ export const useMain = () => {
         }, [loadDashboard])
     );
 
-    const handleCheckInPress = (action: TodayAction) => {
-        setSelectedAction(action);
+    const resetCheckInForm = () => {
+        setSelectedTask(null);
         setCheckInNote('');
         setCheckInPhoto(null);
+        setValueReported('');
+    };
+
+    const handleCheckInPress = (task: TodayTask) => {
+        console.log('handleCheckInPress', task);
+        setSelectedTask(task);
+        setCheckInNote('');
+        setCheckInPhoto(null);
+        setValueReported('');
         setModalVisible(true);
     };
 
     const handlePickPhoto = async () => {
-        Alert.alert('사진 기능 비활성화', '현재는 이미지 선택 패키지가 없어 메모만으로 체크인할 수 있습니다.');
+        try {
+            const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+            if (status !== 'granted') {
+                Alert.alert('권한 필요', '사진 접근 권한이 필요해요');
+                return;
+            }
+
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                allowsEditing: true,
+                aspect: [4, 3],
+                quality: 0.7,
+            });
+
+            if (!result.canceled) {
+                setCheckInPhoto(result.assets[0].uri);
+            }
+        } catch (error) {
+            console.error('갤러리 이미지 선택 실패', error);
+            Alert.alert('오류', '사진을 불러오지 못했어요.');
+        }
     };
 
     const handleTakePhoto = async () => {
-        Alert.alert('사진 기능 비활성화', '현재는 카메라 패키지가 없어 메모만으로 체크인할 수 있습니다.');
+        try {
+            const { status } = await ImagePicker.requestCameraPermissionsAsync();
+
+            if (status !== 'granted') {
+                Alert.alert('권한 필요', '카메라 접근 권한이 필요해요');
+                return;
+            }
+
+            const result = await ImagePicker.launchCameraAsync({
+                allowsEditing: true,
+                aspect: [4, 3],
+                quality: 0.7,
+            });
+
+            if (!result.canceled) {
+                setCheckInPhoto(result.assets[0].uri);
+            }
+        } catch (error) {
+            console.error('카메라 촬영 실패', error);
+            Alert.alert('오류', '사진 촬영에 실패했어요.');
+        }
     };
 
     const handlePhotoPress = () => {
@@ -65,27 +125,67 @@ export const useMain = () => {
     };
 
     const handleCheckInSubmit = async () => {
-        if (!selectedAction) return;
+        if (!selectedTask) return;
+
+        const method = selectedTask.verificationMethod;
+
+        const requiresPhoto =
+            method === 'PHOTO_ONLY' ||
+            method === 'PHOTO_TEXT' ||
+            method === 'NUMERIC_PHOTO';
+
+        const requiresText =
+            method === 'TEXT_ONLY' ||
+            method === 'PHOTO_TEXT';
+
+        const requiresNumeric =
+            method === 'NUMERIC_ONLY' ||
+            method === 'NUMERIC_PHOTO';
+
+        if (requiresPhoto && !checkInPhoto) {
+            Alert.alert('입력 필요', '인증 사진을 추가해 주세요.');
+            return;
+        }
+
+        if (requiresText && !checkInNote.trim()) {
+            Alert.alert('입력 필요', '오늘 기록을 입력해 주세요.');
+            return;
+        }
+
+        if (
+            requiresNumeric &&
+            (!valueReported.trim() || Number.isNaN(Number(valueReported)))
+        ) {
+            Alert.alert('입력 필요', '올바른 측정값을 입력해 주세요.');
+            return;
+        }
+
         setCheckingIn(true);
+
         try {
+            const parsedValue = requiresNumeric ? Number(valueReported) : undefined;
+
             const result = await checkInService.checkInWithPhoto(
-                selectedAction.actionId,
+                selectedTask.taskId,
                 checkInNote,
-                checkInPhoto
+                checkInPhoto,
+                parsedValue
             );
 
             setModalVisible(false);
-            setSelectedAction(null);
-            setCheckInNote('');
-            setCheckInPhoto(null);
+            resetCheckInForm();
 
             Alert.alert(
-                '체크인 완료',
-                `${result.aiFeedback}\n\n연속 기록: ${result.currentStreak}일\n+${result.distanceEarned}km 획득`,
-                [{ text: '확인', onPress: loadDashboard }]
+                '완주!',
+                `${result.aiFeedback}\n\n현재 ${result.currentStreak}일 연속 완주 중!\n+${result.distanceEarned}km 획득!`,
+                [{ text: '계속 달리기!', onPress: loadDashboard }]
             );
         } catch (error: any) {
-            const msg = error.response?.data?.message || '체크인 중 오류가 발생했습니다.';
+            console.log('checkin error', error);
+            console.log('checkin error response', error?.response?.data);
+
+            const msg =
+                error?.response?.data?.message || '체크인 중 오류가 발생했어요';
             Alert.alert('알림', msg);
         } finally {
             setCheckingIn(false);
@@ -95,9 +195,7 @@ export const useMain = () => {
     const handleModalClose = () => {
         if (checkingIn) return;
         setModalVisible(false);
-        setSelectedAction(null);
-        setCheckInNote('');
-        setCheckInPhoto(null);
+        resetCheckInForm();
     };
 
     const moveToCreateGoal = () => router.push('/goal/create/CreateGoalScreen');
@@ -105,10 +203,14 @@ export const useMain = () => {
     const getGaugeWidth = (percentage: number) =>
         `${Math.min(Number(percentage), 100)}%` as `${number}%`;
 
+    const todayTasks: TodayTask[] = dashboard?.todayTasks ?? [];
+    const completedCount = todayTasks.filter(
+        (task) => task.status === 'COMPLETED'
+    ).length;
+    const totalCount = todayTasks.length;
+
     const completionPercent =
-        dashboard && dashboard.todayTotalCount > 0
-            ? Math.round((dashboard.todayCompletedCount / dashboard.todayTotalCount) * 100)
-            : 0;
+        totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
     return {
         currentDate,
@@ -118,12 +220,19 @@ export const useMain = () => {
         loadDashboard,
         getGaugeWidth,
         moveToCreateGoal,
+
         modalVisible,
-        selectedAction,
+        selectedTask,
+
         checkInNote,
         setCheckInNote,
+
+        valueReported,
+        setValueReported,
+
         checkInPhoto,
         checkingIn,
+
         handleCheckInPress,
         handleCheckInSubmit,
         handleModalClose,

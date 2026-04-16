@@ -1,6 +1,6 @@
 import React from 'react';
 import { useMain } from '@hooks/main/useMain';
-import MainForm from '@components/ui/main/MainForm';
+import MainView from '@components/ui/main/MainView';
 import {View} from "react-native";
 import MainBottomNav from "@components/common/MainButtonNav";
 
@@ -9,7 +9,7 @@ export default function MainScreen() {
 
     return (
         <View style={{ flex: 1 }}>
-            <MainForm {...mainLogic} />
+            <MainView {...mainLogic} />
             <MainBottomNav currentTab="home" />
         </View>
     );
