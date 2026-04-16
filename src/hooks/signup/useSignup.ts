@@ -34,7 +34,7 @@ export const useSignup = () => {
         if (!userId.trim()) return '아이디를 입력해주세요';
         if (userId.length < 2) return '아이디는 2자 이상이어야 해요';
         if (!password) return '비밀번호를 입력해주세요';
-        if (password.length < 6) return '비밀번호는 6자 이상이어야 해요';
+        if (password.length < 8) return '비밀번호는 8자 이상이어야 해요';
         if (password !== passwordConfirm) return '비밀번호가 일치하지 않아요';
         if (!userName.trim()) return '이름을 입력해주세요';
         if (!phone.trim()) return '전화번호를 입력해주세요';
