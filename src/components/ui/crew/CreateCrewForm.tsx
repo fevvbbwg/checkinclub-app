@@ -1,225 +1,396 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     View, Text, StyleSheet, SafeAreaView, TouchableOpacity,
-    TextInput, ScrollView, Platform, Switch
+    TextInput, ScrollView, Platform, Image, ActivityIndicator
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '@/context/ThemeContext';
+import { createStyles } from '@/constants/styles';
+import { Spacing, Radius } from '@/constants/theme';
 
-const CATEGORIES = [
-    { id: '운동', icon: '💪', desc: '건강한 몸 만들기' },
-    { id: '독서', icon: '📚', desc: '지식과 사고력 향상' },
-    { id: '재테크', icon: '💰', desc: '경제적 자유 달성' },
-    { id: '창작', icon: '🎨', desc: '창의적 작품 만들기' },
-    { id: '멘탈케어', icon: '🧘', desc: '스트레스 관리' },
-    { id: '직접입력', icon: '✏️', desc: '나만의 카테고리' },
-];
-
-const DURATIONS = [30, 50, 100, 365];
+function formatDisplayDate(date: Date | null) {
+    if (!date) return '날짜를 선택하세요';
+    return date.toLocaleDateString('ko-KR');
+}
 
 export default function CreateCrewForm(props: any) {
+    const { theme } = useTheme();
+    const S = createStyles(theme.colors);
+    const C = theme.colors;
+
+    const [showRecruitStart, setShowRecruitStart] = useState(false);
+    const [showRecruitEnd, setShowRecruitEnd] = useState(false);
+    const [showStart, setShowStart] = useState(false);
+    const [showEnd, setShowEnd] = useState(false);
 
     const progressWidth = `${(props.currentStep / 3) * 100}%` as any;
 
+    const DatePickerRow = ({
+        label,
+        value,
+        onPress,
+        icon,
+    }: {
+        label: string;
+        value: Date | null;
+        onPress: () => void;
+        icon: any;
+    }) => (
+        <TouchableOpacity
+            style={[S.input, styles.dateRow, { borderColor: C.border100 }]}
+            onPress={onPress}
+            activeOpacity={0.8}
+        >
+            <Ionicons name={icon} size={16} color={C.text400} />
+            <View style={{ marginLeft: Spacing.sm, flex: 1 }}>
+                <Text style={[styles.dateLabel, { color: C.text400 }]}>{label}</Text>
+                <Text style={[styles.dateValue, { color: value ? C.text100 : C.text500 }]}>
+                    {formatDisplayDate(value)}
+                </Text>
+            </View>
+        </TouchableOpacity>
+    );
+
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={props.handlePrevStep} style={styles.backButton}>
-                    <Text style={styles.backButtonText}>←</Text>
+        <SafeAreaView style={S.screen}>
+            <View style={[S.rowBetween, styles.header]}>
+                <TouchableOpacity onPress={props.handlePrevStep} style={styles.headerBtn}>
+                    <Ionicons name="chevron-back" size={24} color={C.text300} />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>새로운 크루 만들기</Text>
-                <View style={{ width: 40 }} />
+                <Text style={S.h4}>새로운 크루 만들기</Text>
+                <View style={styles.headerBtn} />
             </View>
 
-            <View style={styles.progressContainer}>
-                <Text style={styles.stepText}>STEP {props.currentStep} / 3</Text>
-                <Text style={styles.percentText}>{Math.round((props.currentStep / 3) * 100)}%</Text>
+            <View style={[S.rowBetween, styles.progressRow]}>
+                <Text style={[styles.stepText, { color: C.text400 }]}>STEP {props.currentStep} / 3</Text>
+                <Text style={[styles.stepText, { color: C.primary, fontWeight: '700' }]}>
+                    {Math.round((props.currentStep / 3) * 100)}%
+                </Text>
             </View>
-            <View style={styles.progressBarBase}>
-                <View style={[styles.progressBarFill, { width: progressWidth }]} />
+            <View style={[styles.progressBase, { backgroundColor: C.bg500 }]}>
+                <View style={[styles.progressFill, { width: progressWidth, backgroundColor: C.primary }]} />
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
                 {props.currentStep === 1 && (
-                    <View style={styles.stepSection}>
-                        <Text style={styles.mainTitle}>어떤 분야의 목표인가요?</Text>
-                        <Text style={styles.subTitle}>카테고리를 선택하면 맞춤 추천을 받을 수 있어요</Text>
+                    <View>
+                        <Text style={[S.h3, { marginBottom: Spacing.sm }]}>크루를 소개해주세요</Text>
+                        <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
+                            멤버들이 보게 될 크루 이름과 공동 목표를 입력해요
+                        </Text>
 
-                        <View style={styles.iconCircle}>
-                            <Text style={styles.iconCircleText}>📷</Text>
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>커버 사진 (선택)</Text>
+                            <TouchableOpacity
+                                style={[
+                                    styles.imagePickerBadge,
+                                    { backgroundColor: C.bg300, borderColor: C.border100 },
+                                ]}
+                                onPress={props.handleImagePick}
+                                activeOpacity={0.8}
+                            >
+                                {props.coverImageUri ? (
+                                    <Image source={{ uri: props.coverImageUri }} style={styles.coverImagePreview} />
+                                ) : (
+                                    <>
+                                        <Ionicons name="camera-outline" size={24} color={C.text400} />
+                                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
+                                            탭하여 이미지 등록
+                                        </Text>
+                                    </>
+                                )}
+                            </TouchableOpacity>
                         </View>
 
-                        <View style={styles.categoryGrid}>
-                            {CATEGORIES.map((cat) => (
-                                <TouchableOpacity
-                                    key={cat.id}
-                                    style={[styles.categoryCard, props.category === cat.id && styles.categoryCardActive]}
-                                    onPress={() => props.setCategory(cat.id)}
-                                >
-                                    <Text style={styles.catIcon}>{cat.icon}</Text>
-                                    <Text style={[styles.catTitle, props.category === cat.id && styles.activeText]}>{cat.id}</Text>
-                                    <Text style={styles.catDesc}>{cat.desc}</Text>
-                                </TouchableOpacity>
-                            ))}
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>크루 이름</Text>
+                            <TextInput
+                                style={S.input}
+                                placeholder="예: 🔥 4월 미라클 모닝 챌린지 🔥"
+                                placeholderTextColor={C.text500}
+                                value={props.crewName}
+                                onChangeText={props.setCrewName}
+                            />
                         </View>
 
-                        {props.category === '직접입력' && (
-                            <View style={styles.customInputContainer}>
-                                <Text style={styles.inputLabel}>✏️ 나만의 카테고리 입력</Text>
-                                <TextInput
-                                    style={styles.textInput}
-                                    placeholder="예: 요리, 사진 촬영 등"
-                                    placeholderTextColor="#7A879E"
-                                    value={props.customCategory}
-                                    onChangeText={props.setCustomCategory}
-                                    autoFocus={true}
-                                />
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>크루 공동 목표</Text>
+                            <TextInput
+                                style={S.input}
+                                placeholder="예: 아침 7시 기상 및 30분 유산소 이동"
+                                placeholderTextColor={C.text500}
+                                value={props.crewGoal}
+                                onChangeText={props.setCrewGoal}
+                            />
+                        </View>
+
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>크루 설명 (선택)</Text>
+                            <TextInput
+                                style={[S.input, { minHeight: 80 }]}
+                                placeholder="크루를 소개하는 한마디를 적어주세요"
+                                placeholderTextColor={C.text500}
+                                value={props.description}
+                                onChangeText={props.setDescription}
+                                multiline
+                            />
+                        </View>
+
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>최대 멤버 수</Text>
+                            <View style={[S.rowCenter, styles.memberRow]}>
+                                {[10, 20, 30, 50].map((n) => (
+                                    <TouchableOpacity
+                                        key={n}
+                                        style={[
+                                            styles.memberChip,
+                                            {
+                                                borderColor: props.maxMembers === n ? C.primary : C.border100,
+                                                backgroundColor: props.maxMembers === n ? C.primaryGlow : C.bg300,
+                                            },
+                                        ]}
+                                        onPress={() => props.setMaxMembers(n)}
+                                    >
+                                        <Text style={[styles.memberChipText, { color: props.maxMembers === n ? C.primary : C.text300 }]}>
+                                            {n}명
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))}
                             </View>
-                        )}
+                        </View>
                     </View>
                 )}
 
-
                 {props.currentStep === 2 && (
-                    <View style={styles.stepSection}>
-                        <Text style={styles.mainTitle}>크루 이름과 기간을 정하세요 </Text>
-                        <Text style={styles.subTitle}>멤버들이 함께 공유할 크루 정보예요</Text>
+                    <View>
+                        <Text style={[S.h3, { marginBottom: Spacing.sm }]}>모집 기간을 설정하세요</Text>
+                        <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
+                            이 기간 동안 크루에 합류할 멤버를 모집해요
+                        </Text>
 
-                        <Text style={styles.inputLabel}> 크루 이름</Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="예: 아침 6시 기상 100일 챌린지"
-                            placeholderTextColor="#7A879E"
-                            value={props.crewName}
-                            onChangeText={props.setCrewName}
-                        />
-
-                        <Text style={styles.inputLabel}> 도전 기간</Text>
-                        <View style={styles.durationGrid}>
-                            {DURATIONS.map((days) => (
-                                <TouchableOpacity
-                                    key={days}
-                                    style={[styles.durationCard, props.duration === days && styles.durationCardActive]}
-                                    onPress={() => props.setDuration(days)}
-                                >
-                                    <Text style={[styles.durationNumber, props.duration === days && styles.activeText]}>{days}</Text>
-                                    <Text style={[styles.durationUnit, props.duration === days && styles.activeText]}>일</Text>
-                                </TouchableOpacity>
-                            ))}
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>모집 시작일</Text>
+                            <DatePickerRow
+                                label="모집 시작"
+                                value={props.recruitStartDate}
+                                onPress={() => setShowRecruitStart(true)}
+                                icon="play-outline"
+                            />
+                            {showRecruitStart && (
+                                <DateTimePicker
+                                    value={props.recruitStartDate ?? new Date()}
+                                    mode="date"
+                                    minimumDate={new Date()}
+                                    onChange={(_, date) => {
+                                        setShowRecruitStart(false);
+                                        if (date) props.setRecruitStartDate(date);
+                                    }}
+                                />
+                            )}
                         </View>
 
-                        <View style={styles.datePickerContainer}>
-                            <View style={styles.dateBox}>
-                                <Text style={styles.dateLabel}>시작일</Text>
-                                <Text style={styles.dateValue}>오늘부터 바로!</Text>
-                            </View>
-                            <Text style={styles.dateArrow}>→</Text>
-                            <View style={styles.dateBox}>
-                                <Text style={styles.dateLabel}>종료일</Text>
-                                <Text style={styles.dateValue}>{props.duration}일 뒤</Text>
-                            </View>
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>모집 종료일</Text>
+                            <DatePickerRow
+                                label="모집 마감"
+                                value={props.recruitEndDate}
+                                onPress={() => setShowRecruitEnd(true)}
+                                icon="flag-outline"
+                            />
+                            {showRecruitEnd && (
+                                <DateTimePicker
+                                    value={props.recruitEndDate ?? props.recruitStartDate ?? new Date()}
+                                    mode="date"
+                                    minimumDate={props.recruitStartDate ?? new Date()}
+                                    onChange={(_, date) => {
+                                        setShowRecruitEnd(false);
+                                        if (date) props.setRecruitEndDate(date);
+                                    }}
+                                />
+                            )}
+                        </View>
+
+                        <View
+                            style={[
+                                styles.infoBox,
+                                { backgroundColor: C.bg500, borderColor: C.border100 },
+                            ]}
+                        >
+                            <Ionicons name="information-circle-outline" size={14} color={C.info} />
+                            <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.xs, flex: 1, lineHeight: 18 }]}>
+                                모집 기간이 끝나면 자동으로 크루가 시작돼요.
+                            </Text>
                         </View>
                     </View>
                 )}
 
                 {props.currentStep === 3 && (
-                    <View style={styles.stepSection}>
-                        <Text style={styles.mainTitle}>마지막 설정이에요! 🏁</Text>
-                        <Text style={styles.subTitle}>크루 공개 여부를 선택하세요</Text>
+                    <View>
+                        <Text style={[S.h3, { marginBottom: Spacing.sm }]}>활동 기간을 설정하세요</Text>
+                        <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
+                            크루가 함께 달릴 레이스 기간이에요
+                        </Text>
 
-                        <View style={styles.summaryCard}>
-                            <Text style={styles.summaryIcon}></Text>
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.summaryCategory}>{props.category === '직접입력' ? props.customCategory : props.category}</Text>
-                                <Text style={styles.summaryName}>{props.crewName}</Text>
-                            </View>
-                        </View>
-
-                        <View style={styles.privacyCard}>
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.privacyTitle}>크루 공개 설정</Text>
-                                <Text style={styles.privacyDesc}>누구나 크루를 찾고 가입할 수 있어요</Text>
-                            </View>
-                            <Switch
-                                trackColor={{ false: '#2A3441', true: '#E53935' }}
-                                thumbColor={'#FFFFFF'}
-                                onValueChange={props.setIsPublic}
-                                value={props.isPublic}
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>활동 시작일</Text>
+                            <DatePickerRow
+                                label="크루 활동 시작"
+                                value={props.startDate}
+                                onPress={() => setShowStart(true)}
+                                icon="rocket-outline"
                             />
+                            {showStart && (
+                                <DateTimePicker
+                                    value={props.startDate ?? props.recruitEndDate ?? new Date()}
+                                    mode="date"
+                                    minimumDate={props.recruitEndDate ?? new Date()}
+                                    onChange={(_, date) => {
+                                        setShowStart(false);
+                                        if (date) props.setStartDate(date);
+                                    }}
+                                />
+                            )}
                         </View>
 
-                        <View style={styles.infoCard}>
-                            <Text style={styles.infoText}>💡 Tip: 생성 완료 후, AI가 개인별 맞춤 행동을 추천해 줄 거예요!</Text>
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>활동 종료일</Text>
+                            <DatePickerRow
+                                label="크루 활동 마감"
+                                value={props.endDate}
+                                onPress={() => setShowEnd(true)}
+                                icon="trophy-outline"
+                            />
+                            {showEnd && (
+                                <DateTimePicker
+                                    value={props.endDate ?? props.startDate ?? new Date()}
+                                    mode="date"
+                                    minimumDate={props.startDate ?? new Date()}
+                                    onChange={(_, date) => {
+                                        setShowEnd(false);
+                                        if (date) props.setEndDate(date);
+                                    }}
+                                />
+                            )}
+                        </View>
+
+                        <View style={[styles.summaryCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                            <Text style={[S.label, { color: C.text400, marginBottom: Spacing.sm }]}>크루 요약</Text>
+                            <Text style={[S.h5, { marginBottom: Spacing.xs }]}>{props.crewName}</Text>
+                            <Text style={[S.bodyS, { color: C.primary, fontWeight: '600' }]}>{props.crewGoal}</Text>
+                            {props.recruitEndDate && props.startDate && (
+                                <Text style={[S.caption, { color: C.text400, marginTop: Spacing.sm }]}>
+                                    모집 ~{formatDisplayDate(props.recruitEndDate)}  ·  활동 {formatDisplayDate(props.startDate)} ~
+                                </Text>
+                            )}
                         </View>
                     </View>
                 )}
 
             </ScrollView>
 
-            <View style={styles.footer}>
+            <View style={[styles.footer, { backgroundColor: C.bg200, borderTopColor: C.border100 }]}>
                 {props.currentStep < 3 ? (
-                    <TouchableOpacity style={styles.nextButton} onPress={props.handleNextStep}>
-                        <Text style={styles.nextButtonText}>다음 단계 →</Text>
+                    <TouchableOpacity
+                        style={[S.btnPrimary, theme.shadows.red]}
+                        onPress={props.handleNextStep}
+                    >
+                        <Text style={S.btnPrimaryText}>다음 단계 →</Text>
                     </TouchableOpacity>
                 ) : (
-                    <TouchableOpacity style={styles.submitButton} onPress={props.handleCreateCrew}>
-                        <Text style={styles.submitButtonText}>Start the Race</Text>
+                    <TouchableOpacity
+                        style={[S.btnPrimary, theme.shadows.red]}
+                        onPress={props.handleCreateCrew}
+                        disabled={props.isSubmitting}
+                    >
+                        {props.isSubmitting ? (
+                            <ActivityIndicator color="#fff" />
+                        ) : (
+                            <View style={S.rowCenter}>
+                                <Ionicons name="flag" size={17} color="#fff" />
+                                <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>크루 모집 시작!</Text>
+                            </View>
+                        )}
                     </TouchableOpacity>
                 )}
             </View>
-
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#11151C' },
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-    backButton: { width: 40, height: 40, justifyContent: 'center' },
-    backButtonText: { color: '#FFFFFF', fontSize: 24 },
-    headerTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' },
-    progressContainer: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, marginBottom: 8 },
-    stepText: { color: '#A0AAB5', fontSize: 12, fontWeight: 'bold' },
-    percentText: { color: '#E53935', fontSize: 12, fontWeight: 'bold' },
-    progressBarBase: { height: 4, backgroundColor: '#2A3441', marginHorizontal: 20, borderRadius: 2, overflow: 'hidden' },
-    progressBarFill: { height: '100%', backgroundColor: '#E53935' },
-    scrollContent: { padding: 20, paddingBottom: 100 },
-    stepSection: { flex: 1, marginTop: 10 },
-    mainTitle: { color: '#FFFFFF', fontSize: 24, fontWeight: 'bold', marginBottom: 8 },
-    subTitle: { color: '#A0AAB5', fontSize: 14, marginBottom: 30 },
-    iconCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, alignSelf: 'center', justifyContent: 'center', alignItems: 'center', marginBottom: 30 },
-    iconCircleText: { fontSize: 32 },
-    categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-    categoryCard: { width: '48%', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, padding: 16, marginBottom: 16, alignItems: 'center' },
-    categoryCardActive: { borderColor: '#E53935', backgroundColor: 'rgba(229, 57, 53, 0.1)' },
-    catIcon: { fontSize: 32, marginBottom: 10 },
-    catTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
-    catDesc: { color: '#A0AAB5', fontSize: 11, textAlign: 'center' },
-    activeText: { color: '#E53935', textShadowColor: '#E53935', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
-    customInputContainer: { marginTop: 10, marginBottom: 10 },
-    inputLabel: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', marginBottom: 10, marginTop: 10 },
-    textInput: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 8, color: '#FFFFFF', padding: 16, fontSize: 16, marginBottom: 30 },
-    durationGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 20 },
-    durationCard: { width: '48%', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, paddingVertical: 24, alignItems: 'center', marginBottom: 16 },
-    durationCardActive: { borderColor: '#E53935', backgroundColor: 'rgba(229, 57, 53, 0.1)' },
-    durationNumber: { color: '#FFFFFF', fontSize: 28, fontWeight: 'bold' },
-    durationUnit: { color: '#A0AAB5', fontSize: 14, marginTop: 4 },
-    datePickerContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, padding: 16 },
-    dateBox: { flex: 1 },
-    dateLabel: { color: '#A0AAB5', fontSize: 12, marginBottom: 4 },
-    dateValue: { color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' },
-    dateArrow: { color: '#7A879E', fontSize: 20, marginHorizontal: 16 },
-    summaryCard: { flexDirection: 'row', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, padding: 20, alignItems: 'center', marginBottom: 20 },
-    summaryIcon: { fontSize: 40, marginRight: 16 },
-    summaryCategory: { color: '#E53935', fontSize: 12, fontWeight: 'bold', marginBottom: 4 },
-    summaryName: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' },
-    privacyCard: { flexDirection: 'row', backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 12, padding: 20, alignItems: 'center', marginBottom: 20 },
-    privacyTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
-    privacyDesc: { color: '#A0AAB5', fontSize: 12 },
-    infoCard: { backgroundColor: 'rgba(122, 135, 158, 0.1)', borderRadius: 8, padding: 16 },
-    infoText: { color: '#A0AAB5', fontSize: 13, lineHeight: 20 },
-    footer: { padding: 20, backgroundColor: '#11151C', borderTopWidth: 1, borderTopColor: '#2A3441' },
-    nextButton: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 8, paddingVertical: 16, alignItems: 'center' },
-    nextButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
-    submitButton: { backgroundColor: '#E53935', borderRadius: 8, paddingVertical: 16, alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#E53935', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 10 }, android: { elevation: 5 } }) },
-    submitButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold', letterSpacing: 1 },
+    header: {
+        paddingHorizontal: Spacing.xl,
+        paddingVertical: Spacing.md,
+    },
+    headerBtn: { width: 40 },
+    progressRow: {
+        paddingHorizontal: Spacing.xl,
+        marginBottom: Spacing.sm,
+    },
+    stepText: { fontSize: 12, fontWeight: '600' },
+    progressBase: {
+        height: 4,
+        marginHorizontal: Spacing.xl,
+        borderRadius: 2,
+        overflow: 'hidden',
+        marginBottom: Spacing.xl,
+    },
+    progressFill: { height: '100%', borderRadius: 2 },
+    content: {
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: 120,
+    },
+    dateRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: 56,
+    },
+    dateLabel: { fontSize: 11 },
+    dateValue: { fontSize: 15, fontWeight: '600', marginTop: 2 },
+    memberRow: {
+        gap: Spacing.sm,
+        flexWrap: 'wrap',
+    },
+    memberChip: {
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.md,
+        borderRadius: Radius.full,
+        borderWidth: 1.5,
+    },
+    memberChipText: { fontSize: 14, fontWeight: '600' },
+    infoBox: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        borderRadius: Radius.md,
+        borderWidth: 1,
+        padding: Spacing.md,
+        marginTop: Spacing.sm,
+    },
+    summaryCard: {
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        padding: Spacing.lg,
+        marginTop: Spacing.xl,
+    },
+    footer: {
+        padding: Spacing.xl,
+        borderTopWidth: 1,
+    },
+    imagePickerBadge: {
+        width: '100%',
+        height: 140,
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+    },
+    coverImagePreview: {
+        width: '100%',
+        height: '100%',
+        resizeMode: 'cover',
+    },
 });

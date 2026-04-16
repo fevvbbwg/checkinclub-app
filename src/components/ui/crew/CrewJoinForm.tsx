@@ -1,114 +1,363 @@
 import React from 'react';
 import {
     View, Text, StyleSheet, SafeAreaView, TouchableOpacity,
-    ScrollView, Platform, Image
+    ScrollView, ActivityIndicator, Image,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '@/context/ThemeContext';
+import { createStyles } from '@/constants/styles';
+import { Spacing, Radius } from '@/constants/theme';
+import { SURVEY_OPTIONS } from '@hooks/goal/useCreateGoal';
+
+function SurveyChip({
+    label,
+    selected,
+    onPress,
+}: {
+    label: string;
+    selected: boolean;
+    onPress: () => void;
+}) {
+    const { theme } = useTheme();
+    const C = theme.colors;
+    return (
+        <TouchableOpacity
+            style={[
+                styles.chip,
+                {
+                    borderColor: selected ? C.primary : C.border100,
+                    backgroundColor: selected ? C.primaryGlow : C.bg300,
+                },
+            ]}
+            onPress={onPress}
+            activeOpacity={0.7}
+        >
+            {selected && (
+                <Ionicons name="checkmark-circle" size={13} color={C.primary} style={{ marginRight: 4 }} />
+            )}
+            <Text style={[styles.chipText, { color: selected ? C.primary : C.text300, fontWeight: selected ? '700' : '500' }]}>
+                {label}
+            </Text>
+        </TouchableOpacity>
+    );
+}
 
 export default function CrewJoinForm(props: any) {
-    const levels = ['초보자예요 🐣', '어느정도 해봤어요 🏃', '자신 있어요! 🔥'];
-    const commitments = ['가볍게 참여할래요', '주 3~4회 할게요', '매일매일 빡세게!'];
+    const { theme } = useTheme();
+    const S = createStyles(theme.colors);
+    const C = theme.colors;
+
+    if (props.loading) {
+        return (
+            <SafeAreaView style={S.screen}>
+                <ActivityIndicator color={C.primary} style={{ marginTop: 40 }} />
+            </SafeAreaView>
+        );
+    }
+
+    if (props.step === 'done' && props.joinResult) {
+        const { actions, crewStartDate } = props.joinResult;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const crewStart = crewStartDate ? new Date(crewStartDate) : null;
+        const isLocked = crewStart && crewStart > today;
+
+        return (
+            <SafeAreaView style={S.screen}>
+                <View style={[S.rowBetween, styles.header]}>
+                    <View style={styles.headerBtn} />
+                    <Text style={S.h4}>크루 합류 완료!</Text>
+                    <View style={styles.headerBtn} />
+                </View>
+
+                <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                    <View style={{ alignItems: 'center', marginBottom: Spacing.xxxl }}>
+                        <View style={[styles.iconCircle, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}>
+                            <Ionicons name="people" size={36} color={C.primary} />
+                        </View>
+                        <Text style={[S.h3, { marginTop: Spacing.lg, textAlign: 'center' }]}>
+                            {props.crewInfo.title}
+                        </Text>
+                        <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.sm, textAlign: 'center' }]}>
+                            AI가 맞춤 목표 설계했어요
+                        </Text>
+                    </View>
+
+                    {isLocked && crewStart && (
+                        <View style={[styles.lockBanner, { backgroundColor: C.bg300, borderColor: C.primaryBorder }]}>
+                            <Text style={{ fontSize: 20 }}>🔒</Text>
+                            <Text style={[S.bodyS, { color: C.text300, flex: 1, marginLeft: Spacing.sm, lineHeight: 20 }]}>
+                                크루가 시작되면 체크인할 수 있어요!{'\n'}
+                                <Text style={{ color: C.primary, fontWeight: '700' }}>
+                                    D-DAY: {crewStart.toLocaleDateString('ko-KR')}
+                                </Text>
+                            </Text>
+                        </View>
+                    )}
+
+                    <View style={[S.rowCenter, { marginBottom: Spacing.lg }]}>
+                        <Ionicons name="flash" size={18} color={C.text100} />
+                        <Text style={[S.h4, { marginLeft: Spacing.sm }]}>나만의 액션 코스</Text>
+                    </View>
+
+                    {(actions ?? []).map((action: any, index: number) => (
+                        <View
+                            key={action.actionId}
+                            style={[styles.actionCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}
+                        >
+                            <View style={[S.rowCenter, { marginBottom: Spacing.sm }]}>
+                                <View style={[styles.indexBadge, { backgroundColor: C.primary }]}>
+                                    <Text style={[S.caption, { color: '#fff', fontWeight: '700' }]}>{index + 1}</Text>
+                                </View>
+                                <Text style={[S.h5, { flex: 1 }]}>{action.title}</Text>
+                                {isLocked && (
+                                    <Ionicons name="lock-closed" size={16} color={C.text400} />
+                                )}
+                            </View>
+
+                            <View style={[S.rowCenter, { marginTop: Spacing.xs }]}>
+                                <Ionicons name="calendar-outline" size={13} color={C.text400} />
+                                <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.xs }]}>
+                                    {isLocked
+                                        ? `크루 시작일(${crewStart?.toLocaleDateString('ko-KR')})부터 체크인 가능`
+                                        : `다음 체크인: ${new Date(action.nextCheckinDue).toLocaleDateString('ko-KR')}`
+                                    }
+                                </Text>
+                            </View>
+                        </View>
+                    ))}
+
+                    <TouchableOpacity
+                        style={[S.btnPrimary, theme.shadows.red, { marginTop: Spacing.xl }]}
+                        onPress={props.handleGoToMyCrew}
+                        activeOpacity={0.85}
+                    >
+                        <View style={S.rowCenter}>
+                            <Ionicons name="people-circle" size={17} color="#fff" />
+                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>크루 대시보드 가기</Text>
+                        </View>
+                    </TouchableOpacity>
+                </ScrollView>
+            </SafeAreaView>
+        );
+    }
 
     return (
-        <SafeAreaView style={styles.container}>
-            {/* 상단 헤더 */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={props.handleBack} style={styles.backButton}>
-                    <Text style={styles.backButtonText}>←</Text>
+        <SafeAreaView style={S.screen}>
+            <View style={[S.rowBetween, styles.header]}>
+                <TouchableOpacity onPress={props.handleBack} style={styles.headerBtn}>
+                    <Ionicons name="chevron-back" size={24} color={C.text300} />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>크루 가입하기</Text>
-                <View style={{ width: 40 }} />
+                <Text style={S.h4}>크루 가입하기</Text>
+                <View style={styles.headerBtn} />
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-
-                {/* 크루 정보 미리보기 카드 */}
-                <View style={styles.crewPreviewCard}>
-                    <View style={styles.crewImagePlaceholder}>
-                        <Text style={styles.imageIcon}></Text>
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                <View style={[styles.crewCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                    {props.crewInfo.coverImageUrl ? (
+                        <Image source={{ uri: props.crewInfo.coverImageUrl }} style={styles.crewImage} />
+                    ) : (
+                        <View style={[styles.crewImagePlaceholder, { backgroundColor: C.bg500 }]}>
+                            <Text style={{ fontSize: 40 }}>🏁</Text>
+                        </View>
+                    )}
+                    <View style={styles.crewCardBody}>
+                        <Text style={[S.h4, { marginBottom: Spacing.xs }]}>{props.crewInfo.title}</Text>
+                        {props.crewInfo.crewGoal ? (
+                            <View style={S.rowCenter}>
+                                <Ionicons name="flag" size={13} color={C.primary} />
+                                <Text style={[S.bodyS, { color: C.primary, fontWeight: '600', marginLeft: Spacing.xs }]}>
+                                    {props.crewInfo.crewGoal}
+                                </Text>
+                            </View>
+                        ) : null}
+                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.sm }]}>
+                            {props.crewInfo.memberCount} / {props.crewInfo.maxMembers}명 참여 중
+                        </Text>
                     </View>
-                    <View style={styles.badgeRow}>
-                        <Text style={styles.badgeText}>{props.crewInfo.category}</Text>
-                        <Text style={styles.badgeText}>{props.crewInfo.duration}</Text>
-                        <Text style={styles.badgeText}>👥 {props.crewInfo.memberCount}명 참여중</Text>
-                    </View>
-                    <Text style={styles.crewTitle}>{props.crewInfo.title}</Text>
-                    <Text style={styles.crewDesc}>{props.crewInfo.desc}</Text>
                 </View>
 
-                {/* AI 사전 설문 섹션 */}
+                <Text style={[S.h4, { marginBottom: Spacing.sm }]}>나의 상황을 알려주세요</Text>
+                <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
+                    크루 목표에 맞는 AI 맞춤 액션을 설계해드려요
+                </Text>
+
                 <View style={styles.surveySection}>
-                    <Text style={styles.surveyMainTitle}>가입 전, AI 코치가 분석해 드릴게요 </Text>
-                    <Text style={styles.surveySubTitle}>나에게 꼭 맞는 행동 추천을 위해 아래 질문에 답해주세요.</Text>
-
-                    {/* 질문 1 */}
-                    <Text style={styles.questionText}>Q1. 이 분야에 대한 나의 현재 수준은?</Text>
-                    <View style={styles.chipGrid}>
-                        {levels.map((item, idx) => (
-                            <TouchableOpacity
-                                key={idx}
-                                style={[styles.chipButton, props.level === item && styles.chipActive]}
-                                onPress={() => props.setLevel(item)}
-                            >
-                                <Text style={[styles.chipText, props.level === item && styles.chipTextActive]}>{item}</Text>
-                            </TouchableOpacity>
-                        ))}
-                    </View>
-
-                    {/* 질문 2 */}
-                    <Text style={styles.questionText}>Q2. 이번 경주에 임하는 나의 각오는?</Text>
-                    <View style={styles.chipGrid}>
-                        {commitments.map((item, idx) => (
-                            <TouchableOpacity
-                                key={idx}
-                                style={[styles.chipButton, props.commitment === item && styles.chipActive]}
-                                onPress={() => props.setCommitment(item)}
-                            >
-                                <Text style={[styles.chipText, props.commitment === item && styles.chipTextActive]}>{item}</Text>
-                            </TouchableOpacity>
+                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q1. 어떤 상황인가요?</Text>
+                    <View style={styles.chipRow}>
+                        {SURVEY_OPTIONS.lifestyle.map((opt) => (
+                            <SurveyChip
+                                key={opt.value}
+                                label={opt.label}
+                                selected={props.lifestyle === opt.value}
+                                onPress={() => props.setLifestyle(opt.value)}
+                            />
                         ))}
                     </View>
                 </View>
 
+                <View style={styles.surveySection}>
+                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q2. 하루에 쓸 수 있는 시간은?</Text>
+                    <View style={styles.chipRow}>
+                        {SURVEY_OPTIONS.availableTime.map((opt) => (
+                            <SurveyChip
+                                key={opt.value}
+                                label={opt.label}
+                                selected={props.availableTime === opt.value}
+                                onPress={() => props.setAvailableTime(opt.value)}
+                            />
+                        ))}
+                    </View>
+                </View>
+
+                <View style={styles.surveySection}>
+                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q3. 가장 힘든 시간대는?</Text>
+                    <View style={styles.chipRow}>
+                        {SURVEY_OPTIONS.hardTime.map((opt) => (
+                            <SurveyChip
+                                key={opt.value}
+                                label={opt.label}
+                                selected={props.hardTime === opt.value}
+                                onPress={() => props.setHardTime(opt.value)}
+                            />
+                        ))}
+                    </View>
+                </View>
+
+                <View style={styles.surveySection}>
+                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q4. 관련 경험은?</Text>
+                    <View style={styles.chipRow}>
+                        {SURVEY_OPTIONS.experienceLevel.map((opt) => (
+                            <SurveyChip
+                                key={opt.value}
+                                label={opt.label}
+                                selected={props.experienceLevel === opt.value}
+                                onPress={() => props.setExperienceLevel(opt.value)}
+                            />
+                        ))}
+                    </View>
+                </View>
+
+                <View style={styles.surveySection}>
+                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q5. 비슷한 목표를 시도한 적 있나요?</Text>
+                    <View style={styles.chipRow}>
+                        {SURVEY_OPTIONS.pastAttempt.map((opt) => (
+                            <SurveyChip
+                                key={opt.value}
+                                label={opt.label}
+                                selected={props.pastAttempt === opt.value}
+                                onPress={() => props.setPastAttempt(opt.value)}
+                            />
+                        ))}
+                    </View>
+                </View>
+
+                <View style={styles.surveySection}>
+                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q6. 주요 동기는 무엇인가요?</Text>
+                    <View style={styles.chipRow}>
+                        {SURVEY_OPTIONS.motivation.map((opt) => (
+                            <SurveyChip
+                                key={opt.value}
+                                label={opt.label}
+                                selected={props.motivation === opt.value}
+                                onPress={() => props.setMotivation(opt.value)}
+                            />
+                        ))}
+                    </View>
+                </View>
             </ScrollView>
 
-            {/* 하단 가입 버튼 */}
-            <View style={styles.footer}>
-                <TouchableOpacity style={styles.submitButton} onPress={props.handleJoinSubmit}>
-                    <Text style={styles.submitButtonText}>크루 합류 및 행동 설계받기 </Text>
+            <View style={[styles.footer, { backgroundColor: C.bg200, borderTopColor: C.border100 }]}>
+                <TouchableOpacity
+                    style={[S.btnPrimary, props.submitting && { opacity: 0.6 }, theme.shadows.red]}
+                    onPress={props.handleJoinSubmit}
+                    disabled={props.submitting}
+                    activeOpacity={0.85}
+                >
+                    {props.submitting ? (
+                        <View style={S.rowCenter}>
+                            <ActivityIndicator color="#fff" size="small" />
+                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>AI  설계 중...</Text>
+                        </View>
+                    ) : (
+                        <View style={S.rowCenter}>
+                            <Ionicons name="people-circle" size={17} color="#fff" />
+                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>크루 합류하기</Text>
+                        </View>
+                    )}
                 </TouchableOpacity>
             </View>
-
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#11151C' },
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-    backButton: { width: 40, height: 40, justifyContent: 'center' },
-    backButtonText: { color: '#FFFFFF', fontSize: 24 },
-    headerTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' },
-    scrollContent: { padding: 20, paddingBottom: 100 },
-
-    crewPreviewCard: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 16, padding: 20, marginBottom: 30 },
-    crewImagePlaceholder: { width: '100%', height: 120, backgroundColor: '#2A3441', borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
-    imageIcon: { fontSize: 48 },
-    badgeRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
-    badgeText: { color: '#E53935', fontSize: 12, fontWeight: 'bold', backgroundColor: 'rgba(229, 57, 53, 0.1)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, marginRight: 8, overflow: 'hidden' },
-    crewTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: 'bold', marginBottom: 8 },
-    crewDesc: { color: '#A0AAB5', fontSize: 14, lineHeight: 22 },
-
-    surveySection: { flex: 1 },
-    surveyMainTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: 'bold', marginBottom: 8 },
-    surveySubTitle: { color: '#A0AAB5', fontSize: 13, marginBottom: 24 },
-    questionText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', marginBottom: 12 },
-    chipGrid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24 },
-    chipButton: { backgroundColor: '#1A212D', borderColor: '#2A3441', borderWidth: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, marginRight: 10, marginBottom: 10 },
-    chipActive: { borderColor: '#E53935', backgroundColor: 'rgba(229, 57, 53, 0.1)' },
-    chipText: { color: '#A0AAB5', fontSize: 14, fontWeight: 'bold' },
-    chipTextActive: { color: '#E53935', textShadowColor: '#E53935', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
-
-    footer: { padding: 20, backgroundColor: '#11151C', borderTopWidth: 1, borderTopColor: '#2A3441' },
-    submitButton: { backgroundColor: '#E53935', borderRadius: 8, paddingVertical: 16, alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#E53935', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 10 }, android: { elevation: 5 } }) },
-    submitButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', letterSpacing: 1 },
+    header: {
+        paddingHorizontal: Spacing.xl,
+        paddingVertical: Spacing.md,
+    },
+    headerBtn: { width: 40 },
+    content: {
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: 120,
+    },
+    crewCard: {
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        marginBottom: Spacing.xxl,
+        overflow: 'hidden',
+    },
+    crewImage: { width: '100%', height: 120 },
+    crewImagePlaceholder: {
+        width: '100%',
+        height: 100,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    crewCardBody: { padding: Spacing.lg },
+    surveySection: { marginBottom: Spacing.xxl },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+    chip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.md,
+        borderRadius: Radius.full,
+        borderWidth: 1.5,
+    },
+    chipText: { fontSize: 14 },
+    footer: {
+        padding: Spacing.xl,
+        borderTopWidth: 1,
+    },
+    iconCircle: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        borderWidth: 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    lockBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: Radius.md,
+        borderWidth: 1,
+        padding: Spacing.lg,
+        marginBottom: Spacing.xxl,
+    },
+    actionCard: {
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        padding: Spacing.lg,
+        marginBottom: Spacing.md,
+    },
+    indexBadge: {
+        width: 26,
+        height: 26,
+        borderRadius: 13,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.md,
+    },
 });

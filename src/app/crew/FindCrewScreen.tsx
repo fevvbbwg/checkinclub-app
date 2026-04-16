@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFindCrew } from '@hooks/crew/useFindCrew';
-import FindCrewForm from '@components/ui/crew/FindCrewForm';
+import FindCrewView from '@components/ui/crew/FindCrewView';
 import {View} from "react-native";
 import MainBottomNav from "@components/common/MainButtonNav";
 
@@ -10,7 +10,7 @@ export default function FindCrewScreen() {
 
     return (
         <View style={{ flex: 1 }}>
-            <FindCrewForm {...crewLogic} />
+            <FindCrewView {...crewLogic} />
             <MainBottomNav currentTab="crew" />
         </View>
 
