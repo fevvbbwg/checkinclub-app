@@ -21,6 +21,7 @@ export interface CrewJoinRequest {
         hardTime: string;
         experienceLevel: string;
         pastAttempt: string;
+        motivation: string;
     };
 }
 

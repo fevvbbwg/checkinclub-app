@@ -1,84 +1,211 @@
-import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Clipboard from 'expo-clipboard';
+import crewService from '@services/CrewService';
 
 export const useCrewSettings = () => {
     const router = useRouter();
+    const params = useLocalSearchParams();
+    const crewId = Number(params.id);
 
-    // 1. 폼 상태 (입력값 관리)
-    const [crewName, setCrewName] = useState('새벽 코딩 경주단');
-    const [crewCategory, setCrewCategory] = useState('개발/코딩');
-    const [crewDescription, setCrewDescription] = useState('매일 아침을 여는 얼리버드 개발자 모임');
+    const [crewName, setCrewName] = useState('');
+    const [crewCategory, setCrewCategory] = useState('');
+    const [crewDescription, setCrewDescription] = useState('');
     const [isPublic, setIsPublic] = useState(true);
 
-    // 2. 멤버 리스트 상태 (추후 API 연동)
-    const [members, setMembers] = useState([
-        { id: 1, name: '단추', role: '리더', isMe: true }, // 본인
-        { id: 2, name: '철수', role: '멤버', isMe: false },
-        { id: 3, name: '영희', role: '멤버', isMe: false },
-        { id: 4, name: '민수', role: '멤버', isMe: false },
-    ]);
+    const [members, setMembers] = useState<any[]>([]);
+    const [inviteCode, setInviteCode] = useState('');
+    const [inviteLoading, setInviteLoading] = useState(false);
 
-    // 3. 액션 함수들
+    const [isLeader, setIsLeader] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    const fetchMembers = async () => {
+        try {
+            if (!crewId) return;
+            const data = await crewService.getCrewMembers(crewId);
+            const mappedMembers = data.map((member: any) => ({
+                id: member.userId,
+                name: member.nickname || member.username,
+                role: member.role === 'LEADER' ? '리더' : '레이서',
+                isMe: false,
+                profileImageUrl: member.profileImageUrl,
+            }));
+            setMembers(mappedMembers);
+        } catch (error) {
+            console.error('크루 멤버 조회 실패:', error);
+        }
+    };
+
+    useEffect(() => {
+        const fetchCrewSettingsData = async () => {
+            try {
+                if (!crewId || Number.isNaN(crewId)) return;
+
+                setLoading(true);
+
+                const [crewDetail, myCrews] = await Promise.all([
+                    crewService.getCrewDetail(crewId),
+                    crewService.getMyCrews(),
+                ]);
+
+                setCrewName(crewDetail?.name ?? '');
+                setCrewCategory(crewDetail?.crewType ?? '');
+                setCrewDescription(crewDetail?.description ?? '');
+                setIsPublic(crewDetail?.isPublic ?? true);
+
+                await fetchMembers();
+
+                const currentCrew = myCrews.find((crew) => crew.crewId === crewId);
+                setIsLeader(currentCrew?.isLeader ?? false);
+            } catch (error) {
+                console.error('크루 설정 데이터 조회 실패:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCrewSettingsData();
+    }, [crewId]);
+
     const handleGoBack = () => {
         router.back();
     };
 
-    const handleUpdateCrewInfo = () => {
-        // TODO: 서버로 데이터 전송 로직
-        Alert.alert('알림', '크루 정보가 성공적으로 수정되었습니다.');
+    const handleUpdateCrewInfo = async () => {
+        Alert.alert('안내', '크루 정보 수정 기능은 다음 단계에서 연결하면 됩니다.');
     };
 
-    const handleKickMember = (memberId: number, memberName: string) => {
+    const handleKickMember = (userId: number, name: string) => {
         Alert.alert(
-            "멤버 강퇴",
-            `${memberName}님을 정말 강퇴하시겠습니까?`,
+            '멤버 강퇴',
+            `${name}님을 정말 강퇴하시겠어요?`,
             [
-                { text: "취소", style: "cancel" },
+                { text: '취소', style: 'cancel' },
                 {
-                    text: "강퇴",
-                    style: "destructive",
-                    onPress: () => {
-                        // 선택된 멤버를 리스트에서 제거
-                        setMembers(prev => prev.filter(m => m.id !== memberId));
-                        Alert.alert('알림', `${memberName}님이 강퇴되었습니다.`);
-                    }
-                }
+                    text: '강퇴',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            setLoading(true);
+                            await crewService.kickMember(crewId, userId);
+                            Alert.alert('완료', `${name}님을 강퇴했습니다.`);
+                            await fetchMembers();
+                        } catch (error: any) {
+                            console.error('강퇴 실패:', error);
+                            Alert.alert('오류', error?.response?.data?.message || '멤버 강퇴에 실패했습니다.');
+                        } finally {
+                            setLoading(false);
+                        }
+                    },
+                },
             ]
         );
+    };
+
+    const handleCreateInviteCode = async () => {
+        try {
+            if (!crewId || Number.isNaN(crewId)) {
+                Alert.alert('오류', '크루 정보를 찾을 수 없어요.');
+                return;
+            }
+
+            setInviteLoading(true);
+
+            const result = await crewService.createInvite(crewId, {
+                maxUses: 10,
+                expiresInDays: 7,
+            });
+
+            setInviteCode(result?.inviteCode ?? '');
+            Alert.alert('완료', '초대코드가 생성되었어요.');
+        } catch (error) {
+            console.error('초대코드 생성 실패:', error);
+            Alert.alert('오류', '초대코드 생성에 실패했어요.');
+        } finally {
+            setInviteLoading(false);
+        }
+    };
+
+    const handleCopyInviteCode = async () => {
+        if (!inviteCode) {
+            Alert.alert('안내', '복사할 초대코드가 없어요.');
+            return;
+        }
+
+        await Clipboard.setStringAsync(inviteCode);
+        Alert.alert('복사 완료', '초대코드가 복사되었어요.');
     };
 
     const handleDeleteCrew = () => {
+        const actionText = isLeader ? '삭제' : '탈퇴';
+        const confirmMessage = isLeader
+            ? '정말 크루를 삭제하시겠어요? 삭제 후 복구할 수 없어요.'
+            : '정말 크루를 탈퇴하시겠어요?';
+
         Alert.alert(
-            "크루 삭제",
-            "정말 크루를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.",
+            `크루 ${actionText}`,
+            confirmMessage,
             [
-                { text: "취소", style: "cancel" },
+                { text: '취소', style: 'cancel' },
                 {
-                    text: "삭제",
-                    style: "destructive",
-                    onPress: () => {
-                        Alert.alert('알림', '크루가 삭제되었습니다.');
-                        router.replace('/');
-                    }
-                }
+                    text: actionText,
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            if (!crewId || Number.isNaN(crewId)) {
+                                Alert.alert('오류', '크루 정보를 찾을 수 없어요.');
+                                return;
+                            }
+
+                            const result = await crewService.leaveCrew(crewId);
+
+                            Alert.alert(
+                                '완료',
+                                result?.message ||
+                                result?.data?.message ||
+                                `크루를 ${actionText}했습니다.`
+                            );
+
+                            router.replace('/crew/FindCrewScreen');
+                        } catch (error) {
+                            console.error(`크루 ${actionText} 실패:`, error);
+                            Alert.alert('오류', `크루 ${actionText}에 실패했어요.`);
+                        }
+                    },
+                },
             ]
         );
     };
 
+    const dangerButtonText = isLeader ? '크루 삭제하기' : '크루 탈퇴하기';
+
     return {
         formState: {
-            crewName, setCrewName,
-            crewCategory, setCrewCategory,
-            crewDescription, setCrewDescription,
-            isPublic, setIsPublic,
+            crewName,
+            setCrewName,
+            crewCategory,
+            setCrewCategory,
+            crewDescription,
+            setCrewDescription,
+            isPublic,
+            setIsPublic,
         },
         members,
+        inviteState: {
+            inviteCode,
+            inviteLoading,
+        },
+        dangerButtonText,
+        loading,
         actions: {
             handleGoBack,
             handleUpdateCrewInfo,
             handleKickMember,
             handleDeleteCrew,
-        }
+            handleCreateInviteCode,
+            handleCopyInviteCode,
+        },
     };
 };

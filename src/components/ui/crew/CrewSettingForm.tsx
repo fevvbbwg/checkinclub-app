@@ -1,7 +1,7 @@
 import React from 'react';
 import {
     View, Text, TextInput, TouchableOpacity, Switch,
-    StyleSheet, ScrollView, SafeAreaView
+    StyleSheet, ScrollView, SafeAreaView, Image
 } from 'react-native';
 
 interface CrewSettingsFormProps {
@@ -12,15 +12,29 @@ interface CrewSettingsFormProps {
         isPublic: boolean; setIsPublic: (val: boolean) => void;
     };
     members: any[];
+    inviteState: {
+        inviteCode: string;
+        inviteLoading: boolean;
+    };
+    dangerButtonText: string;
+    loading?: boolean;
     actions: {
         handleGoBack: () => void;
         handleUpdateCrewInfo: () => void;
         handleKickMember: (id: number, name: string) => void;
         handleDeleteCrew: () => void;
+        handleCreateInviteCode: () => void;
+        handleCopyInviteCode: () => void;
     };
 }
 
-export default function CrewSettingsForm({ formState, members, actions }: CrewSettingsFormProps) {
+export default function CrewSettingsForm({
+                                             formState,
+                                             members,
+                                             inviteState,
+                                             dangerButtonText,
+                                             actions
+                                         }: CrewSettingsFormProps) {
     const {
         crewName, setCrewName,
         crewCategory, setCrewCategory,
@@ -28,9 +42,17 @@ export default function CrewSettingsForm({ formState, members, actions }: CrewSe
         isPublic, setIsPublic
     } = formState;
 
+    const getFullImageUrl = (url?: string) => {
+        if (!url) return null;
+        if (url.startsWith('http')) return url;
+        const baseUrl = process.env.EXPO_PUBLIC_API_URL || '';
+        let path = url.startsWith('/') ? url : `/images/checkins/${url}`;
+        path = path.replace(/^\/uploads\//, '/images/');
+        return `${baseUrl}${path}`;
+    };
+
     return (
         <SafeAreaView style={styles.container}>
-            {/* 1. 커스텀 헤더 */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={actions.handleGoBack} style={styles.backBtn}>
                     <Text style={styles.backBtnText}>{'< 뒤로'}</Text>
@@ -41,7 +63,6 @@ export default function CrewSettingsForm({ formState, members, actions }: CrewSe
 
             <ScrollView contentContainerStyle={styles.scrollContent}>
 
-                {/* 2. 크루 정보 수정 카드 */}
                 <View style={styles.card}>
                     <Text style={styles.sectionTitle}>크루 정보수정</Text>
 
@@ -85,19 +106,28 @@ export default function CrewSettingsForm({ formState, members, actions }: CrewSe
                     </View>
                 </View>
 
-                {/* 3. 멤버 관리 영역 */}
                 <View style={styles.memberSection}>
                     <Text style={styles.sectionTitle}>멤버 관리 ({members.length}명)</Text>
 
                     {members.map(member => (
                         <View key={member.id} style={styles.memberRow}>
-                            <View style={styles.memberAvatar} />
+                            <View style={[styles.memberAvatar, { overflow: 'hidden' }]}>
+                                {member.profileImageUrl ? (
+                                    <Image 
+                                        source={{ uri: getFullImageUrl(member.profileImageUrl) || undefined }} 
+                                        style={{ width: '100%', height: '100%' }} 
+                                    />
+                                ) : (
+                                    <View style={{ flex: 1, backgroundColor: '#E9ECEF', justifyContent: 'center', alignItems: 'center' }}>
+                                        <Text style={{ fontSize: 12, color: '#ADB5BD' }}>{member.name?.slice(0,1)}</Text>
+                                    </View>
+                                )}
+                            </View>
                             <Text style={styles.memberName}>{member.name}</Text>
                             <View style={styles.roleBadge}>
                                 <Text style={styles.roleText}>{member.role}</Text>
                             </View>
 
-                            {/* 리더가 아니고, 나 자신도 아니면 강퇴 버튼 활성화 */}
                             {member.role !== '리더' && !member.isMe ? (
                                 <TouchableOpacity
                                     style={styles.kickButton}
@@ -110,11 +140,38 @@ export default function CrewSettingsForm({ formState, members, actions }: CrewSe
                             )}
                         </View>
                     ))}
+
+                    <View style={styles.card}>
+                        <Text style={styles.sectionTitle}>멤버 초대</Text>
+
+                        <TouchableOpacity
+                            style={styles.submitButton}
+                            onPress={actions.handleCreateInviteCode}
+                            disabled={inviteState.inviteLoading}
+                        >
+                            <Text style={styles.submitButtonText}>
+                                {inviteState.inviteLoading ? '초대코드 생성 중...' : '초대코드 생성'}
+                            </Text>
+                        </TouchableOpacity>
+
+                        {inviteState.inviteCode ? (
+                            <View style={styles.inviteCodeBox}>
+                                <Text style={styles.inviteCodeLabel}>생성된 초대코드</Text>
+                                <Text style={styles.inviteCodeText}>{inviteState.inviteCode}</Text>
+
+                                <TouchableOpacity
+                                    style={styles.copyButton}
+                                    onPress={actions.handleCopyInviteCode}
+                                >
+                                    <Text style={styles.copyButtonText}>복사하기</Text>
+                                </TouchableOpacity>
+                            </View>
+                        ) : null}
+                    </View>
                 </View>
 
-                {/* 4. 크루 삭제 버튼 */}
                 <TouchableOpacity style={styles.deleteCrewButton} onPress={actions.handleDeleteCrew}>
-                    <Text style={styles.deleteCrewText}>크루 삭제하기</Text>
+                    <Text style={styles.deleteCrewText}>{dangerButtonText}</Text>
                 </TouchableOpacity>
 
             </ScrollView>
@@ -161,6 +218,39 @@ const styles = StyleSheet.create({
     kickButton: { backgroundColor: '#FFE3E3', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6 },
     kickButtonText: { fontSize: 12, color: '#FA5252', fontWeight: 'bold' },
     kickButtonPlaceholder: { width: 45 },
+
+    inviteCodeBox: {
+        marginTop: 16,
+        padding: 16,
+        borderRadius: 8,
+        backgroundColor: '#F8F9FA',
+        borderWidth: 1,
+        borderColor: '#E9ECEF',
+    },
+    inviteCodeLabel: {
+        fontSize: 13,
+        color: '#666',
+        marginBottom: 8,
+    },
+    inviteCodeText: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#333',
+        letterSpacing: 1,
+        marginBottom: 12,
+    },
+    copyButton: {
+        alignSelf: 'flex-start',
+        backgroundColor: '#E9ECEF',
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        borderRadius: 6,
+    },
+    copyButtonText: {
+        fontSize: 13,
+        fontWeight: 'bold',
+        color: '#333',
+    },
 
     // Delete Button
     deleteCrewButton: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1, borderColor: '#FFA8A8', borderRadius: 8, backgroundColor: '#FFF5F5' },
