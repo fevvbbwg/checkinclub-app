@@ -1,49 +1,119 @@
-import { useState } from 'react';
-import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert } from 'react-native';
+import crewService, { CrewJoinResponse } from '@services/CrewService';
+
+type Step = 'survey' | 'done';
 
 export const useCrewJoin = () => {
-    const crewInfo = {
-        title: '아침 6시 기상 100일 챌린지',
-        category: '생활습관',
-        duration: '100일',
-        memberCount: 45,
-        desc: '매일 아침 6시에 일어나서 하루를 시작하는 사람들의 모임입니다.',
-    };
+    const router = useRouter();
+    const params = useLocalSearchParams();
+    const crewId = Number(params.id);
 
-    const [level, setLevel] = useState('');
-    const [commitment, setCommitment] = useState('');
+    const [crewDetail, setCrewDetail] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+    const [step, setStep] = useState<Step>('survey');
+    const [joinResult, setJoinResult] = useState<CrewJoinResponse | null>(null);
+
+    // 설문 5개 항목
+    const [lifestyle, setLifestyle] = useState('');
+    const [availableTime, setAvailableTime] = useState('');
+    const [hardTime, setHardTime] = useState('');
+    const [experienceLevel, setExperienceLevel] = useState('');
+    const [pastAttempt, setPastAttempt] = useState('');
+    const [motivation, setMotivation] = useState('');
+
+    useEffect(() => {
+        const fetchCrewDetail = async () => {
+            if (!crewId || Number.isNaN(crewId)) {
+                setLoading(false);
+                return;
+            }
+            setLoading(true);
+            try {
+                const data = await crewService.getCrewDetail(crewId);
+                setCrewDetail(data);
+            } catch (error) {
+                console.error('가입 크루 상세 조회 실패:', error);
+                Alert.alert('오류', '크루 정보를 불러오지 못했어요.');
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchCrewDetail();
+    }, [crewId]);
+
+    const crewInfo = {
+        title: crewDetail?.name ?? crewDetail?.crewName ?? '크루',
+        crewGoal: crewDetail?.crewGoal ?? '',
+        memberCount: crewDetail?.currentMembersCount ?? crewDetail?.members?.length ?? 0,
+        maxMembers: crewDetail?.maxMembers ?? 0,
+        desc: crewDetail?.description ?? '설명이 없습니다.',
+        coverImageUrl: crewDetail?.coverImageUrl,
+        startDate: crewDetail?.startDate ?? '',
+    };
 
     const handleBack = () => {
-        router.back();
+        if (step === 'done') {
+            setStep('survey');
+        } else {
+            router.back();
+        }
     };
 
-    const handleJoinSubmit = () => {
-        if (!level || !commitment) {
-            Alert.alert('알림', '질문에 모두 답변해주세요.');
+    const handleJoinSubmit = async () => {
+        if (!crewId || Number.isNaN(crewId)) {
+            Alert.alert('오류', '크루 정보를 확인할 수 없어요.');
+            return;
+        }
+        if (!lifestyle || !availableTime || !hardTime || !experienceLevel || !pastAttempt || !motivation) {
+            Alert.alert('알림', '모든 질문에 답변해주세요.');
             return;
         }
 
-        Alert.alert('가입 완료', `'${crewInfo.title}' 크루에 참여했습니다.`);
+        setSubmitting(true);
+        try {
+            const result = await crewService.joinCrew(crewId, {
+                survey: { lifestyle, availableTime, hardTime, experienceLevel, pastAttempt, motivation },
+            });
+            setJoinResult(result);
+            setStep('done');
+        } catch (error) {
+            console.error('크루 가입 실패:', error);
+            Alert.alert('가입 실패', '크루 가입에 실패했어요. 잠시 후 다시 시도해주세요.');
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
+    const handleGoToMyCrew = () => {
         router.replace({
-            pathname: '/Crew/MyCrewScreen' as never,
-            params: {
-                id: 8888,
-                title: crewInfo.title,
-                desc: crewInfo.desc,
-                isNew: 'true',
-            } as never,
+            pathname: '/crew/MyCrewScreen',
+            params: { id: String(crewId) },
         });
     };
 
     return {
         crewInfo,
-        level,
-        setLevel,
-        commitment,
-        setCommitment,
+        loading,
+        submitting,
+        step,
+        joinResult,
+        lifestyle,
+        setLifestyle,
+        availableTime,
+        setAvailableTime,
+        hardTime,
+        setHardTime,
+        experienceLevel,
+        setExperienceLevel,
+        pastAttempt,
+        setPastAttempt,
+        motivation,
+        setMotivation,
         handleBack,
         handleJoinSubmit,
+        handleGoToMyCrew,
     };
 };
