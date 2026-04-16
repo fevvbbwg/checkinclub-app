@@ -121,6 +121,7 @@ export const Typography = {
     h3: { fontSize: 18, fontWeight: 'bold' as const },
     h4: { fontSize: 16, fontWeight: '600' as const },
     h5: { fontSize: 14, fontWeight: '600' as const },
+    h6: { fontSize: 13, fontWeight: '600' as const },
     body: { fontSize: 15, fontWeight: 'normal' as const, lineHeight: 22 },
     bodyS: { fontSize: 13, fontWeight: 'normal' as const, lineHeight: 19 },
     caption: { fontSize: 12, fontWeight: 'normal' as const },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useProfile } from '@hooks/profile/useProfile';
-import ProfileForm from '@components/ui/profile/ProfileForm';
+import ProfileView from '@components/ui/profile/ProfileView';
 import {View} from "react-native";
 import MainBottomNav from "@components/common/MainButtonNav";
 
@@ -9,7 +9,7 @@ export default function ProfileScreen() {
 
     return (
         <View style={{ flex: 1 }}>
-            <ProfileForm {...profileLogic} />
+            <ProfileView {...profileLogic} />
             <MainBottomNav currentTab="profile" />
         </View>
 

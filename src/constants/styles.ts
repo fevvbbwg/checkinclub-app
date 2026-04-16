@@ -35,6 +35,7 @@ export const createStyles = (colors: AppColors) =>
         h3: { ...Typography.h3, color: colors.text100 },
         h4: { ...Typography.h4, color: colors.text100 },
         h5: { ...Typography.h5, color: colors.text200 },
+        h6: { ...Typography.h6, color: colors.text200 },
         body: { ...Typography.body, color: colors.text200 },
         bodyS: { ...Typography.bodyS, color: colors.text300 },
         caption: { ...Typography.caption, color: colors.text300 },

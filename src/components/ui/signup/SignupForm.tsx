@@ -39,7 +39,7 @@ export default function SignupForm(props: any) {
                 <Text style={S.inputLabel}>비밀번호</Text>
                 <TextInput
                     style={[S.input, focusedField === 'pw' && S.inputFocused]}
-                    placeholder="6자 이상"
+                    placeholder="8자 이상"
                     placeholderTextColor={C.text500}
                     secureTextEntry
                     value={props.password}
