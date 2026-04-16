@@ -1,96 +1,109 @@
-import { useState, useCallback } from 'react';
-import { Alert } from 'react-native';
-import { useFocusEffect, router } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
 import { AIRecommendationResponse } from '../../types/goal';
-import aiSupervisorService from "@services/AiSupervisorService";
+import { AiRecommendationRequest } from '@/types/aiRecommendation';
+import aiService from "@services/AiSupervisorService";
 
 export const useAIRecommendation = () => {
-
     const [recommendations, setRecommendations] = useState<AIRecommendationResponse[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [processingId, setProcessingId] = useState<number | null>(null);
 
-    const loadRecommendations = useCallback(async () => {
+    const loadPendingRecommendations = useCallback(async () => {
         try {
             setLoading(true);
-            const data = await aiSupervisorService.getPendingRecommendations();
-            setRecommendations(data);
-        } catch (error: any) {
-            Alert.alert('오류', '추천 목록을 불러오지 못했어요');
+            const result = await aiService.getPendingRecommendations();
+            setRecommendations(result);
+        } catch (error) {
+            console.error('대기 중 AI 추천 조회 실패', error);
+            setRecommendations([]);
         } finally {
             setLoading(false);
         }
     }, []);
 
-    useFocusEffect(
-        useCallback(() => {
-            loadRecommendations();
-        }, [loadRecommendations])
+    const loadRecommendations = useCallback(async (payload: AiRecommendationRequest) => {
+        try {
+            setLoading(true);
+            const result = await aiService.createRecommendations(payload);
+            setRecommendations(result);
+        } catch (error) {
+            console.error('AI 추천 생성 실패', error);
+            setRecommendations([]);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const handleApprove = useCallback(
+        async (
+            recommendationId: number,
+            goalId?: number,
+            recommendedTitle?: string,
+            mode?: string
+        ) => {
+            try {
+                setProcessingId(recommendationId);
+
+                await aiService.approveRecommendation(recommendationId);
+
+                setRecommendations((prev) =>
+                    prev.filter((item) => item.recommendationId !== recommendationId)
+                );
+
+                console.log('AI 추천 승인 완료', recommendedTitle);
+
+                if (mode === 'redesign' && goalId) {
+                    router.replace({
+                        pathname: '/goal/[goalId]/GoalFeedScreen',
+                        params: {
+                            goalId: String(goalId),
+                            refreshed: 'true',
+                        },
+                    });
+                    return;
+                }
+
+                router.replace({
+                    pathname: '/main/MainScreen',
+                    params: {
+                        refreshed: 'true',
+                    },
+                });
+            } catch (error) {
+                console.error(' AI 추천 승인 실패', error);
+            } finally {
+                setProcessingId(null);
+            }
+        },
+        []
     );
 
-    const handleApprove = async (recommendationId: number, title: string) => {
-        Alert.alert(
-            '액션 재설계 승인',
-            `"${title}"\n\n이 액션으로 재설계할까요?\n기존 액션은 비활성화돼요.`,
-            [
-                { text: '취소', style: 'cancel' },
-                {
-                    text: '승인하기',
-                    onPress: async () => {
-                        setProcessingId(recommendationId);
-                        try {
-                            await aiSupervisorService.approveRecommendation(recommendationId);
-                            Alert.alert(
-                                ' 재설계 완료!',
-                                '새로운 액션이 추가됐어요. 오늘부터 바로 시작해봐요!',
-                                [{ text: '확인', onPress: loadRecommendations }]
-                            );
-                        } catch (error: any) {
-                            Alert.alert('오류', '승인 처리 중 오류가 발생했어요');
-                        } finally {
-                            setProcessingId(null);
-                        }
-                    },
-                },
-            ]
-        );
-    };
+    const handleReject = useCallback(async (recommendationId: number) => {
+        try {
+            setProcessingId(recommendationId);
 
-    const handleReject = async (recommendationId: number) => {
-        Alert.alert(
-            '❌ 추천 거절',
-            '이 추천을 거절할까요?\n기존 액션이 그대로 유지돼요.',
-            [
-                { text: '취소', style: 'cancel' },
-                {
-                    text: '거절하기',
-                    style: 'destructive',
-                    onPress: async () => {
-                        setProcessingId(recommendationId);
-                        try {
-                            await aiSupervisorService.rejectRecommendation(recommendationId);
-                            Alert.alert(
-                                '알림',
-                                '추천을 거절했어요. 계속 화이팅!',
-                                [{ text: '확인', onPress: loadRecommendations }]
-                            );
-                        } catch (error: any) {
-                            Alert.alert('오류', '거절 처리 중 오류가 발생했어요');
-                        } finally {
-                            setProcessingId(null);
-                        }
-                    },
-                },
-            ]
-        );
-    };
+            await aiService.rejectRecommendation(recommendationId);
 
-    const moveToMain = () => router.replace('/main/MainScreen');
+            setRecommendations((prev) =>
+                prev.filter((item) => item.recommendationId !== recommendationId)
+            );
+        } catch (error) {
+            console.error('AI 추천 거절 실패', error);
+        } finally {
+            setProcessingId(null);
+        }
+    }, []);
+
+    const moveToMain = useCallback(() => {
+        router.replace('/main/MainScreen');
+    }, []);
 
     return {
         recommendations,
         loading,
         processingId,
+        loadPendingRecommendations,
         loadRecommendations,
         handleApprove,
         handleReject,
