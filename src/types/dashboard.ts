@@ -47,3 +47,4 @@ export interface DashboardAnalysisResponse {
     aiBadPoint: string;
     aiStrategy: string;
 }
+
