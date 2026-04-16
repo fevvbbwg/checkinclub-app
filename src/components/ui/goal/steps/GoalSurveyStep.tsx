@@ -173,7 +173,6 @@ export default function GoalSurveyStep({
                 </Text>
             </View>
 
-            {/* Surveys */}
             <View style={styles.surveySection}>
                 <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q1. 어떤 상황인가요?</Text>
                 <View style={styles.surveyOptions}>
