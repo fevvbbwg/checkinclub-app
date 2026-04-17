@@ -17,10 +17,10 @@ export default function MainScreen() {
 
                 try {
                     if (Platform.OS === 'web') {
-                        console.log("🌐 웹 환경: localStorage에 저장");
+                        console.log("웹 환경: localStorage에 저장");
                         localStorage.setItem('userToken', token as string);
                     } else {
-                        console.log("📱 모바일 환경: SecureStore에 저장");
+                        console.log("모바일 환경: SecureStore에 저장");
                         await SecureStore.setItemAsync('userToken', token as string);
                     }
 
