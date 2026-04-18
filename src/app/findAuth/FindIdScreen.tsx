@@ -14,6 +14,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
+import authService from "@services/authService";
 
 export default function FindIdScreen() {
     const { theme } = useTheme();
@@ -29,15 +30,25 @@ export default function FindIdScreen() {
             Alert.alert('알림', '이름과 전화번호를 모두 입력해주세요.');
             return;
         }
+
         const phoneRegex = /^[0-9]{10,11}$/;
         if (!phoneRegex.test(phone)) {
             Alert.alert('알림', '올바른 전화번호를 입력해주세요. (- 제외)');
             return;
         }
-        console.log('Find ID Request:', { userName, phone });
-        Alert.alert('아이디 찾기 성공', '회원님의 아이디는 [ user123 ] 입니다.', [
-            { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') },
-        ]);
+
+        try {
+            // 실제 API 호출
+            const foundUsername = await authService.findId({ userName, phone });
+
+            Alert.alert('아이디 찾기 성공', `회원님의 아이디는 [ ${foundUsername} ] 입니다.`, [
+                { text: '로그인하기', onPress: () => router.replace('/login/LoginScreen') },
+            ]);
+        } catch (error: any) {
+            // 백엔드에서 던진 "일치하는 회원 정보를 찾을 수 없습니다" 메시지 등을 표시
+            const msg = error.response?.data?.message || '회원 정보를 찾을 수 없습니다.';
+            Alert.alert('오류', msg);
+        }
     };
 
     return (

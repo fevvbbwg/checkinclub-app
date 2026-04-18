@@ -20,13 +20,10 @@ export const useLogin = () => {
 
             if (token) {
                 try {
-                    //  환경별 저장소 분기 처리 (핵심 수정)
+                    // 1. 저장소 저장 (기존 로직 유지)
                     if (Platform.OS === 'web') {
-                        console.log("🌐 웹 환경: localStorage에 토큰 저장");
                         localStorage.setItem('userToken', token);
                     } else {
-                        // 모바일 환경에서만 SecureStore 접근
-                        console.log("📱 모바일 환경: SecureStore에 토큰 저장");
                         await SecureStore.setItemAsync('userToken', token);
                     }
 
@@ -34,12 +31,15 @@ export const useLogin = () => {
                         await WebBrowser.dismissBrowser();
                     }
 
-                    console.log("토큰 저장 성공, 메인 화면으로 이동합니다.");
+                    console.log("토큰 저장 성공, 파라미터와 함께 메인으로 이동");
 
-                    router.replace('/main/MainScreen');
+                    router.replace({
+                        pathname: '/main/MainScreen',
+                        params: { token: token }
+                    });
+
                 } catch (error) {
                     console.error("토큰 처리 중 오류 발생:", error);
-
                     router.replace('/main/MainScreen');
                 }
             }
@@ -73,10 +73,11 @@ export const useLogin = () => {
         }
     };
 
-    // --- 소셜 로그인 실행 함수 (백엔드 주소 확인) ---
+    // --- 소셜 로그인 실행 함수 (에뮬레이터 환경에 맞춰 수정) ---
     const handleGoogleLogin = async () => {
         try {
-            const authUrl = "http://localhost:8082/oauth2/authorization/google";
+            // 10.0.2.2 대신 localhost 사용 (ADB reverse가 해결해줍니다)
+            const authUrl = "http://localhost:8082/oauth2/authorization/google?prompt=select_account";
             await WebBrowser.openBrowserAsync(authUrl);
         } catch (error) {
             Alert.alert('오류', '구글 로그인 창을 열 수 없습니다.');
@@ -85,7 +86,8 @@ export const useLogin = () => {
 
     const handleKakaoLogin = async () => {
         try {
-            const authUrl = "http://localhost:8082/oauth2/authorization/kakao";
+            // localhost 대신 10.0.2.2 사용 + 로그인창 강제(?prompt=login)
+            const authUrl = "http://10.0.2.2:8082/oauth2/authorization/kakao?prompt=login";
             await WebBrowser.openBrowserAsync(authUrl);
         } catch (error) {
             Alert.alert('오류', '카카오 로그인 창을 열 수 없습니다.');

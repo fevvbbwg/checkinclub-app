@@ -14,6 +14,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
+import authService from "@services/authService";
 
 export default function FindPasswordScreen() {
     const { theme } = useTheme();
@@ -22,22 +23,39 @@ export default function FindPasswordScreen() {
 
     const [userId, setUserId] = useState('');
     const [phone, setPhone] = useState('');
+    const [newPassword, setNewPassword] = useState(''); // 🆕 새 비밀번호 상태 추가
     const [focusedField, setFocusedField] = useState<string | null>(null);
 
     const handleFindPassword = async () => {
-        if (!userId || !phone) {
-            Alert.alert('알림', '아이디와 전화번호를 모두 입력해주세요.');
+        // 필수 값 체크
+        if (!userId || !phone || !newPassword) {
+            Alert.alert('알림', '모든 정보를 입력해주세요.');
             return;
         }
+
+        // 전화번호 형식 체크
         const phoneRegex = /^[0-9]{10,11}$/;
         if (!phoneRegex.test(phone)) {
             Alert.alert('알림', '올바른 전화번호를 입력해주세요. (- 제외)');
             return;
         }
-        console.log('Find Password Request:', { userId, phone });
-        Alert.alert('안내', '임시 비밀번호 안내를 진행합니다.', [
-            { text: '확인', onPress: () => router.replace('/login/LoginScreen') },
-        ]);
+
+        try {
+            const result = await authService.resetPassword({
+                userId,
+                phone,
+                newPassword // 🆕 입력받은 비밀번호 전달
+            });
+
+            if (result) {
+                Alert.alert('재설정 완료', '비밀번호가 성공적으로 변경되었습니다.', [
+                    { text: '확인', onPress: () => router.replace('/login/LoginScreen') },
+                ]);
+            }
+        } catch (error: any) {
+            const msg = error.response?.data?.message || '정보가 일치하지 않습니다.';
+            Alert.alert('오류', msg);
+        }
     };
 
     return (
@@ -69,13 +87,14 @@ export default function FindPasswordScreen() {
                     <View style={[S.divider, { marginBottom: Spacing.xxxl }]} />
 
                     <Ionicons name="lock-closed-outline" size={36} color={C.primary} />
-                    <Text style={[S.h3, { marginTop: Spacing.md }]}>비밀번호 찾기</Text>
+                    <Text style={[S.h3, { marginTop: Spacing.md }]}>비밀번호 재설정</Text>
                     <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.sm }]}>
-                        가입 시 등록한 아이디와{'\n'}전화번호를 입력해주세요.
+                        아이디와 전화번호 확인 후{'\n'}새 비밀번호를 설정해주세요.
                     </Text>
                 </View>
 
                 <View style={[styles.card, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                    {/* 아이디 입력 */}
                     <View style={S.inputWrapper}>
                         <Text style={S.inputLabel}>아이디</Text>
                         <TextInput
@@ -90,7 +109,8 @@ export default function FindPasswordScreen() {
                         />
                     </View>
 
-                    <View style={[S.inputWrapper, { marginBottom: Spacing.xl }]}>
+                    {/* 전화번호 입력 */}
+                    <View style={S.inputWrapper}>
                         <Text style={S.inputLabel}>전화번호</Text>
                         <TextInput
                             style={[S.input, focusedField === 'phone' && S.inputFocused]}
@@ -104,12 +124,27 @@ export default function FindPasswordScreen() {
                         />
                     </View>
 
+                    {/* 🆕 새 비밀번호 입력 추가 */}
+                    <View style={[S.inputWrapper, { marginBottom: Spacing.xl }]}>
+                        <Text style={S.inputLabel}>새 비밀번호</Text>
+                        <TextInput
+                            style={[S.input, focusedField === 'newPw' && S.inputFocused]}
+                            placeholder="변경할 새 비밀번호"
+                            placeholderTextColor={C.text500}
+                            secureTextEntry // 비밀번호 숨김 처리
+                            value={newPassword}
+                            onChangeText={setNewPassword}
+                            onFocus={() => setFocusedField('newPw')}
+                            onBlur={() => setFocusedField(null)}
+                        />
+                    </View>
+
                     <TouchableOpacity
                         style={[S.btnPrimary, theme.shadows.red]}
                         onPress={handleFindPassword}
                         activeOpacity={0.85}
                     >
-                        <Text style={S.btnPrimaryText}>비밀번호 찾기</Text>
+                        <Text style={S.btnPrimaryText}>비밀번호 변경하기</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -121,13 +156,10 @@ const styles = StyleSheet.create({
     container: { flex: 1 },
     glow: {
         position: 'absolute',
-        width: 300,
-        height: 300,
+        width: 300, height: 300,
         borderRadius: 150,
-        top: -60,
-        right: -80,
-        alignItems: 'center',
-        justifyContent: 'center',
+        top: -60, right: -80,
+        alignItems: 'center', justifyContent: 'center',
         overflow: 'hidden',
     },
     glowIcon: {
@@ -141,13 +173,10 @@ const styles = StyleSheet.create({
         paddingTop: Spacing.xxxl + Spacing.xl,
     },
     backBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
+        flexDirection: 'row', alignItems: 'center',
         marginBottom: Spacing.xxxl,
     },
-    titleSection: {
-        marginBottom: Spacing.xxxl,
-    },
+    titleSection: { marginBottom: Spacing.xxxl },
     card: {
         borderRadius: Radius.xl,
         borderWidth: 1,
