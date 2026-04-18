@@ -12,6 +12,5 @@ export default function ProfileScreen() {
             <ProfileView {...profileLogic} />
             <MainBottomNav currentTab="profile" />
         </View>
-
     );
 }

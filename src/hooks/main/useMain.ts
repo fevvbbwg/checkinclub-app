@@ -35,7 +35,6 @@ export const useMain = () => {
             setDashboard(data);
         } catch (error: any) {
             console.log('home load error', error);
-            console.log('home load error response', error?.response?.data);
             Alert.alert(
                 '오류',
                 error?.response?.data?.message || '대시보드 데이터를 불러오지 못했습니다.'
@@ -59,7 +58,6 @@ export const useMain = () => {
     };
 
     const handleCheckInPress = (task: TodayTask) => {
-        console.log('handleCheckInPress', task);
         setSelectedTask(task);
         setCheckInNote('');
         setCheckInPhoto(null);
@@ -67,27 +65,22 @@ export const useMain = () => {
         setModalVisible(true);
     };
 
+    // 사진 관련 핸들러들은 기존과 동일
     const handlePickPhoto = async () => {
         try {
             const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
             if (status !== 'granted') {
                 Alert.alert('권한 필요', '사진 접근 권한이 필요해요');
                 return;
             }
-
             const result = await ImagePicker.launchImageLibraryAsync({
                 mediaTypes: ImagePicker.MediaTypeOptions.Images,
                 allowsEditing: true,
                 aspect: [4, 3],
                 quality: 0.7,
             });
-
-            if (!result.canceled) {
-                setCheckInPhoto(result.assets[0].uri);
-            }
+            if (!result.canceled) setCheckInPhoto(result.assets[0].uri);
         } catch (error) {
-            console.error('갤러리 이미지 선택 실패', error);
             Alert.alert('오류', '사진을 불러오지 못했어요.');
         }
     };
@@ -95,23 +88,17 @@ export const useMain = () => {
     const handleTakePhoto = async () => {
         try {
             const { status } = await ImagePicker.requestCameraPermissionsAsync();
-
             if (status !== 'granted') {
                 Alert.alert('권한 필요', '카메라 접근 권한이 필요해요');
                 return;
             }
-
             const result = await ImagePicker.launchCameraAsync({
                 allowsEditing: true,
                 aspect: [4, 3],
                 quality: 0.7,
             });
-
-            if (!result.canceled) {
-                setCheckInPhoto(result.assets[0].uri);
-            }
+            if (!result.canceled) setCheckInPhoto(result.assets[0].uri);
         } catch (error) {
-            console.error('카메라 촬영 실패', error);
             Alert.alert('오류', '사진 촬영에 실패했어요.');
         }
     };
@@ -126,45 +113,28 @@ export const useMain = () => {
 
     const handleCheckInSubmit = async () => {
         if (!selectedTask) return;
-
         const method = selectedTask.verificationMethod;
 
-        const requiresPhoto =
-            method === 'PHOTO_ONLY' ||
-            method === 'PHOTO_TEXT' ||
-            method === 'NUMERIC_PHOTO';
-
-        const requiresText =
-            method === 'TEXT_ONLY' ||
-            method === 'PHOTO_TEXT';
-
-        const requiresNumeric =
-            method === 'NUMERIC_ONLY' ||
-            method === 'NUMERIC_PHOTO';
+        const requiresPhoto = ['PHOTO_ONLY', 'PHOTO_TEXT', 'NUMERIC_PHOTO'].includes(method);
+        const requiresText = ['TEXT_ONLY', 'PHOTO_TEXT'].includes(method);
+        const requiresNumeric = ['NUMERIC_ONLY', 'NUMERIC_PHOTO'].includes(method);
 
         if (requiresPhoto && !checkInPhoto) {
             Alert.alert('입력 필요', '인증 사진을 추가해 주세요.');
             return;
         }
-
         if (requiresText && !checkInNote.trim()) {
             Alert.alert('입력 필요', '오늘 기록을 입력해 주세요.');
             return;
         }
-
-        if (
-            requiresNumeric &&
-            (!valueReported.trim() || Number.isNaN(Number(valueReported)))
-        ) {
+        if (requiresNumeric && (!valueReported.trim() || Number.isNaN(Number(valueReported)))) {
             Alert.alert('입력 필요', '올바른 측정값을 입력해 주세요.');
             return;
         }
 
         setCheckingIn(true);
-
         try {
             const parsedValue = requiresNumeric ? Number(valueReported) : undefined;
-
             const result = await checkInService.checkInWithPhoto(
                 selectedTask.taskId,
                 checkInNote,
@@ -174,19 +144,11 @@ export const useMain = () => {
 
             setModalVisible(false);
             resetCheckInForm();
-
-            Alert.alert(
-                '완주!',
-                `${result.aiFeedback}\n\n현재 ${result.currentStreak}일 연속 완주 중!\n+${result.distanceEarned}km 획득!`,
-                [{ text: '계속 달리기!', onPress: loadDashboard }]
-            );
+            Alert.alert('완주!', `${result.aiFeedback}\n\n현재 ${result.currentStreak}일 연속 완주 중!`, [
+                { text: '계속 달리기!', onPress: loadDashboard }
+            ]);
         } catch (error: any) {
-            console.log('checkin error', error);
-            console.log('checkin error response', error?.response?.data);
-
-            const msg =
-                error?.response?.data?.message || '체크인 중 오류가 발생했어요';
-            Alert.alert('알림', msg);
+            Alert.alert('알림', error?.response?.data?.message || '체크인 중 오류가 발생했어요');
         } finally {
             setCheckingIn(false);
         }
@@ -198,36 +160,42 @@ export const useMain = () => {
         resetCheckInForm();
     };
 
-    const moveToCreateGoal = () => router.push('/goal/create/CreateGoalScreen');
-
-    const getGaugeWidth = (percentage: number) =>
-        `${Math.min(Number(percentage), 100)}%` as `${number}%`;
-
+    // 데이터 가공 (MainForm.tsx의 요구사항에 맞춤)
     const todayTasks: TodayTask[] = dashboard?.todayTasks ?? [];
-    const completedCount = todayTasks.filter(
-        (task) => task.status === 'COMPLETED'
-    ).length;
-    const totalCount = todayTasks.length;
 
-    const completionPercent =
-        totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+    // ⭐ MainForm에서 쓰는 todayActions 형태로 변환
+    const todayActions = todayTasks.map(task => ({
+        ...task,
+        actionId: task.taskId,
+        actionTitle: task.title,
+        isDoneToday: task.status === 'COMPLETED'
+    }));
+
+    const completedCount = todayTasks.filter(task => task.status === 'COMPLETED').length;
+    const totalCount = todayTasks.length;
+    const completionPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
     return {
         currentDate,
-        dashboard,
+        // ⭐ MainForm에서 기대하는 데이터 구조로 합쳐서 반환
+        dashboard: dashboard ? {
+            ...dashboard,
+            todayActions,
+            todayCompletedCount: completedCount,
+            todayTotalCount: totalCount,
+        } : null,
         loading,
         completionPercent,
         loadDashboard,
-        getGaugeWidth,
-        moveToCreateGoal,
+        getGaugeWidth: (percent: number) => `${Math.min(Number(percent), 100)}%` as any,
+        moveToCreateGoal: () => router.push('/goal/create/CreateGoalScreen'),
 
         modalVisible,
-        selectedTask,
+        selectedAction: selectedTask, // ⭐ selectedTask를 selectedAction이라는 이름으로 넘김
 
         checkInNote,
         setCheckInNote,
-
-        valueReported,
+        valueReported,   // ⭐ 이제 MainForm에서 빨간 줄 안 뜸
         setValueReported,
 
         checkInPhoto,
