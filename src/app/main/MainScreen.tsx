@@ -1,41 +1,54 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useMain } from '@hooks/main/useMain';
 import MainView from '@components/ui/main/MainView';
-import { View, Platform } from "react-native";
+import { View } from "react-native";
 import MainBottomNav from "@components/common/MainButtonNav";
 import { useLocalSearchParams } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
+import apiClient from '@services/api';
 
 export default function MainScreen() {
     const mainLogic = useMain();
     const { token } = useLocalSearchParams();
+    const [isLoaded, setIsLoaded] = useState(false);
 
     useEffect(() => {
         const handleLoginToken = async () => {
-            if (token) {
-                console.log("로그인 성공! 전달받은 토큰:", token);
 
-                try {
-                    if (Platform.OS === 'web') {
-                        console.log("웹 환경: localStorage에 저장");
-                        localStorage.setItem('userToken', token as string);
-                    } else {
-                        console.log("모바일 환경: SecureStore에 저장");
-                        await SecureStore.setItemAsync('userToken', token as string);
-                    }
+            if (isLoaded) return;
 
-                    // 대시보드 데이터 로드
+            try {
+                let currentToken = null;
+
+                // URL 파라미터(딥링크)로 토큰이 온 경우 우선 처리
+                if (token) {
+                    currentToken = Array.isArray(token) ? token[0] : token;
+                    console.log("새 토큰 발견! 저장소 및 헤더 주입");
+                    await SecureStore.setItemAsync('userToken', currentToken);
+                }
+                else {
+                    currentToken = await SecureStore.getItemAsync('userToken');
+                    console.log("기존 토큰 사용");
+                }
+
+                if (currentToken) {
+                    // 공통 헤더에 즉시 박기
+                    apiClient.defaults.headers.common['Authorization'] = `Bearer ${currentToken}`;
+
                     if (mainLogic.loadDashboard) {
                         await mainLogic.loadDashboard();
+                        setIsLoaded(true);
                     }
-                } catch (error) {
-                    console.error("토큰 저장 중 에러 발생:", error);
+                } else {
+                    console.log("⚠️ 토큰이 없어 데이터를 불러오지 못했습니다.");
                 }
+            } catch (error) {
+                console.error("토큰 처리 또는 데이터 로드 중 오류:", error);
             }
         };
 
         handleLoginToken();
-    }, [token]);
+    }, [token, isLoaded]);
 
     return (
         <View style={{ flex: 1 }}>

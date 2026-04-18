@@ -14,6 +14,16 @@ export interface SignupRequest {
     phone: string;
     nickname: string;
 }
+export interface FindIdRequest {
+    userName: string;
+    phone: string;
+}
+
+export interface FindPasswordRequest {
+    userId: string;
+    phone: string;
+    newPassword: string;
+}
 
 const authService = {
 
@@ -44,6 +54,17 @@ const authService = {
         const token = await tokenStorage.getItem('token');
         return !!token;
     },
+    findId: async (data: FindIdRequest): Promise<string> => {
+        const response = await apiClient.post('/users/find-id', data);
+        // ApiResponse<FindIdResponse> 구조에 맞춰 접근
+        return response.data.data.username;
+    },
+
+    // 비밀번호 재설정 (비밀번호 찾기 대용)
+    resetPassword: async (data: FindPasswordRequest): Promise<boolean> => {
+        const response = await apiClient.post('/users/reset-password', data);
+        return response.data.data.resetCompleted;
+    }
 };
 
 export default authService;
