@@ -27,11 +27,14 @@ interface CheckInService {
 }
 
 const checkInService: CheckInService = {
+    // 실제 체크인 기록 저장
     checkIn: async (taskId, data) => {
+        // 백엔드 @PostMapping("/tasks/{taskId}")와 매칭
         const response = await apiClient.post(`/checkins/tasks/${taskId}`, data || {});
         return response.data.data;
     },
 
+    // (선택사항) 이미지를 Base64로 변환할 때 사용
     convertImageToBase64: async (localUri) => {
         try {
             const base64 = await FileSystem.readAsStringAsync(localUri, {
@@ -44,17 +47,23 @@ const checkInService: CheckInService = {
         }
     },
 
+    // 이미지 파일을 먼저 서버에 업로드하고 URL을 받아옴
     uploadCheckInImage: async (photoUri) => {
         const formData = new FormData();
 
+        // React Native용 FormData 처리
+        const filename = photoUri.split('/').pop();
+        const match = /\.(\w+)$/.exec(filename || '');
+        const type = match ? `image/${match[1]}` : `image/jpeg`;
+
         formData.append('file', {
             uri: photoUri,
-            name: `checkin_${Date.now()}.jpg`,
-            type: 'image/jpeg',
+            name: filename || `checkin_${Date.now()}.jpg`,
+            type: type,
         } as any);
 
         const response = await apiClient.post<ApiResponse<UploadImageResponse>>(
-            '/files/checkin-image',
+            '/files/checkin-image', // 파일을 받는 백엔드 엔드포인트
             formData,
             {
                 headers: {
@@ -65,6 +74,7 @@ const checkInService: CheckInService = {
 
         const imagePath = response.data.data.imageUrl;
 
+        // 상대 경로일 경우 베이스 URL 붙여주기
         if (imagePath.startsWith('http')) {
             return imagePath;
         }
@@ -72,18 +82,26 @@ const checkInService: CheckInService = {
         return `${SERVER_BASE_URL}${imagePath}`;
     },
 
+    // MainForm/useMain에서 실제로 호출하는 메인 함수
     checkInWithPhoto: async (taskId, note, photoUri, valueReported) => {
         let proofImageUrl: string | undefined;
 
-        if (photoUri) {
-            proofImageUrl = await checkInService.uploadCheckInImage(photoUri);
-        }
+        try {
+            // 1. 사진이 있다면 먼저 업로드해서 URL 획득
+            if (photoUri) {
+                proofImageUrl = await checkInService.uploadCheckInImage(photoUri);
+            }
 
-        return checkInService.checkIn(taskId, {
-            note: note?.trim() || undefined,
-            proofImageUrl,
-            valueReported: valueReported ?? undefined,
-        });
+            // 2. 획득한 URL과 함께 체크인 데이터 전송
+            return await checkInService.checkIn(taskId, {
+                note: note?.trim() || undefined,
+                proofImageUrl,
+                valueReported: valueReported ?? undefined,
+            });
+        } catch (error) {
+            console.error('체크인 프로세스 실패:', error);
+            throw error;
+        }
     },
 
     getCheckInFeed: async (filter = 'ALL') => {
