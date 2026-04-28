@@ -1,6 +1,9 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import CarSpinner from '@components/common/CarSpinner';
 import { Ionicons } from '@expo/vector-icons';
+import CharacterSpeechBubble from '@/components/character/CharacterSpeechBubble';
+import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing, Radius } from '@/constants/theme';
@@ -119,31 +122,11 @@ export default function GoalSurveyStep({
                 </View>
             </TouchableOpacity>
 
-            <View style={{ alignItems: 'center', marginBottom: Spacing.xxxl }}>
-                <View
-                    style={[
-                        styles.iconCircle,
-                        { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder },
-                    ]}
-                >
-                    <Ionicons name="person-outline" size={36} color={C.primary} />
-                </View>
-                <Text style={[S.h3, { marginTop: Spacing.lg, textAlign: 'center' }]}>
-                    나의 상황을 알려주세요
-                </Text>
-                <Text
-                    style={[
-                        S.bodyS,
-                        {
-                            color: C.text400,
-                            marginTop: Spacing.sm,
-                            textAlign: 'center',
-                        },
-                    ]}
-                >
-                    AI 감독관이 맞춤 코스를 설계할게요
-                </Text>
-            </View>
+            <CharacterSpeechBubble
+                emotion="instruct"
+                title="나의 상황을 알려주세요!"
+                subtitle="더 잘 맞는 코스를 설계하려면 몇 가지를 알아야 해요."
+            />
 
             <View style={[S.card, { marginBottom: Spacing.xxl }]}>
                 <View style={S.rowCenter}>
@@ -284,18 +267,14 @@ export default function GoalSurveyStep({
             >
                 {loadingAdditional ? (
                     <View style={S.rowCenter}>
-                        <ActivityIndicator color="#fff" size="small" />
+                        <CarSpinner size="small" />
                         <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
                             AI가 추가 질문 생성 중...
                         </Text>
                     </View>
                 ) : (
                     <View style={S.rowCenter}>
-                        <Ionicons
-                            name="hardware-chip-outline"
-                            size={17}
-                            color="#fff"
-                        />
+                        <CheckinCarCharacter emotion="happy" width={20} height={20} />
                         <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
                             다음 →
                         </Text>
@@ -307,14 +286,6 @@ export default function GoalSurveyStep({
 }
 
 const styles = StyleSheet.create({
-    iconCircle: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        borderWidth: 1.5,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     surveySection: {
         marginBottom: Spacing.xxl,
     },
