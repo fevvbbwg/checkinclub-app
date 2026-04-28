@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     Platform,
     StyleSheet,
@@ -10,9 +10,10 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { Radius, Spacing } from '@/constants/theme';
+import QuickCheckInSheet from '@/components/common/QuickCheckInSheet';
 
 interface BottomNavProps {
-    currentTab: 'home' | 'crew' | 'ai' | 'dashboard' | 'profile';
+    currentTab: 'home' | 'crew' | 'checkin' | 'ai' | 'profile' | 'dashboard';
 }
 
 const TABS = [
@@ -31,19 +32,18 @@ const TABS = [
         onPress: () => router.replace('/crew/FindCrewScreen'),
     },
     {
-        key: 'ai',
-        label: 'AI 코치',
-        icon: 'hardware-chip-outline' as const,
-        iconActive: 'hardware-chip' as const,
-        onPress: () => router.replace('/aiChat/AIChattingScreen'),
+        key: 'checkin',
+        label: '체크인',
+        icon: 'flash-outline' as const,
+        iconActive: 'flash' as const,
         isCenterAction: true,
     },
     {
-        key: 'dashboard',
-        label: '대시보드',
-        icon: 'bar-chart-outline' as const,
-        iconActive: 'bar-chart' as const,
-        onPress: () => router.replace('/dashboard/DashboardScreen'),
+        key: 'ai',
+        label: 'AI 코치',
+        icon: 'sparkles-outline' as const,
+        iconActive: 'sparkles' as const,
+        onPress: () => router.replace('/aiChat/AIChattingScreen'),
     },
     {
         key: 'profile',
@@ -57,81 +57,89 @@ const TABS = [
 export default function MainBottomNav({ currentTab }: BottomNavProps) {
     const { theme } = useTheme();
     const C = theme.colors;
+    const [quickCheckInVisible, setQuickCheckInVisible] = useState(false);
 
     return (
-        <View style={styles.wrapper}>
-            <View style={[
-                styles.container,
-                {
-                    backgroundColor: C.bg300,
-                    borderColor: C.border100,
-                    ...theme.shadows.modal,
-                },
-            ]}>
-                {TABS.map((tab) => {
-                    const isActive = currentTab === tab.key;
-                    const isCenter = 'isCenterAction' in tab && tab.isCenterAction;
+        <>
+            <View style={styles.wrapper}>
+                <View style={[
+                    styles.container,
+                    {
+                        backgroundColor: C.bg300,
+                        borderColor: C.border100,
+                        ...theme.shadows.modal,
+                    },
+                ]}>
+                    {TABS.map((tab) => {
+                        const isActive = currentTab === tab.key;
+                        const isCenter = 'isCenterAction' in tab && tab.isCenterAction;
 
-                    if (isCenter) {
+                        if (isCenter) {
+                            return (
+                                <View key={tab.key} style={styles.centerWrapper}>
+                                    <TouchableOpacity
+                                        style={[
+                                            styles.centerBtn,
+                                            {
+                                                backgroundColor: C.primary,
+                                                ...theme.shadows.redStrong,
+                                            },
+                                        ]}
+                                        onPress={() => setQuickCheckInVisible(true)}
+                                        activeOpacity={0.8}
+                                    >
+                                        <Ionicons
+                                            name="flash"
+                                            size={26}
+                                            color="#ffffff"
+                                        />
+                                    </TouchableOpacity>
+                                    <Text style={[
+                                        styles.centerLabel,
+                                        { color: C.text400 },
+                                    ]}>
+                                        {tab.label}
+                                    </Text>
+                                </View>
+                            );
+                        }
+
                         return (
-                            <View key={tab.key} style={styles.centerWrapper}>
-                                <TouchableOpacity
-                                    style={[
-                                        styles.centerBtn,
-                                        {
-                                            backgroundColor: C.primary,
-                                            ...theme.shadows.redStrong,
-                                        },
-                                    ]}
-                                    onPress={tab.onPress}
-                                    activeOpacity={0.8}
-                                >
-                                    <Ionicons
-                                        name={isActive ? tab.iconActive : tab.icon}
-                                        size={26}
-                                        color="#ffffff"
-                                    />
-                                </TouchableOpacity>
+                            <TouchableOpacity
+                                key={tab.key}
+                                style={styles.tab}
+                                onPress={'onPress' in tab ? tab.onPress : undefined}
+                                activeOpacity={0.7}
+                            >
+                                {isActive && (
+                                    <View style={[
+                                        styles.activeBackground,
+                                        { backgroundColor: C.primaryGlow },
+                                    ]} />
+                                )}
+                                <Ionicons
+                                    name={isActive ? tab.iconActive : tab.icon}
+                                    size={22}
+                                    color={isActive ? C.primary : C.text400}
+                                />
                                 <Text style={[
-                                    styles.centerLabel,
+                                    styles.label,
                                     { color: isActive ? C.primary : C.text400 },
+                                    isActive && { fontWeight: '700' },
                                 ]}>
                                     {tab.label}
                                 </Text>
-                            </View>
+                            </TouchableOpacity>
                         );
-                    }
-
-                    return (
-                        <TouchableOpacity
-                            key={tab.key}
-                            style={styles.tab}
-                            onPress={tab.onPress}
-                            activeOpacity={0.7}
-                        >
-                            {isActive && (
-                                <View style={[
-                                    styles.activeBackground,
-                                    { backgroundColor: C.primaryGlow },
-                                ]} />
-                            )}
-                            <Ionicons
-                                name={isActive ? tab.iconActive : tab.icon}
-                                size={22}
-                                color={isActive ? C.primary : C.text400}
-                            />
-                            <Text style={[
-                                styles.label,
-                                { color: isActive ? C.primary : C.text400 },
-                                isActive && { fontWeight: '700' },
-                            ]}>
-                                {tab.label}
-                            </Text>
-                        </TouchableOpacity>
-                    );
-                })}
+                    })}
+                </View>
             </View>
-        </View>
+
+            <QuickCheckInSheet
+                visible={quickCheckInVisible}
+                onClose={() => setQuickCheckInVisible(false)}
+            />
+        </>
     );
 }
 

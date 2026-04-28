@@ -1,9 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withRepeat,
+    withSequence,
+    withTiming,
+    withSpring,
+    Easing,
+} from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
+import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
+import type { CheckinCarEmotion } from '@/components/character/characterTypes';
 
 interface GreetingSectionProps {
     nickname?: string;
@@ -12,25 +23,60 @@ interface GreetingSectionProps {
         author: string;
         aiAdvice: string;
     };
+    characterEmotion?: CheckinCarEmotion;
 }
 
-export default function GreetingSection({ nickname, dailyInspiration }: GreetingSectionProps) {
+function FloatingHeroCharacter({ emotion }: { emotion: CheckinCarEmotion }) {
+    const floatY = useSharedValue(0);
+    const scale  = useSharedValue(0.82);
+
+    useEffect(() => {
+        scale.value = withSpring(1, { damping: 7, stiffness: 140 }, () => {
+            floatY.value = withRepeat(
+                withSequence(
+                    withTiming(-8, { duration: 1200, easing: Easing.inOut(Easing.sin) }),
+                    withTiming(0,  { duration: 1200, easing: Easing.inOut(Easing.sin) })
+                ),
+                -1,
+                true
+            );
+        });
+    }, []);
+
+    const animStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: floatY.value }, { scale: scale.value }],
+    }));
+
+    return (
+        <Animated.View style={animStyle}>
+            <CheckinCarCharacter emotion={emotion} width={120} height={120} />
+        </Animated.View>
+    );
+}
+
+export default function GreetingSection({ nickname, dailyInspiration, characterEmotion = 'happy' }: GreetingSectionProps) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
     return (
         <View style={styles.section}>
-            <Text style={[styles.greetingTitle, { color: C.text100 }]}>
-                반가워요,{'\n'}
-                <Text style={{ color: C.primary }}>
-                    {nickname ?? '레이서'}
-                </Text>
-                님
-            </Text>
-            <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.sm }]}>
-                오늘 목표별 체크인을 완료하고 레이스를 전진시켜봐요.
-            </Text>
+            <View style={styles.heroRow}>
+                <View style={styles.greetingText}>
+                    <Text style={[styles.greetingTitle, { color: C.text100 }]}>
+                        반가워요,{'\n'}
+                        <Text style={{ color: C.primary }}>
+                            {nickname ?? '레이서'}
+                        </Text>
+                        님
+                    </Text>
+                    <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.sm }]}>
+                        오늘 목표별 체크인을 완료하고{'\n'}레이스를 전진시켜봐요.
+                    </Text>
+                </View>
+
+                <FloatingHeroCharacter emotion={characterEmotion} />
+            </View>
 
             {dailyInspiration && (
                 <View style={[
@@ -55,9 +101,7 @@ export default function GreetingSection({ nickname, dailyInspiration }: Greeting
 
                     <View style={[styles.aiAdviceBox, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
                         <View style={S.rowCenter}>
-                            <View style={[styles.aiMiniBadge, { backgroundColor: C.primaryGlow }]}>
-                                <Ionicons name="hardware-chip" size={10} color={C.primary} />
-                            </View>
+                            <CheckinCarCharacter emotion="happy" width={20} height={20} />
                             <Text style={[S.caption, { color: C.text200, fontWeight: '700', marginLeft: Spacing.xs }]}>
                                 AI 코치
                             </Text>
@@ -75,6 +119,15 @@ export default function GreetingSection({ nickname, dailyInspiration }: Greeting
 const styles = StyleSheet.create({
     section: {
         marginBottom: Spacing.xxxl,
+    },
+    heroRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    greetingText: {
+        flex: 1,
+        paddingRight: Spacing.sm,
     },
     greetingTitle: {
         fontSize: 28,
