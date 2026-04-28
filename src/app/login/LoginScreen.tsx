@@ -3,6 +3,7 @@ import {
     View, Text, TouchableOpacity,
     StyleSheet, StatusBar, Dimensions,
 } from 'react-native';
+import AppLoadingScreen from '@components/common/AppLoadingScreen';
 import Animated, {
     useSharedValue, useAnimatedScrollHandler,
     useAnimatedStyle, interpolate, Extrapolation,
@@ -130,6 +131,12 @@ export default function LoginScreen() {
                 </Animated.View>
 
             </Animated.ScrollView>
+
+            {login.transitioning && (
+                <View style={StyleSheet.absoluteFill}>
+                    <AppLoadingScreen />
+                </View>
+            )}
         </View>
     );
 }

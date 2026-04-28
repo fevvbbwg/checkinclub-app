@@ -1,6 +1,5 @@
 import apiClient from './api';
 import tokenStorage from '../types/tokenStorage';
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export interface LoginRequest {
     username: string;
@@ -32,10 +31,8 @@ const authService = {
         const token = response.data.accessToken;
 
         console.log('새 accessToken:', token);
-        // ⭐ api.ts에서 'userToken'을 쓰기로 했으니 이름을 맞춰주는 게 안전합니다.
-        await AsyncStorage.setItem('userToken', token);
         if (token) {
-            await tokenStorage.setItem('userToken', token);
+            await tokenStorage.setItem('token', token);
         }
         return token;
     },
@@ -51,20 +48,17 @@ const authService = {
         } catch (error) {
             console.log('서버 로그아웃 통신 실패 (무시 가능):', error);
         } finally {
-            // 로컬에 저장된 모든 토큰 키를 삭제합니다.
-            await tokenStorage.removeItem('userToken');
-            await AsyncStorage.removeItem('userToken');
-            await AsyncStorage.removeItem('token');
+            await tokenStorage.removeItem('token');
             console.log('로컬 토큰 삭제 완료');
         }
     },
 
     getToken: async (): Promise<string | null> => {
-        return await tokenStorage.getItem('userToken');
+        return await tokenStorage.getItem('token');
     },
 
     isLoggedIn: async (): Promise<boolean> => {
-        const token = await tokenStorage.getItem('userToken');
+        const token = await tokenStorage.getItem('token');
         return !!token;
     },
 

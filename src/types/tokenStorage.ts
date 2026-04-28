@@ -1,16 +1,16 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 
 const getItem = async (key: string): Promise<string | null> => {
-    return await AsyncStorage.getItem(key);
+    return await SecureStore.getItemAsync(key);
 };
 
 const setItem = async (key: string, value: string): Promise<void> => {
-    await AsyncStorage.setItem(key, value);
+    await SecureStore.setItemAsync(key, value);
     console.log(`${key} 저장됨:`, value);
 };
 
 const removeItem = async (key: string): Promise<void> => {
-    await AsyncStorage.removeItem(key);
+    await SecureStore.deleteItemAsync(key);
     console.log(`${key} 삭제됨`);
 };
 
