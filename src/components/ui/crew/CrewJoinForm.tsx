@@ -79,7 +79,7 @@ export default function CrewJoinForm(props: any) {
                             {props.crewInfo.title}
                         </Text>
                         <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.sm, textAlign: 'center' }]}>
-                            AI가 맞춤 목표 설계했어요
+                            AI가 나만의 레이스 코스를 설계했어요
                         </Text>
                     </View>
 
@@ -97,7 +97,7 @@ export default function CrewJoinForm(props: any) {
 
                     <View style={[S.rowCenter, { marginBottom: Spacing.lg }]}>
                         <Ionicons name="flash" size={18} color={C.text100} />
-                        <Text style={[S.h4, { marginLeft: Spacing.sm }]}>나만의 액션 코스</Text>
+                        <Text style={[S.h4, { marginLeft: Spacing.sm }]}>나만의 레이스 코스</Text>
                     </View>
 
                     {(actions ?? []).map((action: any, index: number) => (
@@ -179,7 +179,7 @@ export default function CrewJoinForm(props: any) {
 
                 <Text style={[S.h4, { marginBottom: Spacing.sm }]}>나의 상황을 알려주세요</Text>
                 <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
-                    크루 목표에 맞는 AI 맞춤 액션을 설계해드려요
+                    크루 목표에 맞게 AI가 나만의 코스를 설계해드려요
                 </Text>
 
                 <View style={styles.surveySection}>

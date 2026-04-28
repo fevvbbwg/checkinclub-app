@@ -1,103 +1,140 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import crewService, { CrewMyListResponse } from '@/services/CrewService';
+import profileService from '@/services/profileService';
 import { Alert } from 'react-native';
 
 type CrewTab = 'my' | 'find';
+export type GridColumns = 1 | 2 | 3;
+
+export const STATUS_FILTERS = [
+    { label: '전체',    value: null,          icon: 'apps-outline' as const },
+    { label: '모집중',  value: 'RECRUITING',   icon: 'megaphone-outline' as const },
+    { label: '레이스중', value: 'IN_PROGRESS',  icon: 'flame-outline' as const },
+    { label: '완료',    value: 'COMPLETED',    icon: 'trophy-outline' as const },
+];
 
 export const useFindCrew = () => {
     const router = useRouter();
 
-    const [activeTab, setActiveTab] = useState<CrewTab>('my');
-    const [crews, setCrews] = useState<CrewMyListResponse[]>([]);
+    const [activeTab, setActiveTabState] = useState<CrewTab>('my');
+    const [allCrews, setAllCrews]       = useState<CrewMyListResponse[]>([]);
+    const [myCrews, setMyCrews]         = useState<CrewMyListResponse[]>([]);
     const [myJoinedCrews, setMyJoinedCrews] = useState<CrewMyListResponse[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading]         = useState(false);
     const [searchKeyword, setSearchKeyword] = useState('');
-    const [inviteCode, setInviteCode] = useState('');
+    const [inviteCode, setInviteCode]   = useState('');
 
-    const fetchMyJoinedCrews = useCallback(async () => {
-        try {
-            const joined = await crewService.getMyCrews();
-            setMyJoinedCrews(Array.isArray(joined) ? joined : []);
-        } catch (error) {
-            console.error('내 가입 크루 조회 실패:', error);
-            setMyJoinedCrews([]);
-        }
-    }, []);
+    const [myCategory,   setMyCategory]   = useState<string>('');
+    const [findCategory, setFindCategory] = useState<string>('');
 
-    const fetchCrews = useCallback(async (tab: CrewTab = activeTab) => {
+    const [selectedStatusIndex, setSelectedStatusIndex] = useState(0);
+
+    const [myGridColumns,   setMyGridColumns]   = useState<GridColumns>(1);
+    const [findGridColumns, setFindGridColumns] = useState<GridColumns>(1);
+
+    const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
+    const [profileNickname, setProfileNickname] = useState<string>('');
+
+    const fetchMyCrews = useCallback(async () => {
         setLoading(true);
         try {
-            const data =
-                tab === 'my'
-                    ? await crewService.getMyCrews()
-                    : await crewService.getAllCrews();
-
-            setCrews(Array.isArray(data) ? data : []);
-        } catch (error) {
-            console.error('크루 목록 조회 실패:', error);
-            setCrews([]);
+            const data = await crewService.getMyCrews();
+            const safe = Array.isArray(data) ? data : [];
+            setMyJoinedCrews(safe);
+            setMyCrews(safe);
+        } catch {
+            setMyJoinedCrews([]);
+            setMyCrews([]);
         } finally {
             setLoading(false);
         }
-    }, [activeTab]);
+    }, []);
+
+    const fetchAllCrews = useCallback(async () => {
+        setLoading(true);
+        try {
+            const data = await crewService.getAllCrews();
+            setAllCrews(Array.isArray(data) ? data : []);
+        } catch {
+            setAllCrews([]);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        fetchMyJoinedCrews();
-    }, [fetchMyJoinedCrews]);
+        fetchMyCrews();
+        fetchAllCrews();
+        profileService.getMyProfile()
+            .then(p => {
+                setProfileImageUrl(p.profileImageUrl ?? null);
+                setProfileNickname(p.nickname ?? '');
+            })
+            .catch(() => {});
+    }, [fetchMyCrews, fetchAllCrews]);
 
-    useEffect(() => {
-        fetchCrews();
-    }, [fetchCrews]);
+    const myCategories = useMemo(() =>
+        Array.from(new Set(myCrews.map(c => c.trackTheme).filter(Boolean))) as string[],
+    [myCrews]);
 
-    const filteredCrews = useMemo(() => {
-        if (!searchKeyword.trim()) return crews;
+    const allCategories = useMemo(() =>
+        Array.from(new Set(allCrews.map(c => c.trackTheme).filter(Boolean))) as string[],
+    [allCrews]);
 
-        const keyword = searchKeyword.toLowerCase();
-        return crews.filter((crew) =>
-            crew.crewName.toLowerCase().includes(keyword)
-        );
-    }, [crews, searchKeyword]);
+    const filteredMyCrews = useMemo(() => {
+        let result = myCrews;
+        if (myCategory) result = result.filter(c => c.trackTheme === myCategory);
+        if (searchKeyword.trim()) {
+            const kw = searchKeyword.toLowerCase();
+            result = result.filter(c => c.crewName.toLowerCase().includes(kw));
+        }
+        return result;
+    }, [myCrews, myCategory, searchKeyword]);
+
+    const filteredAllCrews = useMemo(() => {
+        let result = allCrews;
+        if (findCategory) result = result.filter(c => c.trackTheme === findCategory);
+        if (searchKeyword.trim()) {
+            const kw = searchKeyword.toLowerCase();
+            result = result.filter(c => c.crewName.toLowerCase().includes(kw));
+        }
+        const statusValue = STATUS_FILTERS[selectedStatusIndex].value;
+        if (statusValue) result = result.filter(c => c.status === statusValue);
+        return result;
+    }, [allCrews, findCategory, searchKeyword, selectedStatusIndex]);
+
+    const setActiveTab = (tab: CrewTab) => {
+        setActiveTabState(tab);
+        setSearchKeyword('');
+        if (tab === 'my') {
+            setMyCategory('');
+        } else {
+            setFindCategory('');
+            setSelectedStatusIndex(0);
+        }
+    };
 
     const handleCrewPress = (crewId: number) => {
-        const isJoined = myJoinedCrews.some((crew) => crew.crewId === crewId);
-
+        const isJoined = myJoinedCrews.some(c => c.crewId === crewId);
         if (isJoined) {
-            router.push({
-                pathname: '/crew/MyCrewScreen',
-                params: { id: String(crewId) },
-            });
-            return;
+            router.push({ pathname: '/crew/DetailCrewScreen', params: { id: String(crewId) } });
+        } else {
+            router.push({ pathname: '/crew/CrewPreviewScreen', params: { id: String(crewId) } });
         }
-
-        router.push({
-            pathname: '/crew/CrewPreviewScreen',
-            params: { id: String(crewId) },
-        });
     };
 
-    const handleCreateCrew = () => {
-        router.push('/crew/CreateCrewScreen');
-    };
+    const handleCreateCrew = () => router.push('/crew/CreateCrewScreen');
 
     const handleJoinByInvite = async () => {
-        if (!inviteCode.trim()) {
-            Alert.alert('안내', '초대코드를 입력해주세요.');
-            return;
-        }
-
+        if (!inviteCode.trim()) { Alert.alert('안내', '초대코드를 입력해주세요.'); return; }
         try {
-            await crewService.joinByInvite({
-                inviteCode: inviteCode.trim(),
-            });
-
+            await crewService.joinByInvite({ inviteCode: inviteCode.trim() });
             Alert.alert('가입 완료', '크루에 성공적으로 가입했어요.');
             setInviteCode('');
             setActiveTab('my');
-            await fetchMyJoinedCrews();
-            await fetchCrews('my');
-        } catch (error) {
-            console.error('초대코드 가입 실패:', error);
+            await fetchMyCrews();
+        } catch {
             Alert.alert('오류', '초대코드 가입에 실패했어요.');
         }
     };
@@ -105,15 +142,24 @@ export const useFindCrew = () => {
     return {
         activeTab,
         setActiveTab,
-        crews: filteredCrews,
+        myCrews: filteredMyCrews,
+        allCrews: filteredAllCrews,
+        crews: activeTab === 'my' ? filteredMyCrews : filteredAllCrews,
         myJoinedCrews,
         loading,
-        searchKeyword,
-        setSearchKeyword,
-        inviteCode,
-        setInviteCode,
+        searchKeyword, setSearchKeyword,
+        inviteCode, setInviteCode,
+        myCategories,
+        allCategories,
+        myCategory,   setMyCategory,
+        findCategory, setFindCategory,
+        selectedStatusIndex, setSelectedStatusIndex,
+        myGridColumns,   setMyGridColumns,
+        findGridColumns, setFindGridColumns,
         handleJoinByInvite,
         handleCrewPress,
         handleCreateCrew,
+        profileImageUrl,
+        profileNickname,
     };
 };

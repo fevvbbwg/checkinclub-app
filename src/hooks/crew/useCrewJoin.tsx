@@ -16,7 +16,6 @@ export const useCrewJoin = () => {
     const [step, setStep] = useState<Step>('survey');
     const [joinResult, setJoinResult] = useState<CrewJoinResponse | null>(null);
 
-    // 설문 5개 항목
     const [lifestyle, setLifestyle] = useState('');
     const [availableTime, setAvailableTime] = useState('');
     const [hardTime, setHardTime] = useState('');
@@ -89,7 +88,7 @@ export const useCrewJoin = () => {
 
     const handleGoToMyCrew = () => {
         router.replace({
-            pathname: '/crew/MyCrewScreen',
+            pathname: '/crew/DetailCrewScreen',
             params: { id: String(crewId) },
         });
     };

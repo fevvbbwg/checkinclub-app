@@ -1,4 +1,21 @@
-export type TabType = 'dashboard' | 'feed' | 'member' | 'analysis' | 'profile';
+export type TabType = 'dashboard' | 'feed' | 'member' | 'analysis' | 'profile' | 'notice';
+
+export type CrewStatus = 'RECRUITING' | 'WAITING_TO_START' | 'IN_PROGRESS' | 'COMPLETED';
+
+export interface CourseAction {
+    sequenceOrder: 1 | 2 | 3 | number;
+    milestoneName: string;
+    isCompleted: boolean;
+    kind: 'EXECUTION' | 'MEASUREMENT';
+}
+
+export interface CrewMemberWithCourse {
+    userId: number;
+    nickname: string;
+    profileImageUrl?: string | null;
+    role: 'LEADER' | 'RACER';
+    courseActions: CourseAction[];
+}
 
 export interface CrewInfo {
     title: string;
@@ -22,11 +39,6 @@ export interface MyActionItem {
     desc: string;
 }
 
-export interface CrewMemberItem {
-    id: number;
-    name: string;
-}
-
 export interface FeedItem {
     id: number;
     name: string;
@@ -44,7 +56,6 @@ export interface MyCrewDetailResponse {
     crewInfo: CrewInfo;
     memberProgress: MemberProgressItem[];
     myActions: MyActionItem[];
-    members: CrewMemberItem[];
     feeds: FeedItem[];
     myCheckIns: CheckInPhotoItem[];
 }
