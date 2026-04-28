@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+    Image,
     ScrollView,
     StyleSheet,
     Text,
@@ -11,16 +12,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
-import { useRouter } from 'expo-router'; // Link 대신 useRouter를 쓰는 게 타입 에러 방지에 더 깔끔합니다.
+import { useRouter } from 'expo-router';
 import { FeedActivity, ProfileResponse, Crew as ProfileCrew, Stat as ProfileStatItem } from '../../../types/profile';
 
-// [🔥 수정] href에서 .tsx를 제거하고 Expo Router 정석 주소로 변경
 const profileOptions = [
     { label: '프로필 편집', href: '/profile/profile-edit' },
     { label: '내 레이스 현황', href: '/profile/race-records' },
     { label: '업적 & 뱃지', href: '/' },
     { label: '자동차 컬렉션', href: '/' },
-    { label: '내 경주단', href: '/crew' },
+    { label: '내 크루', href: '/crew' },
     { label: '체크인 히스토리', href: '/' },
     { label: '설정', href: '/profile/settings' },
 ];
@@ -48,7 +48,7 @@ export default function ProfileView({
                                         loading,
                                     }: ProfileViewProps) {
     const { theme } = useTheme();
-    const router = useRouter(); // router 사용
+    const router = useRouter();
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
@@ -66,10 +66,15 @@ export default function ProfileView({
     return (
         <SafeAreaView style={[S.screen, { backgroundColor: C.bg200 }]}>
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                {/* 상단 프로필 요약 */}
                 <View style={[S.rowCenter, { marginBottom: Spacing.xxl }]}>
-                    <View style={[styles.avatar, { backgroundColor: C.bg300, borderColor: C.primary }]}>
-                        <Text style={[styles.avatarText, { color: C.primary }]}>{avatarLetter}</Text>
+                    <View style={[styles.avatar, { borderColor: C.primary }]}>
+                        {profile.profileImageUrl ? (
+                            <Image source={{ uri: profile.profileImageUrl }} style={styles.avatarImage} />
+                        ) : (
+                            <View style={[styles.avatarFallback, { backgroundColor: C.bg300 }]}>
+                                <Text style={[styles.avatarText, { color: C.primary }]}>{avatarLetter}</Text>
+                            </View>
+                        )}
                     </View>
                     <View style={{ flex: 1 }}>
                         <View style={[S.rowBetween, { marginBottom: Spacing.xs }]}>
@@ -88,7 +93,6 @@ export default function ProfileView({
                     </View>
                 </View>
 
-                {/* 경험치 바 */}
                 <View style={{ marginBottom: Spacing.xxl }}>
                     <View style={[S.rowBetween, { marginBottom: Spacing.sm }]}>
                         <Text style={[S.caption, { fontWeight: '700' }]}>{`레벨 ${profile.vehicleLevel ?? 1}`}</Text>
@@ -99,7 +103,6 @@ export default function ProfileView({
                     </View>
                 </View>
 
-                {/* 통계 그리드 */}
                 <View style={styles.statsGrid}>
                     {displayStats.map((stat, index) => (
                         <View key={index} style={[styles.statBox, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
@@ -110,7 +113,6 @@ export default function ProfileView({
                     ))}
                 </View>
 
-                {/* 메뉴 리스트 - router.push 사용으로 타입 에러 방지 */}
                 <View style={[styles.menuList, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
                     {profileOptions.map((option, index) => (
                         <TouchableOpacity
@@ -124,7 +126,6 @@ export default function ProfileView({
                     ))}
                 </View>
 
-                {/* 하단 탭 전환 */}
                 <View style={[styles.tabContainer, { backgroundColor: C.bg300 }]}>
                     {(['crew', 'feed'] as const).map((tab) => (
                         <TouchableOpacity
@@ -133,13 +134,12 @@ export default function ProfileView({
                             onPress={() => setActiveTab(tab)}
                         >
                             <Text style={[S.caption, { color: activeTab === tab ? '#fff' : C.text400, fontWeight: '700' }]}>
-                                {tab === 'crew' ? '내 경주단' : '활동 피드'}
+                                {tab === 'crew' ? '내 크루' : '활동 피드'}
                             </Text>
                         </TouchableOpacity>
                     ))}
                 </View>
 
-                {/* 하단 리스트 영역 */}
                 {activeTab === 'crew' ? (
                     <View>
                         {crews.map((crew: ProfileCrew) => (
@@ -181,7 +181,9 @@ export default function ProfileView({
 
 const styles = StyleSheet.create({
     scrollContent: { flexGrow: 1, paddingHorizontal: Spacing.xl, paddingTop: Spacing.xxl, paddingBottom: 180 },
-    avatar: { width: 80, height: 80, borderRadius: 40, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginRight: Spacing.lg },
+    avatar: { width: 80, height: 80, borderRadius: 40, borderWidth: 2, overflow: 'hidden', marginRight: Spacing.lg },
+    avatarImage: { width: 80, height: 80 },
+    avatarFallback: { width: 80, height: 80, alignItems: 'center', justifyContent: 'center' },
     avatarText: { fontSize: 28, fontWeight: 'bold' },
     editBtn: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
     badgePill: { alignSelf: 'flex-start', paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.full },

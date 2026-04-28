@@ -13,8 +13,7 @@ export default function PrivacySettingsScreen() {
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    // 상태 관리 (하드코딩 초기값)
-    const [visibility, setVisibility] = useState('public'); // public, crew, private
+    const [visibility, setVisibility] = useState('public');
     const [feedPublic, setFeedPublic] = useState(true);
     const [statsPublic, setStatsPublic] = useState(true);
     const [crewPublic, setCrewPublic] = useState(true);
@@ -47,7 +46,7 @@ export default function PrivacySettingsScreen() {
                         onPress={() => setVisibility('public')}
                     />
                     <RadioItem
-                        label="경주단 멤버만"
+                        label="크루 멤버만"
                         desc="모든 사람이 볼 수 있습니다"
                         selected={visibility === 'crew'}
                         onPress={() => setVisibility('crew')}
@@ -66,7 +65,7 @@ export default function PrivacySettingsScreen() {
                     <Text style={styles.groupLabel}>활동 공개 설정</Text>
                     <ToggleItem title="활동 피드 공개" desc="내 체크인 활동을 공개" value={feedPublic} onValueChange={setFeedPublic} />
                     <ToggleItem title="통계 공개" desc="레이스 통계 및 기록 공개" value={statsPublic} onValueChange={setStatsPublic} />
-                    <ToggleItem title="경주단 목록 공개" desc="가입한 경주단 공개" value={crewPublic} onValueChange={setCrewPublic} />
+                    <ToggleItem title="크루 목록 공개" desc="가입한 크루 공개" value={crewPublic} onValueChange={setCrewPublic} />
                 </View>
 
                 {/* 3. 커뮤니케이션 */}
@@ -104,7 +103,6 @@ export default function PrivacySettingsScreen() {
     );
 }
 
-// 라디오 버튼 아이템
 function RadioItem({ label, desc, selected, onPress, isLast }: any) {
     return (
         <TouchableOpacity style={[styles.radioItem, isLast && { marginBottom: 0 }]} onPress={onPress}>
@@ -121,7 +119,6 @@ function RadioItem({ label, desc, selected, onPress, isLast }: any) {
     );
 }
 
-// 토글 아이템
 function ToggleItem({ title, desc, value, onValueChange, isLast }: any) {
     return (
         <View style={[styles.toggleRow, isLast && { marginBottom: 0 }]}>

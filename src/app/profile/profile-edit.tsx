@@ -1,97 +1,359 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Image, Alert } from 'react-native';
+import React from 'react';
+import {
+    ActivityIndicator,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
+import { useEditProfile } from '@hooks/profile/useEditProfile';
 
-export default function EditProfileScreen() {
+export default function ProfileEditScreen() {
     const { theme } = useTheme();
-    const router = useRouter();
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    const [name, setName] = useState('홍길동');
-    const [nickname, setNickname] = useState('racer_kdh');
-    const [bio, setBio] = useState('최고의 레이서를 꿈꾸는 개발자입니다.');
-    const [image, setImage] = useState<string | null>(null);
+    const {
+        loading, saving,
+        nickname, setNickname,
+        userHandle, setUserHandle,
+        vehicleName, setVehicleName,
+        displayImageUri, avatarLetter,
+        hasChanges, pickImage, save,
+    } = useEditProfile();
 
-    const pickImage = async () => {
-        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (status !== 'granted') {
-            Alert.alert('권한 필요', '사진첩 접근 권한이 필요합니다.');
-            return;
-        }
-        let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 1,
-        });
-        if (!result.canceled) {
-            setImage(result.assets[0].uri);
-        }
-    };
+    if (loading) {
+        return (
+            <SafeAreaView style={[S.screen, styles.center]}>
+                <ActivityIndicator size="large" color={C.primary} />
+            </SafeAreaView>
+        );
+    }
 
     return (
-        <SafeAreaView style={[S.screen, { backgroundColor: '#E5E5E5' }]}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={S.rowCenter}>
-                    <Ionicons name="chevron-back" size={24} color={C.text100} />
-                    <Text style={[S.body, { fontWeight: '700' }]}>뒤로</Text>
+        <SafeAreaView style={[S.screen, { backgroundColor: C.bg100 }]} edges={['top']}>
+            <View style={[styles.header, { borderBottomColor: C.border100, backgroundColor: C.bg200 }]}>
+                <TouchableOpacity onPress={() => router.back()} style={styles.headerBtn} activeOpacity={0.7}>
+                    <Ionicons name="chevron-back" size={22} color={C.text100} />
                 </TouchableOpacity>
-                <Text style={[S.h3, { flex: 1, textAlign: 'center' }]}>프로필 편집</Text>
-                <TouchableOpacity style={styles.topSaveBtn} onPress={() => router.back()}>
-                    <Text style={{ color: '#fff', fontWeight: 'bold' }}>저장</Text>
+                <Text style={[styles.headerTitle, { color: C.text100 }]}>프로필 편집</Text>
+                <TouchableOpacity
+                    style={[
+                        styles.saveBtn,
+                        {
+                            backgroundColor: hasChanges ? C.primary : C.bg400,
+                            borderColor: hasChanges ? C.primary : C.border100,
+                        },
+                    ]}
+                    onPress={() => save(() => router.back())}
+                    disabled={saving || !hasChanges}
+                    activeOpacity={0.85}
+                >
+                    {saving ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                        <Text style={[styles.saveBtnText, { color: hasChanges ? '#fff' : C.text400 }]}>
+                            저장
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                <View style={[styles.card, { borderColor: '#3B82F6', borderWidth: 2 }]}>
-                    <TouchableOpacity onPress={pickImage} style={styles.avatarCircle}>
-                        {image ? <Image source={{ uri: image }} style={{width:'100%', height:'100%'}} /> : <Text>이미지</Text>}
-                        <View style={styles.cameraBadge}><Ionicons name="camera" size={16} color="#fff" /></View>
-                    </TouchableOpacity>
-                    <Text style={styles.avatarLabel}>프로필 사진 변경</Text>
-                </View>
-
-                <View style={styles.card}>
-                    <Text style={styles.sectionTitle}>기본 정보</Text>
-                    <Text style={styles.inputLabel}>이름</Text>
-                    <TextInput style={styles.input} value={name} onChangeText={setName} />
-                    <Text style={styles.inputLabel}>닉네임</Text>
-                    <View style={S.rowCenter}>
-                        <Text style={styles.atSymbol}>@</Text>
-                        <TextInput style={[styles.input, { flex: 1 }]} value={nickname} onChangeText={setNickname} />
+            <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                keyboardVerticalOffset={0}
+            >
+                <ScrollView
+                    contentContainerStyle={[styles.scroll, { paddingBottom: 60 }]}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <View style={[styles.photoSection, { backgroundColor: C.bg200 }]}>
+                        <TouchableOpacity onPress={pickImage} activeOpacity={0.85} style={styles.avatarWrap}>
+                            {displayImageUri ? (
+                                <Image source={{ uri: displayImageUri }} style={styles.avatar} />
+                            ) : (
+                                <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: C.bg400 }]}>
+                                    <Text style={[styles.avatarLetter, { color: C.primary }]}>{avatarLetter}</Text>
+                                </View>
+                            )}
+                            <View style={[styles.cameraBadge, { backgroundColor: C.primary, borderColor: C.bg200 }]}>
+                                <Ionicons name="camera" size={14} color="#fff" />
+                            </View>
+                        </TouchableOpacity>
+                        <Text style={[styles.changePhotoText, { color: C.primary }]}>사진 변경</Text>
                     </View>
-                    <Text style={styles.inputLabel}>자기소개</Text>
-                    <TextInput style={[styles.input, {height: 80}]} multiline value={bio} onChangeText={setBio} />
-                    <Text style={{textAlign:'right', fontWeight: 'bold'}}>{bio.length}/200</Text>
-                </View>
 
-                <TouchableOpacity style={styles.saveBtn} onPress={() => router.back()}><Text style={styles.saveBtnText}>변경사항 저장</Text></TouchableOpacity>
-                <TouchableOpacity style={styles.cancelBtn} onPress={() => router.back()}><Text style={{fontWeight: 'bold'}}>취소</Text></TouchableOpacity>
-            </ScrollView>
+                    <View style={[styles.section, { backgroundColor: C.bg200, borderColor: C.border100 }]}>
+                        <Text style={[styles.sectionTitle, { color: C.text300 }]}>기본 정보</Text>
+
+                        <View style={styles.fieldWrap}>
+                            <Text style={[styles.fieldLabel, { color: C.text300 }]}>닉네임</Text>
+                            <View style={[styles.inputRow, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                                <Ionicons name="person-outline" size={16} color={C.text400} style={styles.inputIcon} />
+                                <TextInput
+                                    style={[styles.input, { color: C.text100 }]}
+                                    value={nickname}
+                                    onChangeText={setNickname}
+                                    placeholder="닉네임을 입력하세요"
+                                    placeholderTextColor={C.text500}
+                                    maxLength={20}
+                                    returnKeyType="next"
+                                />
+                                <Text style={[styles.inputCounter, { color: C.text500 }]}>
+                                    {nickname.length}/20
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.fieldWrap}>
+                            <Text style={[styles.fieldLabel, { color: C.text300 }]}>핸들</Text>
+                            <View style={[styles.inputRow, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                                <Text style={[styles.atSymbol, { color: C.text400 }]}>@</Text>
+                                <TextInput
+                                    style={[styles.input, { color: C.text100 }]}
+                                    value={userHandle}
+                                    onChangeText={(v) => setUserHandle(v.replace(/[^a-zA-Z0-9_.]/g, ''))}
+                                    placeholder="handle"
+                                    placeholderTextColor={C.text500}
+                                    maxLength={30}
+                                    autoCapitalize="none"
+                                    returnKeyType="next"
+                                />
+                            </View>
+                        </View>
+
+                        <View style={styles.fieldWrap}>
+                            <Text style={[styles.fieldLabel, { color: C.text300 }]}>차량 이름</Text>
+                            <View style={[styles.inputRow, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                                <Ionicons name="car-outline" size={16} color={C.text400} style={styles.inputIcon} />
+                                <TextInput
+                                    style={[styles.input, { color: C.text100 }]}
+                                    value={vehicleName}
+                                    onChangeText={setVehicleName}
+                                    placeholder="내 차량 이름을 정해보세요"
+                                    placeholderTextColor={C.text500}
+                                    maxLength={30}
+                                    returnKeyType="done"
+                                />
+                                <Text style={[styles.inputCounter, { color: C.text500 }]}>
+                                    {vehicleName.length}/30
+                                </Text>
+                            </View>
+                        </View>
+                    </View>
+
+                    <View style={[styles.infoBox, { backgroundColor: C.bg200, borderColor: C.border100 }]}>
+                        <Ionicons name="information-circle-outline" size={15} color={C.text400} />
+                        <Text style={[styles.infoText, { color: C.text400 }]}>
+                            핸들은 영문, 숫자, 밑줄(_), 점(.)만 사용 가능해요.
+                        </Text>
+                    </View>
+
+                    <TouchableOpacity
+                        style={[
+                            styles.bottomSaveBtn,
+                            {
+                                backgroundColor: hasChanges ? C.primary : C.bg300,
+                                borderColor: hasChanges ? C.primary : C.border100,
+                            },
+                        ]}
+                        onPress={() => save(() => router.back())}
+                        disabled={saving || !hasChanges}
+                        activeOpacity={0.85}
+                    >
+                        {saving ? (
+                            <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                            <Text style={[styles.bottomSaveBtnText, { color: hasChanges ? '#fff' : C.text400 }]}>
+                                변경사항 저장
+                            </Text>
+                        )}
+                    </TouchableOpacity>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1 },
-    topSaveBtn: { backgroundColor: '#000', paddingHorizontal: 16, paddingVertical: 6, borderRadius: 20 },
-    scrollContent: { padding: 16 },
-    card: { backgroundColor: '#fff', borderRadius: 20, padding: 20, marginBottom: 16, borderWidth: 1 },
-    avatarCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#D1D5DB', alignSelf: 'center', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
-    cameraBadge: { position: 'absolute', bottom: 0, right: 0, backgroundColor: '#64748B', padding: 4, borderRadius: 15 },
-    avatarLabel: { textAlign: 'center', marginTop: 8, fontWeight: '700' },
-    sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 16 },
-    inputLabel: { fontWeight: 'bold', marginBottom: 4 },
-    input: { borderWidth: 1, borderRadius: 8, padding: 10, marginBottom: 12 },
-    atSymbol: { fontSize: 24, marginRight: 8, color: '#D1D5DB' },
-    saveBtn: { backgroundColor: '#000', padding: 16, borderRadius: 12, alignItems: 'center', marginBottom: 8 },
-    saveBtnText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
-    cancelBtn: { backgroundColor: '#fff', padding: 16, borderRadius: 12, alignItems: 'center', borderWidth: 1 }
+    center: { alignItems: 'center', justifyContent: 'center' },
+
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.md,
+        borderBottomWidth: 1,
+    },
+    headerBtn: {
+        width: 40,
+        height: 40,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    headerTitle: {
+        fontSize: 17,
+        fontWeight: '700',
+    },
+    saveBtn: {
+        height: 34,
+        paddingHorizontal: Spacing.lg,
+        borderRadius: Radius.full,
+        borderWidth: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        minWidth: 56,
+    },
+    saveBtnText: {
+        fontSize: 14,
+        fontWeight: '700',
+    },
+
+    scroll: {
+        paddingTop: Spacing.xl,
+        paddingHorizontal: Spacing.xl,
+        gap: Spacing.lg,
+    },
+
+    photoSection: {
+        alignItems: 'center',
+        paddingVertical: Spacing.xxl,
+        borderRadius: Radius.xl,
+        borderWidth: 1,
+    },
+    avatarWrap: {
+        position: 'relative',
+    },
+    avatar: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+    },
+    avatarFallback: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    avatarLetter: {
+        fontSize: 38,
+        fontWeight: '800',
+    },
+    cameraBadge: {
+        position: 'absolute',
+        bottom: 2,
+        right: 2,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        borderWidth: 2.5,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    changePhotoText: {
+        marginTop: Spacing.md,
+        fontSize: 13,
+        fontWeight: '600',
+    },
+
+    section: {
+        borderRadius: Radius.xl,
+        borderWidth: 1,
+        padding: Spacing.xl,
+        gap: Spacing.lg,
+    },
+    sectionTitle: {
+        fontSize: 11,
+        fontWeight: '700',
+        letterSpacing: 0.8,
+        textTransform: 'uppercase',
+        marginBottom: Spacing.xs,
+    },
+    fieldWrap: {
+        gap: Spacing.xs,
+    },
+    fieldLabel: {
+        fontSize: 13,
+        fontWeight: '600',
+    },
+    inputRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderRadius: Radius.md,
+        paddingHorizontal: Spacing.md,
+        height: 48,
+    },
+    inputIcon: {
+        marginRight: Spacing.sm,
+    },
+    atSymbol: {
+        fontSize: 16,
+        fontWeight: '700',
+        marginRight: 4,
+    },
+    input: {
+        flex: 1,
+        fontSize: 15,
+        fontWeight: '500',
+    },
+    inputCounter: {
+        fontSize: 11,
+        marginLeft: Spacing.xs,
+    },
+    textAreaRow: {
+        borderWidth: 1,
+        borderRadius: Radius.md,
+        padding: Spacing.md,
+        minHeight: 90,
+    },
+    textArea: {
+        fontSize: 15,
+        lineHeight: 22,
+        minHeight: 70,
+    },
+    textAreaCounter: {
+        fontSize: 11,
+        textAlign: 'right',
+        marginTop: 4,
+    },
+
+    infoBox: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: Spacing.xs,
+        borderWidth: 1,
+        borderRadius: Radius.md,
+        padding: Spacing.md,
+    },
+    infoText: {
+        flex: 1,
+        fontSize: 12,
+        lineHeight: 17,
+    },
+
+    bottomSaveBtn: {
+        height: 52,
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: Spacing.sm,
+    },
+    bottomSaveBtnText: {
+        fontSize: 16,
+        fontWeight: '700',
+    },
 });
