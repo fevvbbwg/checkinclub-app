@@ -11,6 +11,7 @@ import { createStyles } from '@/constants/styles';
 import { Spacing, Radius } from '@/constants/theme';
 import { useAIChatting } from '@hooks/aiChat/useAIChatting';
 import { ChatMessage } from '@/types/aiChat';
+import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
 
 export default function AIChattingContainer() {
     const { theme, isDark, toggleTheme } = useTheme();
@@ -148,16 +149,7 @@ export default function AIChattingContainer() {
 }
 
 function AIAvatar() {
-    const { theme } = useTheme();
-    const C = theme.colors;
-    return (
-        <View style={[styles.avatar, {
-            backgroundColor: C.primaryGlow,
-            borderColor: C.primaryBorder,
-        }]}>
-            <Ionicons name="hardware-chip-outline" size={20} color={C.primary} />
-        </View>
-    );
+    return <CheckinCarCharacter emotion="happy" width={36} height={36} />;
 }
 
 function MessageBubble({
@@ -249,15 +241,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: Spacing.sm,
-    },
-    avatar: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        borderWidth: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: Spacing.xs,
     },
     aiBubble: {
         flex: 1,
