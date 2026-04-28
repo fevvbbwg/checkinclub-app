@@ -10,8 +10,8 @@ export const useLogin = () => {
     const [userId, setUserId] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    const [transitioning, setTransitioning] = useState(false);
 
-    // --- 소셜 로그인 결과(딥링크) 처리 ---
     useEffect(() => {
         const handleDeepLink = async (url: string) => {
             console.log("받은 딥링크 URL:", url);
@@ -20,7 +20,6 @@ export const useLogin = () => {
 
             if (token) {
                 try {
-                    // 1. 저장소 저장 (기존 로직 유지)
                     if (Platform.OS === 'web') {
                         localStorage.setItem('userToken', token);
                     } else {
@@ -64,19 +63,18 @@ export const useLogin = () => {
         setLoading(true);
         try {
             await authService.login({ username: userId, password });
-            router.replace('/main/MainScreen');
+            setLoading(false);
+            setTransitioning(true);
+            setTimeout(() => router.replace('/main/MainScreen'), 1400);
         } catch (error: any) {
             const msg = error.response?.data?.message || '로그인에 실패했어요.';
             Alert.alert('로그인 실패', msg);
-        } finally {
             setLoading(false);
         }
     };
 
-    // --- 소셜 로그인 실행 함수 (에뮬레이터 환경에 맞춰 수정) ---
     const handleGoogleLogin = async () => {
         try {
-            // 10.0.2.2 대신 localhost 사용 (ADB reverse가 해결해줍니다)
             const authUrl = "http://localhost:8082/oauth2/authorization/google?prompt=select_account";
             await WebBrowser.openBrowserAsync(authUrl);
         } catch (error) {
@@ -86,7 +84,6 @@ export const useLogin = () => {
 
     const handleKakaoLogin = async () => {
         try {
-            // localhost 대신 10.0.2.2 사용 + 로그인창 강제(?prompt=login)
             const authUrl = "http://10.0.2.2:8082/oauth2/authorization/kakao?prompt=login";
             await WebBrowser.openBrowserAsync(authUrl);
         } catch (error) {
@@ -99,7 +96,7 @@ export const useLogin = () => {
     const moveToFindPassword = () => router.push('/findAuth/FindPasswordScreen');
 
     return {
-        userId, setUserId, password, setPassword, loading,
+        userId, setUserId, password, setPassword, loading, transitioning,
         handleLogin, moveToFindId, moveToFindPassword, moveToSignUp,
         handleGoogleLogin, handleKakaoLogin,
     };

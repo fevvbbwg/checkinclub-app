@@ -61,9 +61,9 @@ export const useSignup = () => {
             });
 
             Alert.alert(
-                '사용자 등록 완료',
-                '가입이 완료되었어요. 로그인해주세요.',
-                [{ text: '로그인하러 가기', onPress: () => router.replace('/login/LoginScreen') }]
+                '등록 완료! 🎉',
+                '가입이 완료되었어요.\n체크인 클럽에서 첫 레이싱을 시작해볼까요?',
+                [{ text: '시작하기', onPress: () => router.replace('/onboarding') }]
             );
         } catch (error: any) {
             const msg =
