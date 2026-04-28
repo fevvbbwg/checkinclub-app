@@ -1,6 +1,8 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import CarSpinner from '@components/common/CarSpinner';
 import { Ionicons } from '@expo/vector-icons';
+import CharacterSpeechBubble from '@/components/character/CharacterSpeechBubble';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing, Radius } from '@/constants/theme';
@@ -75,6 +77,18 @@ export default function GoalAdditionalStep({
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
+    const [customTexts, setCustomTexts] = useState<Record<string, string>>({});
+
+    const handleChipPress = (id: string, opt: string) => {
+        setCustomTexts((prev) => ({ ...prev, [id]: '' }));
+        handleSelectAnswer(id, opt);
+    };
+
+    const handleCustomInput = (id: string, text: string) => {
+        setCustomTexts((prev) => ({ ...prev, [id]: text }));
+        handleSelectAnswer(id, text);
+    };
+
     return (
         <View>
             <TouchableOpacity
@@ -87,35 +101,11 @@ export default function GoalAdditionalStep({
                 </View>
             </TouchableOpacity>
 
-            <View style={{ alignItems: 'center', marginBottom: Spacing.xxxl }}>
-                <View
-                    style={[
-                        styles.iconCircle,
-                        { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder },
-                    ]}
-                >
-                    <Ionicons
-                        name="hardware-chip-outline"
-                        size={36}
-                        color={C.primary}
-                    />
-                </View>
-                <Text style={[S.h3, { marginTop: Spacing.lg, textAlign: 'center' }]}>
-                    AI 감독관의 추가 질문
-                </Text>
-                <Text
-                    style={[
-                        S.bodyS,
-                        {
-                            color: C.text400,
-                            marginTop: Spacing.sm,
-                            textAlign: 'center',
-                        },
-                    ]}
-                >
-                    더 정확한 코스 설계를 위해{'\n'}몇 가지만 더 알려주세요!
-                </Text>
-            </View>
+            <CharacterSpeechBubble
+                emotion="instruct"
+                title="조금만 더 알려주세요!"
+                subtitle={`더 정확한 코스 설계를 위해\n몇 가지만 더 물어볼게요!`}
+            />
 
             <View style={[S.card, { marginBottom: Spacing.xxl }]}>
                 <View style={S.rowCenter}>
@@ -169,11 +159,20 @@ export default function GoalAdditionalStep({
                             <SurveyOption
                                 key={opt}
                                 label={opt}
-                                selected={additionalAnswers[q.id] === opt}
-                                onPress={() => handleSelectAnswer(q.id, opt)}
+                                selected={additionalAnswers[q.id] === opt && !customTexts[q.id]}
+                                onPress={() => handleChipPress(q.id, opt)}
                             />
                         ))}
                     </View>
+                    {q.allowCustomInput && (
+                        <TextInput
+                            style={[S.input, { marginTop: Spacing.sm, backgroundColor: C.bg300 }]}
+                            placeholder="직접 입력..."
+                            placeholderTextColor={C.text500}
+                            value={customTexts[q.id] ?? ''}
+                            onChangeText={(text) => handleCustomInput(q.id, text)}
+                        />
+                    )}
                 </View>
             ))}
 
@@ -192,7 +191,7 @@ export default function GoalAdditionalStep({
             >
                 {loading ? (
                     <View style={S.rowCenter}>
-                        <ActivityIndicator color="#fff" size="small" />
+                        <CarSpinner size="small" />
                         <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
                             AI 감독관이 코스 설계 중...
                         </Text>
@@ -221,14 +220,6 @@ export default function GoalAdditionalStep({
 }
 
 const styles = StyleSheet.create({
-    iconCircle: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        borderWidth: 1.5,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     surveySection: {
         marginBottom: Spacing.xxl,
     },

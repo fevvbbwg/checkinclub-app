@@ -33,9 +33,10 @@ interface CreateGoalViewProps {
     setUserContext: (val: string) => void;
     loading: boolean;
     loadingAdditional: boolean;
+    loadingCandidates: boolean;
     step: string;
     goal: any;
-    actions: any[];
+    candidates: any[];
     additionalQuestions: any[];
     additionalAnswers: Record<string, string>;
 
@@ -43,7 +44,8 @@ interface CreateGoalViewProps {
     handleNextToSurvey: () => void;
     handleNextToAdditional: () => void;
     handleCreate: () => void;
-    handleConfirm: () => void;
+    handleSelectCandidates: (candidateGroupId: number) => Promise<void>;
+    handleRegenerateCandidates: () => Promise<void>;
     handleBackToInput: () => void;
     handleBackToSurvey: () => void;
 }
@@ -102,8 +104,10 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
                 return (
                     <GoalResultStep
                         goal={props.goal}
-                        actions={props.actions}
-                        handleConfirm={props.handleConfirm}
+                        candidates={props.candidates}
+                        loadingCandidates={props.loadingCandidates}
+                        handleSelectCandidates={props.handleSelectCandidates}
+                        handleRegenerate={props.handleRegenerateCandidates}
                         handleBack={props.handleBackToInput}
                     />
                 );

@@ -1,10 +1,11 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing } from '@/constants/theme';
+import CharacterSpeechBubble from '@/components/character/CharacterSpeechBubble';
 
 interface GoalInputStepProps {
     title: string;
@@ -57,31 +58,11 @@ export default function GoalInputStep({
                 <Ionicons name="close" size={24} color={C.text400} />
             </TouchableOpacity>
 
-            <View style={{ alignItems: 'center', marginBottom: Spacing.xxxl }}>
-                <View
-                    style={[
-                        styles.iconCircle,
-                        { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder },
-                    ]}
-                >
-                    <Ionicons name="car-sport" size={36} color={C.primary} />
-                </View>
-                <Text style={[S.h2, { marginTop: Spacing.lg, textAlign: 'center' }]}>
-                    어떤 레이스를 달릴까요?
-                </Text>
-                <Text
-                    style={[
-                        S.bodyS,
-                        {
-                            color: C.text400,
-                            marginTop: Spacing.sm,
-                            textAlign: 'center',
-                        },
-                    ]}
-                >
-                    목표를 입력하면 AI가 맞춤 코스를 설계해드려요
-                </Text>
-            </View>
+            <CharacterSpeechBubble
+                emotion="happy"
+                title="어떤 레이스를 달릴까요?"
+                subtitle="목표를 입력하면 AI가 맞춤 코스를 설계해드려요!"
+            />
 
             <View style={[S.card, { marginBottom: Spacing.xxl }]}>
                 <View style={S.inputWrapper}>
@@ -176,13 +157,3 @@ export default function GoalInputStep({
     );
 }
 
-const styles = StyleSheet.create({
-    iconCircle: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        borderWidth: 1.5,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-});
