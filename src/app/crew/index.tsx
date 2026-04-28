@@ -1,8 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-
-import MyCrewView from '@components/ui/crew/MyCrewView';
+import DetailCrewView from '@components/ui/crew/DetailCrewView';
 import { useMyCrew } from '@hooks/crew/useMyCrew';
 import MainBottomNav from '@components/common/MainButtonNav';
 
@@ -11,7 +10,7 @@ export default function MyCrewScreen() {
 
     return (
         <View style={{ flex: 1 }}>
-            <MyCrewView {...crewLogic} />
+            <DetailCrewView {...crewLogic} />
             <MainBottomNav currentTab="crew" />
         </View>
     );

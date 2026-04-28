@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Share } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import crewService from '@services/CrewService';
@@ -133,9 +133,18 @@ export const useCrewSettings = () => {
             Alert.alert('안내', '복사할 초대코드가 없어요.');
             return;
         }
-
         await Clipboard.setStringAsync(inviteCode);
         Alert.alert('복사 완료', '초대코드가 복사되었어요.');
+    };
+
+    const handleShareInviteCode = async () => {
+        if (!inviteCode) {
+            Alert.alert('안내', '먼저 초대코드를 생성해주세요.');
+            return;
+        }
+        await Share.share({
+            message: `CheckInClub 크루에 초대합니다!\n초대코드: ${inviteCode}\n앱에서 '초대코드로 가입'을 눌러 입력해주세요.`,
+        });
     };
 
     const handleDeleteCrew = () => {
@@ -206,6 +215,7 @@ export const useCrewSettings = () => {
             handleDeleteCrew,
             handleCreateInviteCode,
             handleCopyInviteCode,
+            handleShareInviteCode,
         },
     };
 };

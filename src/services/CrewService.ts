@@ -1,5 +1,11 @@
 import apiClient from './api';
 
+export interface TrackThemeOption {
+    key: string;
+    label: string;
+    emoji?: string;
+}
+
 export interface CrewCreateRequest {
     name: string;
     description?: string;
@@ -12,6 +18,7 @@ export interface CrewCreateRequest {
     startDate: string;
     endDate: string;
     coverImageUrl?: string;
+    trackTheme?: string;
 }
 
 export interface CrewJoinRequest {
@@ -46,6 +53,18 @@ export interface CrewMyListResponse {
     isLeader: boolean;
     status?: string;
     coverImageUrl?: string;
+    startDate?: string;
+    recruitEndDate?: string;
+    crewType?: string;
+    trackTheme?: string;
+}
+
+export interface MemberActionSummary {
+    title: string;
+    milestoneName: string;
+    sequenceOrder: number;
+    isCompleted: boolean;
+    kind: 'EXECUTION' | 'MEASUREMENT';
 }
 
 export interface CrewMemberResponse {
@@ -55,6 +74,18 @@ export interface CrewMemberResponse {
     profileImageUrl: string | null;
     role: 'LEADER' | 'RACER';
     joinedAt: string;
+    courseActions: MemberActionSummary[];
+}
+
+export interface CrewNotice {
+    noticeId: number;
+    title: string;
+    content: string;
+    isPinned: boolean;
+    authorId: number;
+    authorNickname: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 const SERVER_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
@@ -109,7 +140,7 @@ const crewService = {
     },
 
     leaveCrew: async (crewId: number): Promise<any> => {
-        const response = await apiClient.post(`/crews/${crewId}/leave`);
+        const response = await apiClient.post(`/crew/${crewId}/leave`);
         return response.data;
     },
 
@@ -123,14 +154,17 @@ const crewService = {
         return response.data;
     },
 
-    getCrewDetail: async (crewId: number): Promise<any> => {
-        const response = await apiClient.get(`/query/crews/${crewId}`);
-        return response.data;
+    getTrackThemes: async (): Promise<TrackThemeOption[]> => {
+        const response = await apiClient.get('/query/crews/track-themes');
+        const raw = response.data;
+        if (Array.isArray(raw)) return raw;
+        if (Array.isArray(raw?.data)) return raw.data;
+        return [];
     },
 
-    getCrewLeaderboard: async (crewId: number): Promise<any> => {
-        const response = await apiClient.get(`/crews/${crewId}/leaderboard`);
-        return response.data.data;
+    getCrewDetail: async (crewId: number): Promise<any> => {
+        const response = await apiClient.get(`/query/crews/${crewId}`);
+        return response.data?.data ?? response.data;
     },
 
     getCrewMembers: async (crewId: number): Promise<CrewMemberResponse[]> => {
@@ -141,6 +175,58 @@ const crewService = {
     kickMember: async (crewId: number, userId: number): Promise<any> => {
         const response = await apiClient.post(`/crew/${crewId}/kick/${userId}`);
         return response.data;
+    },
+
+    getCrewFeed: async (crewId: number): Promise<any[]> => {
+        const response = await apiClient.get(`/checkins/feed/crew/${crewId}`);
+        const raw = response.data;
+        if (Array.isArray(raw)) return raw;
+        if (Array.isArray(raw?.data)) return raw.data;
+        return [];
+    },
+
+    likeCheckIn: async (checkInId: number): Promise<void> => {
+        await apiClient.post(`/checkins/${checkInId}/likes`);
+    },
+
+    unlikeCheckIn: async (checkInId: number): Promise<void> => {
+        await apiClient.delete(`/checkins/${checkInId}/likes`);
+    },
+
+    getCrewLeaderboard: async (crewId: number): Promise<any[]> => {
+        const response = await apiClient.get(`/query/crews/${crewId}/leaderboard`);
+        const raw = response.data;
+        if (Array.isArray(raw)) return raw;
+        if (Array.isArray(raw?.data)) return raw.data;
+        return [];
+    },
+
+    getCrewMemberRace: async (crewId: number, userId: number): Promise<{ goalId: number }> => {
+        const response = await apiClient.get(`/query/crews/${crewId}/members/${userId}/race`);
+        return response.data;
+    },
+
+
+    getNotices: async (crewId: number): Promise<CrewNotice[]> => {
+        const response = await apiClient.get(`/query/crews/${crewId}/notices`);
+        const raw = response.data;
+        if (Array.isArray(raw)) return raw;
+        if (Array.isArray(raw?.data)) return raw.data;
+        return [];
+    },
+
+    createNotice: async (crewId: number, body: { title: string; content: string; isPinned?: boolean }): Promise<CrewNotice> => {
+        const response = await apiClient.post(`/crew/${crewId}/notices`, body);
+        return response.data?.data ?? response.data;
+    },
+
+    updateNotice: async (crewId: number, noticeId: number, body: { title?: string; content?: string; isPinned?: boolean }): Promise<CrewNotice> => {
+        const response = await apiClient.put(`/crew/${crewId}/notices/${noticeId}`, body);
+        return response.data?.data ?? response.data;
+    },
+
+    deleteNotice: async (crewId: number, noticeId: number): Promise<void> => {
+        await apiClient.delete(`/crew/${crewId}/notices/${noticeId}`);
     },
 };
 

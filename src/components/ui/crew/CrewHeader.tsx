@@ -1,37 +1,50 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
+import crewService, { CrewNotice } from '@/services/CrewService';
 
 interface CrewHeaderProps {
+    crewId: number;
     crewInfo: {
         title: string;
         description: string;
-        rule: string;
         consecutiveDays: number;
         coverImageUrl?: string;
     };
     memberCount: number;
     actionCount: number;
-    handleGoToSettings: () => void;
-    handleGoToNewAction?: () => void;
+    handleGoToAiRedesign?: () => void;
     getFullImageUrl: (url?: string) => string | null;
 }
 
+function formatDate(iso: string) {
+    const d = new Date(iso);
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export default function CrewHeader({
+                                       crewId,
                                        crewInfo,
                                        memberCount,
                                        actionCount,
-                                       handleGoToSettings,
-                                       handleGoToNewAction,
+                                       handleGoToAiRedesign,
                                        getFullImageUrl,
                                    }: CrewHeaderProps) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
+
+    const [pinnedNotice, setPinnedNotice] = useState<CrewNotice | null>(null);
+
+    useEffect(() => {
+        crewService.getNotices(crewId)
+            .then(notices => setPinnedNotice(notices.find(n => n.isPinned) ?? null))
+            .catch(() => {});
+    }, [crewId]);
 
     return (
         <View>
@@ -52,13 +65,6 @@ export default function CrewHeader({
                         onPress={() => router.back()}
                     >
                         <Ionicons name="chevron-back" size={18} color="#fff" />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                        style={[styles.iconBtn, { backgroundColor: 'rgba(26, 33, 45, 0.6)', borderColor: 'rgba(255,255,255,0.1)' }]}
-                        onPress={handleGoToSettings}
-                    >
-                        <Ionicons name="settings-outline" size={18} color="#fff" />
                     </TouchableOpacity>
                 </View>
 
@@ -118,28 +124,47 @@ export default function CrewHeader({
                     <View style={styles.profileButtonRow}>
                         <TouchableOpacity
                             style={[S.btnPrimary, styles.mainActionBtn, theme.shadows.red]}
-                            onPress={handleGoToNewAction}
+                            onPress={handleGoToAiRedesign}
                         >
-                            <Text style={S.btnPrimaryText}>새 Action</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            style={[
-                                styles.secondaryBtn,
-                                { backgroundColor: C.bg300, borderColor: C.border100 },
-                            ]}
-                            onPress={handleGoToSettings}
-                        >
-                            <Text style={[styles.secondaryBtnText, { color: C.text300 }]}>설정</Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                <Ionicons name="sparkles-outline" size={16} color="#fff" />
+                                <Text style={S.btnPrimaryText}>AI 재설계</Text>
+                            </View>
                         </TouchableOpacity>
                     </View>
                 </View>
             </View>
 
             <View style={styles.infoCardWrapper}>
-                <View style={[styles.infoCard, { backgroundColor: C.bg300, borderColor: C.border100 }, theme.shadows.card]}>
-                    <Text style={[styles.infoTitle, { color: C.text300 }]}>경주단 규칙</Text>
-                    <Text style={[styles.infoText, { color: C.text400 }]}>{crewInfo.rule}</Text>
+                <View style={[
+                    styles.infoCard,
+                    {
+                        backgroundColor: C.bg300,
+                        borderColor: pinnedNotice ? C.primary + '44' : C.border100,
+                    },
+                    theme.shadows.card,
+                ]}>
+                    <View style={styles.noticeLabelRow}>
+                        <Ionicons name="pin" size={12} color={C.primary} />
+                        <Text style={[styles.infoTitle, { color: C.text300, marginBottom: 0 }]}>공지</Text>
+                    </View>
+                    {pinnedNotice ? (
+                        <>
+                            <Text style={[styles.noticeTitle, { color: C.text200 }]} numberOfLines={1}>
+                                {pinnedNotice.title}
+                            </Text>
+                            <Text style={[styles.infoText, { color: C.text400 }]} numberOfLines={3}>
+                                {pinnedNotice.content}
+                            </Text>
+                            <Text style={[styles.noticeMeta, { color: C.text500 }]}>
+                                {pinnedNotice.authorNickname} · {formatDate(pinnedNotice.createdAt)}
+                            </Text>
+                        </>
+                    ) : (
+                        <Text style={[styles.infoText, { color: C.text500 }]}>
+                            등록된 공지사항이 없습니다.
+                        </Text>
+                    )}
                 </View>
             </View>
         </View>
@@ -211,12 +236,14 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 28,
         fontWeight: '700',
+        fontFamily: 'SB어그로M',
     },
     crewName: {
         fontSize: 24,
         fontWeight: '700',
         marginBottom: 8,
         textAlign: 'center',
+        fontFamily: 'SB어그로M',
     },
     crewDescription: {
         fontSize: 14,
@@ -224,6 +251,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 18,
         paddingHorizontal: 6,
+        fontFamily: '이서윤체',
     },
     statsRow: {
         flexDirection: 'row',
@@ -239,10 +267,12 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontWeight: '700',
         marginBottom: 4,
+        fontFamily: 'SB어그로M',
     },
     statLabel: {
         fontSize: 12,
         fontWeight: '500',
+        fontFamily: '이서윤체',
     },
     statDivider: {
         width: 1,
@@ -269,6 +299,7 @@ const styles = StyleSheet.create({
     secondaryBtnText: {
         fontSize: 15,
         fontWeight: '700',
+        fontFamily: 'SB어그로M',
     },
     infoCardWrapper: {
         paddingHorizontal: Spacing.xl,
@@ -280,13 +311,32 @@ const styles = StyleSheet.create({
         padding: Spacing.lg,
         marginBottom: Spacing.lg,
     },
+    noticeLabelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        marginBottom: 6,
+    },
     infoTitle: {
         fontSize: 13,
         fontWeight: '700',
+        marginBottom: 6,
+        fontFamily: '이서윤체',
+    },
+    noticeTitle: {
+        fontSize: 14,
+        fontWeight: '700',
+        fontFamily: 'SB어그로M',
         marginBottom: 6,
     },
     infoText: {
         fontSize: 13,
         lineHeight: 20,
+        fontFamily: '이서윤체',
+    },
+    noticeMeta: {
+        fontSize: 11,
+        fontFamily: '이서윤체',
+        marginTop: 6,
     },
 });

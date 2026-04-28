@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View, Text, StyleSheet, SafeAreaView, TouchableOpacity,
-    TextInput, ScrollView, Platform, Image, ActivityIndicator
+    TextInput, ScrollView, Platform, Image
 } from 'react-native';
+import crewService, { TrackThemeOption } from '@/services/CrewService';
+import CarSpinner from '@components/common/CarSpinner';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
@@ -18,6 +20,18 @@ export default function CreateCrewForm(props: any) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
+
+    const [trackThemes, setTrackThemes] = useState<TrackThemeOption[]>([]);
+    const [loadingThemes, setLoadingThemes] = useState(true);
+
+    useEffect(() => {
+        crewService.getTrackThemes()
+            .then(setTrackThemes)
+            .catch(() => {})
+            .finally(() => setLoadingThemes(false));
+    }, []);
+
+    const [customCategory, setCustomCategory] = useState('');
 
     const [showRecruitStart, setShowRecruitStart] = useState(false);
     const [showRecruitEnd, setShowRecruitEnd] = useState(false);
@@ -123,6 +137,49 @@ export default function CreateCrewForm(props: any) {
                                 placeholderTextColor={C.text500}
                                 value={props.crewGoal}
                                 onChangeText={props.setCrewGoal}
+                            />
+                        </View>
+
+                        <View style={S.inputWrapper}>
+                            <Text style={S.inputLabel}>카테고리 (선택)</Text>
+                            {loadingThemes ? (
+                                <CarSpinner size="small" />
+                            ) : (
+                                <View style={styles.themeRow}>
+                                    {trackThemes.map((opt) => {
+                                        const active = props.trackTheme === opt.key && !customCategory;
+                                        return (
+                                            <TouchableOpacity
+                                                key={opt.key}
+                                                style={[
+                                                    styles.themeChip,
+                                                    {
+                                                        borderColor: active ? C.primary : C.border100,
+                                                        backgroundColor: active ? C.primaryGlow : C.bg300,
+                                                    },
+                                                ]}
+                                                onPress={() => {
+                                                    setCustomCategory('');
+                                                    props.setTrackTheme(active ? '' : opt.key);
+                                                }}
+                                            >
+                                                <Text style={[styles.themeChipText, { color: active ? C.primary : C.text300 }]}>
+                                                    {opt.label}
+                                                </Text>
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </View>
+                            )}
+                            <TextInput
+                                style={[S.input, { marginTop: Spacing.sm }]}
+                                placeholder="직접 입력 (예: 독서, 다이어트 ...)"
+                                placeholderTextColor={C.text500}
+                                value={customCategory}
+                                onChangeText={(text) => {
+                                    setCustomCategory(text);
+                                    props.setTrackTheme(text.trim());
+                                }}
                             />
                         </View>
 
@@ -279,6 +336,15 @@ export default function CreateCrewForm(props: any) {
                             <Text style={[S.label, { color: C.text400, marginBottom: Spacing.sm }]}>크루 요약</Text>
                             <Text style={[S.h5, { marginBottom: Spacing.xs }]}>{props.crewName}</Text>
                             <Text style={[S.bodyS, { color: C.primary, fontWeight: '600' }]}>{props.crewGoal}</Text>
+                            {props.trackTheme ? (() => {
+                                const found = trackThemes.find((t) => t.key === props.trackTheme);
+                                const label = found ? found.label : props.trackTheme;
+                                return (
+                                    <Text style={[S.caption, { color: C.text300, marginTop: Spacing.xs }]}>
+                                        카테고리: {label}
+                                    </Text>
+                                );
+                            })() : null}
                             {props.recruitEndDate && props.startDate && (
                                 <Text style={[S.caption, { color: C.text400, marginTop: Spacing.sm }]}>
                                     모집 ~{formatDisplayDate(props.recruitEndDate)}  ·  활동 {formatDisplayDate(props.startDate)} ~
@@ -305,7 +371,7 @@ export default function CreateCrewForm(props: any) {
                         disabled={props.isSubmitting}
                     >
                         {props.isSubmitting ? (
-                            <ActivityIndicator color="#fff" />
+                            <CarSpinner size="small" />
                         ) : (
                             <View style={S.rowCenter}>
                                 <Ionicons name="flag" size={17} color="#fff" />
@@ -353,6 +419,18 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
         flexWrap: 'wrap',
     },
+    themeRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: Spacing.sm,
+    },
+    themeChip: {
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.md,
+        borderRadius: Radius.full,
+        borderWidth: 1.5,
+    },
+    themeChipText: { fontSize: 13, fontWeight: '600', fontFamily: '이서윤체' },
     memberChip: {
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.md,

@@ -12,6 +12,7 @@ export const useCreateCrew = () => {
     const [crewName, setCrewName] = useState('');
     const [description, setDescription] = useState('');
     const [crewGoal, setCrewGoal] = useState('');
+    const [trackTheme, setTrackTheme] = useState<string>('');
     const [maxMembers, setMaxMembers] = useState(30);
     const [coverImageUri, setCoverImageUri] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,12 +88,9 @@ export const useCreateCrew = () => {
 
         setIsSubmitting(true);
         try {
-            let finalCoverImageUrl;
+            let finalCoverImageUrl: string | undefined;
             if (coverImageUri) {
                 finalCoverImageUrl = await crewService.uploadCrewImage(coverImageUri);
-            } else {
-                const prompt = encodeURIComponent(`A beautiful premium cinematic cover image representing ${crewGoal}, highly detailed, modern style, clean`);
-                finalCoverImageUrl = `https://image.pollinations.ai/prompt/${prompt}?width=800&height=450&nologo=true`;
             }
 
             const result = await crewService.createCrew({
@@ -107,6 +105,7 @@ export const useCreateCrew = () => {
                 recruitEndDate: formatDateToYmd(recruitEndDate),
                 startDate: formatDateToYmd(startDate),
                 endDate: formatDateToYmd(endDate),
+                trackTheme: trackTheme || undefined,
             });
 
             Alert.alert(
@@ -137,6 +136,8 @@ export const useCreateCrew = () => {
         setDescription,
         crewGoal,
         setCrewGoal,
+        trackTheme,
+        setTrackTheme,
         maxMembers,
         setMaxMembers,
         recruitStartDate,
