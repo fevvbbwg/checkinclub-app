@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import actionService from '../../services/ActionService';
 import goalService from '../../services/goalService';
-import { ActionResponse, GoalResponse } from '../../types/goal';
+import { CandidateGroup, GoalResponse } from '../../types/goal';
 import apiClient from '@services/api';
 
 export const SURVEY_OPTIONS = {
@@ -46,6 +46,7 @@ export interface AdditionalQuestion {
     id: string;
     question: string;
     options: string[];
+    allowCustomInput?: boolean;
 }
 
 
@@ -56,10 +57,12 @@ const formatDateToYmd = (date: Date) => {
 };
 
 export const useCreateGoal = () => {
+    const params = useLocalSearchParams<{ initialUserContext?: string }>();
+
     const [title, setTitle] = useState('');
     const [startDate, setStartDate] = useState<Date | null>(new Date());
     const [targetDate, setTargetDate] = useState<Date | null>(null);
-    const [userContext, setUserContext] = useState('');
+    const [userContext, setUserContext] = useState(params.initialUserContext ?? '');
 
     const [lifestyle, setLifestyle] = useState('');
     const [availableTime, setAvailableTime] = useState('');
@@ -73,9 +76,10 @@ export const useCreateGoal = () => {
     const [loadingAdditional, setLoadingAdditional] = useState(false);
 
     const [loading, setLoading] = useState(false);
+    const [loadingCandidates, setLoadingCandidates] = useState(false);
     const [step, setStep] = useState<Step>('input');
     const [goal, setGoal] = useState<GoalResponse | null>(null);
-    const [actions, setActions] = useState<ActionResponse[]>([]);
+    const [candidates, setCandidates] = useState<CandidateGroup[]>([]);
 
     const validateGoalInput = () => {
         if (!title.trim()) {
@@ -165,7 +169,7 @@ export const useCreateGoal = () => {
         }
     };
 
-    const createGoalAndActions = async (fullContext: string) => {
+    const createGoalAndCandidates = async (fullContext: string) => {
         const createdGoal = await goalService.createGoal({
             title: title.trim(),
             userContext: fullContext || undefined,
@@ -182,8 +186,8 @@ export const useCreateGoal = () => {
 
         setGoal(createdGoal);
 
-        const createdActions = await actionService.generateActions(createdGoal.goalId);
-        setActions(createdActions);
+        const generatedCandidates = await actionService.generateCandidates(createdGoal.goalId);
+        setCandidates(generatedCandidates);
     };
 
     const handleCreateWithoutAdditional = async () => {
@@ -191,7 +195,7 @@ export const useCreateGoal = () => {
         setStep('generating');
 
         try {
-            await createGoalAndActions(userContext.trim());
+            await createGoalAndCandidates(userContext.trim());
             setStep('done');
         } catch (error: any) {
             const msg = error.response?.data?.message || 'AI 분석 중 오류가 발생했어요';
@@ -210,7 +214,7 @@ export const useCreateGoal = () => {
             const additionalContext = buildAdditionalContext();
             const fullContext = [userContext, additionalContext].filter(Boolean).join('\n');
 
-            await createGoalAndActions(fullContext);
+            await createGoalAndCandidates(fullContext);
             setStep('done');
         } catch (error: any) {
             const msg = error.response?.data?.message || 'AI 분석 중 오류가 발생했어요';
@@ -228,7 +232,25 @@ export const useCreateGoal = () => {
         }));
     };
 
-    const handleConfirm = () => router.replace('/main/MainScreen');
+    const handleSelectCandidates = async (candidateGroupId: number) => {
+        if (!goal) return;
+        await actionService.selectCandidates(goal.goalId, candidateGroupId);
+        router.replace('/main/MainScreen');
+    };
+
+    const handleRegenerateCandidates = async () => {
+        if (!goal) return;
+        setLoadingCandidates(true);
+        try {
+            const fresh = await actionService.generateCandidates(goal.goalId);
+            setCandidates(fresh);
+        } catch {
+            Alert.alert('오류', '코스 재추천 중 문제가 발생했어요. 다시 시도해주세요.');
+        } finally {
+            setLoadingCandidates(false);
+        }
+    };
+
     const handleBackToInput = () => setStep('input');
     const handleBackToSurvey = () => setStep('survey');
 
@@ -261,15 +283,17 @@ export const useCreateGoal = () => {
         handleSelectAnswer,
 
         loading,
+        loadingCandidates,
         step,
         goal,
-        actions,
+        candidates,
 
         handleNextToSurvey,
         handleNextToAdditional,
         handleCreate,
         handleCreateWithoutAdditional,
-        handleConfirm,
+        handleSelectCandidates,
+        handleRegenerateCandidates,
         handleBackToInput,
         handleBackToSurvey,
     };

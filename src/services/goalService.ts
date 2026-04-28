@@ -1,6 +1,6 @@
 import {
-    CreateGoalRequest, GoalCheckinsResponse, GoalDayTasksResponse, GoalFeedResponse, GoalHeatmapResponse,
-    GoalResponse
+    CreateGoalRequest, GoalAIHistoryResponse, GoalCheckinsResponse, GoalDayTasksResponse,
+    GoalFeedResponse, GoalHeatmapResponse, GoalResponse, RaceResultReport
 } from '../types/goal';
 import apiClient from './api';
 
@@ -40,6 +40,67 @@ const goalService = {
     getGoal: async (goalId: number): Promise<GoalResponse> => {
         const response = await apiClient.get(`/goals/${goalId}`);
         return response.data.data;
+    },
+
+    getMyGoalInCrew: async (crewId: number): Promise<GoalResponse> => {
+        const response = await apiClient.get(`/goals/crew/${crewId}/me`);
+        return response.data.data;
+    },
+
+    getGoalAIHistory: async (goalId: number): Promise<GoalAIHistoryResponse> => {
+        const response = await apiClient.get(`/goals/${goalId}/ai-history`);
+        return response.data.data;
+    },
+
+    getRaceResult: async (goalId: number): Promise<RaceResultReport> => {
+        const response = await apiClient.get(`/goals/${goalId}/race-result`);
+        return response.data.data;
+    },
+
+    getArchivedGoals: async (): Promise<GoalResponse[]> => {
+        const today = new Date().toISOString().slice(0, 10);
+        const map = new Map<number, GoalResponse>();
+
+        try {
+            const archivedRes = await apiClient.get('/goals/archived');
+            const archived: GoalResponse[] = archivedRes.data.data ?? [];
+            console.log('[Archive] /goals/archived ->', archived.length, '개');
+            for (const g of archived) {
+                if (g.status !== 'DELETED') map.set(g.goalId, g);
+            }
+            if (archived.length > 0) {
+                return Array.from(map.values()).sort(
+                    (a, b) => (b.targetDate ?? '').localeCompare(a.targetDate ?? '')
+                );
+            }
+        } catch { }
+
+        try {
+            const homeRes = await apiClient.get('/home');
+            const activeGoals: GoalResponse[] = homeRes.data.data?.activeGoals ?? [];
+            console.log('[Archive] /home activeGoals ->', activeGoals.length, '개,',
+                activeGoals.filter(g => g.targetDate != null && g.targetDate <= today).length, '개 만료');
+            for (const g of activeGoals) {
+                if (g.status !== 'DELETED' && g.targetDate != null && g.targetDate <= today) {
+                    map.set(g.goalId, g);
+                }
+            }
+        } catch {  }
+
+        try {
+            const completedRes = await apiClient.get('/goals', { params: { status: 'COMPLETED' } });
+            const completed: GoalResponse[] = completedRes.data.data ?? [];
+            console.log('[Archive] /goals?status=COMPLETED ->', completed.length, '개');
+            for (const g of completed) {
+                if (g.status !== 'DELETED') map.set(g.goalId, g);
+            }
+        } catch {  }
+
+        const result = Array.from(map.values()).sort(
+            (a, b) => (b.targetDate ?? '').localeCompare(a.targetDate ?? '')
+        );
+        console.log('[Archive] 최종 아카이브 목표 수:', result.length);
+        return result;
     },
 };
 

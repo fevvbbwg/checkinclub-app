@@ -48,6 +48,8 @@ export interface GoalResponse {
     daysRemaining: number;
     dDayLabel?: string;
     createdAt: string;
+    crewId?: number;
+    crewName?: string;
 }
 
 export interface ActionResponse {
@@ -68,6 +70,29 @@ export interface ActionResponse {
     createdAt?: string;
     kind?: ActionKind;
     verificationMethod?: VerificationMethod;
+    sequenceOrder?: number;
+    milestoneName?: string;
+    rationale?: string;
+}
+
+export interface CandidateAction {
+    actionId: number;
+    sequenceOrder: number;
+    title: string;
+    description: string;
+    verificationGuide: string;
+    recurrenceRule?: string;
+    difficultyLevel?: number;
+    kind?: ActionKind;
+    verificationMethod?: VerificationMethod;
+}
+
+export interface CandidateGroup {
+    candidateGroupId: number;
+    setIndex: number;
+    theme: string;
+    description: string;
+    actions: CandidateAction[];
 }
 
 export interface CheckInRequest {
@@ -117,6 +142,9 @@ export interface TodayTask {
         | 'NUMERIC_PHOTO';
     status: 'PENDING' | 'COMPLETED' | 'SKIPPED' | 'MISSED';
     nextCheckinDue?: string;
+    sequenceOrder?: number;
+    milestoneName?: string;
+    rationale?: string;
 }
 
 export interface DailyInspirationResponse {
@@ -169,6 +197,9 @@ export interface ActionDetail {
     nextCheckinDue: string;
     isDoneToday: boolean;
     checkInHistory: CheckInHistory[];
+    sequenceOrder?: number;
+    milestoneName?: string;
+    rationale?: string;
 }
 
 export interface AIRecommendationResponse {
@@ -214,6 +245,7 @@ export interface GoalFeedResponse {
     progressMessage?: string;
     totalFeedCount: number;
     currentStreak: number;
+    consecutiveFailures?: number;
     feedItems: CheckInFeedItem[];
 }
 export interface GoalDayTaskItem {
@@ -224,6 +256,12 @@ export interface GoalDayTaskItem {
     actionKind?: string | null;
     verificationMethod?: string | null;
     status: 'PENDING' | 'COMPLETED' | 'MISSED' | string;
+    hasCheckIn?: boolean;
+    checkInId?: number | null;
+    checkInNote?: string | null;
+    distanceEarned?: number | null;
+    checkInStatus?: string | null;
+    valueReported?: number | null;
 }
 
 export interface GoalDayTasksResponse {
@@ -268,4 +306,38 @@ export interface GoalHeatmapResponse {
     totalDays: number;
     completedDays: number;
     days: GoalHeatmapDay[];
+}
+
+export interface AIDesignHistoryItem {
+    id: number;
+    goalId: number;
+    completionRateAtTime: number;
+    triggerReason: string;
+    failureSummary: string;
+    designReason: string;
+    createdAt: string;
+}
+
+export interface GoalAIHistoryResponse {
+    goalId: number;
+    items: AIDesignHistoryItem[];
+}
+
+export interface RaceResultReport {
+    reportId: number;
+    goalId: number;
+    goalTitle: string;
+    goalType: string;
+    finalCompletionRate: number;
+    totalCheckins: number;
+    successfulCheckins: number;
+    longestStreak: number;
+    totalDays: number;
+    activeDays: number;
+    aiRedesignCount: number;
+    topFailureReasons: string[];
+    nextActionRecommendation: string;
+    encouragementMessage: string;
+    status: 'COMPLETED' | 'FAILED' | 'PARTIAL';
+    createdAt: string;
 }
