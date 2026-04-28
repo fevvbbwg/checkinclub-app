@@ -8,6 +8,7 @@ export const useAIRecommendation = () => {
     const [recommendations, setRecommendations] = useState<AIRecommendationResponse[]>([]);
     const [loading, setLoading] = useState(false);
     const [processingId, setProcessingId] = useState<number | null>(null);
+    const [loadError, setLoadError] = useState<string | null>(null);
 
     const loadPendingRecommendations = useCallback(async () => {
         try {
@@ -25,10 +26,15 @@ export const useAIRecommendation = () => {
     const loadRecommendations = useCallback(async (payload: AiRecommendationRequest) => {
         try {
             setLoading(true);
+            setLoadError(null);
             const result = await aiService.createRecommendations(payload);
             setRecommendations(result);
-        } catch (error) {
+        } catch (error: any) {
             console.error('AI 추천 생성 실패', error);
+            const msg =
+                error?.response?.data?.message ??
+                'AI 추천 생성에 실패했어요. 잠시 후 다시 시도해주세요.';
+            setLoadError(msg);
             setRecommendations([]);
         } finally {
             setLoading(false);
@@ -102,6 +108,7 @@ export const useAIRecommendation = () => {
     return {
         recommendations,
         loading,
+        loadError,
         processingId,
         loadPendingRecommendations,
         loadRecommendations,

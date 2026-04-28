@@ -1,20 +1,71 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
     ScrollView,
     TouchableOpacity,
+    TextInput,
     StyleSheet,
     ActivityIndicator,
+    KeyboardAvoidingView,
+    Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withRepeat,
+    withSequence,
+    withTiming,
+    withSpring,
+    Easing,
+} from 'react-native-reanimated';
 import { useAIRecommendation } from '@hooks/aiSupervisor/useAiSupervisor';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing, Radius } from '@/constants/theme';
 import { AIRecommendationResponse } from '@/types/goal';
+import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
+import type { CheckinCarEmotion } from '@/components/character/characterTypes';
+
+const REDESIGN_PRESETS = [
+    '너무 어려워요',
+    '시간이 부족해요',
+    '의욕이 떨어졌어요',
+    '다른 방법을 시도해보고 싶어요',
+    '목표 방향이 바뀌었어요',
+    '기타',
+];
+
+function FloatingCharacter({ emotion }: { emotion: CheckinCarEmotion }) {
+    const floatY = useSharedValue(0);
+    const scale  = useSharedValue(0.88);
+
+    useEffect(() => {
+        scale.value = withSpring(1, { damping: 8, stiffness: 160 }, () => {
+            floatY.value = withRepeat(
+                withSequence(
+                    withTiming(-6, { duration: 1100, easing: Easing.inOut(Easing.sin) }),
+                    withTiming(0,  { duration: 1100, easing: Easing.inOut(Easing.sin) })
+                ),
+                -1,
+                true
+            );
+        });
+    }, []);
+
+    const animStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: floatY.value }, { scale: scale.value }],
+    }));
+
+    return (
+        <Animated.View style={animStyle}>
+            <CheckinCarCharacter emotion={emotion} width={100} height={100} />
+        </Animated.View>
+    );
+}
 
 export default function AIRecommendationScreen() {
     const { goalId, goalTitle, mode, taskId, reason } = useLocalSearchParams<{
@@ -33,9 +84,17 @@ export default function AIRecommendationScreen() {
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
+    const needsReasonInput = isRedesignMode && !reason;
+    const [phase, setPhase] = useState<'input' | 'analyzing'>(
+        needsReasonInput ? 'input' : 'analyzing'
+    );
+    const [reasonInput, setReasonInput] = useState('');
+    const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
+
     const {
         recommendations,
         loading,
+        loadError,
         processingId,
         handleApprove,
         handleReject,
@@ -44,24 +103,173 @@ export default function AIRecommendationScreen() {
     } = useAIRecommendation();
 
     useEffect(() => {
-        if (!parsedGoalId) return;
+        if (phase !== 'analyzing' || !parsedGoalId) return;
 
         loadRecommendations({
             goalId: parsedGoalId,
             mode: mode ?? 'redesign',
             taskId: parsedTaskId ?? undefined,
-            reason: reason ?? undefined,
+            reason: (reason ?? reasonInput) || undefined,
         });
-    }, [parsedGoalId, parsedTaskId, mode, reason, loadRecommendations]);
+    }, [phase, parsedGoalId]);
+
+    const handleSubmitReason = () => {
+        const finalReason = selectedPreset === '기타' ? reasonInput : (selectedPreset ?? reasonInput);
+        if (!finalReason.trim()) return;
+        setReasonInput(finalReason);
+        setPhase('analyzing');
+    };
+
+    if (phase === 'input') {
+        const canSubmit = selectedPreset !== null && (selectedPreset !== '기타' || reasonInput.trim().length > 0);
+        return (
+            <SafeAreaView style={S.screen}>
+                <KeyboardAvoidingView
+                    style={{ flex: 1 }}
+                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                >
+                    <ScrollView
+                        contentContainerStyle={styles.content}
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        <TouchableOpacity style={styles.backBtn} onPress={moveToMain}>
+                            <Ionicons name="chevron-back" size={18} color={C.primary} />
+                            <Text style={[S.bodyS, S.textRed]}>취소</Text>
+                        </TouchableOpacity>
+
+                        <View style={styles.titleSection}>
+                            <FloatingCharacter emotion="instruct" />
+                            <Text style={[S.h2, { marginTop: Spacing.lg, marginBottom: Spacing.sm, textAlign: 'center' }]}>
+                                재설계 이유를 알려주세요
+                            </Text>
+                            <Text style={[S.bodyS, { color: C.text400, textAlign: 'center', lineHeight: 22 }]}>
+                                이유를 알면 AI가 더 딱 맞는{'\n'}코스를 다시 짜줄 수 있어요.
+                            </Text>
+                        </View>
+
+                        {!!goalTitle && (
+                            <View style={[styles.goalTitleCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                                <Text style={[styles.goalLabel, { color: C.text400 }]}>대상 목표</Text>
+                                <Text style={[styles.goalBigTitle, { color: C.text100 }]}>{goalTitle}</Text>
+                            </View>
+                        )}
+
+                        <View style={[styles.presetCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                            <Text style={[styles.presetLabel, { color: C.text300 }]}>빠른 선택</Text>
+                            <View style={styles.presetRow}>
+                                {REDESIGN_PRESETS.map((preset) => {
+                                    const isSelected = selectedPreset === preset;
+                                    return (
+                                        <TouchableOpacity
+                                            key={preset}
+                                            onPress={() => setSelectedPreset(isSelected ? null : preset)}
+                                            style={[
+                                                styles.presetChip,
+                                                {
+                                                    backgroundColor: isSelected ? C.primaryGlow : C.bg400,
+                                                    borderColor: isSelected ? C.primaryBorder : C.border100,
+                                                },
+                                            ]}
+                                            activeOpacity={0.75}
+                                        >
+                                            {isSelected && (
+                                                <Ionicons name="checkmark-circle" size={12} color={C.primary} />
+                                            )}
+                                            <Text style={[styles.presetChipText, { color: isSelected ? C.primary : C.text300 }]}>
+                                                {preset}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+
+                            {(selectedPreset === '기타' || selectedPreset === null) && (
+                                <>
+                                    <Text style={[styles.presetLabel, { color: C.text300, marginTop: Spacing.lg }]}>
+                                        {selectedPreset === '기타' ? '직접 입력' : '또는 직접 입력'}
+                                    </Text>
+                                    <TextInput
+                                        style={[
+                                            styles.reasonInput,
+                                            {
+                                                backgroundColor: C.bg400,
+                                                borderColor: reasonInput.trim() ? C.primaryBorder : C.border100,
+                                                color: C.text100,
+                                            },
+                                        ]}
+                                        placeholder="재설계 이유를 자유롭게 적어주세요..."
+                                        placeholderTextColor={C.text400}
+                                        multiline
+                                        numberOfLines={3}
+                                        value={reasonInput}
+                                        onChangeText={(text) => {
+                                            setReasonInput(text);
+                                            if (text.trim()) setSelectedPreset('기타');
+                                            else if (selectedPreset === '기타') setSelectedPreset(null);
+                                        }}
+                                        textAlignVertical="top"
+                                    />
+                                </>
+                            )}
+                        </View>
+
+                        <TouchableOpacity
+                            style={[
+                                S.btnPrimary,
+                                !canSubmit && { backgroundColor: C.text500 },
+                            ]}
+                            onPress={handleSubmitReason}
+                            disabled={!canSubmit}
+                            activeOpacity={0.85}
+                        >
+                            <View style={styles.rowCenterGap}>
+                                <Ionicons name="sparkles-outline" size={16} color="#fff" />
+                                <Text style={S.btnPrimaryText}>AI 재설계 시작</Text>
+                            </View>
+                        </TouchableOpacity>
+                    </ScrollView>
+                </KeyboardAvoidingView>
+            </SafeAreaView>
+        );
+    }
 
     if (loading) {
         return (
             <SafeAreaView style={S.screen}>
                 <View style={S.loadingBox}>
-                    <ActivityIndicator size="large" color={C.primary} />
+                    <FloatingCharacter emotion="instruct" />
+                    <ActivityIndicator size="small" color={C.primary} style={{ marginTop: Spacing.lg }} />
                     <Text style={S.loadingText}>
                         {isRedesignMode ? 'AI가 재설계 코스를 분석 중...' : 'AI 감독관 분석 중...'}
                     </Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (loadError) {
+        return (
+            <SafeAreaView style={S.screen}>
+                <View style={[S.loadingBox, { padding: Spacing.xxxl }]}>
+                    <Ionicons name="alert-circle-outline" size={48} color={C.warning} />
+                    <Text style={[S.h4, { marginTop: Spacing.lg, textAlign: 'center' }]}>
+                        AI 추천을 불러오지 못했어요
+                    </Text>
+                    <Text
+                        style={[
+                            S.bodyS,
+                            { color: C.text400, textAlign: 'center', marginTop: Spacing.sm, lineHeight: 22 },
+                        ]}
+                    >
+                        {loadError}
+                    </Text>
+                    <TouchableOpacity
+                        style={[S.btnPrimary, { marginTop: Spacing.xl, paddingHorizontal: Spacing.xxl }]}
+                        onPress={moveToMain}
+                    >
+                        <Text style={S.btnPrimaryText}>메인으로 돌아가기</Text>
+                    </TouchableOpacity>
                 </View>
             </SafeAreaView>
         );
@@ -121,17 +329,7 @@ export default function AIRecommendationScreen() {
                 )}
 
                 <View style={styles.titleSection}>
-                    <View
-                        style={[
-                            styles.robotIconWrapper,
-                            {
-                                backgroundColor: C.bg300,
-                                borderColor: C.primaryBorder,
-                            },
-                        ]}
-                    >
-                        <Ionicons name="hardware-chip-outline" size={40} color={C.primary} />
-                    </View>
+                    <FloatingCharacter emotion={isRedesignMode ? 'annoyed' : 'instruct'} />
 
                     <Text style={[S.h2, { marginTop: Spacing.lg, marginBottom: Spacing.sm }]}>
                         {isRedesignMode ? 'AI 재설계 추천' : 'AI 감독관의 제안'}
@@ -155,7 +353,7 @@ export default function AIRecommendationScreen() {
 
                 {recommendations.length === 0 ? (
                     <View style={[S.emptyBox, { padding: Spacing.xxxl }]}>
-                        <Ionicons name="flag-outline" size={48} color={C.text400} />
+                        <CheckinCarCharacter emotion="sad" width={90} height={90} />
                         <Text style={[S.emptyText, { marginTop: Spacing.lg }]}>
                             현재 대기 중인 AI 제안이 없어요
                         </Text>
@@ -239,7 +437,7 @@ function RecommendationCard({
                 ]}
             >
                 <View style={[styles.rowCenterGap, { marginBottom: Spacing.sm }]}>
-                    <Ionicons name="hardware-chip-outline" size={13} color={C.text400} />
+                    <CheckinCarCharacter emotion="instruct" width={20} height={20} />
                     <Text style={S.label}>AI 감독관 분석</Text>
                 </View>
                 <Text style={S.bodyS}>{rec.analysisContent}</Text>
@@ -358,14 +556,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: Spacing.xxxl,
     },
-    robotIconWrapper: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        borderWidth: 2,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
     contextCard: {
         borderWidth: 1,
         borderRadius: Radius.lg,
@@ -459,5 +649,45 @@ const styles = StyleSheet.create({
         fontSize: 26,
         fontWeight: '800',
         lineHeight: 34,
+    },
+
+    presetCard: {
+        borderWidth: 1,
+        borderRadius: Radius.xl,
+        padding: Spacing.xl,
+        marginBottom: Spacing.xl,
+    },
+    presetLabel: {
+        fontSize: 12,
+        fontWeight: '700',
+        letterSpacing: 0.4,
+        marginBottom: Spacing.md,
+    },
+    presetRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: Spacing.sm,
+    },
+    presetChip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        borderWidth: 1,
+        borderRadius: Radius.full,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+    },
+    presetChipText: {
+        fontSize: 13,
+        fontWeight: '600',
+    },
+    reasonInput: {
+        borderWidth: 1,
+        borderRadius: Radius.lg,
+        padding: Spacing.md,
+        fontSize: 14,
+        lineHeight: 22,
+        minHeight: 90,
+        marginTop: Spacing.sm,
     },
 });
