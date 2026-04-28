@@ -116,16 +116,16 @@ export const Spacing = {
 } as const;
 
 export const Typography = {
-    h1: { fontSize: 28, fontWeight: 'bold' as const, letterSpacing: 0.3 },
-    h2: { fontSize: 22, fontWeight: 'bold' as const, letterSpacing: 0.2 },
-    h3: { fontSize: 18, fontWeight: 'bold' as const },
-    h4: { fontSize: 16, fontWeight: '600' as const },
-    h5: { fontSize: 14, fontWeight: '600' as const },
-    h6: { fontSize: 13, fontWeight: '600' as const },
-    body: { fontSize: 15, fontWeight: 'normal' as const, lineHeight: 22 },
-    bodyS: { fontSize: 13, fontWeight: 'normal' as const, lineHeight: 19 },
-    caption: { fontSize: 12, fontWeight: 'normal' as const },
-    label: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 0.8 },
+    h1: { fontSize: 28, fontWeight: 'bold' as const, letterSpacing: 0.3, fontFamily: 'SB어그로M' },
+    h2: { fontSize: 22, fontWeight: 'bold' as const, letterSpacing: 0.2, fontFamily: 'SB어그로M' },
+    h3: { fontSize: 18, fontWeight: 'bold' as const, fontFamily: 'SB어그로M' },
+    h4: { fontSize: 16, fontWeight: '600' as const, fontFamily: '이서윤체' },
+    h5: { fontSize: 14, fontWeight: '600' as const, fontFamily: '이서윤체' },
+    h6: { fontSize: 13, fontWeight: '600' as const, fontFamily: '이서윤체' },
+    body: { fontSize: 15, fontWeight: 'normal' as const, lineHeight: 22, fontFamily: '이서윤체' },
+    bodyS: { fontSize: 13, fontWeight: 'normal' as const, lineHeight: 19, fontFamily: '이서윤체' },
+    caption: { fontSize: 12, fontWeight: 'normal' as const, fontFamily: '이서윤체' },
+    label: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 0.8, fontFamily: '이서윤체' },
 } as const;
 
 export const Radius = {
