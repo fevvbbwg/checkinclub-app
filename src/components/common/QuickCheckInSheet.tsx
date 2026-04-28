@@ -21,6 +21,7 @@ import Animated, {
     useSharedValue,
     withSpring,
     withTiming,
+    SharedValue,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
@@ -439,7 +440,7 @@ function FolderCard({
     crew: CrewGroup;
     paletteIndex: number;
     cardIndex: number;
-    scrollY: Animated.SharedValue<number>;
+    scrollY: SharedValue<number>;
     cardBg: string;
     progressTrackBg: string;
     onPress: () => void;
@@ -578,7 +579,7 @@ function TaskPane({
     crew, scrollY, scrollHandler, cardBg, onTaskPress,
 }: {
     crew: CrewGroup;
-    scrollY: Animated.SharedValue<number>;
+    scrollY: SharedValue<number>;
     scrollHandler: any;
     cardBg: string;
     onTaskPress: (task: TodayTask) => void;
@@ -645,7 +646,7 @@ function TaskCard({
     task: TodayTask & { goalTitle?: string };
     cardIndex: number;
     total: number;
-    scrollY: Animated.SharedValue<number>;
+    scrollY: SharedValue<number>;
     cardBg: string;
     onPress: () => void;
 }) {
