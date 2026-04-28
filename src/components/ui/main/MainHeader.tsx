@@ -1,15 +1,17 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 
 interface MainHeaderProps {
     currentDate: string;
     username?: string;
 }
 
-export default function MainHeader({ currentDate, username }: MainHeaderProps) {
+export default function MainHeader({ currentDate }: MainHeaderProps) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
@@ -25,11 +27,13 @@ export default function MainHeader({ currentDate, username }: MainHeaderProps) {
                 </Text>
             </View>
 
-            <View style={[styles.profileCircle, { backgroundColor: C.primary }]}>
-                <Text style={[styles.profileText, { color: C.text100 }]}>
-                    {username?.charAt(0)?.toUpperCase() ?? 'R'}
-                </Text>
-            </View>
+            <TouchableOpacity
+                style={[styles.notifBtn, { backgroundColor: C.bg400, borderColor: C.border100 }]}
+                activeOpacity={0.75}
+                onPress={() => router.push('/notification/NotificationScreen' as any)}
+            >
+                <Ionicons name="notifications-outline" size={20} color={C.text300} />
+            </TouchableOpacity>
         </View>
     );
 }
@@ -43,15 +47,12 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         letterSpacing: 0.5,
     },
-    profileCircle: {
+    notifBtn: {
         width: 38,
         height: 38,
-        borderRadius: 19,
+        borderRadius: Radius.full,
+        borderWidth: 1,
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    profileText: {
-        fontSize: 16,
-        fontWeight: 'bold',
     },
 });
