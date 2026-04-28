@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
@@ -141,7 +142,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                     ]}
                 >
                     <View style={S.rowCenter}>
-                        <Ionicons name="hardware-chip-outline" size={14} color={C.text300} />
+                        <CheckinCarCharacter emotion="happy" width={20} height={20} />
                         <Text
                             style={[
                                 S.caption,
