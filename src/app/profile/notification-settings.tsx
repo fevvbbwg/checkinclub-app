@@ -13,7 +13,6 @@ export default function NotificationSettingsScreen() {
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    // 스위치 상태들 (하드코딩)
     const [allNotify, setAllNotify] = useState(true);
     const [raceStart, setRaceStart] = useState(true);
     const [raceEnd, setRaceEnd] = useState(true);
@@ -25,7 +24,6 @@ export default function NotificationSettingsScreen() {
 
     return (
         <SafeAreaView style={[S.screen, { backgroundColor: '#E5E5E5' }]}>
-            {/* 헤더 */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()}>
                     <Ionicons name="arrow-back" size={24} color="black" />
@@ -36,7 +34,6 @@ export default function NotificationSettingsScreen() {
 
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-                {/* 1. 모든 알림 */}
                 <View style={styles.sectionCard}>
                     <View style={styles.rowBetween}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -50,7 +47,6 @@ export default function NotificationSettingsScreen() {
                     </View>
                 </View>
 
-                {/* 2. 레이스 알림 */}
                 <View style={styles.sectionCard}>
                     <Text style={styles.sectionLabel}>레이스 알림</Text>
                     <ToggleItem title="레이스 시작" desc="새 레이스가 시작됐을 때" value={raceStart} onValueChange={setRaceStart} />
@@ -58,13 +54,11 @@ export default function NotificationSettingsScreen() {
                     <ToggleItem title="체크인 리마인더" desc="체크인 알람 시간" value={reminder} onValueChange={setReminder} />
                 </View>
 
-                {/* 3. 경주단 알림 */}
                 <View style={styles.sectionCard}>
-                    <Text style={styles.sectionLabel}>경주단 알림</Text>
-                    <ToggleItem title="경주단 활동" desc="경주단 멤버의 활동" value={crewActivity} onValueChange={setCrewActivity} />
+                    <Text style={styles.sectionLabel}>크루 알림</Text>
+                    <ToggleItem title="크루 활동" desc="크루 멤버의 활동" value={crewActivity} onValueChange={setCrewActivity} />
                 </View>
 
-                {/* 4. 소셜 알림 */}
                 <View style={styles.sectionCard}>
                     <Text style={styles.sectionLabel}>소셜 알림</Text>
                     <ToggleItem title="업적 획득" desc="새 뱃지나 메달 획득" value={achievement} onValueChange={setAchievement} />
@@ -72,7 +66,6 @@ export default function NotificationSettingsScreen() {
                     <ToggleItem title="댓글" desc="내 체크인에 댓글" value={comment} onValueChange={setComment} />
                 </View>
 
-                {/* 5. 방해 금지 */}
                 <View style={styles.sectionCard}>
                     <Text style={styles.sectionLabel}>방해 금지</Text>
                     <Text style={[styles.subTitle, { marginBottom: 20 }]}>이 시간대에는 알림을 받지 않습니다</Text>
@@ -94,7 +87,6 @@ export default function NotificationSettingsScreen() {
     );
 }
 
-// 토글 아이템 컴포넌트
 function ToggleItem({ title, desc, value, onValueChange }: any) {
     return (
         <View style={[styles.rowBetween, { marginVertical: 12 }]}>

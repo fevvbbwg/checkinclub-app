@@ -20,6 +20,7 @@ export interface ProfileResponse {
     username: string;
     nickname: string;
     email: string;
+    bio?: string;
     profileImageUrl: string | null;
     userHandle: string;
     vehicleLevel: number;
