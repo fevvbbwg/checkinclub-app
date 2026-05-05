@@ -6,15 +6,25 @@ import {
     Text,
     TouchableOpacity,
     View,
+    Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+
+// 테마 및 스타일 관련
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
-import { useRouter } from 'expo-router';
+
+// 서비스 및 타입 관련
+import authService from "@services/authService";
 import { FeedActivity, ProfileResponse, Crew as ProfileCrew, Stat as ProfileStatItem } from '../../../types/profile';
 
+/**
+ * 프로필 메뉴 옵션 정의
+ * (로그아웃과 탈퇴는 핸들러를 별도로 타므로 여기서 제외)
+ */
 const profileOptions = [
     { label: '프로필 편집', href: '/profile/profile-edit' },
     { label: '내 레이스 현황', href: '/profile/race-records' },
@@ -52,8 +62,10 @@ export default function ProfileView({
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
+    // 데이터 바인딩 보조 변수
     const crews = profile.crews ?? [];
     const avatarLetter = (profile.nickname?.trim().charAt(0) || 'P').toUpperCase();
+    const getXpBarWidth = () => `${Math.min(((profile.currentXp ?? 0) / (profile.maxXp ?? 1000)) * 100, 100)}%` as any;
 
     const displayStats = (profile.stats ?? []).map((stat: ProfileStatItem, index: number) => ({
         ...stat,
@@ -61,11 +73,44 @@ export default function ProfileView({
         color: statVisuals[index]?.color ?? C.primary,
     }));
 
-    const getXpBarWidth = () => `${Math.min(((profile.currentXp ?? 0) / (profile.maxXp ?? 1000)) * 100, 100)}%` as any;
+    // --- 핸들러 영역 ---
+
+    // 🏆 로그아웃 처리
+    const handleLogout = () => {
+        Alert.alert('로그아웃', '정말 로그아웃 하시겠습니까?', [
+            { text: '취소', style: 'cancel' },
+            {
+                text: '확인',
+                onPress: async () => {
+                    try {
+                        await authService.logout();
+                        router.replace('/login/LoginScreen' as any);
+                    } catch (error) {
+                        console.error("로그아웃 실패:", error);
+                        router.replace('/login/LoginScreen' as any);
+                    }
+                }
+            }
+        ]);
+    };
+
+    // 🚨 회원 탈퇴 처리
+    const handleDeleteAccount = () => {
+        Alert.alert('회원 탈퇴', '탈퇴 시 모든 데이터가 삭제되며 복구할 수 없습니다. 정말 탈퇴하시겠습니까?', [
+            { text: '취소', style: 'cancel' },
+            {
+                text: '탈퇴하기',
+                style: 'destructive',
+                onPress: () => console.log('회원 탈퇴 API 호출 필요')
+            }
+        ]);
+    };
 
     return (
         <SafeAreaView style={[S.screen, { backgroundColor: C.bg200 }]}>
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+
+                {/* 1. 프로필 상단 정보 (닉네임, 아바타, 레벨바) */}
                 <View style={[S.rowCenter, { marginBottom: Spacing.xxl }]}>
                     <View style={[styles.avatar, { borderColor: C.primary }]}>
                         {profile.profileImageUrl ? (
@@ -93,6 +138,7 @@ export default function ProfileView({
                     </View>
                 </View>
 
+                {/* EXP 게이지 */}
                 <View style={{ marginBottom: Spacing.xxl }}>
                     <View style={[S.rowBetween, { marginBottom: Spacing.sm }]}>
                         <Text style={[S.caption, { fontWeight: '700' }]}>{`레벨 ${profile.vehicleLevel ?? 1}`}</Text>
@@ -103,6 +149,7 @@ export default function ProfileView({
                     </View>
                 </View>
 
+                {/* 2. 스탯 그리드 */}
                 <View style={styles.statsGrid}>
                     {displayStats.map((stat, index) => (
                         <View key={index} style={[styles.statBox, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
@@ -113,6 +160,7 @@ export default function ProfileView({
                     ))}
                 </View>
 
+                {/* 3. 메뉴 리스트 (통합) */}
                 <View style={[styles.menuList, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
                     {profileOptions.map((option, index) => (
                         <TouchableOpacity
@@ -124,8 +172,26 @@ export default function ProfileView({
                             <Ionicons name="arrow-forward" size={18} color={C.text100} />
                         </TouchableOpacity>
                     ))}
+
+                    {/* 로그아웃 버튼 (리스트 하단) */}
+                    <TouchableOpacity
+                        style={[styles.menuItem, { borderBottomWidth: 0 }]}
+                        onPress={handleLogout}
+                    >
+                        <Text style={[S.body, { color: '#E53935', fontWeight: '700' }]}>로그아웃</Text>
+                        <Ionicons name="exit-outline" size={20} color="#E53935" />
+                    </TouchableOpacity>
                 </View>
 
+                {/* 4. 위험 구역 (회원 탈퇴) */}
+                <TouchableOpacity
+                    style={styles.dangerLink}
+                    onPress={handleDeleteAccount}
+                >
+                    <Text style={styles.dangerLinkText}>회원 탈퇴를 원하시나요?</Text>
+                </TouchableOpacity>
+
+                {/* 5. 하단 탭 영역 (크루/피드) */}
                 <View style={[styles.tabContainer, { backgroundColor: C.bg300 }]}>
                     {(['crew', 'feed'] as const).map((tab) => (
                         <TouchableOpacity
@@ -140,6 +206,7 @@ export default function ProfileView({
                     ))}
                 </View>
 
+                {/* 탭 콘텐츠 렌더링 */}
                 {activeTab === 'crew' ? (
                     <View>
                         {crews.map((crew: ProfileCrew) => (
@@ -191,8 +258,10 @@ const styles = StyleSheet.create({
     statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: Spacing.xxl },
     statBox: { width: '48%', borderRadius: Radius.lg, borderWidth: 1, paddingVertical: Spacing.lg, alignItems: 'center', marginBottom: Spacing.md, gap: Spacing.sm },
     statValue: { fontSize: 20, fontWeight: 'bold' },
-    menuList: { borderRadius: Radius.lg, borderWidth: 1, paddingHorizontal: Spacing.lg, marginBottom: Spacing.xxl },
+    menuList: { borderRadius: Radius.lg, borderWidth: 1, paddingHorizontal: Spacing.lg, marginBottom: Spacing.md },
     menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.lg, borderBottomWidth: 1 },
+    dangerLink: { alignItems: 'center', marginBottom: Spacing.xxl },
+    dangerLinkText: { color: '#888', fontSize: 12, textDecorationLine: 'underline' },
     tabContainer: { flexDirection: 'row', borderRadius: Radius.xxl, padding: Spacing.xs, marginBottom: Spacing.lg },
     tabBtn: { flex: 1, paddingVertical: Spacing.md, alignItems: 'center', borderRadius: Radius.xl },
     crewItem: { flexDirection: 'row', borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.md, marginBottom: Spacing.md, gap: Spacing.md },
