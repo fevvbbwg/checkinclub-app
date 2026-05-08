@@ -228,6 +228,29 @@ const crewService = {
     deleteNotice: async (crewId: number, noticeId: number): Promise<void> => {
         await apiClient.delete(`/crew/${crewId}/notices/${noticeId}`);
     },
+
+    // 이모지 반응 토글 (🔥, 💪 등)
+    toggleReaction: async (checkInId: number, emoji: string): Promise<any> => {
+        const response = await apiClient.post(`/checkins/${checkInId}/reactions`, { emoji });
+        return response.data.data;
+    },
+
+    // 댓글 목록 조회
+    getComments: async (checkInId: number): Promise<any[]> => {
+        const response = await apiClient.get(`/checkins/${checkInId}/comments`);
+        return response.data.data;
+    },
+
+    // 댓글 등록
+    addComment: async (checkInId: number, content: string): Promise<any> => {
+        const response = await apiClient.post(`/checkins/${checkInId}/comments`, { content });
+        return response.data.data;
+    },
+
+    // 댓글 삭제
+    deleteComment: async (commentId: number): Promise<void> => {
+        await apiClient.delete(`/checkins/comments/${commentId}`);
+    }
 };
 
 export default crewService;

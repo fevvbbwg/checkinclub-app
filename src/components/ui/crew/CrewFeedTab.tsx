@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Animated, StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router'; // 🛠️ 내비게이션을 위해 추가
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
@@ -17,20 +18,28 @@ interface FeedItem {
     checkinDate: string;
     likeCount: number;
     isLikedByMe: boolean;
+    commentCount: number;
+    reactionCounts: Record<string, number>;
+    myReactions: string[];
 }
 
 interface CrewFeedTabProps {
     feeds: FeedItem[];
     getFullImageUrl: (url?: string) => string | null;
     onToggleLike: (checkInId: number, isLiked: boolean) => void;
+    onToggleReaction: (checkInId: number, emoji: string) => void;
+    onOpenComments: (checkInId: number) => void;
 }
 
+/**
+ * 좋아요 버튼 컴포넌트
+ */
 function LikeButton({
-    checkInId,
-    likeCount,
-    isLikedByMe,
-    onToggleLike,
-}: {
+                        checkInId,
+                        likeCount,
+                        isLikedByMe,
+                        onToggleLike,
+                    }: {
     checkInId: number;
     likeCount: number;
     isLikedByMe: boolean;
@@ -65,34 +74,46 @@ function LikeButton({
 }
 
 const CHEER_EMOJIS = ['🔥', '💪', '👏', '🏆', '⚡'] as const;
-type CheerEmoji = typeof CHEER_EMOJIS[number];
 
-function CheerBar({ checkInId }: { checkInId: number }) {
+function CheerBar({
+                      checkInId,
+                      reactionCounts,
+                      myReactions,
+                      onToggleReaction
+                  }: {
+    checkInId: number;
+    reactionCounts: Record<string, number>;
+    myReactions: string[];
+    onToggleReaction: (id: number, emoji: string) => void;
+}) {
     const { theme } = useTheme();
     const C = theme.colors;
-    const [myReactions, setMyReactions] = useState<Partial<Record<CheerEmoji, boolean>>>({});
-
-    const handleCheer = (emoji: CheerEmoji) => {
-        setMyReactions((prev) => ({ ...prev, [emoji]: !prev[emoji] }));
-        // TODO: 백엔드 POST /checkins/{checkInId}/reactions 나중에 연동 예정
-        void checkInId;
-    };
 
     return (
         <View style={styles.cheerBar}>
             {CHEER_EMOJIS.map((emoji) => {
-                const active = !!myReactions[emoji];
+                const active = myReactions?.includes(emoji);
+                const count = reactionCounts[emoji] || 0;
+
                 return (
                     <TouchableOpacity
                         key={emoji}
-                        onPress={() => handleCheer(emoji)}
+                        onPress={() => onToggleReaction(checkInId, emoji)}
                         style={[
                             styles.cheerBtn,
-                            { backgroundColor: active ? C.primaryGlow : C.bg400, borderColor: active ? C.primaryBorder : C.border200 },
+                            {
+                                backgroundColor: active ? C.primaryGlow : C.bg400,
+                                borderColor: active ? C.primaryBorder : C.border200,
+                            },
                         ]}
                         activeOpacity={0.75}
                     >
                         <Text style={styles.cheerEmoji}>{emoji}</Text>
+                        {count > 0 && (
+                            <Text style={[styles.cheerCount, { color: active ? C.primary : C.text400 }]}>
+                                {count}
+                            </Text>
+                        )}
                     </TouchableOpacity>
                 );
             })}
@@ -100,25 +121,57 @@ function CheerBar({ checkInId }: { checkInId: number }) {
     );
 }
 
-export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: CrewFeedTabProps) {
+/**
+ * 메인 크루 피드 탭 컴포넌트
+ */
+export default function CrewFeedTab({
+                                        feeds,
+                                        getFullImageUrl,
+                                        onToggleLike,
+                                        onToggleReaction,
+                                        onOpenComments
+                                    }: CrewFeedTabProps) {
     const { theme } = useTheme();
+    const router = useRouter(); // 🛠️ 라우터 초기화
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
+    // 🛠️ 댓글 화면으로 이동하는 핸들러
+    const handleCommentPress = (checkInId: number) => {
+        // 1. 필요한 경우 부모의 콜백 실행
+        onOpenComments(checkInId);
+
+        // 2. 댓글 상세 화면으로 이동 (파라미터로 checkInId 전달)
+        router.push({
+            pathname: '/social/comments' as any,
+            params: { checkInId }
+        });
+    };
+
     return (
         <View style={styles.container}>
+            {/* 헤더 섹션 */}
             <View style={S.rowBetween}>
                 <Text style={[styles.sectionTitle, { color: C.text200 }]}>실시간 레이스 피드</Text>
                 <View style={[S.rowCenter, { gap: 4 }]}>
                     <Ionicons name="people-outline" size={14} color={C.text400} />
-                    <Text style={[S.caption, { color: C.text400 }]}>{feeds.length} posts</Text>
+                    <Text style={[S.caption, { color: C.text400 }]}>{(feeds || []).length} posts</Text>
                 </View>
             </View>
 
-            {feeds.length === 0 ? (
-                <View style={[S.emptyBox, { paddingVertical: Spacing.huge, backgroundColor: C.bg300, borderRadius: Radius.lg, borderWidth: 1, borderColor: C.border100 }]}>
+            {/* 피드 목록 */}
+            {!feeds || feeds.length === 0 ? (
+                <View style={[S.emptyBox, {
+                    paddingVertical: Spacing.huge,
+                    backgroundColor: C.bg300,
+                    borderRadius: Radius.lg,
+                    borderWidth: 1,
+                    borderColor: C.border100
+                }]}>
                     <Ionicons name="chatbubbles-outline" size={32} color={C.text400} />
-                    <Text style={[styles.placeholder, { color: C.text500, marginTop: Spacing.md }]}>아직 크루원들의 소식이 없어요.</Text>
+                    <Text style={[styles.placeholder, { color: C.text500, marginTop: Spacing.md }]}>
+                        아직 크루원들의 소식이 없어요.
+                    </Text>
                 </View>
             ) : (
                 feeds.map((feed) => (
@@ -130,13 +183,11 @@ export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: Cr
                             theme.shadows.card,
                         ]}
                     >
+                        {/* 카드 헤더: 아바타 및 정보 */}
                         <View style={styles.cardHeader}>
                             <View style={[styles.avatarSmall, { backgroundColor: C.bg400 }]}>
                                 {feed.profileImageUrl ? (
-                                    <Image
-                                        source={{ uri: getFullImageUrl(feed.profileImageUrl) || undefined }}
-                                        style={styles.avatarImg}
-                                    />
+                                    <Image source={{ uri: getFullImageUrl(feed.profileImageUrl) || undefined }} style={styles.avatarImg} />
                                 ) : (
                                     <Text style={[styles.avatarText, { color: C.text300 }]}>
                                         {feed.nickname?.slice(0, 1) ?? '?'}
@@ -145,8 +196,7 @@ export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: Cr
                             </View>
                             <View style={{ flex: 1 }}>
                                 <Text style={[styles.feedName, { color: C.text100 }]}>
-                                    {feed.nickname}{' '}
-                                    <Text style={[S.caption, { color: C.text400, fontWeight: '400' }]}>님이 레이스 중</Text>
+                                    {feed.nickname} <Text style={[S.caption, { color: C.text400, fontWeight: '400' }]}>님이 레이스 중</Text>
                                 </Text>
                                 <Text style={[styles.goalLabel, { color: C.primary }]} numberOfLines={1}>
                                     {feed.goalTitle}
@@ -155,6 +205,7 @@ export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: Cr
                             <Text style={[styles.feedTime, { color: C.text500 }]}>{feed.checkinDate}</Text>
                         </View>
 
+                        {/* 카드 몸체: 체크인 내용 */}
                         <View style={[styles.cardContent, { backgroundColor: C.bg400, borderRadius: Radius.md }]}>
                             <View style={S.rowBetween}>
                                 <Text style={[styles.actionTitle, { color: C.text100 }]}>{feed.actionTitle}</Text>
@@ -162,22 +213,15 @@ export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: Cr
                                     <Text style={[styles.statusText, { color: C.success }]}>완주 완료</Text>
                                 </View>
                             </View>
-
-                            {!!feed.note && (
-                                <Text style={[styles.feedNote, { color: C.text200 }]}>{feed.note}</Text>
-                            )}
-
+                            {!!feed.note && <Text style={[styles.feedNote, { color: C.text200 }]}>{feed.note}</Text>}
                             {feed.proofImageUrl && (
                                 <View style={styles.imageContainer}>
-                                    <Image
-                                        source={{ uri: getFullImageUrl(feed.proofImageUrl) || undefined }}
-                                        style={styles.proofImage}
-                                        resizeMode="cover"
-                                    />
+                                    <Image source={{ uri: getFullImageUrl(feed.proofImageUrl) || undefined }} style={styles.proofImage} resizeMode="cover" />
                                 </View>
                             )}
                         </View>
 
+                        {/* AI 피드백 섹션 */}
                         {feed.aiFeedback && (
                             <View style={[styles.aiFeedbackBox, { borderLeftColor: C.primary }]}>
                                 <View style={S.rowCenter}>
@@ -188,6 +232,7 @@ export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: Cr
                             </View>
                         )}
 
+                        {/* 하단 액션 바: 좋아요 및 댓글 */}
                         <View style={[styles.likeBar, { borderTopColor: C.border200 }]}>
                             <LikeButton
                                 checkInId={feed.checkInId}
@@ -195,8 +240,27 @@ export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: Cr
                                 isLikedByMe={feed.isLikedByMe ?? false}
                                 onToggleLike={onToggleLike}
                             />
+
+                            {/* 🛠️ 댓글 버튼 클릭 시 handleCommentPress 실행 */}
+                            <TouchableOpacity
+                                style={styles.commentBtn}
+                                onPress={() => handleCommentPress(feed.checkInId)}
+                                activeOpacity={0.7}
+                            >
+                                <Ionicons name="chatbubble-outline" size={17} color={C.text400} />
+                                <Text style={[styles.likeCount, { color: C.text400 }]}>
+                                    {feed.commentCount > 0 ? feed.commentCount : '댓글 달기'}
+                                </Text>
+                            </TouchableOpacity>
                         </View>
-                        <CheerBar checkInId={feed.checkInId} />
+
+                        {/* 응원 이모지 바 */}
+                        <CheerBar
+                            checkInId={feed.checkInId}
+                            reactionCounts={feed.reactionCounts || {}}
+                            myReactions={feed.myReactions || []}
+                            onToggleReaction={onToggleReaction}
+                        />
                     </View>
                 ))
             )}
@@ -205,158 +269,33 @@ export default function CrewFeedTab({ feeds, getFullImageUrl, onToggleLike }: Cr
 }
 
 const styles = StyleSheet.create({
-    container: {
-        marginBottom: Spacing.huge,
-    },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: '800',
-        marginBottom: Spacing.lg,
-        fontFamily: 'SB어그로M',
-    },
-    placeholder: {
-        fontSize: 14,
-        textAlign: 'center',
-        fontFamily: '이서윤체',
-    },
-
-    feedCard: {
-        borderRadius: Radius.xl,
-        borderWidth: 1,
-        padding: Spacing.lg,
-        marginBottom: Spacing.lg,
-    },
-    cardHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: Spacing.md,
-    },
-    avatarSmall: {
-        width: 38,
-        height: 38,
-        borderRadius: 19,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-        overflow: 'hidden',
-    },
-    avatarImg: {
-        width: '100%',
-        height: '100%',
-    },
-    avatarText: {
-        fontSize: 14,
-        fontWeight: '700',
-        fontFamily: '이서윤체',
-    },
-    feedName: {
-        fontSize: 14,
-        fontWeight: '700',
-        fontFamily: '이서윤체',
-    },
-    goalLabel: {
-        fontSize: 11,
-        fontWeight: '600',
-        marginTop: 1,
-        fontFamily: '이서윤체',
-    },
-    feedTime: {
-        fontSize: 10,
-        alignSelf: 'flex-start',
-        marginTop: 2,
-        fontFamily: '이서윤체',
-    },
-
-    cardContent: {
-        padding: Spacing.md,
-        gap: Spacing.sm,
-    },
-    actionTitle: {
-        fontSize: 15,
-        fontWeight: '800',
-        fontFamily: 'SB어그로M',
-    },
-    statusBadge: {
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: 4,
-        borderWidth: 1,
-    },
-    statusText: {
-        fontSize: 10,
-        fontWeight: '700',
-        fontFamily: '이서윤체',
-    },
-    feedNote: {
-        fontSize: 13,
-        lineHeight: 18,
-        fontFamily: '이서윤체',
-    },
-
-    imageContainer: {
-        width: '100%',
-        aspectRatio: 4 / 3,
-        borderRadius: Radius.md,
-        overflow: 'hidden',
-        marginTop: Spacing.xs,
-    },
-    proofImage: {
-        width: '100%',
-        height: '100%',
-    },
-
-    aiFeedbackBox: {
-        marginTop: Spacing.md,
-        paddingLeft: Spacing.md,
-        borderLeftWidth: 3,
-        gap: 4,
-    },
-    aiLabel: {
-        fontSize: 10,
-        fontWeight: '900',
-        marginLeft: 4,
-        letterSpacing: 0.5,
-        fontFamily: '이서윤체',
-    },
-    aiText: {
-        fontSize: 12,
-        lineHeight: 18,
-        fontStyle: 'italic',
-        fontFamily: '이서윤체',
-    },
-
-    likeBar: {
-        marginTop: Spacing.md,
-        paddingTop: Spacing.sm,
-        borderTopWidth: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    likeBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 4,
-        paddingRight: Spacing.md,
-        gap: 4,
-    },
-    likeCount: {
-        fontSize: 13,
-        fontWeight: '600',
-        minWidth: 16,
-        fontFamily: '이서윤체',
-    },
-    cheerBar: {
-        flexDirection: 'row',
-        gap: 6,
-        marginTop: 8,
-    },
-    cheerBtn: {
-        borderWidth: 1,
-        borderRadius: 20,
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-    },
-    cheerEmoji: {
-        fontSize: 15,
-    },
+    container: { marginBottom: Spacing.huge },
+    sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: Spacing.lg, fontFamily: 'SB어그로M' },
+    placeholder: { fontSize: 14, textAlign: 'center', fontFamily: '이서윤체' },
+    feedCard: { borderRadius: Radius.xl, borderWidth: 1, padding: Spacing.lg, marginBottom: Spacing.lg },
+    cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md },
+    avatarSmall: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center', marginRight: 12, overflow: 'hidden' },
+    avatarImg: { width: '100%', height: '100%' },
+    avatarText: { fontSize: 14, fontWeight: '700', fontFamily: '이서윤체' },
+    feedName: { fontSize: 14, fontWeight: '700', fontFamily: '이서윤체' },
+    goalLabel: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: '이서윤체' },
+    feedTime: { fontSize: 10, alignSelf: 'flex-start', marginTop: 2, fontFamily: '이서윤체' },
+    cardContent: { padding: Spacing.md, gap: Spacing.sm },
+    actionTitle: { fontSize: 15, fontWeight: '800', fontFamily: 'SB어그로M' },
+    statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, borderWidth: 1 },
+    statusText: { fontSize: 10, fontWeight: '700', fontFamily: '이서윤체' },
+    feedNote: { fontSize: 13, lineHeight: 18, fontFamily: '이서윤체' },
+    imageContainer: { width: '100%', aspectRatio: 4 / 3, borderRadius: Radius.md, overflow: 'hidden', marginTop: Spacing.xs },
+    proofImage: { width: '100%', height: '100%' },
+    aiFeedbackBox: { marginTop: Spacing.md, paddingLeft: Spacing.md, borderLeftWidth: 3, gap: 4 },
+    aiLabel: { fontSize: 10, fontWeight: '900', marginLeft: 4, letterSpacing: 0.5, fontFamily: '이서윤체' },
+    aiText: { fontSize: 12, lineHeight: 18, fontStyle: 'italic', fontFamily: '이서윤체' },
+    likeBar: { marginTop: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+    likeBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, gap: 4 },
+    commentBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, gap: 4, marginLeft: 4 },
+    likeCount: { fontSize: 13, fontWeight: '600', minWidth: 14, fontFamily: '이서윤체' },
+    cheerBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+    cheerBtn: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 4 },
+    cheerEmoji: { fontSize: 14 },
+    cheerCount: { fontSize: 11, fontWeight: '700' },
 });
