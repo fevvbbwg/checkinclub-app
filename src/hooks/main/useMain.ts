@@ -65,7 +65,6 @@ export const useMain = () => {
         setModalVisible(true);
     };
 
-    // 사진 관련 핸들러들은 기존과 동일
     const handlePickPhoto = async () => {
         try {
             const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -135,6 +134,8 @@ export const useMain = () => {
         setCheckingIn(true);
         try {
             const parsedValue = requiresNumeric ? Number(valueReported) : undefined;
+
+            // @services/checkinService가 아래의 폼데이터 스펙을 만족해야 합니다.
             const result = await checkInService.checkInWithPhoto(
                 selectedTask.taskId,
                 checkInNote,
@@ -160,10 +161,8 @@ export const useMain = () => {
         resetCheckInForm();
     };
 
-    // 데이터 가공 (MainForm.tsx의 요구사항에 맞춤)
     const todayTasks: TodayTask[] = dashboard?.todayTasks ?? [];
 
-    // ⭐ MainForm에서 쓰는 todayActions 형태로 변환
     const todayActions = todayTasks.map(task => ({
         ...task,
         actionId: task.taskId,
@@ -177,7 +176,6 @@ export const useMain = () => {
 
     return {
         currentDate,
-        // ⭐ MainForm에서 기대하는 데이터 구조로 합쳐서 반환
         dashboard: dashboard ? {
             ...dashboard,
             todayActions,
@@ -191,11 +189,12 @@ export const useMain = () => {
         moveToCreateGoal: () => router.push('/goal/create/CreateGoalScreen'),
 
         modalVisible,
-        selectedAction: selectedTask, // ⭐ selectedTask를 selectedAction이라는 이름으로 넘김
+        selectedTask,               // ⭐ 추가: MainView(props.selectedTask) 빨간 줄 방지 및 데이터 연동
+        selectedAction: selectedTask, // 기존 MainForm 호환성 유지
 
         checkInNote,
         setCheckInNote,
-        valueReported,   // ⭐ 이제 MainForm에서 빨간 줄 안 뜸
+        valueReported,
         setValueReported,
 
         checkInPhoto,
