@@ -168,6 +168,78 @@ export const useMyCrew = () => {
         }
     };
 
+    const handleToggleReaction = async (checkInId: number, emoji: string) => {
+        const isHeart = emoji === '❤️' || emoji === '\u2764\uFE0F';
+
+        setFeeds((prev) =>
+            prev.map((f) => {
+                if (f.checkInId !== checkInId) return f;
+
+                const myReactions = f.myReactions || [];
+                const reactionCounts = { ...f.reactionCounts };
+                const hasReacted = myReactions.includes(emoji);
+
+                const nextReactions = hasReacted
+                    ? myReactions.filter((r: string) => r !== emoji)
+                    : [...myReactions, emoji];
+
+                reactionCounts[emoji] = Math.max(0, (reactionCounts[emoji] || 0) + (hasReacted ? -1 : 1));
+
+                return {
+                    ...f,
+                    myReactions: nextReactions,
+                    reactionCounts,
+                    ...(isHeart && {
+                        isLikedByMe: !hasReacted,
+                        likeCount: reactionCounts[emoji],
+                    }),
+                };
+            })
+        );
+
+        try {
+            await crewService.toggleReaction(checkInId, emoji);
+            console.log(`[Reaction DB 저장 완] 체크인 ${checkInId} -> 이모지: ${emoji}`);
+        } catch (error) {
+            console.error('리액션 DB 반영 실패, 원래대로 롤백합니다.', error);
+
+            setFeeds((prev) =>
+                prev.map((f) => {
+                    if (f.checkInId !== checkInId) return f;
+                    const myReactions = f.myReactions || [];
+                    const reactionCounts = { ...f.reactionCounts };
+                    const hadReactedBefore = !myReactions.includes(emoji);
+
+                    const rollbackReactions = hadReactedBefore
+                        ? [...myReactions, emoji]
+                        : myReactions.filter((r: string) => r !== emoji);
+
+                    reactionCounts[emoji] = Math.max(0, (reactionCounts[emoji] || 0) + (hadReactedBefore ? 1 : -1));
+
+                    return {
+                        ...f,
+                        myReactions: rollbackReactions,
+                        reactionCounts,
+                        ...(isHeart && {
+                            isLikedByMe: hadReactedBefore,
+                            likeCount: reactionCounts[emoji],
+                        }),
+                    };
+                })
+            );
+            Alert.alert('오류', '이모지 반영 중 서버 통신에 실패했습니다.');
+        }
+    };
+
+    const handleOpenComments = (checkInId: number) => {
+        console.log(`LOG [Comments 클릭] 체크인 ID: ${checkInId}번 댓글창 이동 시작`);
+
+        router.push({
+            pathname: '/crew/CrewComment',
+            params: { checkInId: String(checkInId) }
+        });
+    };
+
     return {
         crewId,
         activeTab,
@@ -190,6 +262,8 @@ export const useMyCrew = () => {
         handleGoToAiRedesign,
         handleGoToCheckIn,
         handleToggleLike,
+        handleToggleReaction,
+        handleOpenComments,
         designModalVisible,
         setDesignModalVisible,
         onDesignSuccess: loadCrewData,
