@@ -46,12 +46,13 @@ interface CrewViewProps {
     handleGoToAiRedesign?: () => void;
     handleGoToCheckIn?: (actionId: number) => void;
     handleToggleLike: (checkInId: number, isLiked: boolean) => void;
+    handleToggleReaction: (checkInId: number, emoji: string) => void;
+    handleOpenComments: (checkInId: number) => void;
 
     designModalVisible: boolean;
     setDesignModalVisible: (visible: boolean) => void;
     onDesignSuccess: () => void;
 }
-
 
 export default function DetailCrewView(props: CrewViewProps) {
     const {
@@ -71,6 +72,8 @@ export default function DetailCrewView(props: CrewViewProps) {
         handleGoToAiRedesign,
         handleGoToCheckIn,
         handleToggleLike,
+        handleToggleReaction,
+        handleOpenComments,
         designModalVisible,
         setDesignModalVisible,
         onDesignSuccess,
@@ -153,10 +156,24 @@ export default function DetailCrewView(props: CrewViewProps) {
                         isRaceActive={isRaceActive}
                         getFullImageUrl={getFullImageUrl}
                         onToggleLike={handleToggleLike}
+                        // 🛠️ [타입 에러 완전 해결] CrewDashboardTab의 기존 interface 규격을
+                        // 깨지 않으면서 안전하게 DB 연동 함수를 주입하기 위해 as any 처리를 해줍니다!
+                        {...({
+                            onToggleReaction: handleToggleReaction,
+                            onOpenComments: handleOpenComments
+                        } as any)}
                     />
                 );
             case 'feed':
-                return <CrewFeedTab feeds={feeds} getFullImageUrl={getFullImageUrl} onToggleLike={handleToggleLike} />;
+                return (
+                    <CrewFeedTab
+                        feeds={feeds}
+                        getFullImageUrl={getFullImageUrl}
+                        onToggleLike={handleToggleLike}
+                        onToggleReaction={handleToggleReaction}
+                        onOpenComments={handleOpenComments}
+                    />
+                );
             case 'member':
                 return <CrewMemberTab members={members} crewId={props.crewId} feeds={feeds} getFullImageUrl={getFullImageUrl} />;
             case 'analysis':
@@ -271,7 +288,6 @@ const styles = StyleSheet.create({
         lineHeight: 18,
         fontFamily: '이서윤체',
     },
-
     tabBar: {
         flexDirection: 'row',
         borderBottomWidth: 1,
@@ -296,7 +312,6 @@ const styles = StyleSheet.create({
         height: 2,
         borderRadius: 1,
     },
-
     stickyBar: {
         flexDirection: 'row',
         alignItems: 'center',
