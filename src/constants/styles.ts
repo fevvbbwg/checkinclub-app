@@ -6,7 +6,7 @@ export const createStyles = (colors: AppColors) =>
 
         screen: {
             flex: 1,
-            backgroundColor: colors.bg100,
+            backgroundColor: 'transparent',
             paddingTop: Spacing.xxxl
         },
         scrollContent: {
@@ -17,17 +17,27 @@ export const createStyles = (colors: AppColors) =>
 
         card: {
             backgroundColor: colors.bg300,
-            borderRadius: Radius.lg,
+            borderRadius: Radius.xxl,
             borderWidth: 1,
             borderColor: colors.border100,
             padding: Layout.cardPadding,
+            shadowColor: '#9A78AF',
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.14,
+            shadowRadius: 18,
+            elevation: 3,
         },
         cardRed: {
             backgroundColor: colors.bg300,
-            borderRadius: Radius.lg,
+            borderRadius: Radius.xxl,
             borderWidth: 1,
             borderColor: colors.primaryBorder,
             padding: Layout.cardPadding,
+            shadowColor: '#9A78AF',
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.14,
+            shadowRadius: 18,
+            elevation: 3,
         },
 
         h1: { ...Typography.h1, color: colors.text100 },
@@ -51,7 +61,6 @@ export const createStyles = (colors: AppColors) =>
         textRed: { color: colors.primary },
         textGreen: { color: colors.success },
         textWarning: { color: colors.warning },
-
 
         btnPrimary: {
             backgroundColor: colors.primary,
@@ -240,7 +249,7 @@ export const createStyles = (colors: AppColors) =>
             flex: 1,
             justifyContent: 'center' as const,
             alignItems: 'center' as const,
-            backgroundColor: colors.bg100,
+            backgroundColor: 'transparent',
         },
         loadingText: {
             ...Typography.caption,
@@ -257,7 +266,6 @@ export const createStyles = (colors: AppColors) =>
         },
         headerTitle: { ...Typography.h4, color: colors.text100 },
         backBtn: { ...Typography.bodyS, color: colors.primary },
-
 
         sectionTitle: {
             ...Typography.h4,

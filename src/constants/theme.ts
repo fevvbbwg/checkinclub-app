@@ -36,80 +36,43 @@ export interface AppColors {
     overlayLight: string;
 }
 
-export const ColorsDark: AppColors = {
-    primary: '#E53935',
-    primaryDark: '#B71C1C',
-    primaryGlow: 'rgba(229, 57, 53, 0.12)',
-    primaryBorder: 'rgba(229, 57, 53, 0.3)',
-    bg100: '#11151C',
-    bg200: '#161B24',
-    bg300: '#1A212D',
-    bg400: '#1F2837',
-    bg500: '#0D1117',
-    border100: '#2A3441',
-    border200: '#3D4F63',
-    border300: '#516070',
-    text100: '#FFFFFF',
-    text200: '#C8D0DA',
-    text300: '#A0AAB5',
-    text400: '#7A879E',
-    text500: '#4A5568',
-    success: '#22C55E',
-    successBg: '#0F2419',
-    successBorder: 'rgba(34, 197, 94, 0.3)',
-    warning: '#F59E0B',
-    warningBg: '#2A1F00',
-    warningBorder: 'rgba(245, 158, 11, 0.3)',
-    info: '#60A5FA',
-    infoBg: '#0C1929',
-    infoBorder: 'rgba(96, 165, 250, 0.3)',
-    danger: '#EF4444',
-    dangerBg: '#2A0A0A',
-    dangerBorder: 'rgba(239, 68, 68, 0.3)',
-    gaugeTrack: '#2A3441',
-    gaugeFill: '#E53935',
-    overlay: 'rgba(0, 0, 0, 0.6)',
-    overlayLight: 'rgba(0, 0, 0, 0.3)',
-};
-
-
 export const ColorsLight: AppColors = {
-    primary: '#E53935',
-    primaryDark: '#B71C1C',
-    primaryGlow: 'rgba(229, 57, 53, 0.08)',
-    primaryBorder: 'rgba(229, 57, 53, 0.25)',
-    bg100: '#F5F7FA',
-    bg200: '#ECEEF2',
-    bg300: '#FFFFFF',
-    bg400: '#F0F2F5',
-    bg500: '#E8EBF0',
-    border100: '#DDE1E9',
-    border200: '#C5CAD5',
-    border300: '#A8B0BF',
-    text100: '#111827',
-    text200: '#1F2937',
-    text300: '#4B5563',
-    text400: '#9CA3AF',
-    text500: '#D1D5DB',
-    success: '#16A34A',
-    successBg: '#F0FDF4',
-    successBorder: 'rgba(22, 163, 74, 0.25)',
-    warning: '#D97706',
-    warningBg: '#FFFBEB',
-    warningBorder: 'rgba(217, 119, 6, 0.25)',
-    info: '#2563EB',
-    infoBg: '#EFF6FF',
-    infoBorder: 'rgba(37, 99, 235, 0.25)',
-    danger: '#DC2626',
-    dangerBg: '#FEF2F2',
-    dangerBorder: 'rgba(220, 38, 38, 0.25)',
-    gaugeTrack: '#E5E7EB',
-    gaugeFill: '#E53935',
-    overlay: 'rgba(0, 0, 0, 0.4)',
-    overlayLight: 'rgba(0, 0, 0, 0.15)',
-
-
+    primary: '#FF3048',
+    primaryDark: '#D81B3A',
+    primaryGlow: 'rgba(255, 48, 72, 0.10)',
+    primaryBorder: 'rgba(255, 48, 72, 0.25)',
+    bg100: '#FBF4FA',
+    bg200: '#F3E9F4',
+    bg300: 'rgba(255, 255, 255, 0.86)',
+    bg400: 'rgba(255, 255, 255, 0.62)',
+    bg500: '#EFE7FA',
+    border100: 'rgba(255, 255, 255, 0.9)',
+    border200: '#E7DCF0',
+    border300: '#D4C7E2',
+    text100: '#151A2D',
+    text200: '#3A3350',
+    text300: '#6F7588',
+    text400: '#9A8BB5',
+    text500: '#C4B8D4',
+    success: '#27C36A',
+    successBg: '#E7F9EF',
+    successBorder: 'rgba(39, 195, 106, 0.25)',
+    warning: '#F39B28',
+    warningBg: '#FFF3E0',
+    warningBorder: 'rgba(243, 155, 40, 0.25)',
+    info: '#5B8DEF',
+    infoBg: '#E9F1FF',
+    infoBorder: 'rgba(91, 141, 239, 0.25)',
+    danger: '#FF3048',
+    dangerBg: '#FFECEF',
+    dangerBorder: 'rgba(255, 48, 72, 0.25)',
+    gaugeTrack: '#E8DFF0',
+    gaugeFill: '#FF3048',
+    overlay: 'rgba(60, 40, 80, 0.35)',
+    overlayLight: 'rgba(60, 40, 80, 0.15)',
 };
+
+export const ColorsDark: AppColors = ColorsLight;
 export const Spacing = {
     xs: 4, sm: 8, md: 12, lg: 16,
     xl: 20, xxl: 24, xxxl: 32, huge: 48,
@@ -133,40 +96,41 @@ export const Radius = {
     xl: 16, xxl: 20, full: 999,
 } as const;
 
+const SOFT_SHADOW = '#9A78AF';
 export const getShadows = (colors: AppColors) => ({
     red: Platform.select({
         ios: {
             shadowColor: colors.primary,
-            shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 0.5,
-            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.3,
+            shadowRadius: 14,
         },
         android: { elevation: 5 },
     }),
     redStrong: Platform.select({
         ios: {
             shadowColor: colors.primary,
-            shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 0.8,
-            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.4,
+            shadowRadius: 18,
         },
         android: { elevation: 8 },
     }),
     card: Platform.select({
         ios: {
-            shadowColor: '#000000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.12,
-            shadowRadius: 8,
+            shadowColor: SOFT_SHADOW,
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.16,
+            shadowRadius: 18,
         },
         android: { elevation: 3 },
     }),
     modal: Platform.select({
         ios: {
-            shadowColor: '#000000',
-            shadowOffset: { width: 0, height: -4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 16,
+            shadowColor: SOFT_SHADOW,
+            shadowOffset: { width: 0, height: -6 },
+            shadowOpacity: 0.18,
+            shadowRadius: 24,
         },
         android: { elevation: 12 },
     }),
@@ -181,18 +145,18 @@ export const Layout = {
 
 export const RacingTheme = {
     goalTypeColors: {
-        TYPE_A: { color: '#60A5FA', bg: '#0C1929', label: '수치 도달형' },
-        TYPE_B: { color: '#22C55E', bg: '#0F2419', label: '누적 산출형' },
-        TYPE_C: { color: '#F59E0B', bg: '#2A1F00', label: '프로젝트형' },
-        TYPE_D: { color: '#E53935', bg: '#2A0A0A', label: '습관 지속형' },
+        TYPE_A: { color: '#3E6FC4', bg: '#E2ECFF', label: '수치 도달형' },
+        TYPE_B: { color: '#27905E', bg: '#DCF6EA', label: '누적 산출형' },
+        TYPE_C: { color: '#E08A1E', bg: '#FFF0DA', label: '프로젝트형' },
+        TYPE_D: { color: '#D33D67', bg: '#FFE3EC', label: '습관 지속형' },
     },
     difficultyColors: {
-        1: '#22C55E', 2: '#60A5FA', 3: '#F59E0B',
-        4: '#E53935', 5: '#B71C1C',
+        1: '#27C36A', 2: '#5B8DEF', 3: '#F39B28',
+        4: '#FF3048', 5: '#D81B3A',
     },
     energyColor: (energy: number) => {
-        if (energy >= 70) return '#22C55E';
-        if (energy >= 40) return '#F59E0B';
-        return '#E53935';
+        if (energy >= 70) return '#27C36A';
+        if (energy >= 40) return '#F39B28';
+        return '#FF3048';
     },
 } as const;
