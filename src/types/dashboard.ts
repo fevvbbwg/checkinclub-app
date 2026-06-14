@@ -46,5 +46,9 @@ export interface DashboardAnalysisResponse {
     aiGoodPoint: string;
     aiBadPoint: string;
     aiStrategy: string;
-}
 
+    // 🚀 차량 성장 통합을 위해 추가된 필드
+    vehicleLevel?: number;
+    vehicleName?: string;
+    exp?: number;
+}

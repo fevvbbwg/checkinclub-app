@@ -10,4 +10,5 @@ export interface CheckinCarCharacterProps {
     emotion?: CheckinCarEmotion;
     width?: number;
     height?: number;
+    level?: number;
 }

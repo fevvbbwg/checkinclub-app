@@ -1,3 +1,5 @@
+// src/types/goal.ts
+
 export interface CreateGoalRequest {
     title: string;
     description?: string;
@@ -31,7 +33,6 @@ export const GOAL_TYPE_INFO: Record<string, { icon: string; label: string }> = {
     TYPE_C: { icon: 'hammer', label: '프로젝트 완성형' },
     TYPE_D: { icon: 'flame', label: '습관 지속형' },
 };
-
 
 export interface GoalResponse {
     goalId: number;
@@ -101,6 +102,7 @@ export interface CheckInRequest {
     proofImageUrl?: string;
 }
 
+// ★ 업데이트된 CheckInResponse: 차량 진화 및 EXP 시스템 지원
 export interface CheckInResponse {
     checkInId: number;
     taskId: number;
@@ -110,9 +112,13 @@ export interface CheckInResponse {
     currentStreak: number;
     distanceEarned: number;
     goalCompletionRate: number;
+    // 차량 진화 관련 필드 추가
+    expGained: number;
+    totalExp: number;
+    isVehicleUpgraded: boolean;
+    newVehicleLevel: number;
+    newVehicleName: string;
 }
-
-
 
 export interface TodayAction {
     actionId: number;
@@ -217,6 +223,7 @@ export interface AIRecommendationResponse {
     originalActionId: number;
     createdAt: string;
 }
+
 export interface CheckInFeedItem {
     checkInId: number;
     taskId?: number;
@@ -234,6 +241,7 @@ export interface CheckInFeedItem {
     valueReported?: number;
     distanceEarned: number;
 }
+
 export interface GoalFeedResponse {
     goalId: number;
     goalTitle: string;
@@ -248,6 +256,7 @@ export interface GoalFeedResponse {
     consecutiveFailures?: number;
     feedItems: CheckInFeedItem[];
 }
+
 export interface GoalDayTaskItem {
     taskId: number;
     actionId?: number | null;
@@ -287,6 +296,7 @@ export interface GoalCheckinsResponse {
     todayTasks: TodayTask[];
     recentCheckins: CheckInFeedItem[];
 }
+
 export type HeatmapLevel = 'NONE' | 'LOW' | 'MID' | 'HIGH' | 'FUTURE';
 
 export interface GoalHeatmapDay {

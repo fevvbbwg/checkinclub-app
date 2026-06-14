@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useRef } from 'react'; // 🚀 useEffect, useRef 추가
 import type { CheckinCarEmotion } from '@/components/character/characterTypes';
 import {
     RefreshControl,
@@ -8,6 +8,7 @@ import {
     Text,
     TouchableOpacity,
     View,
+    Alert, // 🚀 Alert 추가
 } from 'react-native';
 import CheckInModal from '../checkin/CheckInModal';
 import CarSpinner from '@components/common/CarSpinner';
@@ -30,33 +31,46 @@ export default function MainView(props: any) {
     const C = theme.colors;
 
     const { dashboard, loading } = props;
-    const todayTasks: TodayTask[] = dashboard?.todayTasks ?? [];
 
+    // 🚀 레벨업 감지를 위한 이전 레벨 참조값
+    const prevLevel = useRef(dashboard?.vehicleLevel);
+
+    // 🚀 차량 레벨업 감지 로직 [cite: 153, 233]
+    useEffect(() => {
+        if (prevLevel.current && dashboard?.vehicleLevel > prevLevel.current) {
+            Alert.alert(
+                "🎉 축하합니다!",
+                `차량이 '${dashboard?.vehicleName}'(으)로 진화했습니다!`,
+                [{ text: "확인" }]
+            );
+        }
+        prevLevel.current = dashboard?.vehicleLevel;
+    }, [dashboard?.vehicleLevel, dashboard?.vehicleName]);
+
+    const todayTasks: TodayTask[] = dashboard?.todayTasks ?? [];
     const today = new Date().toISOString().slice(0, 10);
+
     const allGoals = dashboard?.activeGoals ?? [];
     const activeGoals = allGoals.filter(
         (g: any) => g.targetDate == null || g.targetDate >= today
     );
     const expiredCount = allGoals.length - activeGoals.length;
 
-    const completedCount =
-        todayTasks.filter((task: TodayTask) => task.status === 'COMPLETED').length ?? 0;
+    const completedCount = todayTasks.filter((t: TodayTask) => t.status === 'COMPLETED').length ?? 0;
     const totalCount = todayTasks.length ?? 0;
     const pendingCount = Math.max(totalCount - completedCount, 0);
-    const completionPercent =
-        totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+    const completionPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
     const characterEmotion: CheckinCarEmotion =
         completionPercent >= 90 ? 'overjoyed'
-        : completionPercent >= 70 ? 'happy'
-        : completionPercent >= 40 ? 'annoyed'
-        : completionPercent >= 1  ? 'instruct'
-        : (dashboard?.currentStreak ?? 0) >= 3 ? 'happy'
-        : 'instruct';
+            : completionPercent >= 70 ? 'happy'
+                : completionPercent >= 40 ? 'annoyed'
+                    : completionPercent >= 1  ? 'instruct'
+                        : (dashboard?.currentStreak ?? 0) >= 3 ? 'happy'
+                            : 'instruct';
 
     const groupedGoals = useMemo(() => {
         const groupedMap = new Map<number | string, TodayTask[]>();
-
         todayTasks.forEach((task: TodayTask) => {
             const key = task.goalId ?? 'etc';
             const existing = groupedMap.get(key) ?? [];
@@ -65,29 +79,12 @@ export default function MainView(props: any) {
         });
 
         return Array.from(groupedMap.entries()).map(([goalId, tasks]) => {
-            const matchedGoal =
-                typeof goalId === 'number'
-                    ? activeGoals.find((goal: any) => goal.goalId === goalId)
-                    : null;
-
-            const groupCompletedCount = tasks.filter(
-                (task: TodayTask) => task.status === 'COMPLETED'
-            ).length;
-
+            const matchedGoal = typeof goalId === 'number' ? activeGoals.find((g: any) => g.goalId === goalId) : null;
+            const groupCompletedCount = tasks.filter((t: TodayTask) => t.status === 'COMPLETED').length;
             const groupTotalCount = tasks.length;
-            const groupPercent =
-                groupTotalCount > 0
-                    ? Math.round((groupCompletedCount / groupTotalCount) * 100)
-                    : 0;
+            const groupPercent = groupTotalCount > 0 ? Math.round((groupCompletedCount / groupTotalCount) * 100) : 0;
 
-            return {
-                goalId,
-                goal: matchedGoal ?? null,
-                tasks,
-                groupCompletedCount,
-                groupTotalCount,
-                groupPercent,
-            };
+            return { goalId, goal: matchedGoal ?? null, tasks, groupCompletedCount, groupTotalCount, groupPercent };
         });
     }, [todayTasks, activeGoals]);
 
@@ -121,20 +118,15 @@ export default function MainView(props: any) {
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
                 refreshControl={
-                    <RefreshControl
-                        refreshing={loading}
-                        onRefresh={props.loadDashboard}
-                        tintColor={C.primary}
-                    />
+                    <RefreshControl refreshing={loading} onRefresh={props.loadDashboard} tintColor={C.primary} />
                 }
             >
-                <MainHeader
-                    currentDate={props.currentDate}
-                    username={dashboard?.username}
-                />
+                <MainHeader currentDate={props.currentDate} username={dashboard?.username} />
 
                 <GreetingSection
                     nickname={dashboard?.nickname}
+                    vehicleLevel={dashboard?.vehicleLevel ?? 1}
+                    vehicleName={dashboard?.vehicleName ?? "낡은 장난감 카트"}
                     dailyInspiration={dashboard?.dailyInspiration}
                     characterEmotion={characterEmotion}
                 />
@@ -149,33 +141,15 @@ export default function MainView(props: any) {
                     getGaugeWidth={props.getGaugeWidth}
                 />
 
-                <ActiveGoalList
-                    activeGoals={activeGoals}
-                    getGaugeWidth={props.getGaugeWidth}
-                    expiredCount={expiredCount}
-                />
-
-                <TodayTaskSection
-                    groupedGoals={groupedGoals}
-                    handleCheckInPress={props.handleCheckInPress}
-                />
-
-                <AiCoachingSection
-                    currentStreak={dashboard?.currentStreak ?? 0}
-                    completionPercent={completionPercent}
-                />
+                <ActiveGoalList activeGoals={activeGoals} getGaugeWidth={props.getGaugeWidth} expiredCount={expiredCount} />
+                <TodayTaskSection groupedGoals={groupedGoals} handleCheckInPress={props.handleCheckInPress} />
+                <AiCoachingSection currentStreak={dashboard?.currentStreak ?? 0} completionPercent={completionPercent} />
 
                 <View style={[styles.bottomSection, { marginBottom: Spacing.huge }]}>
-                    <TouchableOpacity
-                        style={[S.btnPrimary, theme.shadows.red]}
-                        onPress={props.moveToCreateGoal}
-                        activeOpacity={0.85}
-                    >
+                    <TouchableOpacity style={[S.btnPrimary, theme.shadows.red]} onPress={props.moveToCreateGoal} activeOpacity={0.85}>
                         <View style={S.rowCenter}>
                             <Ionicons name="add-circle-outline" size={20} color="#fff" />
-                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
-                                새 레이스 추가하기
-                            </Text>
+                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>새 레이스 추가하기</Text>
                         </View>
                     </TouchableOpacity>
                 </View>
@@ -185,13 +159,6 @@ export default function MainView(props: any) {
 }
 
 const styles = StyleSheet.create({
-    scrollContent: {
-        flexGrow: 1,
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xl,
-        paddingBottom: 180,
-    },
-    bottomSection: {
-        marginTop: Spacing.xl,
-    },
+    scrollContent: { flexGrow: 1, paddingHorizontal: Spacing.xl, paddingTop: Spacing.xl, paddingBottom: 180 },
+    bottomSection: { marginTop: Spacing.xl },
 });
