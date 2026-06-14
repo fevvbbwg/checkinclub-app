@@ -1,0 +1,31 @@
+
+export const PAL: Record<string, string> = {
+    '#': '#7A6A86', w: '#FFFFFF', r: '#FF8AA3', d: '#E2496B', p: '#B488EE', q: '#7E54C9',
+    y: '#FFD15C', o: '#FFA95C', g: '#6FD79A', k: '#3A3346', b: '#C58A5C', s: '#CDD5E4',
+    c: '#46C083', l: '#6E9BF0', h: '#FF7596', B: '#FF9DBA',
+};
+
+export type PixelMap = string[];
+
+export const ICONS: Record<string, PixelMap> = {
+    flag: ['..#.....', '..#kwkw.', '..#wkwk.', '..#kwkw.', '..#wkwk.', '..#.....', '..#.....', '..#.....'],
+    robot: ['....pp....', '....##....', '.########.', '#wwwwwwww#', '#wkkwwkkw#', '#wwwwwwww#', '#wBwppwBw#', '#wwwwwwww#', '.########.', '..#....#..'],
+    home: ['.....d.....', '....ddd....', '...ddddd...', '..ddddddd..', '.ddddddddd.', 'ddddddddddd', '.wwwwwwwww.', '.ww.ppp.ww.', '.ww.ppp.ww.', '.ww.ppp.ww.'],
+    people: ['..rr....pp..', '.rkrr..pkpp.', '.rrrr..pppp.', '..rr....pp..', '.rrrr..pppp.', 'rrrrrrpppppp', 'rrrrrrpppppp', '.rrrrr.pppp.'],
+    profile: ['...###...', '..#ppp#..', '..#pkp#..', '...###...', '.#######.', '#ppppppp#', '#ppppppp#', '#ppppppp#'],
+    car: ['...#####...', '..#rrrrr#..', '.#rwwwwwr#.', '#rrwkkwBrr#', '#rrwwwwwrr#', '#rrrrrrrrr#', '.#k#...#k#.', '..kk...kk..'],
+    fire: ['....d....', '...dd....', '...dr....', '..drro...', '.dwkwko..', '.drwBwy..', '.drooyy..', '.dooyy...', '..doy....'],
+    trophy: ['.#yyyyy#.', 'y#yyyyy#y', 'y#ykyky#y', 'y#yyyyy#y', '.#yyyyy#.', '..#yyy#..', '...#y#...', '..#yyy#..', '.#bbbbb#.'],
+    star: ['....y....', '....y....', '...yyy...', 'yykyyykyy', '.yyyyyyy.', '..yByBy..', '..yyyyy..', '..yy.yy..', '.yy...yy.'],
+    timer: ['....k....', '...###...', '.#######.', '#sssssss#', '#sss#sss#', '#ssss#ss#', '#sssssss#', '.#######.', '..#####..'],
+    bell: ['...##...', '..#pp#..', '.#pppp#.', '.#pppp#.', '#pppppp#', '#pppppp#', '########', '...##...'],
+    chart: ['.........', '.......l.', '.....l.l.', '.....l.l.', '...l.l.l.', '...l.l.l.', '.l.l.l.l.', 'lllllllll'],
+    bolt: ['...yy..', '..yy...', '.yy....', 'yyyyy..', '..yy...', '.yy....', 'yy.....'],
+    heart: ['.hh..hh..', 'hhhhhhhh.', 'hkhhhkhh.', 'hhhhhhhh.', '.hBhhBh..', '..hhhhh..', '...hhh...', '....h....'],
+    pause: ['.pp..pp.', '.pp..pp.', '.pp..pp.', '.pp..pp.', '.pp..pp.', '.pp..pp.', '.pp..pp.'],
+    play: ['.q....', '.qq...', '.qqq..', '.qqqq.', '.qqq..', '.qq...', '.q....'],
+    bgm: ['..#####..', '.#.....#.', '#.......#', '##.....##', 'pp.....pp', 'pp.....pp', 'pp.....pp', 'pp.....pp'],
+    bulb: ['..yyy..', '.yyyyy.', 'yyyyyyy', 'yyyyyyy', '.yyyyy.', '..y#y..', '..###..', '..###..'],
+    plus: ['...ww...', '...ww...', '...ww...', 'wwwwwww', 'wwwwwww', '...ww...', '...ww...'],
+    cal: ['..#....#..', '.########.', '#dddddddd#', '#wwwwwwww#', '#w#w#w#ww#', '#wwwwwwww#', '#w#w#w#ww#', '.########.'],
+};
