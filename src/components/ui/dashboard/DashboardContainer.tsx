@@ -72,10 +72,36 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
         >
             <View style={ui.heroSection}>
                 <View style={ui.heroBadge}>
-                    <Text style={ui.heroBadgeText}>RACE REPORT</Text>
+                    <Text style={ui.heroBadgeText}>Check-In Club</Text>
                 </View>
-                <Text style={ui.heroTitle}>대시보드</Text>
+                <Text style={ui.heroTitle}>내 차고</Text>
                 <Text style={ui.heroSubtitle}>{dashboard.recentComment}</Text>
+            </View>
+
+            {/* 🚀 차량 성장 통합 UI 추가 */}
+            <View style={[S.card, ui.vehicleCard, theme.shadows.card]}>
+                <View style={ui.vehicleHeaderRow}>
+                    <View style={ui.vehicleLevelBadge}>
+                        <Text style={ui.vehicleLevelText}>Lv.{dashboard.vehicleLevel ?? 1}</Text>
+                    </View>
+                    <Text style={ui.vehicleName}>{dashboard.vehicleName ?? '낡은 카트'}</Text>
+                </View>
+
+                <View style={ui.vehicleExpContainer}>
+                    <View style={ui.vehicleExpHeader}>
+                        <Text style={ui.vehicleExpLabel}>성장 진행도 (누적 EXP)</Text>
+                        <Text style={ui.vehicleExpValue}>{dashboard.exp ?? 0}</Text>
+                    </View>
+                    <View style={ui.vehicleExpTrack}>
+                        <View
+                            style={[
+                                ui.vehicleExpFill,
+                                // 임시 로직: 다음 레벨업까지의 퍼센트를 계산 (현재는 1000 기준으로 임시 작성, 백엔드 기획에 맞춰 수정)
+                                { width: `${Math.min(((dashboard.exp ?? 0) / 1000) * 100, 100)}%` }
+                            ]}
+                        />
+                    </View>
+                </View>
             </View>
 
             <View style={ui.summaryGrid}>
@@ -324,7 +350,7 @@ const createDashboardStyles = (C: any) =>
             paddingBottom: 120,
         },
         heroSection: {
-            marginBottom: Spacing.xxl,
+            marginBottom: Spacing.lg,
         },
         heroBadge: {
             alignSelf: 'flex-start',
@@ -350,6 +376,66 @@ const createDashboardStyles = (C: any) =>
         heroSubtitle: {
             ...Typography.body,
             color: C.text300,
+        },
+        // 🚀 추가된 차량 UI 스타일
+        vehicleCard: {
+            backgroundColor: C.bg400,
+            borderRadius: Radius.xl,
+            padding: Spacing.xl,
+            marginBottom: Spacing.xl,
+            borderWidth: 1,
+            borderColor: C.border100,
+        },
+        vehicleHeaderRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: Spacing.lg,
+        },
+        vehicleLevelBadge: {
+            backgroundColor: C.primary,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: Radius.sm,
+            marginRight: 10,
+        },
+        vehicleLevelText: {
+            ...Typography.bodyS,
+            color: '#FFFFFF',
+            fontWeight: '800',
+        },
+        vehicleName: {
+            ...Typography.h4,
+            color: C.text100,
+            fontWeight: '700',
+        },
+        vehicleExpContainer: {
+            marginTop: 4,
+        },
+        vehicleExpHeader: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            marginBottom: 8,
+        },
+        vehicleExpLabel: {
+            ...Typography.caption,
+            color: C.text300,
+        },
+        vehicleExpValue: {
+            ...Typography.body,
+            color: C.primary,
+            fontWeight: '700',
+        },
+        vehicleExpTrack: {
+            height: 12,
+            backgroundColor: C.bg500,
+            borderRadius: Radius.full,
+            overflow: 'hidden',
+        },
+        vehicleExpFill: {
+            height: '100%',
+            backgroundColor: C.primary,
+            borderRadius: Radius.full,
         },
         summaryGrid: {
             flexDirection: 'row',
