@@ -6,7 +6,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { DashboardResponse, TodayTask } from '../../types/goal';
 
-export const useMain = () => {
+
+interface UseMainProps {
+    isLoaded: boolean;
+}
+
+export const useMain = ({isLoaded, } : UseMainProps) => {
     const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
     const [loading, setLoading] = useState(true);
 
