@@ -1,14 +1,50 @@
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet } from 'react-native';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing } from '@/constants/theme';
+import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import PixelIcon from '@components/pixel/PixelIcon';
 
 import GoalInputStep from './steps/GoalInputStep';
 import GoalSurveyStep from './steps/GoalSurveyStep';
 import GoalAdditionalStep from './steps/GoalAdditionalStep';
-import GoalResultStep from './steps/GoalResultStep';
+import GoalResultStep from './steps/GoalResultStep2';
+
+const HC = { text: '#151A2D', sub: '#6F7588', faint: '#9A8BB5', red: '#FF3048', purple: '#7E54C9' };
+
+const STEPS = [
+    { key: 'input', label: '목표', icon: 'flag' },
+    { key: 'survey', label: '설문', icon: 'bulb' },
+    { key: 'additional', label: 'AI 질문', icon: 'robot' },
+    { key: 'done', label: '코스', icon: 'target' },
+];
+
+function stepIndex(step: string) {
+    if (step === 'survey') return 1;
+    if (step === 'additional' || step === 'generating') return 2;
+    if (step === 'done') return 3;
+    return 0;
+}
+
+function StepProgress({ current }: { current: number }) {
+    return (
+        <View style={styles.progress}>
+            {STEPS.map((s, i) => {
+                const active = i === current;
+                const done = i < current;
+                return (
+                    <View key={s.key} style={styles.progStepWrap}>
+                        <View style={styles.progStep}>
+                            <View style={[styles.progDisc, active && styles.progDiscOn, done && styles.progDiscDone]}>
+                                <PixelIcon name={done ? 'check' : s.icon} size={16} />
+                            </View>
+                            <Text style={[styles.progLabel, (active || done) && styles.progLabelOn]}>{s.label}</Text>
+                        </View>
+                        {i < STEPS.length - 1 && <View style={[styles.progLine, done && styles.progLineOn]} />}
+                    </View>
+                );
+            })}
+        </View>
+    );
+}
 
 interface CreateGoalViewProps {
     title: string;
@@ -51,10 +87,6 @@ interface CreateGoalViewProps {
 }
 
 export default function CreateGoalView(props: CreateGoalViewProps) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-
     const [showStartDatePicker, setShowStartDatePicker] = useState(false);
     const [showTargetDatePicker, setShowTargetDatePicker] = useState(false);
 
@@ -109,6 +141,8 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
                         handleSelectCandidates={props.handleSelectCandidates}
                         handleRegenerate={props.handleRegenerateCandidates}
                         handleBack={props.handleBackToInput}
+                        userContext={props.userContext}
+                        onComplete={() => router.replace('/main/MainScreen')}
                     />
                 );
             default:
@@ -132,8 +166,9 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
     };
 
     return (
-        <SafeAreaView style={S.screen}>
-            <ScrollView contentContainerStyle={styles.content}>
+        <SafeAreaView style={styles.screen}>
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                <StepProgress current={stepIndex(props.step)} />
                 {renderStep()}
             </ScrollView>
         </SafeAreaView>
@@ -141,9 +176,17 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
 }
 
 const styles = StyleSheet.create({
-    content: {
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xl,
-        paddingBottom: 120,
-    },
+    screen: { flex: 1, backgroundColor: 'transparent' },
+    content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 140 },
+
+    progress: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 18, paddingHorizontal: 4 },
+    progStepWrap: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+    progStep: { alignItems: 'center', width: 52 },
+    progDisc: { width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
+    progDiscOn: { backgroundColor: '#FFE3EC', borderWidth: 1.5, borderColor: '#FFC0D0' },
+    progDiscDone: { backgroundColor: '#DCF6EA' },
+    progLabel: { fontSize: 10.5, fontFamily: 'SUIT-SemiBold', color: HC.faint, marginTop: 5 },
+    progLabelOn: { color: HC.text, fontFamily: 'SUIT-Bold' },
+    progLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.6)', marginTop: 19, marginHorizontal: -2 },
+    progLineOn: { backgroundColor: '#FFC9D6' },
 });
