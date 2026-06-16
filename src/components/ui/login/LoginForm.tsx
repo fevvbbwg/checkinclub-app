@@ -1,60 +1,44 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-    View, Text, TextInput,
+    View, Text,
     TouchableOpacity, StyleSheet,
 } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing } from '@/constants/theme';
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from '@expo/vector-icons';
+import AuthInput from '@components/ui/auth/AuthInput';
+import PressableScale from '@components/ui/auth/PressableScale';
 
 export default function LoginForm(props: any) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    const [focusedField, setFocusedField] = useState<string | null>(null);
-
     return (
         <View style={styles.container}>
+            <AuthInput
+                icon="profile"
+                label="아이디"
+                placeholder="아이디를 입력하세요"
+                value={props.userId}
+                onChangeText={props.setUserId}
+                autoCapitalize="none"
+            />
 
-            <Text style={[styles.title, { color: C.text200 }]}>LOGIN</Text>
+            <AuthInput
+                icon="lock"
+                label="비밀번호"
+                placeholder="비밀번호를 입력하세요"
+                secureTextEntry
+                value={props.password}
+                onChangeText={props.setPassword}
+                containerStyle={{ marginBottom: Spacing.xl }}
+            />
 
-            <View style={S.inputWrapper}>
-                <Text style={S.inputLabel}>아이디</Text>
-                <TextInput
-                    style={[S.input, focusedField === 'id' && S.inputFocused]}
-                    placeholder="아이디를 입력하세요"
-                    placeholderTextColor={C.text500}
-                    value={props.userId}
-                    onChangeText={props.setUserId}
-                    onFocus={() => setFocusedField('id')}
-                    onBlur={() => setFocusedField(null)}
-                    autoCapitalize="none"
-                />
-            </View>
-
-            <View style={[S.inputWrapper, { marginBottom: Spacing.xl }]}>
-                <Text style={S.inputLabel}>비밀번호</Text>
-                <TextInput
-                    style={[S.input, focusedField === 'pw' && S.inputFocused]}
-                    placeholder="비밀번호를 입력하세요"
-                    placeholderTextColor={C.text500}
-                    secureTextEntry
-                    value={props.password}
-                    onChangeText={props.setPassword}
-                    onFocus={() => setFocusedField('pw')}
-                    onBlur={() => setFocusedField(null)}
-                />
-            </View>
-
-            <TouchableOpacity
-                style={[S.btnPrimary, theme.shadows.red]}
-                onPress={props.handleLogin}
-                activeOpacity={0.85}
-            >
+            <PressableScale style={[S.btnPrimary, theme.shadows.red]} onPress={props.handleLogin}>
                 <Text style={S.btnPrimaryText}>로그인</Text>
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.linkRow}>
                 <TouchableOpacity onPress={props.moveToFindId}>
@@ -66,56 +50,32 @@ export default function LoginForm(props: any) {
                 </TouchableOpacity>
                 <View style={[styles.linkSep, { backgroundColor: C.border200 }]} />
                 <TouchableOpacity onPress={props.moveToSignUp}>
-                    <Text style={[S.bodyS, S.textRed, { fontWeight: '600' }]}>
-                        회원가입
-                    </Text>
+                    <Text style={[S.bodyS, S.textRed, { fontFamily: 'SUIT-SemiBold' }]}>회원가입</Text>
                 </TouchableOpacity>
             </View>
 
-            {/* 🔥 소셜 로그인 구분선 추가 */}
             <View style={styles.dividerContainer}>
                 <View style={[styles.dividerLine, { backgroundColor: C.border200 }]} />
                 <Text style={[styles.dividerText, { color: C.text400 }]}>또는</Text>
                 <View style={[styles.dividerLine, { backgroundColor: C.border200 }]} />
             </View>
 
-            {/* 🔥 카카오 로그인 버튼 */}
-            <TouchableOpacity
-                style={[styles.socialBtn, styles.kakaoBtn]}
-                onPress={props.handleKakaoLogin}
-                activeOpacity={0.85}
-            >
-                {/* 카카오 아이콘 (필요시 커스텀 이미지로 교체 가능) */}
-                <Ionicons name="chatbubble" size={18} color="#000000" style={styles.socialIcon} />
+            <PressableScale style={[styles.socialBtn, styles.kakaoBtn]} onPress={props.handleKakaoLogin}>
+                <Ionicons name="chatbubble" size={18} color="#3A1D1D" style={styles.socialIcon} />
                 <Text style={styles.kakaoBtnText}>카카오로 시작하기</Text>
-            </TouchableOpacity>
+            </PressableScale>
 
-            {/* 🔥 구글 로그인 버튼 */}
-            <TouchableOpacity
-                style={[styles.socialBtn, styles.googleBtn, { borderColor: C.border200 }]}
-                onPress={props.handleGoogleLogin}
-                activeOpacity={0.85}
-            >
-                <Ionicons name="logo-google" size={18} color="#000000" style={styles.socialIcon} />
+            <PressableScale style={[styles.socialBtn, styles.googleBtn, { borderColor: C.border200 }]} onPress={props.handleGoogleLogin}>
+                <Ionicons name="logo-google" size={18} color="#4A3D63" style={styles.socialIcon} />
                 <Text style={styles.googleBtnText}>Google로 시작하기</Text>
-            </TouchableOpacity>
-
+            </PressableScale>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: Spacing.xxl,
-        paddingTop: Spacing.lg,
-        paddingBottom: Spacing.huge,
-    },
-    title: {
-        fontSize: 30,
-        fontWeight: '600',
-        alignSelf: 'center',
-        marginTop: Spacing.xl,
-        marginBottom: Spacing.xxl,
+        paddingTop: Spacing.sm,
     },
     linkRow: {
         flexDirection: 'row',
@@ -128,7 +88,6 @@ const styles = StyleSheet.create({
         height: 12,
         marginHorizontal: Spacing.sm,
     },
-
     dividerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -140,14 +99,15 @@ const styles = StyleSheet.create({
     },
     dividerText: {
         marginHorizontal: 10,
-        fontSize: 14,
+        fontSize: 13,
+        fontFamily: 'SUIT',
     },
     socialBtn: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         paddingVertical: 14,
-        borderRadius: 8,
+        borderRadius: 14,
         marginBottom: Spacing.sm,
     },
     socialIcon: {
@@ -158,17 +118,17 @@ const styles = StyleSheet.create({
         backgroundColor: '#FEE500',
     },
     kakaoBtnText: {
-        color: '#000000',
-        fontSize: 16,
-        fontWeight: '600',
+        color: '#3A1D1D',
+        fontSize: 15,
+        fontFamily: 'SUIT-SemiBold',
     },
     googleBtn: {
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
     },
     googleBtnText: {
-        color: '#000000',
-        fontSize: 16,
-        fontWeight: '600',
+        color: '#4A3D63',
+        fontSize: 15,
+        fontFamily: 'SUIT-SemiBold',
     },
 });
