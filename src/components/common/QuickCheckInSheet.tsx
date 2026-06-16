@@ -32,6 +32,9 @@ import checkInService from '@/services/checkinService';
 import goalService from '@/services/goalService';
 import crewService from '@/services/CrewService';
 import CheckInModal from '@/components/ui/checkin/CheckInModal';
+import CheckInResultModal from '@/components/ui/checkin/CheckInResultModal';
+import PixelIcon from '@components/pixel/PixelIcon';
+import GradientBackground from '@components/pixel/GradientBackground';
 
 
 interface GoalGroup {
@@ -66,17 +69,26 @@ const TASK_H = 210;
 const TASK_GAP = 12;
 const TASK_SNAP = TASK_H + TASK_GAP;
 
-const TOP_PAD = Platform.OS === 'ios' ? 58 : 38;
-const BOTTOM_PAD = Platform.OS === 'ios' ? 46 : 24;
+const SHEET_H = Math.round(SH * 0.84);
+const HANDLE_H = 26;
+const BOTTOM_PAD = Platform.OS === 'ios' ? 34 : 20;
 const HEADER_H = 54;
 
-const CARD_AREA_H = SH - TOP_PAD - HEADER_H - Spacing.lg - BOTTOM_PAD;
+const CARD_AREA_H = SHEET_H - HANDLE_H - HEADER_H - Spacing.lg - BOTTOM_PAD;
 const FOLDER_CENTER_OFFSET = Math.max(0, (CARD_AREA_H - FOLDER_TOTAL) / 2);
 const TASK_CENTER_OFFSET = Math.max(0, (CARD_AREA_H - TASK_H) / 2);
 
 
-const CREW_ACCENT = ['#E53935', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4'];
-const INDIVIDUAL_ACCENT = '#64748B';
+const CREW_ACCENT = ['#FF3048', '#7E54C9', '#5B8DEF', '#F39B28', '#27C36A', '#FF7596'];
+const INDIVIDUAL_ACCENT = '#9A8BB5';
+
+const SOFT_SHADOW = {
+    shadowColor: '#9A78AF',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 4,
+};
 
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList) as any;
@@ -167,6 +179,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
     const [valueReported, setValueReported] = useState('');
     const [checkInPhoto, setCheckInPhoto] = useState<string | null>(null);
     const [checkingIn, setCheckingIn] = useState(false);
+    const [result, setResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number } | null>(null);
 
     const folderScrollHandler = useAnimatedScrollHandler(e => { folderScrollY.value = e.contentOffset.y; });
     const taskScrollHandler = useAnimatedScrollHandler(e => { taskScrollY.value = e.contentOffset.y; });
@@ -297,7 +310,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
             );
             setCheckInVisible(false);
             setSelectedTask(null);
-            Alert.alert('완주!', `${result.aiFeedback}\n\n현재 ${result.currentStreak}일 연속 완주 중!`, [{ text: '계속 달리기!' }]);
+            setResult({ aiFeedback: result.aiFeedback, currentStreak: result.currentStreak, distanceEarned: result.distanceEarned });
         } catch (e: any) {
             Alert.alert('알림', e?.response?.data?.message || '체크인 중 오류가 발생했어요');
         } finally {
@@ -305,19 +318,26 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
         }
     };
 
-    const backdropColor = isDark ? 'rgba(5, 8, 16, 0.88)' : 'rgba(0, 0, 0, 0.72)';
-    const cardBg = isDark ? 'rgba(18, 24, 36, 0.97)' : 'rgba(255, 255, 255, 0.97)';
-    const headerBtnBorder = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
-    const headerBtnBg = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)';
-    const progressTrackBg = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)';
+    const backdropColor = 'rgba(43, 25, 60, 0.35)';
+    const cardBg = 'rgba(255, 255, 255, 0.97)';
+    const headerBtnBorder = 'rgba(255,255,255,0.9)';
+    const headerBtnBg = 'rgba(255,255,255,0.72)';
+    const progressTrackBg = '#F1E4EC';
 
     return (
         <>
-            <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-                <View style={[styles.backdrop, { backgroundColor: backdropColor }]} />
+            <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+                <View style={{ flex: 1 }}>
+                    <TouchableOpacity
+                        style={[styles.backdrop, { backgroundColor: backdropColor }]}
+                        activeOpacity={1}
+                        onPress={onClose}
+                    />
 
-                <View style={styles.root}>
-                    <View style={styles.header}>
+                    <View style={styles.sheet}>
+                        <GradientBackground />
+                        <View style={styles.handle} />
+                        <View style={styles.header}>
                         {viewState === 'tasks' ? (
                             <TouchableOpacity
                                 onPress={goBack}
@@ -327,8 +347,8 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                                 <Ionicons name="chevron-back" size={17} color={C.text200} />
                             </TouchableOpacity>
                         ) : (
-                            <View style={[styles.headerBtn, { backgroundColor: 'rgba(229,57,53,0.2)', borderColor: 'rgba(229,57,53,0.3)' }]}>
-                                <Ionicons name="flash" size={15} color="#E53935" />
+                            <View style={[styles.headerBtn, { backgroundColor: '#FFE3EC', borderColor: '#FFC0D0' }]}>
+                                <PixelIcon name="bolt" size={16} />
                             </View>
                         )}
                         <View style={{ flex: 1, marginLeft: 12 }}>
@@ -410,6 +430,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                                 />
                             )}
                         </Animated.View>
+                        </View>
                     </View>
                 </View>
             </Modal>
@@ -427,12 +448,20 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                 onSubmit={handleCheckInSubmit}
                 onClose={() => { if (!checkingIn) { setCheckInVisible(false); setSelectedTask(null); } }}
             />
+
+            <CheckInResultModal
+                visible={result !== null}
+                aiFeedback={result?.aiFeedback}
+                currentStreak={result?.currentStreak}
+                distanceEarned={result?.distanceEarned}
+                onClose={() => setResult(null)}
+            />
         </>
     );
 }
 
 
-const PERSONAL_ACCENT = ['#6366F1', '#14B8A6', '#F97316', '#8B5CF6', '#EC4899', '#0EA5E9'];
+const PERSONAL_ACCENT = ['#7E54C9', '#FF3048', '#5B8DEF', '#27C36A', '#FF7596', '#F39B28'];
 
 function FolderCard({
     crew, paletteIndex, cardIndex, scrollY, cardBg, progressTrackBg, onPress,
@@ -477,18 +506,14 @@ function FolderCard({
             <TouchableOpacity
                 onPress={onPress}
                 activeOpacity={0.88}
-                style={[styles.folderBody, { backgroundColor: cardBg, borderColor: `${accent}28` }]}
+                style={[styles.folderBody, { backgroundColor: cardBg, borderColor: `${accent}28` }, SOFT_SHADOW]}
             >
                 <View style={[styles.folderTopLine, { backgroundColor: accent }]} />
 
                 <View style={styles.folderInner}>
                     <View style={styles.folderTopRow}>
                         <View style={[styles.folderIconBox, { backgroundColor: `${accent}20` }]}>
-                            <Ionicons
-                                name={isCrew ? 'people' : 'flag'}
-                                size={22}
-                                color={accent}
-                            />
+                            <PixelIcon name={isCrew ? 'people' : 'flag'} size={24} />
                         </View>
                         <View style={styles.folderNameBlock}>
                             <View style={styles.folderNameRow}>
@@ -508,7 +533,7 @@ function FolderCard({
                             </Text>
                         </View>
                         <View style={styles.folderStatBlock}>
-                            <Text style={[styles.folderStatBig, { color: allDone ? '#22C55E' : accent }]}>
+                            <Text style={[styles.folderStatBig, { color: allDone ? '#27C36A' : accent }]}>
                                 {crew.totalDone}
                             </Text>
                             <Text style={[styles.folderStatSmall, { color: textFaint }]}>
@@ -522,7 +547,7 @@ function FolderCard({
                             const done = goal.doneCount === goal.tasks.length;
                             return (
                                 <View key={goal.goalId} style={styles.goalRow}>
-                                    <View style={[styles.goalDot, { backgroundColor: done ? '#22C55E' : accent }]} />
+                                    <View style={[styles.goalDot, { backgroundColor: done ? '#27C36A' : accent }]} />
                                     <Text
                                         style={[
                                             styles.goalRowText,
@@ -551,7 +576,7 @@ function FolderCard({
                             <View
                                 style={[
                                     styles.progressFill,
-                                    { width: `${Math.round(progress * 100)}%`, backgroundColor: allDone ? '#22C55E' : accent },
+                                    { width: `${Math.round(progress * 100)}%`, backgroundColor: allDone ? '#27C36A' : accent },
                                 ]}
                             />
                         </View>
@@ -560,7 +585,7 @@ function FolderCard({
                                 {Math.round(progress * 100)}%
                             </Text>
                             {allDone ? (
-                                <Text style={[styles.progressCta, { color: '#22C55E' }]}>모두 완료</Text>
+                                <Text style={[styles.progressCta, { color: '#27C36A' }]}>모두 완료</Text>
                             ) : (
                                 <Text style={[styles.progressCta, { color: accent }]}>
                                     {crew.totalCount - crew.totalDone}개 남음  →
@@ -608,7 +633,7 @@ function TaskPane({
         <View style={{ flex: 1 }}>
             {pending === 0 && (
                 <View style={styles.allDoneBanner}>
-                    <Ionicons name="trophy-outline" size={13} color="#22C55E" />
+                    <PixelIcon name="trophy" size={13} />
                     <Text style={styles.allDoneText}>이 폴더 모두 완료</Text>
                 </View>
             )}
@@ -655,7 +680,7 @@ function TaskCard({
 
     const isDone = task.status === 'COMPLETED';
     const isMeasure = task.actionKind === 'MEASUREMENT';
-    const accent = isMeasure ? '#F59E0B' : '#E53935';
+    const accent = isMeasure ? '#F39B28' : '#FF3048';
 
     const textPrimary = isDark ? '#FFFFFF' : C.text100;
     const textFaint = isDark ? 'rgba(255,255,255,0.4)' : C.text300;
@@ -681,6 +706,7 @@ function TaskCard({
                         borderColor: isDone ? C.border100 : `${accent}35`,
                         opacity: isDone ? 0.55 : 1,
                     },
+                    !isDone && SOFT_SHADOW,
                 ]}
             >
                 <View style={[styles.taskBar, { backgroundColor: isDone ? C.border200 : accent }]} />
@@ -740,7 +766,7 @@ function TaskCard({
 
                         {isDone ? (
                             <View style={styles.doneChip}>
-                                <Ionicons name="checkmark-circle" size={13} color="#22C55E" />
+                                <PixelIcon name="check" size={13} />
                                 <Text style={styles.doneChipText}>완료</Text>
                             </View>
                         ) : (
@@ -749,7 +775,7 @@ function TaskCard({
                                 style={[styles.checkInBtn, { backgroundColor: accent }]}
                                 activeOpacity={0.75}
                             >
-                                <Ionicons name="flash" size={13} color="#fff" />
+                                <PixelIcon name="bolt" size={13} tint="#fff" />
                                 <Text style={styles.checkInBtnText}>체크인</Text>
                             </TouchableOpacity>
                         )}
@@ -765,12 +791,26 @@ const styles = StyleSheet.create({
     backdrop: {
         ...StyleSheet.absoluteFillObject,
     },
-    root: {
+    sheet: {
         position: 'absolute',
-        top: TOP_PAD,
-        left: H_PAD,
-        right: H_PAD,
-        bottom: BOTTOM_PAD,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: SHEET_H,
+        borderTopLeftRadius: 28,
+        borderTopRightRadius: 28,
+        paddingHorizontal: H_PAD,
+        paddingBottom: BOTTOM_PAD,
+        overflow: 'hidden',
+    },
+    handle: {
+        width: 40,
+        height: 5,
+        borderRadius: 3,
+        backgroundColor: '#E3D6F7',
+        alignSelf: 'center',
+        marginTop: 10,
+        marginBottom: 6,
     },
 
     header: {
@@ -790,13 +830,13 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: '800',
         letterSpacing: -0.2,
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     headerSub: {
         fontSize: 11,
         fontWeight: '600',
         marginTop: 2,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 
     cardArea: { flex: 1 },
@@ -807,8 +847,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: Spacing.md,
     },
-    centerText: { fontSize: 15, fontWeight: '700', fontFamily: 'SB어그로M' },
-    centerSub: { fontSize: 12, fontWeight: '500', fontFamily: '이서윤체' },
+    centerText: { fontSize: 15, fontWeight: '700', fontFamily: 'SUIT-Bold' },
+    centerSub: { fontSize: 12, fontWeight: '500', fontFamily: 'SUIT' },
 
     folderTab: {
         width: 62,
@@ -835,15 +875,15 @@ const styles = StyleSheet.create({
     folderIconBox: { width: 46, height: 46, borderRadius: 13, justifyContent: 'center', alignItems: 'center' },
     folderNameBlock: { flex: 1 },
     folderNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-    folderName: { fontSize: 17, fontWeight: '800', letterSpacing: -0.3, fontFamily: 'SB어그로M' },
-    folderMeta: { fontSize: 11, fontWeight: '600', marginTop: 3, fontFamily: '이서윤체' },
+    folderName: { fontSize: 17, fontWeight: '800', letterSpacing: -0.3, fontFamily: 'SUIT-Bold' },
+    folderMeta: { fontSize: 11, fontWeight: '600', marginTop: 3, fontFamily: 'SUIT' },
     personalBadge: {
         borderWidth: 1,
         borderRadius: 4,
         paddingHorizontal: 5,
         paddingVertical: 2,
     },
-    personalBadgeText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.3, fontFamily: '이서윤체' },
+    personalBadgeText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.3, fontFamily: 'SUIT' },
     folderStatBlock: {
         alignItems: 'flex-end',
         flexDirection: 'row',
@@ -851,23 +891,23 @@ const styles = StyleSheet.create({
         gap: 1,
         paddingBottom: 2,
     },
-    folderStatBig: { fontSize: 26, fontWeight: '800', lineHeight: 30, fontFamily: 'SB어그로M' },
-    folderStatSmall: { fontSize: 14, fontWeight: '600', paddingBottom: 2, alignSelf: 'flex-end', fontFamily: '이서윤체' },
+    folderStatBig: { fontSize: 26, fontWeight: '800', lineHeight: 30, fontFamily: 'SUIT-Bold' },
+    folderStatSmall: { fontSize: 14, fontWeight: '600', paddingBottom: 2, alignSelf: 'flex-end', fontFamily: 'SUIT' },
 
     goalList: { gap: 7 },
     goalRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     goalDot: { width: 5, height: 5, borderRadius: 3 },
-    goalRowText: { flex: 1, fontSize: 12, fontWeight: '600', fontFamily: '이서윤체' },
+    goalRowText: { flex: 1, fontSize: 12, fontWeight: '600', fontFamily: 'SUIT' },
     strikethrough: { textDecorationLine: 'line-through' },
-    goalRowCount: { fontSize: 10, fontWeight: '700', fontFamily: '이서윤체' },
-    moreGoals: { fontSize: 10, fontWeight: '600', paddingLeft: 13, fontFamily: '이서윤체' },
+    goalRowCount: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
+    moreGoals: { fontSize: 10, fontWeight: '600', paddingLeft: 13, fontFamily: 'SUIT' },
 
     folderProgressSection: { gap: 7 },
     progressTrack: { height: 3, borderRadius: 2, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 2 },
     progressFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    progressPct: { fontSize: 10, fontWeight: '700', fontFamily: '이서윤체' },
-    progressCta: { fontSize: 11, fontWeight: '700', fontFamily: '이서윤체' },
+    progressPct: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
+    progressCta: { fontSize: 11, fontWeight: '700', fontFamily: 'SUIT' },
 
     taskCard: {
         borderRadius: 20,
@@ -883,10 +923,10 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     taskTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    taskGoalLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3, flex: 1, marginRight: 8, fontFamily: '이서윤체' },
-    taskCounter: { fontSize: 11, fontWeight: '600', fontFamily: '이서윤체' },
-    taskTitle: { fontSize: 18, fontWeight: '800', lineHeight: 25, letterSpacing: -0.3, fontFamily: 'SB어그로M' },
-    taskDescription: { fontSize: 12, lineHeight: 17, marginTop: 4, fontFamily: '이서윤체' },
+    taskGoalLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3, flex: 1, marginRight: 8, fontFamily: 'SUIT' },
+    taskCounter: { fontSize: 11, fontWeight: '600', fontFamily: 'SUIT' },
+    taskTitle: { fontSize: 18, fontWeight: '800', lineHeight: 25, letterSpacing: -0.3, fontFamily: 'SUIT-Bold' },
+    taskDescription: { fontSize: 12, lineHeight: 17, marginTop: 4, fontFamily: 'SUIT' },
     taskRationale: {
         flexDirection: 'row',
         alignItems: 'flex-start',
@@ -897,33 +937,33 @@ const styles = StyleSheet.create({
         paddingVertical: 5,
         marginTop: 6,
     },
-    taskRationaleText: { fontSize: 10, fontWeight: '600', flex: 1, lineHeight: 14, fontFamily: '이서윤체' },
+    taskRationaleText: { fontSize: 10, fontWeight: '600', flex: 1, lineHeight: 14, fontFamily: 'SUIT' },
     taskFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     typeBadge: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
         borderWidth: 1, borderRadius: Radius.xs,
         paddingHorizontal: 7, paddingVertical: 4,
     },
-    typeText: { fontSize: 10, fontWeight: '700', fontFamily: '이서윤체' },
+    typeText: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
     doneChip: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
         borderWidth: 1, borderRadius: Radius.md,
         paddingHorizontal: 12, paddingVertical: 7,
-        borderColor: 'rgba(34,197,94,0.35)',
-        backgroundColor: 'rgba(34,197,94,0.1)',
+        borderColor: 'rgba(39,195,106,0.35)',
+        backgroundColor: 'rgba(39,195,106,0.1)',
     },
-    doneChipText: { fontSize: 12, fontWeight: '700', color: '#22C55E', fontFamily: '이서윤체' },
+    doneChipText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'SUIT' },
     checkInBtn: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
         borderRadius: Radius.md, paddingHorizontal: 16, paddingVertical: 9,
     },
-    checkInBtnText: { fontSize: 14, fontWeight: '800', color: '#fff', fontFamily: 'SB어그로M' },
+    checkInBtnText: { fontSize: 14, fontWeight: '800', color: '#fff', fontFamily: 'SUIT-Bold' },
 
     allDoneBanner: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
         borderWidth: 1, borderRadius: Radius.lg, paddingVertical: 8, marginBottom: 10,
-        borderColor: 'rgba(34,197,94,0.3)',
-        backgroundColor: 'rgba(34,197,94,0.08)',
+        borderColor: 'rgba(39,195,106,0.3)',
+        backgroundColor: 'rgba(39,195,106,0.08)',
     },
-    allDoneText: { fontSize: 12, fontWeight: '700', color: '#22C55E', fontFamily: '이서윤체' },
+    allDoneText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'SUIT' },
 });
