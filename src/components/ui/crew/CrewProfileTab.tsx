@@ -221,7 +221,7 @@ export default function CrewProfileTab({
                                 </View>
                                 {feed.likeCount != null && (
                                     <View style={styles.likeRow}>
-                                        <Ionicons name="heart" size={13} color="#E53935" />
+                                        <Ionicons name="heart" size={13} color="#FF3048" />
                                         <Text style={[styles.likeCount, { color: C.text400 }]}>{feed.likeCount}</Text>
                                     </View>
                                 )}
@@ -247,14 +247,14 @@ const styles = StyleSheet.create({
         width: 72, height: 72, borderRadius: 36,
         borderWidth: 1, alignItems: 'center', justifyContent: 'center',
     },
-    profileName: { fontSize: 18, fontWeight: '700', fontFamily: 'SB어그로M' },
-    profileHandle: { fontSize: 13, marginTop: 2, fontFamily: '이서윤체' },
+    profileName: { fontSize: 18, fontWeight: '700', fontFamily: 'SUIT-Bold' },
+    profileHandle: { fontSize: 13, marginTop: 2, fontFamily: 'SUIT' },
     statsRow: { flexDirection: 'row', alignItems: 'center', marginTop: Spacing.md, gap: Spacing.md },
     statItem: { alignItems: 'center' },
-    statValue: { fontSize: 16, fontWeight: '700', fontFamily: 'SB어그로M' },
-    statLabel: { fontSize: 11, fontFamily: '이서윤체' },
+    statValue: { fontSize: 16, fontWeight: '700', fontFamily: 'SUIT-Bold' },
+    statLabel: { fontSize: 11, fontFamily: 'SUIT' },
     statDivider: { width: 1, height: 24 },
-    bio: { fontSize: 13, marginTop: Spacing.md, lineHeight: 18, fontFamily: '이서윤체' },
+    bio: { fontSize: 13, marginTop: Spacing.md, lineHeight: 18, fontFamily: 'SUIT' },
 
     sectionHeader: {
         flexDirection: 'row',
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: Spacing.lg,
     },
-    sectionTitle: { fontSize: 16, fontWeight: '700', fontFamily: 'SB어그로M' },
+    sectionTitle: { fontSize: 16, fontWeight: '700', fontFamily: 'SUIT-Bold' },
     raceBtn: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -272,11 +272,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: 5,
     },
-    raceBtnText: { fontSize: 12, fontWeight: '700', fontFamily: '이서윤체' },
+    raceBtnText: { fontSize: 12, fontWeight: '700', fontFamily: 'SUIT' },
 
     emptyBox: { alignItems: 'center', paddingVertical: Spacing.xl, gap: Spacing.sm },
-    emptyText: { fontSize: 14, fontFamily: '이서윤체' },
-    emptySubText: { fontSize: 12, fontFamily: '이서윤체' },
+    emptyText: { fontSize: 14, fontFamily: 'SUIT' },
+    emptySubText: { fontSize: 12, fontFamily: 'SUIT' },
 
     actionRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md },
     orderBadge: {
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
         borderWidth: 1, alignItems: 'center', justifyContent: 'center',
     },
     orderText: { fontSize: 12, fontWeight: '800' },
-    actionTitle: { fontSize: 14, fontWeight: '600', fontFamily: '이서윤체', marginBottom: 4 },
+    actionTitle: { fontSize: 14, fontWeight: '600', fontFamily: 'SUIT', marginBottom: 4 },
     actionMeta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     rateBar: { flex: 1, height: 5, borderRadius: 3, overflow: 'hidden' },
     rateBarFill: { height: '100%', borderRadius: 3 },
@@ -301,15 +301,15 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.md,
         marginTop: Spacing.lg,
     },
-    goRaceBtnText: { fontSize: 14, fontWeight: '700', fontFamily: '이서윤체' },
+    goRaceBtnText: { fontSize: 14, fontWeight: '700', fontFamily: 'SUIT' },
 
     feedItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, borderBottomWidth: 1 },
     feedLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
     feedThumb: { width: 52, height: 52, borderRadius: Radius.md },
     feedThumbPlaceholder: { width: 52, height: 52, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-    feedAction: { fontSize: 14, fontWeight: '600', fontFamily: '이서윤체' },
-    feedNote: { fontSize: 12, marginTop: 2, fontFamily: '이서윤체' },
-    feedDate: { fontSize: 11, marginTop: 4, fontFamily: '이서윤체' },
+    feedAction: { fontSize: 14, fontWeight: '600', fontFamily: 'SUIT' },
+    feedNote: { fontSize: 12, marginTop: 2, fontFamily: 'SUIT' },
+    feedDate: { fontSize: 11, marginTop: 4, fontFamily: 'SUIT' },
     likeRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: Spacing.sm },
-    likeCount: { fontSize: 12, fontFamily: '이서윤체' },
+    likeCount: { fontSize: 12, fontFamily: 'SUIT' },
 });

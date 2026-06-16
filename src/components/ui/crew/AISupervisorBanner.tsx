@@ -231,19 +231,19 @@ const styles = StyleSheet.create({
         fontSize: 10,
         fontWeight: '700',
         letterSpacing: 0.3,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     slideTitle: {
         fontSize: 15,
         fontWeight: '700',
         lineHeight: 21,
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     slideMessage: {
         fontSize: 12,
         lineHeight: 18,
         fontWeight: '400',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     dotRow: {
         flexDirection: 'row',

@@ -14,13 +14,13 @@ import { useTheme } from '@/context/ThemeContext';
 import { Radius, Spacing } from '@/constants/theme';
 import type { ProfileResponse } from '@/types/profile';
 
-import CrewHeader from './CrewHeader';
-import CrewDashboardTab from './CrewDashboardTab';
-import CrewFeedTab from './CrewFeedTab';
-import CrewMemberTab from './CrewMemberTab';
-import CrewAnalysisTab from './CrewAnalysisTab';
-import CrewProfileTab from './CrewProfileTab';
-import CrewNoticeTab from './CrewNoticeTab';
+import CrewHeader from './CrewHeader2';
+import CrewDashboardTab from './CrewDashboardTab2';
+import CrewFeedTab from './CrewFeedTab2';
+import CrewMemberTab from './CrewMemberTab2';
+import CrewAnalysisTab from './CrewAnalysisTab2';
+import CrewProfileTab from './CrewMyCourseTab';
+import CrewNoticeTab from './CrewNoticeTab2';
 import CourseDesignModal from './CourseDesignModal';
 
 interface CrewViewProps {
@@ -94,7 +94,7 @@ export default function DetailCrewView(props: CrewViewProps) {
         { key: 'member',    label: '멤버' },
         { key: 'analysis',  label: '분석' },
         { key: 'notice',    label: '공지' },
-        { key: 'profile',   label: '프로필' },
+        { key: 'profile',   label: '내 코스' },
     ];
 
     const getFullImageUrl = (url?: string) => {
@@ -112,20 +112,20 @@ export default function DetailCrewView(props: CrewViewProps) {
         const bannerConfig: Record<string, { icon: any; color: string; bg: string; message: string }> = {
             RECRUITING: {
                 icon: 'megaphone-outline',
-                color: '#4FC3F7',
-                bg: '#0D2130',
+                color: '#3E6FC4',
+                bg: '#E2ECFF',
                 message: '모집 기간 중입니다. 레이스 코스를 미리 확인해두세요!',
             },
             WAITING_TO_START: {
                 icon: 'time-outline',
-                color: '#D4A017',
-                bg: '#1E1800',
+                color: '#E08A1E',
+                bg: '#FFF0DA',
                 message: '레이스 시작을 기다리는 중입니다. 준비하고 대기해주세요!',
             },
             COMPLETED: {
                 icon: 'trophy-outline',
-                color: '#9E9E9E',
-                bg: '#1A1A1A',
+                color: '#8073A0',
+                bg: '#EFEAF4',
                 message: '레이스가 종료되었습니다.',
             },
         };
@@ -191,6 +191,7 @@ export default function DetailCrewView(props: CrewViewProps) {
                         crewId={props.crewId}
                         myGoalId={props.myGoalId}
                         getFullImageUrl={getFullImageUrl}
+                        onDesignClick={() => setDesignModalVisible(true)}
                     />
                 );
             default:
@@ -199,36 +200,34 @@ export default function DetailCrewView(props: CrewViewProps) {
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: C.bg200 }]} edges={['top']}>
+        <SafeAreaView style={[styles.container, { backgroundColor: 'transparent' }]} edges={['top']}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
                 <CrewHeader
                     crewId={props.crewId}
                     crewInfo={crewInfo}
                     memberCount={members.length}
                     actionCount={myActions.length}
-                    handleGoToAiRedesign={handleGoToAiRedesign}
+                    handleGoToAiRedesign={() => setDesignModalVisible(true)}
+                    handleGoToSettings={props.handleGoToSettings}
                     getFullImageUrl={getFullImageUrl}
                 />
 
                 <View style={styles.bodyArea}>
                     {renderStatusBanner()}
 
-                    <View style={[styles.tabBar, { borderBottomColor: C.border100 }]}>
+                    <View style={styles.tabBar}>
                         {tabs.map((tab) => {
                             const isActive = activeTab === tab.key;
                             return (
                                 <TouchableOpacity
                                     key={tab.key}
-                                    style={styles.tabItem}
+                                    style={[styles.tabItem, isActive && styles.tabItemOn]}
                                     onPress={() => handleTabChange(tab.key)}
-                                    activeOpacity={0.75}
+                                    activeOpacity={0.8}
                                 >
-                                    <Text style={[styles.tabItemText, { color: isActive ? C.text100 : C.text400 }, isActive && { fontWeight: '700' }]}>
+                                    <Text style={[styles.tabItemText, isActive && styles.tabItemTextOn]}>
                                         {tab.label}
                                     </Text>
-                                    {isActive && (
-                                        <View style={[styles.tabDot, { backgroundColor: C.primary }]} />
-                                    )}
                                 </TouchableOpacity>
                             );
                         })}
@@ -286,31 +285,33 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         flex: 1,
         lineHeight: 18,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     tabBar: {
         flexDirection: 'row',
-        borderBottomWidth: 1,
-        marginBottom: Spacing.sm,
+        gap: 4,
+        backgroundColor: 'rgba(255,255,255,0.55)',
+        borderRadius: 14,
+        padding: 5,
+        marginBottom: Spacing.md,
     },
     tabItem: {
         flex: 1,
         alignItems: 'center',
-        paddingVertical: Spacing.md,
-        position: 'relative',
+        paddingVertical: 9,
+        borderRadius: 10,
+    },
+    tabItemOn: {
+        backgroundColor: '#FFFFFF',
     },
     tabItemText: {
-        fontSize: 13,
-        fontWeight: '500',
-        fontFamily: '이서윤체',
+        fontSize: 12,
+        fontFamily: 'SUIT-SemiBold',
+        color: '#9A8BB5',
     },
-    tabDot: {
-        position: 'absolute',
-        bottom: 0,
-        left: '20%',
-        right: '20%',
-        height: 2,
-        borderRadius: 1,
+    tabItemTextOn: {
+        color: '#FF3048',
+        fontFamily: 'SUIT-Bold',
     },
     stickyBar: {
         flexDirection: 'row',
@@ -323,11 +324,11 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: '500',
         marginRight: 4,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     stickyBarValue: {
         fontSize: 16,
         fontWeight: '700',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
 });

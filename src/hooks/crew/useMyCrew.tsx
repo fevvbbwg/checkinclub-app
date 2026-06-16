@@ -122,14 +122,7 @@ export const useMyCrew = () => {
             Alert.alert('안내', '먼저 레이스 코스를 설계해주세요.');
             return;
         }
-        router.push({
-            pathname: '/ai/AiRecommendationScreen',
-            params: {
-                goalId: String(myGoal.goalId),
-                goalTitle: crewDetail?.name ?? '',
-                mode: 'redesign',
-            },
-        });
+        setDesignModalVisible(true);
     };
 
     const handleGoToCheckIn = (actionId: number) => {

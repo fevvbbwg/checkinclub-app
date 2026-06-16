@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
         borderRadius: Radius.full,
         borderWidth: 1.5,
     },
-    themeChipText: { fontSize: 13, fontWeight: '600', fontFamily: '이서윤체' },
+    themeChipText: { fontSize: 13, fontWeight: '600', fontFamily: 'SUIT' },
     memberChip: {
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.md,
