@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Animated, StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router'; // 🛠️ 내비게이션을 위해 추가
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
@@ -28,12 +28,8 @@ interface CrewFeedTabProps {
     getFullImageUrl: (url?: string) => string | null;
     onToggleLike: (checkInId: number, isLiked: boolean) => void;
     onToggleReaction: (checkInId: number, emoji: string) => void;
-    onOpenComments: (checkInId: number) => void;
 }
 
-/**
- * 좋아요 버튼 컴포넌트
- */
 function LikeButton({
                         checkInId,
                         likeCount,
@@ -121,36 +117,26 @@ function CheerBar({
     );
 }
 
-/**
- * 메인 크루 피드 탭 컴포넌트
- */
 export default function CrewFeedTab({
                                         feeds,
                                         getFullImageUrl,
                                         onToggleLike,
                                         onToggleReaction,
-                                        onOpenComments
                                     }: CrewFeedTabProps) {
     const { theme } = useTheme();
-    const router = useRouter(); // 🛠️ 라우터 초기화
+    const router = useRouter();
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    // 🛠️ 댓글 화면으로 이동하는 핸들러
     const handleCommentPress = (checkInId: number) => {
-        // 1. 필요한 경우 부모의 콜백 실행
-        onOpenComments(checkInId);
-
-        // 2. 댓글 상세 화면으로 이동 (파라미터로 checkInId 전달)
         router.push({
-            pathname: '/social/comments' as any,
+            pathname: '/crew/CrewComment' as any,
             params: { checkInId }
         });
     };
 
     return (
         <View style={styles.container}>
-            {/* 헤더 섹션 */}
             <View style={S.rowBetween}>
                 <Text style={[styles.sectionTitle, { color: C.text200 }]}>실시간 레이스 피드</Text>
                 <View style={[S.rowCenter, { gap: 4 }]}>
@@ -159,7 +145,6 @@ export default function CrewFeedTab({
                 </View>
             </View>
 
-            {/* 피드 목록 */}
             {!feeds || feeds.length === 0 ? (
                 <View style={[S.emptyBox, {
                     paddingVertical: Spacing.huge,
@@ -183,7 +168,6 @@ export default function CrewFeedTab({
                             theme.shadows.card,
                         ]}
                     >
-                        {/* 카드 헤더: 아바타 및 정보 */}
                         <View style={styles.cardHeader}>
                             <View style={[styles.avatarSmall, { backgroundColor: C.bg400 }]}>
                                 {feed.profileImageUrl ? (
@@ -205,7 +189,6 @@ export default function CrewFeedTab({
                             <Text style={[styles.feedTime, { color: C.text500 }]}>{feed.checkinDate}</Text>
                         </View>
 
-                        {/* 카드 몸체: 체크인 내용 */}
                         <View style={[styles.cardContent, { backgroundColor: C.bg400, borderRadius: Radius.md }]}>
                             <View style={S.rowBetween}>
                                 <Text style={[styles.actionTitle, { color: C.text100 }]}>{feed.actionTitle}</Text>
@@ -221,7 +204,6 @@ export default function CrewFeedTab({
                             )}
                         </View>
 
-                        {/* AI 피드백 섹션 */}
                         {feed.aiFeedback && (
                             <View style={[styles.aiFeedbackBox, { borderLeftColor: C.primary }]}>
                                 <View style={S.rowCenter}>
@@ -232,7 +214,6 @@ export default function CrewFeedTab({
                             </View>
                         )}
 
-                        {/* 하단 액션 바: 좋아요 및 댓글 */}
                         <View style={[styles.likeBar, { borderTopColor: C.border200 }]}>
                             <LikeButton
                                 checkInId={feed.checkInId}
@@ -240,8 +221,6 @@ export default function CrewFeedTab({
                                 isLikedByMe={feed.isLikedByMe ?? false}
                                 onToggleLike={onToggleLike}
                             />
-
-                            {/* 🛠️ 댓글 버튼 클릭 시 handleCommentPress 실행 */}
                             <TouchableOpacity
                                 style={styles.commentBtn}
                                 onPress={() => handleCommentPress(feed.checkInId)}
@@ -254,7 +233,6 @@ export default function CrewFeedTab({
                             </TouchableOpacity>
                         </View>
 
-                        {/* 응원 이모지 바 */}
                         <CheerBar
                             checkInId={feed.checkInId}
                             reactionCounts={feed.reactionCounts || {}}
