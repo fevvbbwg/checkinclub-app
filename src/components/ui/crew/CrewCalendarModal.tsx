@@ -10,7 +10,7 @@ import { Radius, Spacing } from '@/constants/theme';
 
 const WEEK_DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MEMBER_COLORS = [
-    '#E53935', '#1E88E5', '#43A047', '#FB8C00',
+    '#FF3048', '#1E88E5', '#43A047', '#FB8C00',
     '#8E24AA', '#00ACC1', '#F06292', '#7CB342',
 ];
 
@@ -246,7 +246,7 @@ export default function CrewCalendarModal({ visible, feeds, members, getFullImag
                                 <View key={d} style={styles.dayHeader}>
                                     <Text style={[
                                         styles.dayHeaderText,
-                                        { color: i === 0 ? '#EF4444' : i === 6 ? '#60A5FA' : C.text400 },
+                                        { color: i === 0 ? '#FF3048' : i === 6 ? '#5B8DEF' : C.text400 },
                                     ]}>
                                         {d}
                                     </Text>
@@ -277,7 +277,7 @@ export default function CrewCalendarModal({ visible, feeds, members, getFullImag
                                             <Text style={[
                                                 styles.dayNum,
                                                 {
-                                                    color: di === 0 ? '#EF4444' : di === 6 ? '#60A5FA' : C.text200,
+                                                    color: di === 0 ? '#FF3048' : di === 6 ? '#5B8DEF' : C.text200,
                                                 },
                                                 (todayMark || isSelected) && { color: C.primary, fontWeight: '900' },
                                             ]}>
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
         gap: 5,
     },
     memberDot: { width: 8, height: 8, borderRadius: 4 },
-    chipText: { fontSize: 12, fontWeight: '600', fontFamily: '이서윤체' },
+    chipText: { fontSize: 12, fontWeight: '600', fontFamily: 'SUIT' },
 
     monthNav: {
         flexDirection: 'row',
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
         gap: Spacing.xl,
     },
     navBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-    monthTitle: { fontFamily: 'SB어그로M', fontSize: 18, fontWeight: '800', minWidth: 120, textAlign: 'center' },
+    monthTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, fontWeight: '800', minWidth: 120, textAlign: 'center' },
 
     calGrid: {
         marginHorizontal: Spacing.xl,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     },
     weekRow: { flexDirection: 'row' },
     dayHeader: { flex: 1, alignItems: 'center', paddingVertical: Spacing.sm },
-    dayHeaderText: { fontSize: 12, fontWeight: '700', fontFamily: '이서윤체' },
+    dayHeaderText: { fontSize: 12, fontWeight: '700', fontFamily: 'SUIT' },
     dayCell: {
         flex: 1,
         alignItems: 'center',
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
         minHeight: 54,
         gap: 4,
     },
-    dayNum: { fontSize: 13, fontWeight: '600', fontFamily: '이서윤체' },
+    dayNum: { fontSize: 13, fontWeight: '600', fontFamily: 'SUIT' },
     dotsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, justifyContent: 'center', maxWidth: 36 },
     dot: { width: 6, height: 6, borderRadius: 3 },
 
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    legendText: { fontSize: 11, fontFamily: '이서윤체' },
+    legendText: { fontSize: 11, fontFamily: 'SUIT' },
 
     dayDetail: {
         marginHorizontal: Spacing.xl,
@@ -430,9 +430,9 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.md,
         borderBottomWidth: 1,
     },
-    dayDetailTitle: { fontFamily: 'SB어그로M', fontSize: 15, fontWeight: '700', flex: 1 },
+    dayDetailTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, fontWeight: '700', flex: 1 },
     countBadge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.full },
-    countText: { fontSize: 11, fontWeight: '800', fontFamily: '이서윤체' },
+    countText: { fontSize: 11, fontWeight: '800', fontFamily: 'SUIT' },
 });
 
 const cardStyles = StyleSheet.create({
@@ -449,19 +449,19 @@ const cardStyles = StyleSheet.create({
         width: 36, height: 36, borderRadius: 18,
         justifyContent: 'center', alignItems: 'center', overflow: 'hidden',
     },
-    avatarText: { fontSize: 14, fontWeight: '800', fontFamily: '이서윤체' },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: '이서윤체' },
-    actionTitle: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: '이서윤체' },
+    avatarText: { fontSize: 14, fontWeight: '800', fontFamily: 'SUIT' },
+    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'SUIT' },
+    actionTitle: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: 'SUIT' },
     badge: {
         flexDirection: 'row', alignItems: 'center', gap: 3,
         paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5, borderWidth: 1,
     },
-    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: '이서윤체' },
-    note: { fontSize: 13, lineHeight: 18, fontFamily: '이서윤체' },
+    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
+    note: { fontSize: 13, lineHeight: 18, fontFamily: 'SUIT' },
     proofImg: { width: '100%', aspectRatio: 4 / 3, borderRadius: Radius.md },
     aiFeedback: {
         flexDirection: 'row', alignItems: 'flex-start',
         gap: 5, paddingLeft: Spacing.sm, borderLeftWidth: 2,
     },
-    aiFeedbackText: { fontSize: 11, lineHeight: 16, fontStyle: 'italic', flex: 1, fontFamily: '이서윤체' },
+    aiFeedbackText: { fontSize: 11, lineHeight: 16, fontStyle: 'italic', flex: 1, fontFamily: 'SUIT' },
 });
