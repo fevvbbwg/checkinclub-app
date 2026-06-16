@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider } from "@/context/ThemeContext";
 import GradientBackground from '@components/pixel/GradientBackground';
@@ -9,10 +9,18 @@ import { useEffect } from 'react';
 
 SplashScreen.preventAutoHideAsync();
 
+const TextWithDefault = Text as unknown as { defaultProps?: { style?: any } };
+TextWithDefault.defaultProps = TextWithDefault.defaultProps || {};
+TextWithDefault.defaultProps.style = [{ fontFamily: 'SUIT' }, TextWithDefault.defaultProps.style];
+
 export default function RootLayout() {
     const [loaded] = useFonts({
         '이서윤체': require('../../assets/font/이서윤체.ttf'),
         'SB어그로M': require('../../assets/font/SB 어그로 M.ttf'),
+        'SUIT': require('../../assets/font/SUIT-Regular.ttf'),
+        'SUIT-Medium': require('../../assets/font/SUIT-Medium.ttf'),
+        'SUIT-SemiBold': require('../../assets/font/SUIT-SemiBold.ttf'),
+        'SUIT-Bold': require('../../assets/font/SUIT-Bold.ttf'),
     });
 
     useEffect(() => {

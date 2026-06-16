@@ -118,6 +118,7 @@ export const createStyles = (colors: AppColors) =>
             paddingHorizontal: Spacing.lg,
             color: colors.text100,
             fontSize: 15,
+            fontFamily: 'SUIT',
         },
         inputFocused: {
             borderColor: colors.primary,
@@ -132,6 +133,7 @@ export const createStyles = (colors: AppColors) =>
             paddingVertical: Spacing.md,
             color: colors.text100,
             fontSize: 15,
+            fontFamily: 'SUIT',
             textAlignVertical: 'top' as const,
             minHeight: 100,
         },

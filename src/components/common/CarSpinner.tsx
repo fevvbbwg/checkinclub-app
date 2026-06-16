@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: 13,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
         textAlign: 'center',
     },
 });

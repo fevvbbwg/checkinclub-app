@@ -1,41 +1,90 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View } from "react-native";
+import Svg, { Rect } from "react-native-svg";
 
-import HappyCar from "../../../assets/characters/01_happy_car.svg";
-import AngryCar from "../../../assets/characters/02_angry_car.svg";
-import SadCar from "../../../assets/characters/03_sad_car.svg";
-import InstructCar from "../../../assets/characters/04_instruct_car.svg";
-import OverjoyedCar from "../../../assets/characters/05_overjoyed_car.svg";
-import AnnoyedCar from "../../../assets/characters/06_annoyed_car.svg";
+import type { CheckinCarCharacterProps, CheckinCarEmotion } from "./characterTypes";
 
-import type { CheckinCarCharacterProps } from "./characterTypes";
+const COLORS: Record<string, string> = {
+    "#": "#7A6A86",
+    w: "#FFFFFF",
+    k: "#3A3346",
+    p: "#B488EE",
+    B: "#FF9DBA",
+    d: "#E2496B",
+    l: "#6E9BF0",
+};
 
-const characterMap = {
-    happy: HappyCar,
-    angry: AngryCar,
-    sad: SadCar,
-    instruct: InstructCar,
-    overjoyed: OverjoyedCar,
-    annoyed: AnnoyedCar,
+const TEMPLATE = [
+    "....pp....",
+    "....##....",
+    ".########.",
+    "#wwwwwwww#",
+    "#wkkwwkkw#",
+    "#wwwwwwww#",
+    "#wBwppwBw#",
+    "#wwwwwwww#",
+    ".########.",
+    "..#....#..",
+];
+
+type Pix = [number, number, string];
+
+const FEATURES: Record<CheckinCarEmotion, Pix[]> = {
+    happy: [],
+    instruct: [],
+    overjoyed: [
+        [4, 5, "d"], [5, 5, "d"], [4, 6, "d"], [5, 6, "d"],
+    ],
+    angry: [
+        [2, 3, "k"], [7, 3, "k"], [4, 6, "d"], [5, 6, "d"],
+    ],
+    sad: [
+        [1, 5, "l"], [4, 6, "d"], [5, 6, "d"],
+    ],
+    annoyed: [
+        [8, 3, "l"],
+    ],
 };
 
 export default function CheckinCarCharacter({
-                                                emotion = "happy",
-                                                width = 160,
-                                                height = 160,
-                                            }: CheckinCarCharacterProps) {
-    const CharacterSvg = characterMap[emotion];
+    emotion = "happy",
+    width = 160,
+    height = 160,
+}: CheckinCarCharacterProps) {
+    const size = Math.min(width, height);
+
+    const data = useMemo(() => {
+        const grid = TEMPLATE.map((row) => row.split(""));
+        const feats = FEATURES[emotion] ?? FEATURES.happy;
+        feats.forEach(([x, y, c]) => {
+            if (grid[y] && grid[y][x] !== undefined) grid[y][x] = c;
+        });
+
+        const dim = grid.length;
+        const cell = size / dim;
+        const out: { x: number; y: number; fill: string; key: string }[] = [];
+        for (let y = 0; y < grid.length; y++) {
+            for (let x = 0; x < grid[y].length; x++) {
+                const ch = grid[y][x];
+                if (ch === "." || ch === " ") continue;
+                out.push({
+                    x: x * cell,
+                    y: y * cell,
+                    fill: COLORS[ch] ?? "#000000",
+                    key: `${x}-${y}`,
+                });
+            }
+        }
+        return { cell, out };
+    }, [emotion, size]);
 
     return (
-        <View
-            style={{
-                width,
-                height,
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <CharacterSvg width={width} height={height} />
+        <View style={{ width, height, alignItems: "center", justifyContent: "center" }}>
+            <Svg width={size} height={size}>
+                {data.out.map((r) => (
+                    <Rect key={r.key} x={r.x} y={r.y} width={data.cell + 0.5} height={data.cell + 0.5} fill={r.fill} />
+                ))}
+            </Svg>
         </View>
     );
 }

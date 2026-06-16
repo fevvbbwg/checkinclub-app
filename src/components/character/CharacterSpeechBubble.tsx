@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
         padding: Spacing.md,
     },
     title: {
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         fontSize: 15,
         lineHeight: 22,
     },
