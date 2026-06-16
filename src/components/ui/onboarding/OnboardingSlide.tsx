@@ -101,14 +101,14 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: 26,
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         textAlign: 'center',
         marginBottom: 16,
         lineHeight: 38,
     },
     description: {
         fontSize: 15,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
         textAlign: 'center',
         lineHeight: 26,
     },

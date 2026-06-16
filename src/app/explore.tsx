@@ -15,7 +15,7 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#11151C',
+        backgroundColor: '#FBF4FA',
     },
     content: {
         flex: 1,
@@ -24,13 +24,13 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     title: {
-        color: '#FFFFFF',
+        color: '#151A2D',
         fontSize: 24,
         fontWeight: '700',
         marginBottom: 8,
     },
     description: {
-        color: '#A0AAB5',
+        color: '#6F7588',
         fontSize: 14,
     },
 });

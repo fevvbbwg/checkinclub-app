@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     },
     ctaText: {
         fontSize: 17,
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         color: '#FFFFFF',
         letterSpacing: 0.3,
     },
@@ -149,6 +149,6 @@ const styles = StyleSheet.create({
     },
     skipText: {
         fontSize: 14,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 });
