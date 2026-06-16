@@ -18,7 +18,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { SURVEY_OPTIONS } from '@/hooks/goal/useCreateGoal';
 import { useCrewCourseDesign } from '@/hooks/crew/useCrewCourseDesign';
 import GoalAdditionalStep from '@/components/ui/goal/steps/GoalAdditionalStep';
-import GoalResultStep from '@/components/ui/goal/steps/GoalResultStep';
+import GoalResultStep from '@/components/ui/goal/steps/GoalResultStep2';
 
 interface CourseDesignModalProps {
     visible: boolean;
@@ -255,6 +255,16 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
                     handleSelectCandidates={design.handleSelectCandidates}
                     handleRegenerate={design.handleRegenerateCandidates}
                     handleBack={design.handleBackToSurvey}
+                    userContext={[
+                        `목표: ${goalTitle}`,
+                        design.lifestyle && `생활: ${design.lifestyle}`,
+                        design.availableTime && `가능 시간: ${design.availableTime}`,
+                        design.hardTime && `힘든 시간: ${design.hardTime}`,
+                        design.experienceLevel && `경험: ${design.experienceLevel}`,
+                        design.pastAttempt && `과거 시도: ${design.pastAttempt}`,
+                        design.motivation && `동기: ${design.motivation}`,
+                    ].filter(Boolean).join(', ')}
+                    onComplete={onSuccess}
                 />
             </ScrollView>
         </>
@@ -343,7 +353,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     generatingTitle: {
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         fontSize: 18,
         marginTop: Spacing.xl,
         textAlign: 'center',
@@ -353,6 +363,6 @@ const styles = StyleSheet.create({
         lineHeight: 22,
         textAlign: 'center',
         marginTop: Spacing.sm,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 });

@@ -60,7 +60,7 @@ interface CrewDashboardTabProps {
 }
 
 const MEMBER_COLORS = [
-    '#E53935', '#1E88E5', '#43A047', '#FB8C00',
+    '#FF3048', '#1E88E5', '#43A047', '#FB8C00',
     '#8E24AA', '#00ACC1', '#F06292', '#7CB342',
 ];
 
@@ -141,10 +141,10 @@ function Top5View({ members, C }: { members: MemberProgressItem[]; C: any }) {
             {top5.map((member, idx) => {
                 const rank = idx + 1;
                 const gapFromLeader = leader.progress - member.progress;
-                const barColor = member.isMe ? C.primary : idx === 0 ? '#F59E0B' : C.text300;
+                const barColor = member.isMe ? C.primary : idx === 0 ? '#F39B28' : C.text300;
                 return (
                     <View key={member.id} style={[styles.rankRow, { borderBottomColor: C.border200 }, member.isMe && { backgroundColor: C.primaryGlow, borderRadius: Radius.sm, paddingHorizontal: Spacing.xs }]}>
-                        <Text style={[styles.rankBadge, { color: rank <= 3 ? '#F59E0B' : C.text400 }]}>{rankLabel(rank)}</Text>
+                        <Text style={[styles.rankBadge, { color: rank <= 3 ? '#F39B28' : C.text400 }]}>{rankLabel(rank)}</Text>
                         <View style={[styles.rankAvatar, { backgroundColor: member.isMe ? C.primary : C.bg400, borderColor: barColor + '80' }]}>
                             <Text style={styles.rankAvatarText}>{member.name.slice(0, 1)}</Text>
                         </View>
@@ -192,7 +192,7 @@ function ProximityView({ members, C }: { members: MemberProgressItem[]; C: any }
                 const isAhead = diff !== null && diff > 0;
                 return (
                     <View key={member.id} style={[styles.scopeRow, { borderBottomColor: C.border200 }, isMe && { backgroundColor: C.primaryGlow, borderRadius: Radius.md, borderWidth: 1, borderColor: C.primaryBorder, marginVertical: 4 }]}>
-                        <Text style={[styles.scopeRank, { color: rank <= 3 ? '#F59E0B' : C.text400 }]}>{rankLabel(rank)}</Text>
+                        <Text style={[styles.scopeRank, { color: rank <= 3 ? '#F39B28' : C.text400 }]}>{rankLabel(rank)}</Text>
                         <View style={[styles.scopeAvatar, { backgroundColor: isMe ? C.primary : C.bg400, borderColor: isMe ? C.primary : C.border200 }]}>
                             <Text style={styles.scopeAvatarText}>{member.name.slice(0, 1)}</Text>
                         </View>
@@ -201,8 +201,8 @@ function ProximityView({ members, C }: { members: MemberProgressItem[]; C: any }
                         </Text>
                         <View style={{ flex: 1 }} />
                         {diff !== null && (
-                            <View style={[styles.diffBadge, { backgroundColor: isAhead ? '#EF444418' : '#22C55E18', borderColor: isAhead ? '#EF444440' : '#22C55E40' }]}>
-                                <Text style={[styles.diffText, { color: isAhead ? '#EF4444' : '#22C55E' }]}>
+                            <View style={[styles.diffBadge, { backgroundColor: isAhead ? '#FF304818' : '#27C36A18', borderColor: isAhead ? '#FF304840' : '#27C36A40' }]}>
+                                <Text style={[styles.diffText, { color: isAhead ? '#FF3048' : '#27C36A' }]}>
                                     {diff > 0 ? `+${diff}%` : `${diff}%`}
                                 </Text>
                             </View>
@@ -245,8 +245,8 @@ function RaceMapCard({ memberProgress, C, shadows }: { memberProgress: MemberPro
 
 
 const KIND_CONFIG = {
-    EXECUTION: { label: '실행형', color: '#E53935', bg: '#2A0A0A' },
-    MEASUREMENT: { label: '측정형', color: '#60A5FA', bg: '#0C1929' },
+    EXECUTION: { label: '실행형', color: '#FF3048', bg: '#2A0A0A' },
+    MEASUREMENT: { label: '측정형', color: '#5B8DEF', bg: '#0C1929' },
 };
 
 const RECURRENCE_LABEL: Record<string, string> = {
@@ -312,7 +312,7 @@ function ActionCard({ action, isRaceActive, onCheckIn, C, shadows }: {
                 <View style={actionCardStyles.statsRow}>
                     <View style={actionCardStyles.statItem}>
                         <Text style={actionCardStyles.statEmoji}>🔥</Text>
-                        <Text style={[actionCardStyles.statValue, { color: streak > 0 ? '#F59E0B' : C.text400 }]}>
+                        <Text style={[actionCardStyles.statValue, { color: streak > 0 ? '#F39B28' : C.text400 }]}>
                             {streak}일
                         </Text>
                         <Text style={[actionCardStyles.statLabel, { color: C.text500 }]}>연속</Text>
@@ -375,14 +375,14 @@ const actionCardStyles = StyleSheet.create({
         paddingHorizontal: Spacing.sm, paddingVertical: 3,
         borderRadius: Radius.full, borderWidth: 1,
     },
-    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: '이서윤체' },
-    title: { fontFamily: 'SB어그로M', fontSize: 15, lineHeight: 21 },
-    desc: { fontSize: 12, lineHeight: 17, fontFamily: '이서윤체' },
+    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
+    title: { fontFamily: 'SUIT-Bold', fontSize: 15, lineHeight: 21 },
+    desc: { fontSize: 12, lineHeight: 17, fontFamily: 'SUIT' },
     statsRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: 2 },
     statItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
     statEmoji: { fontSize: 12 },
-    statValue: { fontSize: 13, fontWeight: '700', fontFamily: '이서윤체' },
-    statLabel: { fontSize: 10, fontFamily: '이서윤체' },
+    statValue: { fontSize: 13, fontWeight: '700', fontFamily: 'SUIT' },
+    statLabel: { fontSize: 10, fontFamily: 'SUIT' },
     statDivider: { width: 1, height: 12 },
     progressTrack: { height: 5, borderRadius: 3, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 3 },
@@ -390,7 +390,7 @@ const actionCardStyles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
         gap: 5, borderRadius: Radius.full, paddingVertical: 10, marginTop: 4,
     },
-    checkInBtnText: { fontSize: 13, fontWeight: '700', fontFamily: '이서윤체' },
+    checkInBtnText: { fontSize: 13, fontWeight: '700', fontFamily: 'SUIT' },
 });
 
 
@@ -443,11 +443,11 @@ const compactStyles = StyleSheet.create({
         padding: Spacing.md, gap: Spacing.sm, marginBottom: Spacing.sm,
     },
     avatar: { width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
-    avatarText: { fontSize: 13, fontWeight: '800', fontFamily: '이서윤체' },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: '이서윤체' },
-    action: { fontSize: 11, fontWeight: '600', flex: 1, fontFamily: '이서윤체' },
-    note: { fontSize: 11, fontFamily: '이서윤체' },
-    date: { fontSize: 10, fontFamily: '이서윤체' },
+    avatarText: { fontSize: 13, fontWeight: '800', fontFamily: 'SUIT' },
+    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'SUIT' },
+    action: { fontSize: 11, fontWeight: '600', flex: 1, fontFamily: 'SUIT' },
+    note: { fontSize: 11, fontFamily: 'SUIT' },
+    date: { fontSize: 10, fontFamily: 'SUIT' },
 });
 
 
@@ -628,20 +628,20 @@ export default function CrewDashboardTab({
 const styles = StyleSheet.create({
     contentCard: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.xl, marginBottom: Spacing.lg },
     cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.lg },
-    sectionTitle: { fontSize: 17, fontWeight: '700', fontFamily: 'SB어그로M' },
-    placeholder: { fontSize: 14, textAlign: 'center', fontFamily: '이서윤체' },
+    sectionTitle: { fontSize: 17, fontWeight: '700', fontFamily: 'SUIT-Bold' },
+    placeholder: { fontSize: 14, textAlign: 'center', fontFamily: 'SUIT' },
     countPill: {
         paddingHorizontal: Spacing.sm, paddingVertical: 3,
         borderRadius: Radius.full, borderWidth: 1,
     },
-    countPillText: { fontSize: 11, fontWeight: '700', fontFamily: '이서윤체' },
+    countPillText: { fontSize: 11, fontWeight: '700', fontFamily: 'SUIT' },
 
     calBtn: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
         paddingHorizontal: Spacing.md, paddingVertical: 6,
         borderRadius: Radius.full, borderWidth: 1,
     },
-    calBtnText: { fontSize: 12, fontWeight: '700', fontFamily: '이서윤체' },
+    calBtnText: { fontSize: 12, fontWeight: '700', fontFamily: 'SUIT' },
 
     memberFilter: {
         flexDirection: 'row', gap: Spacing.sm,
@@ -653,38 +653,38 @@ const styles = StyleSheet.create({
         borderRadius: Radius.full, borderWidth: 1,
     },
     memberDot: { width: 7, height: 7, borderRadius: 4 },
-    memberChipText: { fontSize: 11, fontWeight: '600', fontFamily: '이서윤체' },
+    memberChipText: { fontSize: 11, fontWeight: '600', fontFamily: 'SUIT' },
 
     moreBtn: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
         gap: 4, paddingTop: Spacing.sm,
     },
-    moreBtnText: { fontSize: 12, fontFamily: '이서윤체' },
+    moreBtnText: { fontSize: 12, fontFamily: 'SUIT' },
 
     toggle: { flexDirection: 'row', borderRadius: Radius.full, borderWidth: 1, padding: 3 },
     toggleBtn: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 5 },
-    toggleLabel: { fontSize: 11, fontWeight: '700', fontFamily: '이서윤체' },
+    toggleLabel: { fontSize: 11, fontWeight: '700', fontFamily: 'SUIT' },
 
     rankRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, borderBottomWidth: 1, gap: Spacing.sm },
-    rankBadge: { fontSize: 15, width: 28, textAlign: 'center', fontFamily: 'SB어그로M' },
+    rankBadge: { fontSize: 15, width: 28, textAlign: 'center', fontFamily: 'SUIT-Bold' },
     rankAvatar: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },
-    rankAvatarText: { color: '#fff', fontSize: 12, fontWeight: '800', fontFamily: '이서윤체' },
-    rankName: { fontSize: 13, fontWeight: '600', flex: 1, maxWidth: 72, fontFamily: '이서윤체' },
+    rankAvatarText: { color: '#fff', fontSize: 12, fontWeight: '800', fontFamily: 'SUIT' },
+    rankName: { fontSize: 13, fontWeight: '600', flex: 1, maxWidth: 72, fontFamily: 'SUIT' },
     rankBarBg: { flex: 2, height: 8, borderRadius: 4, overflow: 'hidden' },
     rankBarFill: { height: '100%', borderRadius: 4 },
     rankRight: { alignItems: 'flex-end', width: 42 },
-    rankPercent: { fontSize: 12, fontWeight: '700', fontFamily: '이서윤체' },
-    rankGap: { fontSize: 10, fontWeight: '600', fontFamily: '이서윤체' },
+    rankPercent: { fontSize: 12, fontWeight: '700', fontFamily: 'SUIT' },
+    rankGap: { fontSize: 10, fontWeight: '600', fontFamily: 'SUIT' },
 
     motivBanner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, marginBottom: Spacing.md },
-    motivText: { fontSize: 12, fontWeight: '700', flex: 1, lineHeight: 17, fontFamily: '이서윤체' },
+    motivText: { fontSize: 12, fontWeight: '700', flex: 1, lineHeight: 17, fontFamily: 'SUIT' },
     scopeRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, borderBottomWidth: 1, gap: Spacing.sm },
-    scopeRank: { fontSize: 14, width: 28, textAlign: 'center', fontFamily: '이서윤체' },
+    scopeRank: { fontSize: 14, width: 28, textAlign: 'center', fontFamily: 'SUIT' },
     scopeAvatar: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },
-    scopeAvatarText: { color: '#fff', fontSize: 11, fontWeight: '800', fontFamily: '이서윤체' },
-    scopeName: { fontSize: 13, fontWeight: '600', maxWidth: 80, fontFamily: '이서윤체' },
+    scopeAvatarText: { color: '#fff', fontSize: 11, fontWeight: '800', fontFamily: 'SUIT' },
+    scopeName: { fontSize: 13, fontWeight: '600', maxWidth: 80, fontFamily: 'SUIT' },
     diffBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 },
-    diffText: { fontSize: 11, fontWeight: '700', fontFamily: '이서윤체' },
-    scopeProgress: { fontSize: 12, fontWeight: '600', width: 36, textAlign: 'right', fontFamily: '이서윤체' },
-    scopeNote: { fontSize: 10, textAlign: 'center', marginTop: Spacing.sm, fontFamily: '이서윤체' },
+    diffText: { fontSize: 11, fontWeight: '700', fontFamily: 'SUIT' },
+    scopeProgress: { fontSize: 12, fontWeight: '600', width: 36, textAlign: 'right', fontFamily: 'SUIT' },
+    scopeNote: { fontSize: 10, textAlign: 'center', marginTop: Spacing.sm, fontFamily: 'SUIT' },
 });
