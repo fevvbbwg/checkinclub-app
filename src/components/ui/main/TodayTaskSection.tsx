@@ -8,6 +8,7 @@ import { GOAL_TYPE_INFO, TodayTask } from '../../../types/goal';
 import { Radius, RacingTheme, Spacing } from '@/constants/theme';
 import { PixelStageIcon } from '@/components/ui/icons/PixelStageIcons';
 import RaceProgressBar from '@/components/ui/progress/RaceProgressBar';
+import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
 
 interface TodayTaskSectionProps {
     groupedGoals: any[];
@@ -16,9 +17,9 @@ interface TodayTaskSectionProps {
 
 function getStepConfig(order?: number) {
     switch (order) {
-        case 1: return { label: 'Warm-up',    color: '#60A5FA' };
-        case 2: return { label: 'Sprint',      color: '#F59E0B' };
-        case 3: return { label: 'Checkpoint', color: '#22C55E' };
+        case 1: return { label: 'Warm-up',    color: '#5B8DEF' };
+        case 2: return { label: 'Sprint',      color: '#F39B28' };
+        case 3: return { label: 'Checkpoint', color: '#27C36A' };
         default: return { label: `Step ${order ?? '?'}`, color: '#A0AAB5' };
     }
 }
@@ -149,6 +150,7 @@ export default function TodayTaskSection({
     const C = theme.colors;
 
     const [filter, setFilter] = useState<TaskFilter>('all');
+    const [redesignGoal, setRedesignGoal] = useState<{ id: number; title: string } | null>(null);
 
     const filteredGoals = filter === 'all'
         ? groupedGoals
@@ -336,16 +338,7 @@ export default function TodayTaskSection({
                                                         onPress={() => {
                                                             if (isCompleted || isLocked) return;
                                                             if (isMissed) {
-                                                                router.push({
-                                                                    pathname: '/ai/AiRecommendationScreen',
-                                                                    params: {
-                                                                        goalId: String(task.goalId),
-                                                                        goalTitle: task.goalTitle ?? '',
-                                                                        mode: 'redesign',
-                                                                        taskId: String(task.taskId),
-                                                                        reason: '기한 내 체크인을 완료하지 못했어요',
-                                                                    },
-                                                                });
+                                                                setRedesignGoal({ id: Number(task.goalId), title: task.goalTitle ?? '' });
                                                                 return;
                                                             }
                                                             handleCheckInPress(task);
@@ -452,6 +445,14 @@ export default function TodayTaskSection({
                     <Text style={S.emptySubText}>목표를 추가하면 오늘의 체크인이 생성됩니다.</Text>
                 </View>
             )}
+
+            <GoalRedesignModal
+                visible={redesignGoal !== null}
+                goalId={redesignGoal?.id ?? 0}
+                goalTitle={redesignGoal?.title ?? ''}
+                onClose={() => setRedesignGoal(null)}
+                onSuccess={() => setRedesignGoal(null)}
+            />
         </View>
     );
 }
@@ -575,6 +576,6 @@ const styles = StyleSheet.create({
     filterChipText: {
         fontSize: 12,
         fontWeight: '700',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 });
