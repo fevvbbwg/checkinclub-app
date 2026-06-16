@@ -36,17 +36,19 @@ export const useProfile = () => {
     const [profile, setProfile] = useState<ProfileResponse>(PROFILE_FALLBACK);
     const [feedActivities, setFeedActivities] = useState<FeedActivity[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
 
     const loadProfile = useCallback(async () => {
         try {
             setLoading(true);
+            setError(false);
 
             const [profileResult, feedResult] = await Promise.allSettled([
                 profileService.getMyProfile(),
                 profileService.getMyFeed(),
             ]);
 
-            if (profileResult.status === 'fulfilled') {
+            if (profileResult.status === 'fulfilled' && profileResult.value) {
                 setProfile({
                     ...PROFILE_FALLBACK,
                     ...profileResult.value,
@@ -57,6 +59,7 @@ export const useProfile = () => {
                 });
             } else {
                 setProfile(PROFILE_FALLBACK);
+                setError(true);
             }
 
             if (feedResult.status === 'fulfilled') {
@@ -64,9 +67,10 @@ export const useProfile = () => {
             } else {
                 setFeedActivities([]);
             }
-        } catch (error) {
+        } catch (e) {
             setProfile(PROFILE_FALLBACK);
             setFeedActivities([]);
+            setError(true);
         } finally {
             setLoading(false);
         }
@@ -84,6 +88,7 @@ export const useProfile = () => {
         profile,
         feedActivities,
         loading,
+        error,
         loadProfile,
     };
 };

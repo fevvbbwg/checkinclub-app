@@ -33,7 +33,7 @@ const STATUS_MAP: Record<string, { label: string; color: string }> = {
 
 const THEME_COLORS: Record<string, string> = {
     '운동': '#FF6B6B', '독서': '#4ECDC4', '명상': '#A78BFA',
-    '건강': '#34D399', '외국어': '#60A5FA', '공부': '#FBBF24',
+    '건강': '#34D399', '외국어': '#5B8DEF', '공부': '#FBBF24',
 };
 
 function formatDate(raw?: string) {
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
         width: 6, height: 6, borderRadius: 3,
         backgroundColor: 'rgba(255,255,255,0.9)',
     },
-    statusPillText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: '이서윤체' },
+    statusPillText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: 'SUIT' },
     publicPill: {
         position: 'absolute', right: Spacing.lg,
         flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10, paddingVertical: 7,
         borderRadius: Radius.full,
     },
-    publicPillText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontFamily: '이서윤체' },
+    publicPillText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontFamily: 'SUIT' },
     heroBottom: {
         position: 'absolute', left: Spacing.xl, right: Spacing.xl, bottom: 0,
     },
@@ -338,12 +338,12 @@ const styles = StyleSheet.create({
     },
     themeTagText: {
         color: 'rgba(255,255,255,0.85)',
-        fontSize: 10, fontWeight: '700', letterSpacing: 0.8, fontFamily: '이서윤체',
+        fontSize: 10, fontWeight: '700', letterSpacing: 0.8, fontFamily: 'SUIT',
     },
     heroTitle: {
-        fontSize: 26, fontWeight: '800', color: '#fff', lineHeight: 34, fontFamily: 'SB어그로M',
+        fontSize: 26, fontWeight: '800', color: '#fff', lineHeight: 34, fontFamily: 'SUIT-Bold',
     },
-    heroSub: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 5, fontFamily: '이서윤체' },
+    heroSub: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 5, fontFamily: 'SUIT' },
 
     card: {
         paddingHorizontal: Spacing.xl,
@@ -354,9 +354,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center',
     },
     statCell: { flex: 1, alignItems: 'center' },
-    statValue: { fontSize: 22, fontWeight: '800', fontFamily: 'SB어그로M' },
-    statValueSub: { fontSize: 15, fontWeight: '500', fontFamily: 'SB어그로M' },
-    statLabel: { fontSize: 11, marginTop: 4, fontWeight: '500', fontFamily: '이서윤체' },
+    statValue: { fontSize: 22, fontWeight: '800', fontFamily: 'SUIT-Bold' },
+    statValueSub: { fontSize: 15, fontWeight: '500', fontFamily: 'SUIT-Bold' },
+    statLabel: { fontSize: 11, marginTop: 4, fontWeight: '500', fontFamily: 'SUIT' },
     statSep: { width: 1, height: 36 },
 
     rowBetween: {
@@ -364,9 +364,9 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: Spacing.md,
     },
-    cardLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, fontFamily: '이서윤체' },
-    cardLabelRight: { fontSize: 12, fontWeight: '600', fontFamily: '이서윤체' },
-    caption: { fontSize: 11, fontFamily: '이서윤체' },
+    cardLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, fontFamily: 'SUIT' },
+    cardLabelRight: { fontSize: 12, fontWeight: '600', fontFamily: 'SUIT' },
+    caption: { fontSize: 11, fontFamily: 'SUIT' },
 
     progressBg: {
         height: 6, borderRadius: 3, overflow: 'hidden',
@@ -374,14 +374,14 @@ const styles = StyleSheet.create({
     },
     progressFill: { height: '100%', borderRadius: 3 },
 
-    bodyText: { fontSize: 14, lineHeight: 23, fontFamily: '이서윤체' },
+    bodyText: { fontSize: 14, lineHeight: 23, fontFamily: 'SUIT' },
     goalCard: {
         marginTop: Spacing.lg,
         borderLeftWidth: 3, borderRadius: Radius.sm,
         padding: Spacing.md,
     },
-    goalCaption: { fontSize: 11, fontWeight: '700', marginBottom: 5, letterSpacing: 0.3, fontFamily: '이서윤체' },
-    goalText: { fontSize: 14, fontWeight: '600', lineHeight: 22, fontFamily: '이서윤체' },
+    goalCaption: { fontSize: 11, fontWeight: '700', marginBottom: 5, letterSpacing: 0.3, fontFamily: 'SUIT' },
+    goalText: { fontSize: 14, fontWeight: '600', lineHeight: 22, fontFamily: 'SUIT' },
 
     tlRow: { flexDirection: 'row', alignItems: 'flex-start' },
     tlTrack: {
@@ -391,14 +391,14 @@ const styles = StyleSheet.create({
     tlDot: { width: 10, height: 10, borderRadius: 5 },
     tlLine: { width: 1.5, flex: 1, minHeight: 24, marginTop: 4 },
     tlBody: { flex: 1 },
-    tlLabel: { fontSize: 11, fontWeight: '600', marginBottom: 3, fontFamily: '이서윤체' },
-    tlDate: { fontSize: 15, fontWeight: '700', fontFamily: 'SB어그로M' },
+    tlLabel: { fontSize: 11, fontWeight: '600', marginBottom: 3, fontFamily: 'SUIT' },
+    tlDate: { fontSize: 15, fontWeight: '700', fontFamily: 'SUIT-Bold' },
     ddayTag: {
         borderWidth: 1, borderRadius: Radius.full,
         paddingHorizontal: 10, paddingVertical: 3,
         alignSelf: 'center',
     },
-    ddayText: { fontSize: 12, fontWeight: '800', fontFamily: '이서윤체' },
+    ddayText: { fontSize: 12, fontWeight: '800', fontFamily: 'SUIT' },
 
     ctaBar: {
         flexDirection: 'row', alignItems: 'center',
@@ -406,11 +406,11 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
     },
     ctaInfo: { flex: 1, marginRight: Spacing.md },
-    ctaName: { fontSize: 14, fontWeight: '700', marginBottom: 2, fontFamily: '이서윤체' },
-    ctaMeta: { fontSize: 12, fontFamily: '이서윤체' },
+    ctaName: { fontSize: 14, fontWeight: '700', marginBottom: 2, fontFamily: 'SUIT' },
+    ctaMeta: { fontSize: 12, fontFamily: 'SUIT' },
     ctaBtn: {
         paddingHorizontal: 26, paddingVertical: 14,
         borderRadius: Radius.full,
     },
-    ctaBtnText: { fontSize: 15, fontWeight: '700', fontFamily: 'SB어그로M' },
+    ctaBtnText: { fontSize: 15, fontWeight: '700', fontFamily: 'SUIT-Bold' },
 });
