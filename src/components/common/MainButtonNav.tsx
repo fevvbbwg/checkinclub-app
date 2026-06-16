@@ -7,9 +7,9 @@ import {
     View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import PixelIcon from '@components/pixel/PixelIcon';
 import QuickCheckInSheet from '@/components/common/QuickCheckInSheet';
 
 interface BottomNavProps {
@@ -17,41 +17,11 @@ interface BottomNavProps {
 }
 
 const TABS = [
-    {
-        key: 'home',
-        label: '홈',
-        icon: 'home-outline' as const,
-        iconActive: 'home' as const,
-        onPress: () => router.replace('/main/MainScreen'),
-    },
-    {
-        key: 'crew',
-        label: '크루',
-        icon: 'people-outline' as const,
-        iconActive: 'people' as const,
-        onPress: () => router.replace('/crew/FindCrewScreen'),
-    },
-    {
-        key: 'checkin',
-        label: '체크인',
-        icon: 'flash-outline' as const,
-        iconActive: 'flash' as const,
-        isCenterAction: true,
-    },
-    {
-        key: 'ai',
-        label: 'AI 코치',
-        icon: 'sparkles-outline' as const,
-        iconActive: 'sparkles' as const,
-        onPress: () => router.replace('/aiChat/AIChattingScreen'),
-    },
-    {
-        key: 'profile',
-        label: '프로필',
-        icon: 'person-outline' as const,
-        iconActive: 'person' as const,
-        onPress: () => router.replace('/profile/ProfileScreen'),
-    },
+    { key: 'home', label: '홈', icon: 'home', onPress: () => router.replace('/main/MainScreen') },
+    { key: 'crew', label: '크루', icon: 'people', onPress: () => router.replace('/crew/FindCrewScreen') },
+    { key: 'checkin', label: '체크인', icon: 'flag', isCenterAction: true },
+    { key: 'ai', label: 'AI 코치', icon: 'robot', onPress: () => router.replace('/aiChat/AIChattingScreen') },
+    { key: 'profile', label: '프로필', icon: 'profile', onPress: () => router.replace('/profile/ProfileScreen') },
 ] as const;
 
 export default function MainBottomNav({ currentTab }: BottomNavProps) {
@@ -62,14 +32,7 @@ export default function MainBottomNav({ currentTab }: BottomNavProps) {
     return (
         <>
             <View style={styles.wrapper}>
-                <View style={[
-                    styles.container,
-                    {
-                        backgroundColor: C.bg300,
-                        borderColor: C.border100,
-                        ...theme.shadows.modal,
-                    },
-                ]}>
+                <View style={[styles.container, theme.shadows.modal]}>
                     {TABS.map((tab) => {
                         const isActive = currentTab === tab.key;
                         const isCenter = 'isCenterAction' in tab && tab.isCenterAction;
@@ -78,28 +41,13 @@ export default function MainBottomNav({ currentTab }: BottomNavProps) {
                             return (
                                 <View key={tab.key} style={styles.centerWrapper}>
                                     <TouchableOpacity
-                                        style={[
-                                            styles.centerBtn,
-                                            {
-                                                backgroundColor: C.primary,
-                                                ...theme.shadows.redStrong,
-                                            },
-                                        ]}
+                                        style={[styles.centerBtn, { backgroundColor: C.primary }, theme.shadows.redStrong]}
                                         onPress={() => setQuickCheckInVisible(true)}
-                                        activeOpacity={0.8}
+                                        activeOpacity={0.85}
                                     >
-                                        <Ionicons
-                                            name="flash"
-                                            size={26}
-                                            color="#ffffff"
-                                        />
+                                        <PixelIcon name="flag" size={26} tint="#ffffff" />
                                     </TouchableOpacity>
-                                    <Text style={[
-                                        styles.centerLabel,
-                                        { color: C.text400 },
-                                    ]}>
-                                        {tab.label}
-                                    </Text>
+                                    <Text style={[styles.centerLabel, { color: C.text400 }]}>{tab.label}</Text>
                                 </View>
                             );
                         }
@@ -111,22 +59,11 @@ export default function MainBottomNav({ currentTab }: BottomNavProps) {
                                 onPress={'onPress' in tab ? tab.onPress : undefined}
                                 activeOpacity={0.7}
                             >
-                                {isActive && (
-                                    <View style={[
-                                        styles.activeBackground,
-                                        { backgroundColor: C.primaryGlow },
-                                    ]} />
-                                )}
-                                <Ionicons
-                                    name={isActive ? tab.iconActive : tab.icon}
-                                    size={22}
-                                    color={isActive ? C.primary : C.text400}
-                                />
-                                <Text style={[
-                                    styles.label,
-                                    { color: isActive ? C.primary : C.text400 },
-                                    isActive && { fontWeight: '700' },
-                                ]}>
+                                {isActive && <View style={[styles.activeBg, { backgroundColor: C.primaryGlow }]} />}
+                                <View style={!isActive && styles.iconInactive}>
+                                    <PixelIcon name={tab.icon} size={24} />
+                                </View>
+                                <Text style={[styles.label, { color: isActive ? C.primary : C.text400 }, isActive && styles.labelActive]}>
                                     {tab.label}
                                 </Text>
                             </TouchableOpacity>
@@ -152,32 +89,38 @@ const styles = StyleSheet.create({
     },
     container: {
         flexDirection: 'row',
-        borderRadius: Radius.xxl,
+        borderRadius: 28,
         borderWidth: 1,
-        paddingVertical: Spacing.md,
-        paddingHorizontal: Spacing.sm,
+        borderColor: 'rgba(255,255,255,0.95)',
+        backgroundColor: 'rgba(255,255,255,0.92)',
+        paddingVertical: 10,
+        paddingHorizontal: 8,
         alignItems: 'center',
     },
     tab: {
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: Spacing.sm,
-        gap: Spacing.xs,
-        borderRadius: Radius.lg,
+        paddingVertical: 8,
+        gap: 4,
+        borderRadius: 16,
         overflow: 'hidden',
     },
-    activeBackground: {
+    activeBg: {
         position: 'absolute',
         top: 0,
         left: 0,
         right: 0,
         bottom: 0,
-        borderRadius: Radius.lg,
+        borderRadius: 16,
     },
+    iconInactive: { opacity: 0.45 },
     label: {
         fontSize: 10,
-        fontWeight: '600',
+        fontFamily: 'SUIT-Medium',
+    },
+    labelActive: {
+        fontFamily: 'SUIT-Bold',
     },
     centerWrapper: {
         flex: 1,
@@ -191,10 +134,12 @@ const styles = StyleSheet.create({
         borderRadius: 28,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: Spacing.xs,
+        marginBottom: 2,
+        borderWidth: 3,
+        borderColor: '#ffffff',
     },
     centerLabel: {
         fontSize: 10,
-        fontWeight: '600',
+        fontFamily: 'SUIT-Medium',
     },
 });

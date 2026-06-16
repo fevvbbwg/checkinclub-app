@@ -45,7 +45,7 @@ function Pixel({
 //  . X X X X X X X X X . . . . . .   ← 컵 아랫선
 //  . . X X X X X X X . . . . . . .   ← 받침대
 // ────────────────────────────────────────────────────────────────
-export function PixelCoffee({ color = '#60A5FA', size = 32 }: IconProps) {
+export function PixelCoffee({ color = '#5B8DEF', size = 32 }: IconProps) {
     const scale = size / 16;
 
     const steamColor = color;
@@ -106,7 +106,7 @@ export function PixelCoffee({ color = '#60A5FA', size = 32 }: IconProps) {
 //     . . . . . . . X X X . . . . . .
 //     . . . . . . . . X X . . . . . .
 // ────────────────────────────────────────────────────────────────
-export function PixelBolt({ color = '#F59E0B', size = 32 }: IconProps) {
+export function PixelBolt({ color = '#F39B28', size = 32 }: IconProps) {
     const scale = size / 16;
 
     const boltPixels: [number, number][] = [
@@ -134,7 +134,7 @@ export function PixelBolt({ color = '#F59E0B', size = 32 }: IconProps) {
 //
 //  깃대 + 4×4 체커 패턴
 // ────────────────────────────────────────────────────────────────
-export function PixelFlag({ color = '#22C55E', size = 32 }: IconProps) {
+export function PixelFlag({ color = '#27C36A', size = 32 }: IconProps) {
     const scale = size / 16;
 
     const pole: [number, number][] = Array.from({ length: 13 }, (_, i) => [2, i + 1] as [number, number]);
