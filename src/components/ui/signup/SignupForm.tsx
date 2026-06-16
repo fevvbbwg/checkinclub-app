@@ -1,129 +1,91 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import React, { useState } from 'react';
+import React from 'react';
 import {
-    View, Text, TextInput,
+    View, Text,
     TouchableOpacity, StyleSheet, Platform,
 } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
+import PixelIcon from '@components/pixel/PixelIcon';
+import AuthInput from '@components/ui/auth/AuthInput';
+import PressableScale from '@components/ui/auth/PressableScale';
 
 export default function SignupForm(props: any) {
     const { theme } = useTheme();
     const S = createStyles(theme.colors);
     const C = theme.colors;
 
-    const [focusedField, setFocusedField] = useState<string | null>(null);
-
     return (
         <View style={styles.container}>
+            <AuthInput
+                icon="profile"
+                label="아이디"
+                placeholder="사용할 아이디"
+                value={props.userId}
+                onChangeText={props.setUserId}
+                autoCapitalize="none"
+            />
 
-            <Text style={[styles.title, { color: C.text200 }]}>REGISTER</Text>
+            <AuthInput
+                icon="lock"
+                label="비밀번호"
+                placeholder="8자 이상"
+                secureTextEntry
+                value={props.password}
+                onChangeText={props.setPassword}
+                textContentType="none"
+                autoComplete="off"
+            />
 
-            <View style={S.inputWrapper}>
-                <Text style={S.inputLabel}>아이디</Text>
-                <TextInput
-                    style={[S.input, focusedField === 'id' && S.inputFocused]}
-                    placeholder="사용할 아이디"
-                    placeholderTextColor={C.text500}
-                    value={props.userId}
-                    onChangeText={props.setUserId}
-                    onFocus={() => setFocusedField('id')}
-                    onBlur={() => setFocusedField(null)}
-                    autoCapitalize="none"
-                />
-            </View>
-
-            <View style={S.inputWrapper}>
-                <Text style={S.inputLabel}>비밀번호</Text>
-                <TextInput
-                    style={[S.input, focusedField === 'pw' && S.inputFocused]}
-                    placeholder="8자 이상"
-                    placeholderTextColor={C.text500}
-                    secureTextEntry
-                    value={props.password}
-                    onChangeText={props.setPassword}
-                    onFocus={() => setFocusedField('pw')}
-                    onBlur={() => setFocusedField(null)}
-                    textContentType="none"
-                    autoComplete="off"
-                />
-            </View>
-
-            <View style={S.inputWrapper}>
-                <Text style={S.inputLabel}>비밀번호 확인</Text>
-                <TextInput
-                    style={[S.input, focusedField === 'pwc' && S.inputFocused]}
-                    placeholder="비밀번호 재입력"
-                    placeholderTextColor={C.text500}
-                    secureTextEntry
-                    value={props.passwordConfirm}
-                    onChangeText={props.setPasswordConfirm}
-                    onFocus={() => setFocusedField('pwc')}
-                    onBlur={() => setFocusedField(null)}
-                    textContentType="none"
-                    autoComplete="off"
-                />
-            </View>
+            <AuthInput
+                icon="key"
+                label="비밀번호 확인"
+                placeholder="비밀번호 재입력"
+                secureTextEntry
+                value={props.passwordConfirm}
+                onChangeText={props.setPasswordConfirm}
+                textContentType="none"
+                autoComplete="off"
+            />
 
             <View style={styles.rowInputs}>
-                <View style={[S.inputWrapper, { flex: 1, marginRight: Spacing.sm }]}>
-                    <Text style={S.inputLabel}>이름</Text>
-                    <TextInput
-                        style={[S.input, focusedField === 'name' && S.inputFocused]}
-                        placeholder="실명"
-                        placeholderTextColor={C.text500}
-                        value={props.userName}
-                        onChangeText={props.setUserName}
-                        onFocus={() => setFocusedField('name')}
-                        onBlur={() => setFocusedField(null)}
-                    />
-                </View>
-                <View style={[S.inputWrapper, { flex: 1.6 }]}>
-                    <Text style={S.inputLabel}>전화번호</Text>
-                    <TextInput
-                        style={[S.input, focusedField === 'phone' && S.inputFocused]}
-                        placeholder="010-0000-0000"
-                        placeholderTextColor={C.text500}
-                        value={props.phone}
-                        onChangeText={props.setPhone}
-                        onFocus={() => setFocusedField('phone')}
-                        onBlur={() => setFocusedField(null)}
-                        keyboardType="phone-pad"
-                    />
-                </View>
-            </View>
-
-            <View style={S.inputWrapper}>
-                <Text style={S.inputLabel}>이메일</Text>
-                <TextInput
-                    style={[S.input, focusedField === 'email' && S.inputFocused]}
-                    placeholder="example@email.com"
-                    placeholderTextColor={C.text500}
-                    value={props.email}
-                    onChangeText={props.setEmail}
-                    onFocus={() => setFocusedField('email')}
-                    onBlur={() => setFocusedField(null)}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
+                <AuthInput
+                    icon="profile"
+                    label="이름"
+                    placeholder="실명"
+                    value={props.userName}
+                    onChangeText={props.setUserName}
+                    containerStyle={{ flex: 1, marginRight: Spacing.sm }}
+                />
+                <AuthInput
+                    label="전화번호"
+                    placeholder="010-0000-0000"
+                    value={props.phone}
+                    onChangeText={props.setPhone}
+                    keyboardType="phone-pad"
+                    containerStyle={{ flex: 1.6 }}
                 />
             </View>
 
-            <View style={S.inputWrapper}>
-                <Text style={S.inputLabel}>생년월일</Text>
-                <TouchableOpacity
-                    style={[
-                        S.input,
-                        styles.datePicker,
-                        { borderColor: C.border100 },
-                    ]}
-                    onPress={props.onShowDatePicker}
-                >
-                    <Text style={{
-                        color: props.birthDateString ? C.text100 : C.text500,
-                        fontSize: 15,
-                    }}>
+            <AuthInput
+                icon="mail"
+                label="이메일"
+                placeholder="example@email.com"
+                value={props.email}
+                onChangeText={props.setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+            />
+
+            <View style={styles.dateField}>
+                <View style={styles.labelRow}>
+                    <PixelIcon name="cal" size={14} />
+                    <Text style={styles.label}>생년월일</Text>
+                </View>
+                <TouchableOpacity style={styles.dateBox} onPress={props.onShowDatePicker} activeOpacity={0.8}>
+                    <Text style={{ color: props.birthDateString ? '#151A2D' : '#C4B8D4', fontSize: 15, fontFamily: 'SUIT' }}>
                         {props.birthDateString || '날짜를 선택하세요'}
                     </Text>
                     <Ionicons name="calendar-outline" size={18} color={C.text400} />
@@ -148,45 +110,37 @@ export default function SignupForm(props: any) {
                 </TouchableOpacity>
             )}
 
-            <TouchableOpacity
-                style={[S.btnPrimary, theme.shadows.red, { marginTop: Spacing.sm }]}
-                onPress={props.onSubmit}
-                activeOpacity={0.85}
-            >
+            <PressableScale style={[S.btnPrimary, theme.shadows.red, { marginTop: Spacing.sm }]} onPress={props.onSubmit}>
                 <Text style={S.btnPrimaryText}>회원가입</Text>
-            </TouchableOpacity>
+            </PressableScale>
 
-            <TouchableOpacity
-                style={styles.loginLink}
-                onPress={props.moveToLogin}
-            >
+            <TouchableOpacity style={styles.loginLink} onPress={props.moveToLogin}>
                 <Text style={[S.bodyS, { color: C.text400 }]}>
                     이미 계정이 있나요?{'  '}
-                    <Text style={[S.textRed, { fontWeight: '600' }]}>로그인</Text>
+                    <Text style={[S.textRed, { fontFamily: 'SUIT-SemiBold' }]}>로그인</Text>
                 </Text>
             </TouchableOpacity>
-
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: Spacing.xxl,
-        paddingTop: Spacing.lg,
-        paddingBottom: Spacing.huge,
-    },
-    title: {
-        fontSize: 30,
-        fontWeight: '600',
-        alignSelf: 'center',
-        marginTop: Spacing.xl,
-        marginBottom: Spacing.xxl,
+        paddingTop: Spacing.sm,
     },
     rowInputs: {
         flexDirection: 'row',
     },
-    datePicker: {
+    dateField: { marginBottom: 16 },
+    labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
+    label: { fontSize: 12, fontFamily: 'SUIT-SemiBold', color: '#6F7588' },
+    dateBox: {
+        height: 50,
+        borderRadius: 14,
+        borderWidth: 1.5,
+        borderColor: '#E7DCF0',
+        backgroundColor: '#FBF4FA',
+        paddingHorizontal: 16,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -198,7 +152,7 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.lg,
     },
     iosConfirmText: {
-        fontWeight: '600',
+        fontFamily: 'SUIT-SemiBold',
     },
     loginLink: {
         alignItems: 'center',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFindCrew } from '@hooks/crew/useFindCrew';
-import FindCrewView from '@components/ui/crew/FindCrewView';
+import FindCrewView from '@components/ui/crew/CrewFindView';
 import {View} from "react-native";
 import MainBottomNav from "@components/common/MainButtonNav";
 
