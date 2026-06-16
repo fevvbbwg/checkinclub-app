@@ -12,7 +12,7 @@ import { Spacing, Radius, RacingTheme } from '@/constants/theme';
 import { CandidateGroup, CandidateAction, GOAL_TYPE_INFO } from '@/types/goal';
 import actionService from '@/services/ActionService';
 
-const ACCENTS = ['#E53935', '#F97316', '#EAB308', '#22C55E', '#60A5FA', '#A855F7'];
+const ACCENTS = ['#FF3048', '#F97316', '#EAB308', '#27C36A', '#5B8DEF', '#A855F7'];
 
 interface GoalResultStepProps {
     goal: any;
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     },
     typeBadgeText: { fontSize: 11, fontWeight: '600' },
     goalTitle: {
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         fontSize: 22,
         textAlign: 'center',
         lineHeight: 30,
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.lg,
     },
     courseTheme: {
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         fontSize: 15,
         lineHeight: 22,
     },
@@ -373,9 +373,9 @@ const styles = StyleSheet.create({
         borderWidth: 1,
     },
     editBtnText: { fontSize: 11, fontWeight: '600' },
-    actionTitle: { fontFamily: 'SB어그로M', fontSize: 17, lineHeight: 24 },
+    actionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, lineHeight: 24 },
     titleInput: {
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         fontSize: 17,
         lineHeight: 24,
         borderBottomWidth: 1.5,
