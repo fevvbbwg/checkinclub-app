@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '700',
         lineHeight: 20,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 
 
