@@ -236,14 +236,14 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 28,
         fontWeight: '700',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     crewName: {
         fontSize: 24,
         fontWeight: '700',
         marginBottom: 8,
         textAlign: 'center',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     crewDescription: {
         fontSize: 14,
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 18,
         paddingHorizontal: 6,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     statsRow: {
         flexDirection: 'row',
@@ -267,12 +267,12 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontWeight: '700',
         marginBottom: 4,
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     statLabel: {
         fontSize: 12,
         fontWeight: '500',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     statDivider: {
         width: 1,
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     secondaryBtnText: {
         fontSize: 15,
         fontWeight: '700',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     infoCardWrapper: {
         paddingHorizontal: Spacing.xl,
@@ -321,22 +321,22 @@ const styles = StyleSheet.create({
         fontSize: 13,
         fontWeight: '700',
         marginBottom: 6,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     noticeTitle: {
         fontSize: 14,
         fontWeight: '700',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         marginBottom: 6,
     },
     infoText: {
         fontSize: 13,
         lineHeight: 20,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     noticeMeta: {
         fontSize: 11,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
         marginTop: 6,
     },
 });

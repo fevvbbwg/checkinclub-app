@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import CrewPreviewView from '@components/ui/crew/CrewPreviewView';
+import CrewPreviewView from '@components/ui/crew/CrewPreviewView2';
 import { useCrewPreview } from '@hooks/crew/useCrewPreview';
 
 export default function CrewPreviewScreen() {

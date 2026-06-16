@@ -13,9 +13,9 @@ import { AIDesignHistoryItem, CheckInFeedItem } from '@/types/goal';
 const GOLD = '#D4A017';
 
 const COMPLETED_STATUSES = ['COMPLETED', 'VERIFIED', 'APPROVED'];
-const COLOR_DONE = '#22C55E';
-const COLOR_MISS = '#EF4444';
-const COLOR_PARTIAL = '#F59E0B';
+const COLOR_DONE = '#27C36A';
+const COLOR_MISS = '#FF3048';
+const COLOR_PARTIAL = '#F39B28';
 const COLOR_AI = '#A855F7';
 
 export type DayMarkerStatus = 'completed' | 'partial' | 'missed';

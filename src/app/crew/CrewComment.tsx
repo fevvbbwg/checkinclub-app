@@ -94,7 +94,7 @@ export default function CrewComments() {
                     ListEmptyComponent={
                         <View style={[S.center, { marginTop: 100 }]}>
                             <Ionicons name="chatbubble-ellipses-outline" size={48} color={C.text500} />
-                            <Text style={{ color: C.text500, marginTop: 12, fontFamily: '이서윤체' }}>
+                            <Text style={{ color: C.text500, marginTop: 12, fontFamily: 'SUIT' }}>
                                 첫 응원을 남겨보세요!
                             </Text>
                         </View>
@@ -136,11 +136,11 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1
     },
     backBtn: { padding: 4 },
-    headerTitle: { fontSize: 16, fontWeight: '800', fontFamily: 'SB어그로M' },
+    headerTitle: { fontSize: 16, fontWeight: '800', fontFamily: 'SUIT-Bold' },
     commentItem: { paddingVertical: 14, borderBottomWidth: 0.5 },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: '이서윤체', marginBottom: 4 },
-    content: { fontSize: 14, lineHeight: 20, fontFamily: '이서윤체' },
-    date: { fontSize: 10, fontFamily: '이서윤체' },
+    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'SUIT', marginBottom: 4 },
+    content: { fontSize: 14, lineHeight: 20, fontFamily: 'SUIT' },
+    date: { fontSize: 10, fontFamily: 'SUIT' },
     inputBar: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         maxHeight: 100,
         fontSize: 14,
-        fontFamily: '이서윤체'
+        fontFamily: 'SUIT'
     },
     sendBtn: {
         marginLeft: 12,
