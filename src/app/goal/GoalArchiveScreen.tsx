@@ -13,61 +13,72 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useArchivedGoals } from '@hooks/goal/useArchivedGoals';
 import { GoalResponse, GOAL_TYPE_INFO } from '@/types/goal';
+import PixelIcon from '@components/pixel/PixelIcon';
 
-const GOLD = '#D4A017';
-const GREEN = '#22C55E';
+const HC = {
+    red: '#FF3048',
+    text: '#151A2D',
+    sub: '#6F7588',
+    faint: '#9A8BB5',
+    card: 'rgba(255,255,255,0.88)',
+    cardBorder: 'rgba(255,255,255,0.95)',
+};
 
-function statusLabel(rate: number): { text: string; color: string } {
-    if (rate >= 90) return { text: '완주', color: GREEN };
-    if (rate >= 50) return { text: '부분 달성', color: GOLD };
-    return { text: '미완주', color: '#EF4444' };
+const softShadow = {
+    shadowColor: '#9A78AF',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.13,
+    shadowRadius: 16,
+    elevation: 3,
+};
+
+const TYPE_COLOR: Record<string, { fg: string; bg: string }> = {
+    TYPE_A: { fg: '#3E6FC4', bg: '#E2ECFF' },
+    TYPE_B: { fg: '#27905E', bg: '#DCF6EA' },
+    TYPE_C: { fg: '#7E54C9', bg: '#ECE4FF' },
+    TYPE_D: { fg: '#D33D67', bg: '#FFE3EC' },
+};
+
+function rateMeta(rate: number) {
+    if (rate >= 100) return { text: '완주', color: '#27C36A' };
+    if (rate >= 50) return { text: '부분 달성', color: '#F39B28' };
+    return { text: '미완주', color: HC.faint };
+}
+
+function fmt(s?: string) {
+    return s?.slice(0, 10).replace(/-/g, '.') ?? '';
 }
 
 function ArchiveCard({ goal }: { goal: GoalResponse }) {
-    const typeInfo = GOAL_TYPE_INFO[goal.goalType] ?? { label: goal.goalType, icon: 'flag' };
-    const { text, color } = statusLabel(goal.completionRate);
-
-    const startFmt = goal.startDate?.slice(0, 10).replace(/-/g, '.') ?? '';
-    const endFmt = goal.targetDate?.slice(0, 10).replace(/-/g, '.') ?? '';
+    const typeColor = TYPE_COLOR[goal.goalType] ?? TYPE_COLOR.TYPE_D;
+    const typeLabel = GOAL_TYPE_INFO[goal.goalType]?.label ?? '목표';
+    const meta = rateMeta(goal.completionRate);
+    const pct = Math.round(goal.completionRate);
 
     return (
         <TouchableOpacity
-            style={styles.card}
-            activeOpacity={0.82}
-            onPress={() =>
-                router.push({
-                    pathname: '/goal/[goalId]/GoalRaceScreen',
-                    params: { goalId: String(goal.goalId) },
-                })
-            }
+            activeOpacity={0.9}
+            style={[styles.card, softShadow]}
+            onPress={() => router.push({ pathname: '/goal/[goalId]/GoalRaceScreen', params: { goalId: String(goal.goalId) } })}
         >
-
-            <View style={styles.cardTop}>
-                <View style={styles.typeBadge}>
-                    <Text style={styles.typeBadgeText}>{typeInfo.label}</Text>
+            <View style={styles.cardHead}>
+                <View style={styles.disc}><PixelIcon name={pct >= 100 ? 'trophy' : 'flag'} size={26} /></View>
+                <View style={{ flex: 1 }}>
+                    <View style={[styles.badge, { backgroundColor: typeColor.bg }]}>
+                        <Text style={[styles.badgeText, { color: typeColor.fg }]}>{typeLabel}</Text>
+                    </View>
+                    <Text style={styles.cardTitle} numberOfLines={2}>{goal.title}</Text>
                 </View>
-                <View style={[styles.resultBadge, { borderColor: color }]}>
-                    <Text style={[styles.resultBadgeText, { color }]}>{text}</Text>
+                <View style={[styles.statusPill, { backgroundColor: meta.color + '22' }]}>
+                    <Text style={[styles.statusText, { color: meta.color }]}>{meta.text}</Text>
                 </View>
             </View>
 
-            <Text style={styles.cardTitle} numberOfLines={2}>{goal.title}</Text>
+            <Text style={styles.dateText}>{fmt(goal.startDate)} ~ {fmt(goal.targetDate)}</Text>
 
-            <View style={styles.gaugeTrack}>
-                <View
-                    style={[
-                        styles.gaugeFill,
-                        { width: `${Math.min(goal.completionRate, 100)}%` as any, backgroundColor: color },
-                    ]}
-                />
-            </View>
-            <Text style={[styles.rateText, { color }]}>{Math.round(goal.completionRate)}% 달성</Text>
-
-            <Text style={styles.periodText}>{startFmt} – {endFmt}</Text>
-
-            <View style={styles.resultHint}>
-                <Ionicons name="trophy-outline" size={11} color={GOLD} />
-                <Text style={styles.resultHintText}>탭하면 레이스 결과 보고서 확인</Text>
+            <View style={styles.barRow}>
+                <View style={styles.barTrack}><View style={[styles.barFill, { width: `${Math.min(pct, 100)}%`, backgroundColor: meta.color }]} /></View>
+                <Text style={[styles.barPct, { color: meta.color }]}>{pct}%</Text>
             </View>
         </TouchableOpacity>
     );
@@ -76,66 +87,57 @@ function ArchiveCard({ goal }: { goal: GoalResponse }) {
 export default function GoalArchiveScreen() {
     const { goals, loading, reload } = useArchivedGoals();
 
+    const done = goals.filter((g) => g.completionRate >= 50);
+    const undone = goals.filter((g) => g.completionRate < 50);
+
     return (
         <SafeAreaView style={styles.screen}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
-                    <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.8}>
+                    <Ionicons name="chevron-back" size={20} color={HC.text} />
                 </TouchableOpacity>
                 <View>
-                    <Text style={styles.headerTitle}>완료된 레이스</Text>
+                    <Text style={styles.headerTitle}>지난 레이스</Text>
                     <Text style={styles.headerSub}>RACE ARCHIVE</Text>
                 </View>
-                <View style={{ width: 32 }} />
+                <View style={{ width: 40 }} />
             </View>
 
             {loading && goals.length === 0 ? (
-                <View style={styles.loadingBox}>
-                    <ActivityIndicator size="large" color={GOLD} />
-                </View>
+                <View style={styles.loadingBox}><ActivityIndicator size="large" color={HC.red} /></View>
             ) : (
                 <ScrollView
                     contentContainerStyle={styles.list}
                     showsVerticalScrollIndicator={false}
-                    refreshControl={
-                        <RefreshControl refreshing={loading} onRefresh={reload} tintColor={GOLD} />
-                    }
+                    refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={HC.red} />}
                 >
                     {goals.length === 0 ? (
-                        <View style={styles.emptyBox}>
-                            <Ionicons name="archive-outline" size={44} color="#333" />
+                        <View style={[styles.emptyBox, softShadow]}>
+                            <PixelIcon name="trophy" size={44} />
                             <Text style={styles.emptyTitle}>아직 완료된 레이스가 없어요</Text>
-                            <Text style={styles.emptySub}>목표 기간이 끝나면 여기에 모입니다</Text>
+                            <Text style={styles.emptySub}>목표 기간이 끝나면 여기에 모여요</Text>
                         </View>
                     ) : (
                         <>
                             <Text style={styles.countLabel}>총 {goals.length}개의 레이스 기록</Text>
 
-                            {goals.filter(g => g.completionRate >= 50).length > 0 && (
+                            {done.length > 0 && (
                                 <>
-                                    <View style={styles.sectionHeader}>
-                                        <Ionicons name="trophy-outline" size={13} color={GOLD} />
-                                        <Text style={[styles.sectionHeaderText, { color: GOLD }]}>
-                                            완주 · 부분 달성
-                                        </Text>
+                                    <View style={styles.sectionHead}>
+                                        <PixelIcon name="trophy" size={14} />
+                                        <Text style={styles.sectionText}>완주 · 부분 달성</Text>
                                     </View>
-                                    {goals
-                                        .filter(g => g.completionRate >= 50)
-                                        .map(goal => <ArchiveCard key={goal.goalId} goal={goal} />)}
+                                    {done.map((g) => <ArchiveCard key={g.goalId} goal={g} />)}
                                 </>
                             )}
 
-                            {goals.filter(g => g.completionRate < 50).length > 0 && (
+                            {undone.length > 0 && (
                                 <>
-                                    <View style={styles.sectionHeader}>
-                                        <Ionicons name="flag-outline" size={13} color="#555" />
-                                        <Text style={[styles.sectionHeaderText, { color: '#555' }]}>
-                                            미완주 — 다음엔 더 잘할 수 있어요
-                                        </Text>
+                                    <View style={styles.sectionHead}>
+                                        <PixelIcon name="flag" size={14} />
+                                        <Text style={styles.sectionText}>다음엔 더 잘할 수 있어요</Text>
                                     </View>
-                                    {goals
-                                        .filter(g => g.completionRate < 50)
-                                        .map(goal => <ArchiveCard key={goal.goalId} goal={goal} />)}
+                                    {undone.map((g) => <ArchiveCard key={g.goalId} goal={g} />)}
                                 </>
                             )}
                         </>
@@ -147,143 +149,35 @@ export default function GoalArchiveScreen() {
 }
 
 const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-        backgroundColor: '#0D0D0D',
-    },
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-        borderBottomWidth: 1,
-        borderBottomColor: '#1A1A1A',
-    },
-    backBtn: { padding: 4 },
-    headerTitle: {
-        fontSize: 16,
-        fontWeight: '800',
-        color: '#FFFFFF',
-        textAlign: 'center',
-    },
-    headerSub: {
-        fontSize: 9,
-        color: '#555',
-        fontWeight: '700',
-        letterSpacing: 1.5,
-        textAlign: 'center',
-        marginTop: 2,
-    },
-    loadingBox: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    list: {
-        padding: 20,
-        paddingBottom: 60,
-        gap: 14,
-    },
-    countLabel: {
-        fontSize: 11,
-        color: '#555',
-        fontWeight: '600',
-        letterSpacing: 0.5,
-        marginBottom: 4,
-    },
-    sectionHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        marginTop: 8,
-        marginBottom: 2,
-    },
-    sectionHeaderText: {
-        fontSize: 11,
-        fontWeight: '700',
-        letterSpacing: 0.5,
-    },
-    card: {
-        backgroundColor: '#1A1A1A',
-        borderRadius: 16,
-        padding: 18,
-        gap: 10,
-    },
-    cardTop: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    typeBadge: {
-        backgroundColor: '#2A2A2A',
-        borderRadius: 6,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-    },
-    typeBadgeText: {
-        fontSize: 10,
-        color: '#888',
-        fontWeight: '600',
-    },
-    resultBadge: {
-        borderWidth: 1,
-        borderRadius: 10,
-        paddingHorizontal: 9,
-        paddingVertical: 3,
-    },
-    resultBadgeText: {
-        fontSize: 11,
-        fontWeight: '700',
-    },
-    cardTitle: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: '#FFFFFF',
-        lineHeight: 22,
-    },
-    gaugeTrack: {
-        height: 5,
-        backgroundColor: '#2A2A2A',
-        borderRadius: 3,
-        overflow: 'hidden',
-    },
-    gaugeFill: {
-        height: '100%',
-        borderRadius: 3,
-    },
-    rateText: {
-        fontSize: 12,
-        fontWeight: '700',
-        marginTop: -4,
-    },
-    periodText: {
-        fontSize: 11,
-        color: '#555',
-        marginTop: -2,
-    },
-    resultHint: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-        marginTop: 2,
-    },
-    resultHintText: {
-        fontSize: 10,
-        color: '#555',
-    },
-    emptyBox: {
-        alignItems: 'center',
-        paddingTop: 100,
-        gap: 10,
-    },
-    emptyTitle: {
-        fontSize: 15,
-        color: '#555',
-        fontWeight: '600',
-    },
-    emptySub: {
-        fontSize: 12,
-        color: '#333',
-    },
+    screen: { flex: 1, backgroundColor: 'transparent' },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
+    backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.78)', alignItems: 'center', justifyContent: 'center' },
+    headerTitle: { fontSize: 18, fontFamily: 'SUIT-Bold', color: HC.text, textAlign: 'center' },
+    headerSub: { fontSize: 10, fontFamily: 'SUIT-SemiBold', color: HC.faint, textAlign: 'center', letterSpacing: 1.5, marginTop: 1 },
+
+    loadingBox: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
+    countLabel: { fontSize: 12, color: HC.faint, fontFamily: 'SUIT-SemiBold', marginBottom: 14, marginLeft: 2 },
+
+    sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, marginBottom: 10, marginLeft: 2 },
+    sectionText: { fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.sub },
+
+    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginBottom: 12 },
+    cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+    disc: { width: 46, height: 46, borderRadius: 14, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
+    badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+    badgeText: { fontSize: 10, fontFamily: 'SUIT-Bold' },
+    cardTitle: { fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 5 },
+    statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    statusText: { fontSize: 11, fontFamily: 'SUIT-Bold' },
+
+    dateText: { fontSize: 12, color: HC.faint, fontFamily: 'SUIT', marginTop: 12 },
+    barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+    barTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#EFE7F5', overflow: 'hidden' },
+    barFill: { height: 6, borderRadius: 3 },
+    barPct: { fontSize: 12, fontFamily: 'SUIT-Bold', width: 40, textAlign: 'right' },
+
+    emptyBox: { alignItems: 'center', paddingVertical: 40, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, marginTop: 20 },
+    emptyTitle: { fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 14 },
+    emptySub: { fontSize: 12, color: HC.sub, fontFamily: 'SUIT', marginTop: 6 },
 });

@@ -44,6 +44,17 @@ const actionService = {
         const response = await apiClient.post(`/actions/${goalId}/actions/select-candidates/${candidateGroupId}`);
         return response.data.data;
     },
+    getAssessment: async (userContext: string): Promise<{ summary: string; insights: string[]; suggestion: string }> => {
+        const response = await apiClient.post(`/assessment`, { userContext });
+        return response.data.data;
+    },
+    createCustomActions: async (
+        goalId: number,
+        actions: { title: string; description?: string; verificationGuide?: string; recurrenceRule?: string; difficultyLevel?: number }[]
+    ): Promise<ActionResponse[]> => {
+        const response = await apiClient.post(`/actions/${goalId}/actions/custom`, { actions });
+        return response.data.data;
+    },
 };
 
 export default actionService;

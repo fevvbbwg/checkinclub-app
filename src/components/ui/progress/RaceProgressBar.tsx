@@ -164,21 +164,21 @@ export default function RaceProgressBar({ rate, accentColor }: RaceProgressBarPr
 
     return (
         <View style={styles.wrapper}>
-            <Text style={[styles.pct, { color: isComplete ? '#F59E0B' : accentColor }]}>
+            <Text style={[styles.pct, { color: isComplete ? '#F39B28' : accentColor }]}>
                 {Math.round(rate)}%
             </Text>
 
             <View style={styles.trackWrap}>
                 <View style={styles.carLayer} pointerEvents="none">
                     <Animated.View style={[{ position: 'absolute' }, carStyle]}>
-                        <RacingCar color={isComplete ? '#F59E0B' : accentColor} />
+                        <RacingCar color={isComplete ? '#F39B28' : accentColor} />
                     </Animated.View>
                 </View>
 
                 <View
                     style={[
                         styles.track,
-                        { backgroundColor: isComplete ? '#F59E0B25' : accentColor + '25' },
+                        { backgroundColor: isComplete ? '#F39B2825' : accentColor + '25' },
                     ]}
                     onLayout={onLayout}
                 >
@@ -188,7 +188,7 @@ export default function RaceProgressBar({ rate, accentColor }: RaceProgressBarPr
                                 key={i}
                                 style={[
                                     styles.dash,
-                                    { backgroundColor: isComplete ? '#F59E0B50' : accentColor + '50' },
+                                    { backgroundColor: isComplete ? '#F39B2850' : accentColor + '50' },
                                 ]}
                             />
                         ))}
@@ -198,7 +198,7 @@ export default function RaceProgressBar({ rate, accentColor }: RaceProgressBarPr
                             styles.fill,
                             {
                                 width: `${Math.min(rate, 100)}%` as any,
-                                backgroundColor: isComplete ? '#F59E0B80' : accentColor + '60',
+                                backgroundColor: isComplete ? '#F39B2880' : accentColor + '60',
                             },
                         ]}
                     />
