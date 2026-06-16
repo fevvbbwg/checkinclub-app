@@ -18,6 +18,7 @@ import { useRaceResult } from '@hooks/goal/useRaceResult';
 import { GoalRaceProgressCard } from '@components/ui/goal/GoalRaceProgressCard';
 import { RacePostmortemModal } from '@components/ui/goal/RacePostmortemModal';
 import { RedesignAlertModal } from '@components/ui/goal/RedesignAlertModal';
+import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
 import crewService from '@services/CrewService';
 import actionService from '@services/ActionService';
 import { useTheme } from '@/context/ThemeContext';
@@ -62,6 +63,7 @@ export default function GoalRaceScreen() {
 
     const [postmortemVisible, setPostmortemVisible] = useState(false);
     const [redesignAlertVisible, setRedesignAlertVisible] = useState(false);
+    const [goalRedesignVisible, setGoalRedesignVisible] = useState(false);
     const [redesignAlertShown, setRedesignAlertShown] = useState(false);
     const [redesignLoading, setRedesignLoading] = useState(false);
 
@@ -214,7 +216,7 @@ export default function GoalRaceScreen() {
             {!isReadOnly && !isRaceOver && (
                 <TouchableOpacity
                     style={[styles.fab, { backgroundColor: C.primary }, theme.shadows.red]}
-                    onPress={() => setRedesignAlertVisible(true)}
+                    onPress={() => setGoalRedesignVisible(true)}
                     activeOpacity={0.85}
                 >
                     <Ionicons name="refresh-circle-outline" size={20} color="#fff" />
@@ -234,26 +236,20 @@ export default function GoalRaceScreen() {
                 goalTitle={feedData?.goalTitle ?? ''}
                 goalId={parsedGoalId}
                 consecutiveFailures={feedData?.consecutiveFailures ?? 3}
-                loading={redesignLoading}
-                onAccept={async () => {
-                    setRedesignLoading(true);
-                    try {
-                        await actionService.requestRedesign(parsedGoalId);
-                    } catch {
-                    } finally {
-                        setRedesignLoading(false);
-                        setRedesignAlertVisible(false);
-                        router.push({
-                            pathname: '/ai/AiRecommendationScreen',
-                            params: {
-                                goalId: String(parsedGoalId),
-                                goalTitle: feedData?.goalTitle ?? '',
-                                mode: 'redesign',
-                            },
-                        });
-                    }
+                loading={false}
+                onAccept={() => {
+                    setRedesignAlertVisible(false);
+                    setGoalRedesignVisible(true);
                 }}
                 onDismiss={() => setRedesignAlertVisible(false)}
+            />
+
+            <GoalRedesignModal
+                visible={goalRedesignVisible}
+                goalId={parsedGoalId}
+                goalTitle={feedData?.goalTitle ?? ''}
+                onClose={() => setGoalRedesignVisible(false)}
+                onSuccess={onRefresh}
             />
         </SafeAreaView>
     );

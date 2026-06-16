@@ -14,16 +14,20 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
-import RaceProgressBar from '@/components/ui/progress/RaceProgressBar';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
 import { useGoalFeed } from '@hooks/goal/useGoalFeed';
 import { useGoalHeatmap } from '@hooks/goal/useGoalHeatmap';
 import GoalHeatmap from '@components/ui/goal/GoalHeatmap';
+import GoalProgressCar from '@components/ui/goal/GoalProgressCar';
+import { GoalRaceProgressCard } from '@components/ui/goal/GoalRaceProgressCard';
+import { useGoalAIHistory } from '@hooks/goal/useGoalAIHistory';
+import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
 import { resolveImageUrl } from '@utils/image';
 import { useGoalDayTasks } from '@hooks/goal/useGoalDayTasks';
 import CheckInModal from '@components/ui/checkin/CheckInModal';
+import CheckInResultModal from '@components/ui/checkin/CheckInResultModal';
 import checkInService from "@services/checkinService";
 import goalService from '@/services/goalService';
 import type { RaceResultReport } from '@/types/goal';
@@ -108,6 +112,7 @@ export default function GoalFeedScreen() {
 
     const parsedGoalId = Number(goalId);
     const [isCheckInModalVisible, setIsCheckInModalVisible] = useState(false);
+    const [checkInResult, setCheckInResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number } | null>(null);
     const [selectedTask, setSelectedTask] = useState<any | null>(null);
     const [note, setNote] = useState('');
     const [valueReported, setValueReported] = useState('');
@@ -124,6 +129,9 @@ export default function GoalFeedScreen() {
 
     const { data, loading, filter, setFilter, loadFeed } = useGoalFeed(parsedGoalId);
     const { heatmap, loading: heatmapLoading, loadHeatmap } = useGoalHeatmap(parsedGoalId);
+    const { history: aiHistory, loadHistory: loadAIHistory } = useGoalAIHistory(parsedGoalId);
+
+    const [activeDetailTab, setActiveDetailTab] = useState<'list' | 'feed' | 'race'>('list');
 
     const goalStatus = getGoalStatus(data?.startDate, data?.targetDate, data?.completionRate);
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -137,15 +145,10 @@ export default function GoalFeedScreen() {
         setIsTodayCheckInModalVisible(true);
     };
 
+    const [goalRedesignVisible, setGoalRedesignVisible] = useState(false);
+
     const handleGoToAiRedesign = () => {
-        router.push({
-            pathname: '/ai/AiRecommendationScreen',
-            params: {
-                goalId: String(parsedGoalId),
-                goalTitle: data?.goalTitle ?? '',
-                mode: 'redesign',
-            },
-        });
+        setGoalRedesignVisible(true);
     };
 
     const [isMissedReasonModalVisible, setIsMissedReasonModalVisible] = useState(false);
@@ -168,6 +171,10 @@ export default function GoalFeedScreen() {
             loadDayTasks();
         }
     }, [refreshed, filter, loadFeed, loadHeatmap, loadDayTasks]);
+
+    useEffect(() => {
+        loadAIHistory();
+    }, [loadAIHistory]);
 
     useEffect(() => {
         if (goalStatus === 'ENDED' || goalStatus === 'ACHIEVED') {
@@ -229,16 +236,7 @@ export default function GoalFeedScreen() {
 
         setIsMissedReasonModalVisible(false);
 
-        router.push({
-            pathname: '/ai/AiRecommendationScreen',
-            params: {
-                goalTitle: data?.goalTitle  ?? '',
-                goalId: String(parsedGoalId),
-                mode: 'redesign',
-                taskId: String(selectedMissedTask.taskId),
-                reason: selectedMissedReason,
-            },
-        });
+        setGoalRedesignVisible(true);
 
         setSelectedMissedTask(null);
         setSelectedMissedReason(null);
@@ -278,7 +276,7 @@ export default function GoalFeedScreen() {
                 return;
             }
 
-            await checkInService.checkInWithPhoto(
+            const res = await checkInService.checkInWithPhoto(
                 selectedTask.taskId,
                 note,
                 photo,
@@ -292,6 +290,8 @@ export default function GoalFeedScreen() {
                 loadHeatmap(),
                 loadDayTasks(),
             ]);
+
+            setCheckInResult({ aiFeedback: res.aiFeedback, currentStreak: res.currentStreak, distanceEarned: res.distanceEarned });
         } catch (error) {
             console.error('체크인 제출 실패', error);
         } finally {
@@ -397,6 +397,15 @@ export default function GoalFeedScreen() {
         );
     }
 
+    const heroRate = data.completionRate ?? 0;
+    const heroEmotion: 'overjoyed' | 'happy' | 'instruct' | 'sad' =
+        heroRate >= 80 ? 'overjoyed' : heroRate >= 50 ? 'happy' : heroRate >= 20 ? 'instruct' : 'sad';
+    const heroMessage = data.progressMessage
+        || (heroRate >= 80 ? '결승선이 코앞이야. 이대로 완주하자!'
+            : heroRate >= 50 ? `${heroRate}% 도달! 좋은 흐름이야, 계속 달려보자.`
+            : heroRate >= 20 ? '조금씩 나아가고 있어. 오늘도 한 칸 전진!'
+            : '천천히도 괜찮아. 오늘 체크인부터 가볍게 시작해보자.');
+
     return (
         <SafeAreaView style={S.screen}>
             <ScrollView
@@ -426,136 +435,70 @@ export default function GoalFeedScreen() {
                         theme.shadows.card,
                     ]}
                 >
-                    {(() => {
-                        const cfg = {
-                            PENDING:  { icon: 'time-outline' as const,          label: '시작 대기중',   color: C.warning,  bg: C.warningBg,  border: C.warningBorder,  sub: `${formatDate(data.startDate)} 시작 예정` },
-                            ACTIVE:   { icon: 'radio-button-on' as const,        label: '진행중',       color: C.success,  bg: C.successBg,  border: C.successBorder,  sub: data.daysRemaining > 0 ? `D-${data.daysRemaining}` : '오늘 마지막 날!' },
-                            ENDED:    { icon: 'close-circle-outline' as const,   label: '기간 종료',    color: C.text400,  bg: C.bg400,      border: C.border200,      sub: `${data.completionRate}% 달성` },
-                            ACHIEVED: { icon: 'trophy' as const,                 label: '목표 달성! 🏆', color: '#F59E0B', bg: C.warningBg,  border: 'rgba(245,158,11,0.35)', sub: '모든 목표를 달성했어요!' },
-                        }[goalStatus];
-                        return (
-                            <View style={[styles.statusBanner, { backgroundColor: cfg.bg, borderColor: cfg.border }]}>
-                                <Ionicons name={cfg.icon} size={13} color={cfg.color} />
-                                <Text style={[styles.statusLabel, { color: cfg.color }]}>{cfg.label}</Text>
-                                <Text style={[S.caption, { color: C.text400, marginLeft: 'auto' }]}>{cfg.sub}</Text>
+                    <View style={styles.heroChipRow}>
+                        <View style={styles.periodChip}>
+                            <Ionicons name="calendar-outline" size={12} color="#7E54C9" />
+                            <Text style={styles.periodChipText}>
+                                {formatDate(data.startDate)} → {formatDate(data.targetDate)}
+                            </Text>
+                        </View>
+                        {goalStatus === 'ACTIVE' && data.daysRemaining > 0 && (
+                            <View style={styles.ddayChip}>
+                                <Text style={styles.ddayChipText}>D-{data.daysRemaining}</Text>
                             </View>
-                        );
-                    })()}
+                        )}
+                        {goalStatus === 'ACTIVE' && data.daysRemaining <= 0 && (
+                            <View style={styles.ddayChip}>
+                                <Text style={styles.ddayChipText}>마지막 날!</Text>
+                            </View>
+                        )}
+                        {goalStatus === 'PENDING' && (
+                            <View style={styles.pendingChip}>
+                                <Text style={styles.pendingChipText}>시작 대기</Text>
+                            </View>
+                        )}
+                        {goalStatus === 'ACHIEVED' && (
+                            <View style={styles.achieveChip}>
+                                <Text style={styles.achieveChipText}>목표 달성 🏆</Text>
+                            </View>
+                        )}
+                    </View>
 
-                    <View style={[styles.heroTopRow, { marginTop: Spacing.md }]}>
-                        <View style={[styles.heroIconBox, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}>
-                            <Ionicons name="flag-outline" size={22} color={C.primary} />
+                    <Text style={styles.heroTitle}>{data.goalTitle}</Text>
+
+                    <View style={styles.coachRow}>
+                        <View style={styles.coachDisc}>
+                            <CheckinCarCharacter emotion={heroEmotion} width={48} height={48} />
                         </View>
-
-                        <View style={{ flex: 1, marginLeft: Spacing.md }}>
-                            <Text style={[styles.goalTitle, { color: C.text100 }]}>
-                                {data.goalTitle}
-                            </Text>
-                            {!!data.progressMessage && (
-                                <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.xs, lineHeight: 20 }]}>
-                                    {data.progressMessage}
-                                </Text>
-                            )}
+                        <View style={styles.coachBubble}>
+                            <Text style={styles.coachName}>AI 감독관</Text>
+                            <Text style={styles.coachMsg} numberOfLines={3}>{heroMessage}</Text>
                         </View>
                     </View>
 
-                    <View
-                        style={[
-                            styles.periodHighlightBox,
-                            { backgroundColor: C.bg400, borderColor: C.border100 },
-                        ]}
-                    >
-                        <View style={S.rowCenter}>
-                            <Ionicons name="time-outline" size={14} color={C.info} />
-                            <Text
-                                style={[
-                                    S.caption,
-                                    { color: C.info, marginLeft: Spacing.xs, fontWeight: '700' },
-                                ]}
-                            >
-                                목표 기간
-                            </Text>
+                    <GoalProgressCar rate={data.completionRate ?? 0} />
+
+                    <View style={styles.heroStatRow}>
+                        <View style={styles.heroStatChip}>
+                            <Ionicons name="flame" size={13} color="#FF3048" />
+                            <Text style={styles.heroStatValue}>{data.currentStreak}일</Text>
+                            <Text style={styles.heroStatLabel}>연속</Text>
                         </View>
-                        <Text style={[styles.periodText, { color: C.text100 }]}>
-                            {formatDate(data.startDate)} ~ {formatDate(data.targetDate)}
-                        </Text>
-                    </View>
-
-                    <RaceProgressBar rate={data.completionRate ?? 0} accentColor={C.primary} />
-
-                    <View style={styles.metricGrid}>
-                        <View
-                            style={[
-                                styles.metricCard,
-                                { backgroundColor: C.bg400, borderColor: C.border100 },
-                            ]}
-                        >
-                            <Text style={[styles.metricValue, { color: C.primary }]}>
-                                {data.completionRate}%
-                            </Text>
-                            <Text style={[S.caption, { color: C.text400 }]}>진행률</Text>
-                        </View>
-
-                        <View
-                            style={[
-                                styles.metricCard,
-                                { backgroundColor: C.bg400, borderColor: C.border100 },
-                            ]}
-                        >
-                            <Text style={[styles.metricValue, { color: C.primary }]}>
-                                {data.daysRemaining > 0 ? `D-${data.daysRemaining}` : '진행 중'}
-                            </Text>
-                            <Text style={[S.caption, { color: C.text400 }]}>남은 기간</Text>
-                        </View>
-
-                        <View
-                            style={[
-                                styles.metricCard,
-                                { backgroundColor: C.bg400, borderColor: C.border100 },
-                            ]}
-                        >
-                            <Text style={[styles.metricValue, { color: C.primary }]}>
-                                {data.currentStreak}일
-                            </Text>
-                            <Text style={[S.caption, { color: C.text400 }]}>연속 인증</Text>
+                        <View style={styles.heroStatChip}>
+                            <Ionicons name="images-outline" size={13} color="#7E54C9" />
+                            <Text style={styles.heroStatValue}>{data.totalFeedCount}개</Text>
+                            <Text style={styles.heroStatLabel}>게시글</Text>
                         </View>
                     </View>
 
-                    <View style={[styles.feedCountRow, { borderTopColor: C.border100 }]}>
-                        <Ionicons name="images-outline" size={14} color={C.text400} />
-                        <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.xs }]}>
-                            총 게시글 {data.totalFeedCount}개
-                        </Text>
-                        <View style={styles.feedCountBtnGroup}>
-                            <TouchableOpacity
-                                onPress={openTodayCheckIn}
-                                style={[styles.raceBtn, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}
-                                activeOpacity={0.85}
-                            >
-                                <Ionicons name="flash" size={11} color={C.primary} />
-                                <Text style={[S.caption, { color: C.primary, fontWeight: '700', marginLeft: 3 }]}>오늘 체크인</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                onPress={handleGoToAiRedesign}
-                                style={[styles.raceBtn, { backgroundColor: C.bg400, borderColor: C.border100 }]}
-                                activeOpacity={0.85}
-                            >
-                                <Ionicons name="sparkles-outline" size={11} color={C.primary} />
-                                <Text style={[S.caption, { color: C.primary, fontWeight: '700', marginLeft: 3 }]}>AI 재설계</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                onPress={() =>
-                                    router.push({
-                                        pathname: '/goal/[goalId]/GoalRaceScreen',
-                                        params: { goalId: String(parsedGoalId) },
-                                    })
-                                }
-                                style={[styles.raceBtn, { backgroundColor: C.bg400, borderColor: C.border100 }]}
-                                activeOpacity={0.85}
-                            >
-                                <Text style={[S.caption, { color: C.text300, fontWeight: '700' }]}>🏁 레이스</Text>
-                            </TouchableOpacity>
-                        </View>
+                    <View style={styles.heroActionRow}>
+                        <TouchableOpacity onPress={openTodayCheckIn} style={styles.todayBtn} activeOpacity={0.88}>
+                            <Ionicons name="flash" size={15} color="#fff" />
+                            <Text style={styles.todayBtnText}>오늘 체크인 하기</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={handleGoToAiRedesign} style={styles.aiBtn} activeOpacity={0.85}>
+                            <Ionicons name="sparkles-outline" size={16} color="#7E54C9" />
+                        </TouchableOpacity>
                     </View>
                 </View>
 
@@ -573,7 +516,7 @@ export default function GoalFeedScreen() {
                                 <View style={styles.resultHeaderRow}>
                                     <Text style={{ fontSize: 36 }}>🏆</Text>
                                     <View style={{ flex: 1, marginLeft: Spacing.md }}>
-                                        <Text style={[styles.resultTitle, { color: '#F59E0B' }]}>목표 달성 완료!</Text>
+                                        <Text style={[styles.resultTitle, { color: '#F39B28' }]}>목표 달성 완료!</Text>
                                         <Text style={[S.caption, { color: C.text400, marginTop: 2 }]}>
                                             레이스를 완주했어요 · 최종 {data.completionRate}%
                                         </Text>
@@ -641,20 +584,7 @@ export default function GoalFeedScreen() {
                                 <View style={styles.resultBtnRow}>
                                     <TouchableOpacity
                                         style={[styles.resultBtnHalf, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}
-                                        onPress={() => {
-                                            const failureCtx = raceResult
-                                                ? `이전 목표 미달성 (${data.completionRate}%). 주요 원인: ${raceResult.topFailureReasons.join(', ')}`
-                                                : `이전 목표 미달성 (${data.completionRate}%)`;
-                                            router.push({
-                                                pathname: '/ai/AiRecommendationScreen',
-                                                params: {
-                                                    goalId: String(parsedGoalId),
-                                                    goalTitle: data.goalTitle,
-                                                    mode: 'redesign',
-                                                    reason: failureCtx,
-                                                },
-                                            });
-                                        }}
+                                        onPress={() => setGoalRedesignVisible(true)}
                                         activeOpacity={0.85}
                                     >
                                         <Ionicons name="sparkles-outline" size={13} color={C.primary} />
@@ -682,13 +612,24 @@ export default function GoalFeedScreen() {
                     </View>
                 )}
 
-                <View style={styles.sectionHeader}>
-                    <Text style={S.sectionTitle}>체크인 HEAT MAP</Text>
-                    <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
-                        날짜별 인증 흐름을 한눈에 확인해보세요
-                    </Text>
+                <View style={styles.detailTabBar}>
+                    {([['list', '체크인 목록'], ['feed', '인증 게시물'], ['race', '레이스 히스토리']] as const).map(([key, label]) => {
+                        const on = activeDetailTab === key;
+                        return (
+                            <TouchableOpacity
+                                key={key}
+                                onPress={() => setActiveDetailTab(key)}
+                                style={[styles.detailTab, on && styles.detailTabOn]}
+                                activeOpacity={0.85}
+                            >
+                                <Text style={[styles.detailTabText, on && styles.detailTabTextOn]}>{label}</Text>
+                            </TouchableOpacity>
+                        );
+                    })}
                 </View>
 
+                {activeDetailTab === 'list' && (
+                <>
                 <GoalHeatmap
                     heatmap={heatmap}
                     selectedDate={selectedHeatmapDate}
@@ -979,6 +920,11 @@ export default function GoalFeedScreen() {
                         </Text>
                     </View>
                 )}
+                </>
+                )}
+
+                {activeDetailTab === 'feed' && (
+                <>
                 <View style={[styles.feedSectionDivider, { borderColor: C.border100 }]}>
                     <View style={[styles.feedSectionLine, { backgroundColor: C.border100 }]} />
                     <View style={[styles.feedSectionPill, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
@@ -1237,6 +1183,12 @@ export default function GoalFeedScreen() {
                             </View>
                         );
                     })
+                )}
+                </>
+                )}
+
+                {activeDetailTab === 'race' && (
+                    <GoalRaceProgressCard data={data} heatmap={heatmap} aiHistory={aiHistory} />
                 )}
             </ScrollView>
             <Modal
@@ -1637,6 +1589,25 @@ export default function GoalFeedScreen() {
                     </View>
                 </View>
             </Modal>
+
+            <CheckInResultModal
+                visible={checkInResult !== null}
+                aiFeedback={checkInResult?.aiFeedback}
+                currentStreak={checkInResult?.currentStreak}
+                distanceEarned={checkInResult?.distanceEarned}
+                onClose={() => setCheckInResult(null)}
+            />
+
+            <GoalRedesignModal
+                visible={goalRedesignVisible}
+                goalId={parsedGoalId}
+                goalTitle={data?.goalTitle ?? ''}
+                onClose={() => setGoalRedesignVisible(false)}
+                onSuccess={() => {
+                    loadFeed(filter);
+                    loadHeatmap();
+                }}
+            />
         </SafeAreaView>
     );
 }
@@ -1647,6 +1618,55 @@ const styles = StyleSheet.create({
         paddingTop: Spacing.xl,
         paddingBottom: Spacing.huge,
         flexGrow: 1,
+    },
+    heroChipRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
+    periodChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    periodChipText: { fontSize: 11, fontFamily: 'SUIT-Bold', color: '#7E54C9' },
+    ddayChip: { backgroundColor: '#FFE3EC', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    ddayChipText: { fontSize: 11, fontFamily: 'SUIT-Bold', color: '#FF3048' },
+    pendingChip: { backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    pendingChipText: { fontSize: 11, fontFamily: 'SUIT-Bold', color: '#C77E1A' },
+    achieveChip: { backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    achieveChipText: { fontSize: 11, fontFamily: 'SUIT-Bold', color: '#C77E1A' },
+    heroTitle: { fontSize: 20, fontFamily: 'SUIT-Bold', color: '#151A2D', marginBottom: 13, lineHeight: 26 },
+    coachRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 15 },
+    coachDisc: { width: 58, height: 58, borderRadius: 16, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    coachBubble: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F0E7F5', borderRadius: 14, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
+    coachName: { fontSize: 11, fontFamily: 'SUIT-Bold', color: '#7E54C9' },
+    coachMsg: { fontSize: 12.5, fontFamily: 'SUIT', color: '#5A4D78', lineHeight: 17, marginTop: 2 },
+    heroStatRow: { flexDirection: 'row', gap: 9, marginTop: 15 },
+    heroStatChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: '#FBF4FA', borderRadius: 12, paddingVertical: 10 },
+    heroStatValue: { fontSize: 14, fontFamily: 'SUIT-Bold', color: '#151A2D' },
+    heroStatLabel: { fontSize: 11, fontFamily: 'SUIT', color: '#9A8BB5' },
+    heroActionRow: { flexDirection: 'row', gap: 9, marginTop: 11 },
+    todayBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#FF3048', borderRadius: 14, paddingVertical: 13 },
+    todayBtnText: { fontSize: 14, fontFamily: 'SUIT-Bold', color: '#fff' },
+    aiBtn: { width: 50, borderRadius: 14, backgroundColor: '#F1EBFF', alignItems: 'center', justifyContent: 'center' },
+    detailTabBar: {
+        flexDirection: 'row',
+        gap: 5,
+        backgroundColor: 'rgba(255,255,255,0.6)',
+        borderRadius: 14,
+        padding: 5,
+        marginBottom: Spacing.lg,
+    },
+    detailTab: {
+        flex: 1,
+        alignItems: 'center',
+        paddingVertical: 9,
+        borderRadius: 10,
+    },
+    detailTabOn: {
+        backgroundColor: '#FFFFFF',
+    },
+    detailTabText: {
+        fontSize: 11.5,
+        fontFamily: 'SUIT-SemiBold',
+        color: '#9A8BB5',
+    },
+    detailTabTextOn: {
+        color: '#FF3048',
+        fontFamily: 'SUIT-Bold',
     },
     heroCard: {
         borderRadius: Radius.xl,
@@ -2035,7 +2055,7 @@ const styles = StyleSheet.create({
     resultTitle: {
         fontSize: 18,
         fontWeight: '800',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     failureReasonRow: {
         flexDirection: 'row',
