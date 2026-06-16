@@ -12,9 +12,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { RaceResultReport } from '@/types/goal';
 
 const GOLD = '#D4A017';
-const GREEN = '#22C55E';
-const RED = '#EF4444';
-const BLUE = '#60A5FA';
+const GREEN = '#27C36A';
+const RED = '#FF3048';
+const BLUE = '#5B8DEF';
 
 interface Props {
     visible: boolean;
@@ -38,7 +38,7 @@ function StatusBadge({ status }: { status: RaceResultReport['status'] }) {
     );
 }
 
-function StatRow({ label, value, color = '#FFFFFF' }: { label: string; value: string; color?: string }) {
+function StatRow({ label, value, color = '#151A2D' }: { label: string; value: string; color?: string }) {
     return (
         <View style={styles.statRow}>
             <Text style={styles.statLabel}>{label}</Text>
@@ -174,12 +174,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 14,
         borderBottomWidth: 1,
-        borderBottomColor: '#1A1A1A',
+        borderBottomColor: 'rgba(255,255,255,0.88)',
     },
     headerTitle: {
         fontSize: 11,
         fontWeight: '700',
-        color: '#555',
+        color: '#6F7588',
         letterSpacing: 2,
     },
     loadingBox: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     },
     loadingText: {
         fontSize: 13,
-        color: '#555',
+        color: '#6F7588',
     },
     body: {
         padding: 20,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     goalTitle: {
         fontSize: 20,
         fontWeight: '800',
-        color: '#FFFFFF',
+        color: '#151A2D',
         lineHeight: 26,
     },
     badge: {
@@ -216,14 +216,14 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
     rateBox: {
-        backgroundColor: '#1A1A1A',
+        backgroundColor: 'rgba(255,255,255,0.88)',
         borderRadius: 14,
         padding: 16,
         gap: 8,
     },
     rateLabel: {
         fontSize: 10,
-        color: '#555',
+        color: '#6F7588',
         fontWeight: '600',
         letterSpacing: 1,
     },
@@ -242,14 +242,14 @@ const styles = StyleSheet.create({
         borderRadius: 3,
     },
     statsCard: {
-        backgroundColor: '#1A1A1A',
+        backgroundColor: 'rgba(255,255,255,0.88)',
         borderRadius: 14,
         padding: 16,
         gap: 10,
     },
     sectionTitle: {
         fontSize: 10,
-        color: '#555',
+        color: '#6F7588',
         fontWeight: '700',
         letterSpacing: 1.2,
         marginBottom: 4,
@@ -261,14 +261,14 @@ const styles = StyleSheet.create({
     },
     statLabel: {
         fontSize: 13,
-        color: '#888',
+        color: '#9A8BB5',
     },
     statValue: {
         fontSize: 14,
         fontWeight: '700',
     },
     analysisCard: {
-        backgroundColor: '#1A1A1A',
+        backgroundColor: 'rgba(255,255,255,0.88)',
         borderRadius: 14,
         padding: 16,
         gap: 12,
@@ -290,12 +290,12 @@ const styles = StyleSheet.create({
     reasonBulletText: {
         fontSize: 10,
         fontWeight: '700',
-        color: '#888',
+        color: '#9A8BB5',
     },
     reasonText: {
         flex: 1,
         fontSize: 13,
-        color: '#CCCCCC',
+        color: '#9A8BB5',
         lineHeight: 19,
     },
     nextCard: {
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     },
     nextText: {
         fontSize: 13,
-        color: '#CCCCCC',
+        color: '#9A8BB5',
         lineHeight: 20,
     },
     encourageCard: {

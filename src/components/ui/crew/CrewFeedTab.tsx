@@ -63,10 +63,10 @@ function LikeButton({
                 <Ionicons
                     name={isLikedByMe ? 'heart' : 'heart-outline'}
                     size={18}
-                    color={isLikedByMe ? '#EF4444' : C.text400}
+                    color={isLikedByMe ? '#FF3048' : C.text400}
                 />
             </Animated.View>
-            <Text style={[styles.likeCount, { color: isLikedByMe ? '#EF4444' : C.text400 }]}>
+            <Text style={[styles.likeCount, { color: isLikedByMe ? '#FF3048' : C.text400 }]}>
                 {likeCount > 0 ? likeCount : ''}
             </Text>
         </TouchableOpacity>
@@ -270,30 +270,30 @@ export default function CrewFeedTab({
 
 const styles = StyleSheet.create({
     container: { marginBottom: Spacing.huge },
-    sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: Spacing.lg, fontFamily: 'SB어그로M' },
-    placeholder: { fontSize: 14, textAlign: 'center', fontFamily: '이서윤체' },
+    sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: Spacing.lg, fontFamily: 'SUIT-Bold' },
+    placeholder: { fontSize: 14, textAlign: 'center', fontFamily: 'SUIT' },
     feedCard: { borderRadius: Radius.xl, borderWidth: 1, padding: Spacing.lg, marginBottom: Spacing.lg },
     cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md },
     avatarSmall: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center', marginRight: 12, overflow: 'hidden' },
     avatarImg: { width: '100%', height: '100%' },
-    avatarText: { fontSize: 14, fontWeight: '700', fontFamily: '이서윤체' },
-    feedName: { fontSize: 14, fontWeight: '700', fontFamily: '이서윤체' },
-    goalLabel: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: '이서윤체' },
-    feedTime: { fontSize: 10, alignSelf: 'flex-start', marginTop: 2, fontFamily: '이서윤체' },
+    avatarText: { fontSize: 14, fontWeight: '700', fontFamily: 'SUIT' },
+    feedName: { fontSize: 14, fontWeight: '700', fontFamily: 'SUIT' },
+    goalLabel: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: 'SUIT' },
+    feedTime: { fontSize: 10, alignSelf: 'flex-start', marginTop: 2, fontFamily: 'SUIT' },
     cardContent: { padding: Spacing.md, gap: Spacing.sm },
-    actionTitle: { fontSize: 15, fontWeight: '800', fontFamily: 'SB어그로M' },
+    actionTitle: { fontSize: 15, fontWeight: '800', fontFamily: 'SUIT-Bold' },
     statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, borderWidth: 1 },
-    statusText: { fontSize: 10, fontWeight: '700', fontFamily: '이서윤체' },
-    feedNote: { fontSize: 13, lineHeight: 18, fontFamily: '이서윤체' },
+    statusText: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
+    feedNote: { fontSize: 13, lineHeight: 18, fontFamily: 'SUIT' },
     imageContainer: { width: '100%', aspectRatio: 4 / 3, borderRadius: Radius.md, overflow: 'hidden', marginTop: Spacing.xs },
     proofImage: { width: '100%', height: '100%' },
     aiFeedbackBox: { marginTop: Spacing.md, paddingLeft: Spacing.md, borderLeftWidth: 3, gap: 4 },
-    aiLabel: { fontSize: 10, fontWeight: '900', marginLeft: 4, letterSpacing: 0.5, fontFamily: '이서윤체' },
-    aiText: { fontSize: 12, lineHeight: 18, fontStyle: 'italic', fontFamily: '이서윤체' },
+    aiLabel: { fontSize: 10, fontWeight: '900', marginLeft: 4, letterSpacing: 0.5, fontFamily: 'SUIT' },
+    aiText: { fontSize: 12, lineHeight: 18, fontStyle: 'italic', fontFamily: 'SUIT' },
     likeBar: { marginTop: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
     likeBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, gap: 4 },
     commentBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, gap: 4, marginLeft: 4 },
-    likeCount: { fontSize: 13, fontWeight: '600', minWidth: 14, fontFamily: '이서윤체' },
+    likeCount: { fontSize: 13, fontWeight: '600', minWidth: 14, fontFamily: 'SUIT' },
     cheerBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
     cheerBtn: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 4 },
     cheerEmoji: { fontSize: 14 },

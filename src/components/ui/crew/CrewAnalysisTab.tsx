@@ -43,9 +43,9 @@ function buildAiBriefing(
         return [
             {
                 icon: 'information-circle-outline',
-                color: '#60A5FA',
+                color: '#5B8DEF',
                 bg: '#0C192922',
-                border: '#60A5FA33',
+                border: '#5B8DEF33',
                 text: '아직 레이스 데이터가 쌓이는 중이에요. 첫 체크인을 해보세요!',
             },
         ];
@@ -62,25 +62,25 @@ function buildAiBriefing(
     if (avg >= 80) {
         lines.push({
             icon: 'flame',
-            color: '#F59E0B',
+            color: '#F39B28',
             bg: '#2A1F0022',
-            border: '#F59E0B33',
+            border: '#F39B2833',
             text: `크루 평균 ${avg}%! 결승선이 눈앞입니다. 전력 질주하세요!`,
         });
     } else if (avg >= 50) {
         lines.push({
             icon: 'trending-up',
-            color: '#22C55E',
+            color: '#27C36A',
             bg: '#0F241922',
-            border: '#22C55E33',
+            border: '#27C36A33',
             text: `평균 ${avg}% 완료! 크루 전체가 중반을 넘겼어요. 꾸준히 나아가고 있네요.`,
         });
     } else if (avg >= 20) {
         lines.push({
             icon: 'footsteps-outline',
-            color: '#60A5FA',
+            color: '#5B8DEF',
             bg: '#0C192922',
-            border: '#60A5FA33',
+            border: '#5B8DEF33',
             text: `크루 평균 ${avg}%. 이제 본격적인 레이스가 시작됐어요!`,
         });
     } else {
@@ -96,9 +96,9 @@ function buildAiBriefing(
     if (top && !top.isMe) {
         lines.push({
             icon: 'trophy-outline',
-            color: '#F59E0B',
+            color: '#F39B28',
             bg: '#2A1F0022',
-            border: '#F59E0B33',
+            border: '#F39B2833',
             text: `${top.name}님이 ${top.progress}%로 선두를 달리고 있어요!`,
         });
     }
@@ -108,9 +108,9 @@ function buildAiBriefing(
         if (myRank === 1) {
             lines.push({
                 icon: 'ribbon-outline',
-                color: '#E53935',
+                color: '#FF3048',
                 bg: '#2A0A0A22',
-                border: '#E5393533',
+                border: '#FF304833',
                 text: `나(${me.progress}%)가 1위! 격차를 벌려봐요 🏁`,
             });
         } else {
@@ -118,9 +118,9 @@ function buildAiBriefing(
             const gap = ahead.progress - me.progress;
             lines.push({
                 icon: 'locate-outline',
-                color: '#60A5FA',
+                color: '#5B8DEF',
                 bg: '#0C192922',
-                border: '#60A5FA33',
+                border: '#5B8DEF33',
                 text: `나는 현재 ${myRank}위(${me.progress}%). ${ahead.name}님과 ${gap}% 차이예요!`,
             });
         }
@@ -138,18 +138,18 @@ function buildAiBriefing(
     if (mvpEntry) {
         lines.push({
             icon: 'star-outline',
-            color: '#22C55E',
+            color: '#27C36A',
             bg: '#0F241922',
-            border: '#22C55E33',
+            border: '#27C36A33',
             text: `${mvpEntry[0]}님이 ${mvpEntry[1]}회 체크인으로 최다 활동 중!`,
         });
     }
     if (inactiveMember) {
         lines.push({
             icon: 'megaphone-outline',
-            color: '#F59E0B',
+            color: '#F39B28',
             bg: '#2A1F0022',
-            border: '#F59E0B33',
+            border: '#F39B2833',
             text: `${inactiveMember.name}님이 아직 체크인이 없어요. 모두 응원 한 마디 보내보세요!`,
         });
     }
@@ -380,7 +380,7 @@ export default function CrewAnalysisTab({
                                             {
                                                 color:
                                                     idx < 3
-                                                        ? '#F59E0B'
+                                                        ? '#F39B28'
                                                         : C.text500,
                                             },
                                         ]}
@@ -424,7 +424,7 @@ export default function CrewAnalysisTab({
                                             backgroundColor: member.isMe
                                                 ? C.primary
                                                 : idx === 0
-                                                ? '#F59E0B'
+                                                ? '#F39B28'
                                                 : C.text300,
                                         },
                                     ]}
@@ -482,7 +482,7 @@ export default function CrewAnalysisTab({
                                             )}%`,
                                             backgroundColor:
                                                 idx === 0
-                                                    ? '#F59E0B'
+                                                    ? '#F39B28'
                                                     : C.text300,
                                         },
                                     ]}
@@ -534,7 +534,7 @@ export default function CrewAnalysisTab({
                                         {
                                             color:
                                                 rank <= 3
-                                                    ? '#F59E0B'
+                                                    ? '#F39B28'
                                                     : C.text400,
                                         },
                                     ]}
@@ -585,13 +585,13 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: '700',
         marginBottom: Spacing.lg,
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     placeholder: {
         fontSize: 14,
         textAlign: 'center',
         marginVertical: Spacing.xl,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 
     briefingHeader: {
@@ -641,13 +641,13 @@ const styles = StyleSheet.create({
     briefingTitle: {
         fontSize: 15,
         fontWeight: '800',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     briefingSubtitle: {
         fontSize: 11,
         fontWeight: '500',
         marginTop: 2,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     briefingLines: {
         gap: Spacing.sm,
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
         fontSize: 13,
         lineHeight: 19,
         flex: 1,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 
     avgRow: {
@@ -683,12 +683,12 @@ const styles = StyleSheet.create({
     avgValue: {
         fontSize: 20,
         fontWeight: '900',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     avgLabel: {
         fontSize: 10,
         fontWeight: '600',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     avgBarBg: {
         flex: 1,
@@ -713,17 +713,17 @@ const styles = StyleSheet.create({
     rankMini: {
         fontSize: 13,
         width: 22,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     barName: {
         fontSize: 13,
         fontWeight: '600',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     barPercent: {
         fontSize: 12,
         fontWeight: '600',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     barBg: {
         height: 8,
@@ -746,17 +746,17 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '700',
         width: 36,
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     rankName: {
         flex: 1,
         fontSize: 14,
         fontWeight: '600',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     rankScore: {
         fontSize: 13,
         fontWeight: '600',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 });

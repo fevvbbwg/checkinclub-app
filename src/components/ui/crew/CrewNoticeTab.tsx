@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontSize: 16,
         fontWeight: '700',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
     },
     createBtn: {
         flexDirection: 'row',
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 13,
         fontWeight: '700',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     emptyWrap: {
         alignItems: 'center',
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         fontSize: 14,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     card: {
         borderWidth: 1,
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         fontWeight: '700',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         lineHeight: 21,
     },
     actions: {
@@ -335,11 +335,11 @@ const styles = StyleSheet.create({
     cardContent: {
         fontSize: 13,
         lineHeight: 20,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     cardMeta: {
         fontSize: 11,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 
     backdrop: {
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     modalTitle: {
         fontSize: 16,
         fontWeight: '700',
-        fontFamily: 'SB어그로M',
+        fontFamily: 'SUIT-Bold',
         marginBottom: Spacing.xs,
     },
     input: {
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: 10,
         fontSize: 14,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     textarea: {
         borderWidth: 1,
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: 10,
         fontSize: 14,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
         minHeight: 100,
     },
     pinRow: {
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     },
     pinLabel: {
         fontSize: 13,
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     modalBtns: {
         flexDirection: 'row',
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     cancelBtnText: {
         fontSize: 14,
         fontWeight: '600',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
     submitBtn: {
         flex: 1,
@@ -424,6 +424,6 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 14,
         fontWeight: '700',
-        fontFamily: '이서윤체',
+        fontFamily: 'SUIT',
     },
 });
