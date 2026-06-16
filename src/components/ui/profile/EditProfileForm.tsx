@@ -108,9 +108,9 @@ export default function EditProfileScreen() {
                 <View style={styles.card}>
                     <Text style={[S.h4, { marginBottom: Spacing.xl }]}>레이서 통계</Text>
                     <View style={S.rowBetween}>
-                        <StatBox icon="trophy" color="#F59E0B" value="32" label="완주한 레이스" />
+                        <StatBox icon="trophy" color="#F39B28" value="32" label="완주한 레이스" />
                         <StatBox icon="disc" color="#3B82F6" value="245KM" label="총 주행거리" />
-                        <StatBox icon="flame" color="#E53935" value="45일" label="최장 연속 출석" />
+                        <StatBox icon="flame" color="#FF3048" value="45일" label="최장 연속 출석" />
                     </View>
                 </View>
 
