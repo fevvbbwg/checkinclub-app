@@ -30,6 +30,8 @@ interface AuthScaffoldProps {
     subtitle?: string;
     showBack?: boolean;
     logoHero?: boolean;
+    heroArt?: React.ReactNode;
+    footer?: boolean;
     children: React.ReactNode;
 }
 
@@ -51,7 +53,7 @@ function Deco({ icon, size, position, delay = 0, duration = 1700 }: { icon: stri
     );
 }
 
-function LogoHero({ subtitle }: { subtitle?: string }) {
+function LogoHero({ subtitle, heroArt }: { subtitle?: string; heroArt?: React.ReactNode }) {
     const float = useSharedValue(0);
     useEffect(() => {
         float.value = withRepeat(withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.quad) }), -1, true);
@@ -60,11 +62,12 @@ function LogoHero({ subtitle }: { subtitle?: string }) {
 
     return (
         <Animated.View entering={FadeInUp.duration(600)} style={styles.heroLogo}>
-            <Animated.View style={[styles.appTile, floatStyle]}>
-                <PixelIcon name="flag" size={40} />
+            <Animated.View style={[floatStyle, styles.logoBlock]}>
+                <PixelIcon name="flag" size={52} />
+                <Text style={styles.wordmark}>CheckIn<Text style={{ color: HC.red }}>Club</Text></Text>
+                {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
             </Animated.View>
-            <Text style={styles.wordmark}>CheckIn<Text style={{ color: HC.red }}>Club</Text></Text>
-            {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+            {heroArt ? <View style={styles.heroArtWrap}>{heroArt}</View> : null}
         </Animated.View>
     );
 }
@@ -105,6 +108,8 @@ export default function AuthScaffold({
     subtitle,
     showBack,
     logoHero,
+    heroArt,
+    footer,
     children,
 }: AuthScaffoldProps) {
     return (
@@ -123,12 +128,16 @@ export default function AuthScaffold({
                 )}
 
                 {logoHero
-                    ? <LogoHero subtitle={subtitle} />
+                    ? <LogoHero subtitle={subtitle} heroArt={heroArt} />
                     : <CharacterHero character={character} discColor={discColor} title={title} subtitle={subtitle} />}
 
                 <Animated.View entering={FadeInDown.delay(150).duration(500)}>
                     {children}
                 </Animated.View>
+
+                {footer ? (
+                    <Text style={styles.footer}>© CheckInClub. All rights reserved.</Text>
+                ) : null}
             </ScrollView>
         </KeyboardAvoidingView>
     );
@@ -137,35 +146,22 @@ export default function AuthScaffold({
 const styles = StyleSheet.create({
     scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 64, paddingBottom: 56 },
     back: { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 8 },
-    backText: { fontSize: 13, color: HC.red, fontFamily: 'SUIT-SemiBold' },
+    backText: { fontSize: 13, color: HC.red, fontFamily: 'Maru' },
 
-    heroLogo: { alignItems: 'center', marginTop: 12, marginBottom: 32 },
-    appTile: {
-        width: 76,
-        height: 76,
-        borderRadius: 22,
-        backgroundColor: 'rgba(255,255,255,0.9)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.95)',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 18,
-        shadowColor: '#9A78AF',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.14,
-        shadowRadius: 18,
-        elevation: 3,
-    },
-    wordmark: { fontSize: 28, fontFamily: 'SUIT-Bold', color: HC.text, letterSpacing: -0.6 },
+    heroLogo: { alignItems: 'center', marginTop: 14, marginBottom: 18 },
+    logoBlock: { alignItems: 'center', zIndex: 2 },
+    wordmark: { fontSize: 34, fontFamily: 'Maru', color: HC.text, letterSpacing: 0, marginTop: 8 },
+    heroArtWrap: { alignItems: 'center', marginTop: -10, zIndex: 1 },
+    footer: { textAlign: 'center', fontSize: 12, color: HC.faint, fontFamily: 'Maru', marginTop: 28 },
 
     hero: { alignItems: 'center', marginBottom: 24 },
     logoRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 16 },
     logoFlag: { width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center' },
-    logoText: { fontSize: 22, fontFamily: 'SUIT-Bold', color: HC.text, letterSpacing: -0.4 },
+    logoText: { fontSize: 22, fontFamily: 'Maru', color: HC.text, letterSpacing: -0.4 },
     charZone: { width: 200, height: 120, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
     deco: { position: 'absolute' },
     charDisc: { width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center' },
-    title: { fontSize: 21, fontFamily: 'SUIT-Bold', color: HC.text, letterSpacing: -0.4, marginTop: 4 },
+    title: { fontSize: 21, fontFamily: 'Pretendard-SemiBold', color: HC.text, letterSpacing: -0.4, marginTop: 4 },
 
-    subtitle: { fontSize: 13, color: HC.sub, textAlign: 'center', lineHeight: 20, marginTop: 10, fontFamily: 'SUIT' },
+    subtitle: { fontSize: 14, color: HC.sub, textAlign: 'center', lineHeight: 22, marginTop: 10, fontFamily: 'Maru' },
 });

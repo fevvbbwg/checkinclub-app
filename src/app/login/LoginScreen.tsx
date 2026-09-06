@@ -1,9 +1,12 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Dimensions, View, StyleSheet } from 'react-native';
 import AppLoadingScreen from '@components/common/AppLoadingScreen';
 import { useLogin } from '@hooks/login/useLogin';
 import LoginForm from '@components/ui/login/LoginForm';
 import AuthScaffold from '@components/ui/auth/AuthScaffold';
+import LoginHero from '@components/ui/auth/LoginHero';
+
+const SW = Dimensions.get('window').width;
 
 export default function LoginScreen() {
     const login = useLogin();
@@ -12,7 +15,9 @@ export default function LoginScreen() {
         <View style={{ flex: 1 }}>
             <AuthScaffold
                 logoHero
-                subtitle={'AI 감독관이 목표 달성까지\n함께 달려요. 지금 출발해볼까요?'}
+                footer
+                subtitle={'AI 감독관이 목표 달성까지\n함께 달려요!'}
+                heroArt={<LoginHero width={Math.min(SW - 24, 380)} />}
             >
                 <View style={styles.card}>
                     <LoginForm {...login} onSubmit={login.handleLogin} />
