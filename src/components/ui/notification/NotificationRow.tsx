@@ -56,9 +56,9 @@ const styles = StyleSheet.create({
     disc: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
     topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
     tag: { borderRadius: 7, paddingHorizontal: 8, paddingVertical: 2 },
-    tagText: { fontSize: 10, fontFamily: 'SUIT-Bold' },
-    time: { fontSize: 11, fontFamily: 'SUIT', color: '#9A8BB5' },
-    title: { fontSize: 14, fontFamily: 'SUIT-Bold', color: '#151A2D' },
-    body: { fontSize: 12.5, fontFamily: 'SUIT', color: '#6A5B86', lineHeight: 18, marginTop: 2 },
+    tagText: { fontSize: 10, fontFamily: 'Maru' },
+    time: { fontSize: 11, fontFamily: 'Maru', color: '#9A8BB5' },
+    title: { fontSize: 14, fontFamily: 'Maru', color: '#151A2D' },
+    body: { fontSize: 12.5, fontFamily: 'Maru', color: '#6A5B86', lineHeight: 18, marginTop: 2 },
     unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF3048', marginTop: 4 },
 });
