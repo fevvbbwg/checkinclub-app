@@ -44,3 +44,10 @@ app-example
 
 # store listing screenshots (generated)
 store-screenshots/
+
+# 폰트 원본 배포판 (181MB) — 필요한 웨이트만 assets/font/mona 에 둡니다
+assets/font/MonaFont-ttf/
+
+# 디자인 시안 캔버스 (아트보드 소스) — 저장소에는 스펙 문서만 둡니다
+docs/design/artboards/
+docs/design/fonts/
