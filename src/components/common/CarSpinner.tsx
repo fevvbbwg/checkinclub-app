@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import HappyCar from '../../../assets/characters/01_happy_car.svg';
+import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
 
 interface CarSpinnerProps {
     size?: 'small' | 'large';
@@ -13,14 +13,14 @@ export default function CarSpinner({ size = 'large', label, labelColor = '#9CA3A
     if (size === 'small') {
         return (
             <View style={styles.smallWrap}>
-                <HappyCar width={28} height={24} />
+                <CheckinCarCharacter emotion="instruct" width={28} height={28} />
             </View>
         );
     }
 
     return (
         <View style={styles.largeWrap}>
-            <HappyCar width={88} height={76} />
+            <CheckinCarCharacter emotion="instruct" width={84} height={84} />
             {label ? (
                 <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
             ) : null}
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: 13,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
         textAlign: 'center',
     },
 });

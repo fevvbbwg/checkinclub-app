@@ -59,7 +59,7 @@ const { width: SW, height: SH } = Dimensions.get('window');
 const H_PAD = 22;
 const CARD_W = SW - H_PAD * 2;
 
-const TAB_H = 15;
+const TAB_H = 0;
 const FOLDER_BODY_H = 210;
 const FOLDER_TOTAL = TAB_H + FOLDER_BODY_H;
 const FOLDER_GAP = 16;
@@ -179,7 +179,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
     const [valueReported, setValueReported] = useState('');
     const [checkInPhoto, setCheckInPhoto] = useState<string | null>(null);
     const [checkingIn, setCheckingIn] = useState(false);
-    const [result, setResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number } | null>(null);
+    const [result, setResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number; expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string } | null>(null);
 
     const folderScrollHandler = useAnimatedScrollHandler(e => { folderScrollY.value = e.contentOffset.y; });
     const taskScrollHandler = useAnimatedScrollHandler(e => { taskScrollY.value = e.contentOffset.y; });
@@ -310,7 +310,15 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
             );
             setCheckInVisible(false);
             setSelectedTask(null);
-            setResult({ aiFeedback: result.aiFeedback, currentStreak: result.currentStreak, distanceEarned: result.distanceEarned });
+            setResult({
+                aiFeedback: result.aiFeedback,
+                currentStreak: result.currentStreak,
+                distanceEarned: result.distanceEarned,
+                expGained: result.expGained,
+                isVehicleUpgraded: result.isVehicleUpgraded,
+                newVehicleLevel: result.newVehicleLevel,
+                newVehicleName: result.newVehicleName,
+            });
         } catch (e: any) {
             Alert.alert('알림', e?.response?.data?.message || '체크인 중 오류가 발생했어요');
         } finally {
@@ -454,6 +462,10 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                 aiFeedback={result?.aiFeedback}
                 currentStreak={result?.currentStreak}
                 distanceEarned={result?.distanceEarned}
+                expGained={result?.expGained}
+                isVehicleUpgraded={result?.isVehicleUpgraded}
+                newVehicleLevel={result?.newVehicleLevel}
+                newVehicleName={result?.newVehicleName}
                 onClose={() => setResult(null)}
             />
         </>
@@ -501,8 +513,6 @@ function FolderCard({
 
     return (
         <Animated.View style={[animStyle, { marginBottom: FOLDER_GAP, width: CARD_W }]}>
-            <View style={[styles.folderTab, { backgroundColor: accent }]} />
-
             <TouchableOpacity
                 onPress={onPress}
                 activeOpacity={0.88}
@@ -830,13 +840,13 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: '800',
         letterSpacing: -0.2,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     headerSub: {
         fontSize: 11,
         fontWeight: '600',
         marginTop: 2,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 
     cardArea: { flex: 1 },
@@ -847,8 +857,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: Spacing.md,
     },
-    centerText: { fontSize: 15, fontWeight: '700', fontFamily: 'SUIT-Bold' },
-    centerSub: { fontSize: 12, fontWeight: '500', fontFamily: 'SUIT' },
+    centerText: { fontSize: 15, fontWeight: '700', fontFamily: 'Maru' },
+    centerSub: { fontSize: 12, fontWeight: '500', fontFamily: 'Maru' },
 
     folderTab: {
         width: 62,
@@ -860,11 +870,10 @@ const styles = StyleSheet.create({
     folderBody: {
         height: FOLDER_BODY_H,
         borderRadius: 20,
-        borderTopLeftRadius: 5,
         borderWidth: 1,
         overflow: 'hidden',
     },
-    folderTopLine: { height: 2, borderTopLeftRadius: 5, borderTopRightRadius: 20 },
+    folderTopLine: { height: 2, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
     folderInner: {
         flex: 1,
         paddingHorizontal: 20,
@@ -875,15 +884,15 @@ const styles = StyleSheet.create({
     folderIconBox: { width: 46, height: 46, borderRadius: 13, justifyContent: 'center', alignItems: 'center' },
     folderNameBlock: { flex: 1 },
     folderNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-    folderName: { fontSize: 17, fontWeight: '800', letterSpacing: -0.3, fontFamily: 'SUIT-Bold' },
-    folderMeta: { fontSize: 11, fontWeight: '600', marginTop: 3, fontFamily: 'SUIT' },
+    folderName: { fontSize: 17, fontWeight: '800', letterSpacing: -0.3, fontFamily: 'Pretendard-Bold' },
+    folderMeta: { fontSize: 11, fontWeight: '600', marginTop: 3, fontFamily: 'Maru' },
     personalBadge: {
         borderWidth: 1,
         borderRadius: 4,
         paddingHorizontal: 5,
         paddingVertical: 2,
     },
-    personalBadgeText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.3, fontFamily: 'SUIT' },
+    personalBadgeText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.3, fontFamily: 'Maru' },
     folderStatBlock: {
         alignItems: 'flex-end',
         flexDirection: 'row',
@@ -891,23 +900,23 @@ const styles = StyleSheet.create({
         gap: 1,
         paddingBottom: 2,
     },
-    folderStatBig: { fontSize: 26, fontWeight: '800', lineHeight: 30, fontFamily: 'SUIT-Bold' },
-    folderStatSmall: { fontSize: 14, fontWeight: '600', paddingBottom: 2, alignSelf: 'flex-end', fontFamily: 'SUIT' },
+    folderStatBig: { fontSize: 26, fontWeight: '800', lineHeight: 30, fontFamily: 'Pretendard-Bold' },
+    folderStatSmall: { fontSize: 14, fontWeight: '600', paddingBottom: 2, alignSelf: 'flex-end', fontFamily: 'Maru' },
 
     goalList: { gap: 7 },
     goalRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     goalDot: { width: 5, height: 5, borderRadius: 3 },
-    goalRowText: { flex: 1, fontSize: 12, fontWeight: '600', fontFamily: 'SUIT' },
+    goalRowText: { flex: 1, fontSize: 12, fontWeight: '600', fontFamily: 'Pretendard-Medium' },
     strikethrough: { textDecorationLine: 'line-through' },
-    goalRowCount: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
-    moreGoals: { fontSize: 10, fontWeight: '600', paddingLeft: 13, fontFamily: 'SUIT' },
+    goalRowCount: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
+    moreGoals: { fontSize: 10, fontWeight: '600', paddingLeft: 13, fontFamily: 'Maru' },
 
     folderProgressSection: { gap: 7 },
     progressTrack: { height: 3, borderRadius: 2, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 2 },
     progressFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    progressPct: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
-    progressCta: { fontSize: 11, fontWeight: '700', fontFamily: 'SUIT' },
+    progressPct: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
+    progressCta: { fontSize: 11, fontWeight: '700', fontFamily: 'Maru' },
 
     taskCard: {
         borderRadius: 20,
@@ -923,10 +932,10 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     taskTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    taskGoalLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3, flex: 1, marginRight: 8, fontFamily: 'SUIT' },
-    taskCounter: { fontSize: 11, fontWeight: '600', fontFamily: 'SUIT' },
-    taskTitle: { fontSize: 18, fontWeight: '800', lineHeight: 25, letterSpacing: -0.3, fontFamily: 'SUIT-Bold' },
-    taskDescription: { fontSize: 12, lineHeight: 17, marginTop: 4, fontFamily: 'SUIT' },
+    taskGoalLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3, flex: 1, marginRight: 8, fontFamily: 'Maru' },
+    taskCounter: { fontSize: 11, fontWeight: '600', fontFamily: 'Maru' },
+    taskTitle: { fontSize: 18, fontWeight: '800', lineHeight: 25, letterSpacing: -0.3, fontFamily: 'Maru' },
+    taskDescription: { fontSize: 12, lineHeight: 17, marginTop: 4, fontFamily: 'Maru' },
     taskRationale: {
         flexDirection: 'row',
         alignItems: 'flex-start',
@@ -937,14 +946,14 @@ const styles = StyleSheet.create({
         paddingVertical: 5,
         marginTop: 6,
     },
-    taskRationaleText: { fontSize: 10, fontWeight: '600', flex: 1, lineHeight: 14, fontFamily: 'SUIT' },
+    taskRationaleText: { fontSize: 10, fontWeight: '600', flex: 1, lineHeight: 14, fontFamily: 'Maru' },
     taskFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     typeBadge: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
         borderWidth: 1, borderRadius: Radius.xs,
         paddingHorizontal: 7, paddingVertical: 4,
     },
-    typeText: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
+    typeText: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
     doneChip: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
         borderWidth: 1, borderRadius: Radius.md,
@@ -952,12 +961,12 @@ const styles = StyleSheet.create({
         borderColor: 'rgba(39,195,106,0.35)',
         backgroundColor: 'rgba(39,195,106,0.1)',
     },
-    doneChipText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'SUIT' },
+    doneChipText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'Maru' },
     checkInBtn: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
         borderRadius: Radius.md, paddingHorizontal: 16, paddingVertical: 9,
     },
-    checkInBtnText: { fontSize: 14, fontWeight: '800', color: '#fff', fontFamily: 'SUIT-Bold' },
+    checkInBtnText: { fontSize: 14, fontWeight: '800', color: '#fff', fontFamily: 'Maru' },
 
     allDoneBanner: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
@@ -965,5 +974,5 @@ const styles = StyleSheet.create({
         borderColor: 'rgba(39,195,106,0.3)',
         backgroundColor: 'rgba(39,195,106,0.08)',
     },
-    allDoneText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'SUIT' },
+    allDoneText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'Maru' },
 });
