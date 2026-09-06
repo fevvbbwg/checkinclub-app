@@ -34,7 +34,7 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
     const hasConsecutiveFailures = (data.currentStreak ?? 0) === 0 && progress > 0;
     const characterEmotion = getCharacterEmotion(progress, hasConsecutiveFailures);
 
-    const todayStr  = new Date().toISOString().slice(0, 10);
+    const todayStr  = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const weekDates = useMemo(getWeekDates, []);
     const dayLabels = ['월', '화', '수', '목', '금', '토', '일'];
     const completedSectors = Math.min(Math.ceil((progress / 100) * 4), 4);
@@ -78,10 +78,18 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
                 <View style={[styles.statCard, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
                     <Text style={[styles.statLabel, { color: C.text400 }]}>RACE TIME</Text>
                     <Text style={[styles.statValue, { color: C.text100 }]}>
-                        {data.daysRemaining > 0 ? `${data.daysRemaining}일` : '완주!'}
+                        {data.status === 'COMPLETED' || (data.checkInRate ?? 0) >= 100
+                            ? '완주!'
+                            : data.daysRemaining > 0
+                                ? `${data.daysRemaining}일`
+                                : (data.daysRemaining === 0 ? 'D-day' : '레이스 종료')}
                     </Text>
                     <Text style={[styles.statSub, { color: C.text400 }]}>
-                        {data.daysRemaining > 0 ? '결승까지' : '목표 달성'}
+                        {data.status === 'COMPLETED' || (data.checkInRate ?? 0) >= 100
+                            ? '목표 달성'
+                            : data.daysRemaining > 0
+                                ? '결승까지'
+                                : (data.daysRemaining === 0 ? '오늘 마감' : '기간 종료')}
                     </Text>
                 </View>
                 <View style={[styles.statCard, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
@@ -154,6 +162,7 @@ const styles = StyleSheet.create({
     raceTitle: {
         fontSize: 22,
         fontWeight: '800',
+        fontFamily: 'Pretendard-Bold',
         marginBottom: 14,
         lineHeight: 28,
     },

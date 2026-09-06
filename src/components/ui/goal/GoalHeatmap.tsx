@@ -37,7 +37,7 @@ const mondayIndex = (iso: string) => {
 };
 
 export default function GoalHeatmap({ heatmap, selectedDate, onSelectDate }: GoalHeatmapProps) {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
     const weeks = useMemo(() => {
         if (!heatmap || heatmap.days.length === 0) return [];
@@ -80,13 +80,15 @@ export default function GoalHeatmap({ heatmap, selectedDate, onSelectDate }: Goa
                                 onPress={() => onSelectDate?.(day)}
                                 style={[
                                     styles.cell,
-                                    { backgroundColor: isToday ? HC.today : LEVEL_COLOR[day.level] },
+                                    { backgroundColor: LEVEL_COLOR[day.level] },
                                     day.future && !isToday && styles.cellFuture,
                                     isSelected && styles.cellSelected,
                                     isToday && !isSelected && styles.cellToday,
                                 ]}
                             >
-                                {isToday && <Text style={styles.todayText}>오늘</Text>}
+                                {isToday && (
+                                    <Text style={[styles.todayText, { color: day.level === 'HIGH' ? '#fff' : HC.text }]}>오늘</Text>
+                                )}
                             </Pressable>
                         );
                     })}
@@ -116,12 +118,12 @@ const styles = StyleSheet.create({
     headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     dot: { width: 8, height: 8, borderRadius: 3, backgroundColor: HC.today },
-    title: { fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.text },
-    count: { fontSize: 11, color: HC.sub, fontFamily: 'SUIT' },
+    title: { fontSize: 13, fontFamily: 'Maru', color: HC.text },
+    count: { fontSize: 11, color: HC.sub, fontFamily: 'Maru' },
 
     labelRow: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
     labelCell: { width: CELL, alignItems: 'center' },
-    labelText: { fontSize: 10, color: HC.faint, fontFamily: 'SUIT' },
+    labelText: { fontSize: 10, color: HC.faint, fontFamily: 'Maru' },
 
     weekRow: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
     cell: { width: CELL, height: CELL, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
@@ -129,9 +131,9 @@ const styles = StyleSheet.create({
     cellFuture: { borderWidth: 1, borderColor: HC.futureBorder },
     cellSelected: { borderWidth: 2.5, borderColor: HC.sel },
     cellToday: { borderWidth: 2, borderColor: HC.text },
-    todayText: { fontSize: 8, fontFamily: 'SUIT-Bold', color: '#fff' },
+    todayText: { fontSize: 8, fontFamily: 'Maru', color: '#fff' },
 
     legendRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 13 },
-    legendLabel: { fontSize: 10, color: HC.sub, fontFamily: 'SUIT' },
+    legendLabel: { fontSize: 10, color: HC.sub, fontFamily: 'Maru' },
     legendCell: { width: 13, height: 13, borderRadius: 3 },
 });

@@ -94,6 +94,6 @@ export default function GoalRedesignModal({ visible, goalId, goalTitle, onClose,
 const styles = StyleSheet.create({
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 56, paddingBottom: 8 },
     closeBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.78)', alignItems: 'center', justifyContent: 'center' },
-    title: { fontSize: 17, fontFamily: 'SUIT-Bold', color: HC.text },
+    title: { fontSize: 17, fontFamily: 'Maru', color: HC.text },
     scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
 });

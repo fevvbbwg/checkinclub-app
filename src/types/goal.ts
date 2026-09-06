@@ -1,8 +1,8 @@
-// src/types/goal.ts
 
 export interface CreateGoalRequest {
     title: string;
     description?: string;
+    category?: string;
     userContext?: string;
     lifestyle?: string;
     availableTime?: string;
@@ -13,6 +13,39 @@ export interface CreateGoalRequest {
     extraNote?: string;
     startDate: string;
     targetDate: string;
+}
+
+export interface GoalValidationRequest {
+    title: string;
+    startDate?: string;
+    targetDate?: string;
+    userContext?: string;
+}
+
+export interface PrincipleCheck {
+    key: string;
+    label: string;
+    passed: boolean;
+    reason: string;
+}
+
+export interface RefinedGoal {
+    title: string;
+    metric?: string;
+    unit?: string;
+    targetValue?: number;
+    currentValue?: number;
+    durationDays?: number;
+    rationale?: string;
+}
+
+export interface GoalValidationResponse {
+    valid?: boolean;
+    isValid?: boolean;
+    score: number;
+    principleChecks: PrincipleCheck[];
+    refinedGoal?: RefinedGoal;
+    clarifyingQuestion?: string;
 }
 
 export type ActionKind = 'EXECUTION' | 'MEASUREMENT';
@@ -39,9 +72,13 @@ export interface GoalResponse {
     goalType: 'TYPE_A' | 'TYPE_B' | 'TYPE_C' | 'TYPE_D';
     title: string;
     description?: string;
+    category?: string | null;
     raceCourse: string;
     status: 'GOAL_ACTIVE' | 'PAUSED' | 'COMPLETED' | 'DELETED';
     completionRate: number;
+    checkInRate?: number;
+    actionCompletionRate?: number;
+    outcomeProgressRate?: number;
     typeSpecificData: Record<string, any>;
     startDate: string;
     targetDate: string;
@@ -102,7 +139,6 @@ export interface CheckInRequest {
     proofImageUrl?: string;
 }
 
-// ★ 업데이트된 CheckInResponse: 차량 진화 및 EXP 시스템 지원
 export interface CheckInResponse {
     checkInId: number;
     taskId: number;
@@ -112,7 +148,6 @@ export interface CheckInResponse {
     currentStreak: number;
     distanceEarned: number;
     goalCompletionRate: number;
-    // 차량 진화 관련 필드 추가
     expGained: number;
     totalExp: number;
     isVehicleUpgraded: boolean;
@@ -244,9 +279,13 @@ export interface CheckInFeedItem {
 
 export interface GoalFeedResponse {
     goalId: number;
+    crewId?: number | null;
+    crewName?: string | null;
     goalTitle: string;
     goalType?: string;
+    status?: string;
     completionRate: number;
+    checkInRate?: number;
     targetDate?: string;
     startDate?: string;
     daysRemaining: number;

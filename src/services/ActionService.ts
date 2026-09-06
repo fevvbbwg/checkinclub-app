@@ -28,12 +28,16 @@ const actionService = {
     },
     updateAction: async (
         actionId: number,
-        data: { title: string; description: string; verificationGuide: string }
+        data: { title: string; description?: string; verificationGuide?: string }
     ): Promise<void> => {
         await apiClient.patch(`/actions/${actionId}`, data);
     },
-    generateCandidates: async (goalId: number): Promise<CandidateGroup[]> => {
-        const response = await apiClient.post(`/actions/${goalId}/actions/generate-candidates`);
+    generateCandidates: async (goalId: number, userContext?: string): Promise<CandidateGroup[]> => {
+        const response = await apiClient.post(
+            `/actions/${goalId}/actions/generate-candidates`,
+            null,
+            userContext ? { params: { userContext } } : undefined
+        );
         return response.data.data;
     },
     getCandidates: async (goalId: number): Promise<CandidateGroup[]> => {
@@ -50,11 +54,30 @@ const actionService = {
     },
     createCustomActions: async (
         goalId: number,
-        actions: { title: string; description?: string; verificationGuide?: string; recurrenceRule?: string; difficultyLevel?: number }[]
+        actions: {
+            title: string; description?: string; verificationGuide?: string;
+            recurrenceRule?: string; difficultyLevel?: number;
+            kind?: string; verificationMethod?: string; milestoneName?: string;
+        }[]
     ): Promise<ActionResponse[]> => {
         const response = await apiClient.post(`/actions/${goalId}/actions/custom`, { actions });
         return response.data.data;
     },
+    classifyActions: async (
+        goalTitle: string,
+        titles: string[]
+    ): Promise<{ items: ClassifiedAction[] }> => {
+        const response = await apiClient.post(`/actions/classify`, { goalTitle, titles });
+        return response.data.data;
+    },
+};
+
+export type ClassifiedAction = {
+    title: string;
+    kind: 'EXECUTION' | 'MEASUREMENT';
+    verificationMethod: string;
+    verificationGuide: string;
+    milestoneName: string;
 };
 
 export default actionService;

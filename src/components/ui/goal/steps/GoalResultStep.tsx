@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     },
     typeBadgeText: { fontSize: 11, fontWeight: '600' },
     goalTitle: {
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Pretendard-SemiBold',
         fontSize: 22,
         textAlign: 'center',
         lineHeight: 30,
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.lg,
     },
     courseTheme: {
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
         fontSize: 15,
         lineHeight: 22,
     },
@@ -373,9 +373,9 @@ const styles = StyleSheet.create({
         borderWidth: 1,
     },
     editBtnText: { fontSize: 11, fontWeight: '600' },
-    actionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, lineHeight: 24 },
+    actionTitle: { fontFamily: 'Maru', fontSize: 17, lineHeight: 24 },
     titleInput: {
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
         fontSize: 17,
         lineHeight: 24,
         borderBottomWidth: 1.5,
