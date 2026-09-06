@@ -151,7 +151,7 @@ function Stat({ value, label, divider }: { value: string; label: string; divider
 const styles = StyleSheet.create({
     scroll: { paddingBottom: 20 },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-    loadingText: { fontSize: 13, color: HC.sub, fontFamily: 'SUIT' },
+    loadingText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru' },
 
     bannerWrap: { position: 'relative' },
     banner: { height: 170, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
@@ -161,24 +161,24 @@ const styles = StyleSheet.create({
     infoCard: { marginHorizontal: 16, marginTop: -28, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
     infoHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     crewDisc: { width: 52, height: 52, borderRadius: 16, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
-    crewName: { fontSize: 18, fontFamily: 'SUIT-Bold', color: HC.text },
+    crewName: { fontSize: 18, fontFamily: 'Maru', color: HC.text },
     tagRow: { flexDirection: 'row', gap: 6, marginTop: 4 },
-    tag: { fontSize: 11, fontFamily: 'SUIT-Medium', color: HC.faint },
+    tag: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
 
     statRow: { flexDirection: 'row', marginTop: 16, borderTopWidth: 1, borderTopColor: '#F0E8F2', paddingTop: 14 },
     statItem: { flex: 1, alignItems: 'center' },
     statDivider: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#F0E8F2' },
-    statValue: { fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text },
-    statLabel: { fontSize: 11, color: HC.faint, marginTop: 3, fontFamily: 'SUIT' },
+    statValue: { fontSize: 15, fontFamily: 'Maru', color: HC.text },
+    statLabel: { fontSize: 11, color: HC.faint, marginTop: 3, fontFamily: 'Maru' },
 
     card: { marginHorizontal: 16, marginTop: 14, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
-    sectionTitle: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text, marginBottom: 10 },
-    bodyText: { fontSize: 14, color: HC.sub, lineHeight: 22, fontFamily: 'SUIT' },
+    sectionTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text, marginBottom: 10 },
+    bodyText: { fontSize: 14, color: HC.sub, lineHeight: 22, fontFamily: 'Maru' },
     ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 9 },
-    ruleText: { flex: 1, fontSize: 14, color: '#3A3350', fontFamily: 'SUIT' },
+    ruleText: { flex: 1, fontSize: 14, color: '#3A3350', fontFamily: 'Maru' },
 
     footer: { position: 'absolute', left: 16, right: 16, bottom: 22, flexDirection: 'row', alignItems: 'center', gap: 10 },
     favBtn: { width: 52, height: 52, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: '#FFE0E8', alignItems: 'center', justifyContent: 'center', ...softShadow },
     joinBtn: { flex: 1, height: 52, borderRadius: 16, backgroundColor: HC.red, alignItems: 'center', justifyContent: 'center', shadowColor: HC.red, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 4 },
-    joinText: { fontSize: 16, fontFamily: 'SUIT-Bold', color: '#fff' },
+    joinText: { fontSize: 16, fontFamily: 'Maru', color: '#fff' },
 });

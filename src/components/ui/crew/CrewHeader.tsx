@@ -236,14 +236,14 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 28,
         fontWeight: '700',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Pretendard-Bold',
     },
     crewName: {
         fontSize: 24,
         fontWeight: '700',
         marginBottom: 8,
         textAlign: 'center',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Pretendard-Bold',
     },
     crewDescription: {
         fontSize: 14,
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 18,
         paddingHorizontal: 6,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     statsRow: {
         flexDirection: 'row',
@@ -267,12 +267,12 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontWeight: '700',
         marginBottom: 4,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Pretendard-SemiBold',
     },
     statLabel: {
         fontSize: 12,
         fontWeight: '500',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     statDivider: {
         width: 1,
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     secondaryBtnText: {
         fontSize: 15,
         fontWeight: '700',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     infoCardWrapper: {
         paddingHorizontal: Spacing.xl,
@@ -321,22 +321,22 @@ const styles = StyleSheet.create({
         fontSize: 13,
         fontWeight: '700',
         marginBottom: 6,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     noticeTitle: {
         fontSize: 14,
         fontWeight: '700',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
         marginBottom: 6,
     },
     infoText: {
         fontSize: 13,
         lineHeight: 20,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     noticeMeta: {
         fontSize: 11,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
         marginTop: 6,
     },
 });

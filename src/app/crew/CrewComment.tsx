@@ -21,7 +21,6 @@ export default function CrewComments() {
     const [loading, setLoading] = useState(true);
     const [newComment, setNewComment] = useState('');
 
-    // 댓글 데이터 로드
     const loadComments = async () => {
         try {
             setLoading(true);
@@ -38,13 +37,12 @@ export default function CrewComments() {
         if (checkInId) loadComments();
     }, [checkInId]);
 
-    // 댓글 등록
     const handleAddComment = async () => {
         if (!newComment.trim()) return;
         try {
             await crewService.addComment(Number(checkInId), newComment);
             setNewComment('');
-            loadComments(); // 등록 후 목록 새로고침
+            loadComments();
         } catch (error) {
             console.error('댓글 등록 실패:', error);
         }
@@ -56,7 +54,6 @@ export default function CrewComments() {
             style={[styles.container, { backgroundColor: C.bg100 }]}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
         >
-            {/* 상단 헤더 */}
             <View style={[styles.header, { borderBottomColor: C.border100 }]}>
                 <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
                     <Ionicons name="chevron-back" size={24} color={C.text100} />
@@ -67,7 +64,6 @@ export default function CrewComments() {
                 <View style={{ width: 40 }} />
             </View>
 
-            {/* 댓글 리스트 */}
             {loading ? (
                 <View style={S.center}>
                     <ActivityIndicator color={C.primary} />
@@ -94,7 +90,7 @@ export default function CrewComments() {
                     ListEmptyComponent={
                         <View style={[S.center, { marginTop: 100 }]}>
                             <Ionicons name="chatbubble-ellipses-outline" size={48} color={C.text500} />
-                            <Text style={{ color: C.text500, marginTop: 12, fontFamily: 'SUIT' }}>
+                            <Text style={{ color: C.text500, marginTop: 12, fontFamily: 'Maru' }}>
                                 첫 응원을 남겨보세요!
                             </Text>
                         </View>
@@ -103,7 +99,6 @@ export default function CrewComments() {
                 />
             )}
 
-            {/* 댓글 입력 바 */}
             <View style={[styles.inputBar, { backgroundColor: C.bg200, borderTopColor: C.border100 }]}>
                 <TextInput
                     style={[styles.input, { color: C.text100, backgroundColor: C.bg400 }]}
@@ -136,11 +131,11 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1
     },
     backBtn: { padding: 4 },
-    headerTitle: { fontSize: 16, fontWeight: '800', fontFamily: 'SUIT-Bold' },
+    headerTitle: { fontSize: 16, fontWeight: '800', fontFamily: 'Maru' },
     commentItem: { paddingVertical: 14, borderBottomWidth: 0.5 },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'SUIT', marginBottom: 4 },
-    content: { fontSize: 14, lineHeight: 20, fontFamily: 'SUIT' },
-    date: { fontSize: 10, fontFamily: 'SUIT' },
+    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'Maru', marginBottom: 4 },
+    content: { fontSize: 14, lineHeight: 20, fontFamily: 'Maru' },
+    date: { fontSize: 10, fontFamily: 'Maru' },
     inputBar: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -156,7 +151,7 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         maxHeight: 100,
         fontSize: 14,
-        fontFamily: 'SUIT'
+        fontFamily: 'Maru'
     },
     sendBtn: {
         marginLeft: 12,

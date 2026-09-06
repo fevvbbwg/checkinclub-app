@@ -4,6 +4,7 @@ import {
     TextInput, ScrollView, Platform, Image
 } from 'react-native';
 import crewService, { TrackThemeOption } from '@/services/CrewService';
+import goalService from '@services/goalService';
 import CarSpinner from '@components/common/CarSpinner';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,6 +33,22 @@ export default function CreateCrewForm(props: any) {
     }, []);
 
     const [customCategory, setCustomCategory] = useState('');
+
+    const [validatingGoal, setValidatingGoal] = useState(false);
+    const [smart, setSmart] = useState<any>(null);
+
+    const checkCrewGoal = async () => {
+        const t = (props.crewGoal ?? '').trim();
+        if (!t) return;
+        setValidatingGoal(true);
+        try {
+            setSmart(await goalService.validateGoal({ title: t }));
+        } catch {
+            setSmart(null);
+        } finally {
+            setValidatingGoal(false);
+        }
+    };
 
     const [showRecruitStart, setShowRecruitStart] = useState(false);
     const [showRecruitEnd, setShowRecruitEnd] = useState(false);
@@ -92,7 +109,7 @@ export default function CreateCrewForm(props: any) {
                     <View>
                         <Text style={[S.h3, { marginBottom: Spacing.sm }]}>크루를 소개해주세요</Text>
                         <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
-                            멤버들이 보게 될 크루 이름과 공동 목표를 입력해요
+                            함께 달릴 크루 목표를 정해요 (목표가 곧 크루 이름이 돼요)
                         </Text>
 
                         <View style={S.inputWrapper}>
@@ -119,18 +136,7 @@ export default function CreateCrewForm(props: any) {
                         </View>
 
                         <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>크루 이름</Text>
-                            <TextInput
-                                style={S.input}
-                                placeholder="예: 🔥 4월 미라클 모닝 챌린지 🔥"
-                                placeholderTextColor={C.text500}
-                                value={props.crewName}
-                                onChangeText={props.setCrewName}
-                            />
-                        </View>
-
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>크루 공동 목표</Text>
+                            <Text style={S.inputLabel}>크루 목표</Text>
                             <TextInput
                                 style={S.input}
                                 placeholder="예: 아침 7시 기상 및 30분 유산소 이동"
@@ -138,6 +144,50 @@ export default function CreateCrewForm(props: any) {
                                 value={props.crewGoal}
                                 onChangeText={props.setCrewGoal}
                             />
+
+                            <TouchableOpacity
+                                style={[styles.smartBtn, { borderColor: C.primary }]}
+                                onPress={checkCrewGoal}
+                                disabled={validatingGoal || !props.crewGoal?.trim()}
+                                activeOpacity={0.85}
+                            >
+                                {validatingGoal ? (
+                                    <CarSpinner size="small" />
+                                ) : (
+                                    <>
+                                        <Ionicons name="sparkles" size={13} color={C.primary} />
+                                        <Text style={[styles.smartBtnText, { color: C.primary }]}>AI로 목표 점검 (정량화)</Text>
+                                    </>
+                                )}
+                            </TouchableOpacity>
+
+                            {smart ? (
+                                <View style={[styles.smartPanel, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
+                                    <View style={styles.smartScoreRow}>
+                                        <Text style={[styles.smartLabel, { color: C.text400 }]}>SMART 점수</Text>
+                                        <Text style={[styles.smartScore, { color: (smart.valid ?? smart.isValid) ? '#27C36A' : C.primary }]}>{smart.score ?? 0}점</Text>
+                                    </View>
+                                    {(smart.principleChecks ?? []).map((c: any) => (
+                                        <View key={c.key} style={styles.smartCheckRow}>
+                                            <Ionicons name={c.passed ? 'checkmark-circle' : 'close-circle'} size={14} color={c.passed ? '#27C36A' : '#E0466E'} />
+                                            <Text style={[styles.smartCheckText, { color: C.text300 }]}>{c.label} · {c.reason}</Text>
+                                        </View>
+                                    ))}
+                                    {smart.refinedGoal?.title ? (
+                                        <View style={[styles.smartSuggest, { borderColor: C.border100 }]}>
+                                            <Text style={[styles.smartSuggestLabel, { color: C.text400 }]}>AI 정량 목표 제안</Text>
+                                            <Text style={[styles.smartSuggestText, { color: C.text100 }]}>{smart.refinedGoal.title}</Text>
+                                            <TouchableOpacity
+                                                style={[styles.smartApply, { backgroundColor: C.primary }]}
+                                                onPress={() => props.setCrewGoal(smart.refinedGoal.title)}
+                                                activeOpacity={0.85}
+                                            >
+                                                <Text style={styles.smartApplyText}>이 목표로 적용</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    ) : null}
+                                </View>
+                            ) : null}
                         </View>
 
                         <View style={S.inputWrapper}>
@@ -334,8 +384,7 @@ export default function CreateCrewForm(props: any) {
 
                         <View style={[styles.summaryCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
                             <Text style={[S.label, { color: C.text400, marginBottom: Spacing.sm }]}>크루 요약</Text>
-                            <Text style={[S.h5, { marginBottom: Spacing.xs }]}>{props.crewName}</Text>
-                            <Text style={[S.bodyS, { color: C.primary, fontWeight: '600' }]}>{props.crewGoal}</Text>
+                            <Text style={[S.h5, { marginBottom: Spacing.xs, color: C.primary }]}>{props.crewGoal}</Text>
                             {props.trackTheme ? (() => {
                                 const found = trackThemes.find((t) => t.key === props.trackTheme);
                                 const label = found ? found.label : props.trackTheme;
@@ -430,7 +479,20 @@ const styles = StyleSheet.create({
         borderRadius: Radius.full,
         borderWidth: 1.5,
     },
-    themeChipText: { fontSize: 13, fontWeight: '600', fontFamily: 'SUIT' },
+    themeChipText: { fontSize: 13, fontWeight: '600', fontFamily: 'Maru' },
+    smartBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderRadius: 12, paddingVertical: 10, marginTop: 8 },
+    smartBtnText: { fontSize: 13, fontFamily: 'Maru' },
+    smartPanel: { borderWidth: 1, borderRadius: 14, padding: 12, marginTop: 10 },
+    smartScoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+    smartLabel: { fontSize: 12, fontFamily: 'Maru' },
+    smartScore: { fontSize: 16, fontFamily: 'Pretendard-Bold' },
+    smartCheckRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
+    smartCheckText: { flex: 1, fontSize: 11.5, fontFamily: 'Maru' },
+    smartSuggest: { borderTopWidth: 1, marginTop: 8, paddingTop: 10 },
+    smartSuggestLabel: { fontSize: 11, fontFamily: 'Maru' },
+    smartSuggestText: { fontSize: 14, fontFamily: 'Pretendard-SemiBold', marginTop: 4, lineHeight: 20 },
+    smartApply: { alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8, marginTop: 8 },
+    smartApplyText: { fontSize: 12.5, fontFamily: 'Maru', color: '#fff' },
     memberChip: {
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.md,

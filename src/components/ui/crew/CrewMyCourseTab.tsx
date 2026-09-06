@@ -26,6 +26,9 @@ export default function CrewMyCourseTab(props: any) {
     const myActions = props.myActions ?? [];
     const myGoalId = props.myGoalId;
     const onDesignClick = props.onDesignClick;
+    const todayAllDone = !!props.todayAllDone;
+    const todayDone = props.todayCompletedCount ?? 0;
+    const todayTotal = props.todayTotalCount ?? 0;
 
     const goToRace = () => {
         if (!myGoalId) return;
@@ -34,6 +37,23 @@ export default function CrewMyCourseTab(props: any) {
 
     return (
         <View>
+            {myActions.length > 0 && (
+                <View style={[styles.todayBar, todayAllDone ? styles.todayBarDone : styles.todayBarPending, softShadow]}>
+                    <View style={[styles.todayIcon, { backgroundColor: todayAllDone ? '#DCF6EA' : '#FFE3EC' }]}>
+                        <PixelIcon name={todayAllDone ? 'check' : 'flag'} size={16} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={[styles.todayTitle, { color: todayAllDone ? '#27905E' : HC.red }]}>
+                            {todayAllDone ? '오늘 체크인 마감 완료!' : '오늘 체크인 진행 중'}
+                        </Text>
+                        <Text style={styles.todaySub}>
+                            {todayTotal > 0 ? `오늘 ${todayDone}/${todayTotal} 행동 완료` : '오늘 할 일을 불러오는 중...'}
+                        </Text>
+                    </View>
+                    {todayAllDone && <View style={styles.doneBadge}><Text style={styles.doneBadgeText}>DONE</Text></View>}
+                </View>
+            )}
+
             <TouchableOpacity style={[styles.designBanner, softShadow]} onPress={onDesignClick} activeOpacity={0.9}>
                 <View style={styles.designDisc}><PixelIcon name="robot" size={26} /></View>
                 <View style={{ flex: 1 }}>
@@ -62,11 +82,20 @@ export default function CrewMyCourseTab(props: any) {
                 </View>
             ) : (
                 myActions.map((a: any, i: number) => (
-                    <View key={a.id ?? i} style={[styles.stepCard, softShadow]}>
-                        <View style={styles.stepNo}><Text style={styles.stepNoText}>{i + 1}</Text></View>
+                    <View key={a.id ?? i} style={[styles.stepCard, softShadow, a.todayDone && styles.stepCardDone]}>
+                        <View style={[styles.stepNo, a.todayDone && { backgroundColor: '#DCF6EA' }]}>
+                            {a.todayDone ? <PixelIcon name="check" size={13} /> : <Text style={styles.stepNoText}>{i + 1}</Text>}
+                        </View>
                         <View style={{ flex: 1 }}>
-                            <Text style={styles.stepTitle} numberOfLines={1}>{a.title}</Text>
-                            {a.desc ? <Text style={styles.stepDesc} numberOfLines={2}>{a.desc}</Text> : null}
+                            <View style={styles.stepTitleRow}>
+                                <Text style={styles.stepTitle}>{a.title}</Text>
+                                <View style={[styles.todayTag, { backgroundColor: a.todayDone ? '#DCF6EA' : '#FFF0DA' }]}>
+                                    <Text style={[styles.todayTagText, { color: a.todayDone ? '#27905E' : '#C77E1A' }]}>
+                                        {a.todayDone ? '오늘 완료' : '오늘 대기'}
+                                    </Text>
+                                </View>
+                            </View>
+                            {a.desc ? <Text style={styles.stepDesc}>{a.desc}</Text> : null}
                             <View style={styles.stepMeta}>
                                 {a.difficultyLevel ? <Text style={styles.stepChip}>난이도 {a.difficultyLevel}</Text> : null}
                                 <View style={styles.streakRow}>
@@ -90,31 +119,44 @@ export default function CrewMyCourseTab(props: any) {
 }
 
 const styles = StyleSheet.create({
+    todayBar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 18, padding: 14, marginBottom: 12 },
+    todayBarDone: { backgroundColor: '#EAF9F1', borderColor: '#BEE9D2' },
+    todayBarPending: { backgroundColor: 'rgba(255,255,255,0.9)', borderColor: '#FFD7E4' },
+    todayIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+    todayTitle: { fontSize: 14, fontFamily: 'Pretendard-Bold' },
+    todaySub: { fontSize: 11.5, fontFamily: 'Maru', color: HC.sub, marginTop: 2 },
+    doneBadge: { backgroundColor: '#27C36A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    doneBadgeText: { fontSize: 10.5, fontFamily: 'Pretendard-Bold', color: '#fff', letterSpacing: 0.5 },
+    stepCardDone: { borderColor: '#BEE9D2', backgroundColor: '#F4FCF7' },
+    stepTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    todayTag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+    todayTagText: { fontSize: 10, fontFamily: 'Maru' },
+
     designBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#F1EBFF', borderWidth: 1, borderColor: '#E2D6FF', borderRadius: 20, padding: 16, marginBottom: 16 },
     designDisc: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center' },
-    designTitle: { fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.purple },
-    designDesc: { fontSize: 12, color: '#8073A0', fontFamily: 'SUIT', marginTop: 3 },
+    designTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.purple },
+    designDesc: { fontSize: 12, color: '#8073A0', fontFamily: 'Maru', marginTop: 3 },
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-    sectionTitle: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text },
-    linkText: { fontSize: 13, fontFamily: 'SUIT-SemiBold', color: HC.red },
+    sectionTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
+    linkText: { fontSize: 13, fontFamily: 'Maru', color: HC.red },
 
     card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
     empty: { alignItems: 'center', paddingVertical: 28 },
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'SUIT', textAlign: 'center', lineHeight: 20, marginTop: 12, marginBottom: 16 },
+    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', textAlign: 'center', lineHeight: 20, marginTop: 12, marginBottom: 16 },
     makeBtn: { backgroundColor: HC.red, borderRadius: 14, paddingHorizontal: 20, paddingVertical: 11 },
-    makeText: { fontSize: 14, fontFamily: 'SUIT-Bold', color: '#fff' },
+    makeText: { fontSize: 14, fontFamily: 'Maru', color: '#fff' },
 
     stepCard: { flexDirection: 'row', gap: 12, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 14, marginBottom: 10 },
     stepNo: { width: 28, height: 28, borderRadius: 9, backgroundColor: '#FFE3EC', alignItems: 'center', justifyContent: 'center' },
-    stepNoText: { fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.red },
-    stepTitle: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text },
-    stepDesc: { fontSize: 12, color: HC.sub, fontFamily: 'SUIT', marginTop: 3, lineHeight: 17 },
+    stepNoText: { fontSize: 13, fontFamily: 'Maru', color: HC.red },
+    stepTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
+    stepDesc: { fontSize: 12, color: HC.sub, fontFamily: 'Maru', marginTop: 3, lineHeight: 17 },
     stepMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-    stepChip: { fontSize: 11, fontFamily: 'SUIT-SemiBold', color: HC.purple, backgroundColor: '#F1EBFF', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+    stepChip: { fontSize: 11, fontFamily: 'Maru', color: HC.purple, backgroundColor: '#F1EBFF', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
     streakRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    streakText: { fontSize: 11, color: HC.faint, fontFamily: 'SUIT-SemiBold' },
+    streakText: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
 
     fullBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, paddingVertical: 14, marginTop: 4 },
-    fullText: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text },
+    fullText: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
 });

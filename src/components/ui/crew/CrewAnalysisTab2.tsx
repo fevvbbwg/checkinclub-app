@@ -30,10 +30,36 @@ export default function CrewAnalysisTab2(props: any) {
     const leaderboard = props.leaderboard ?? [];
     const feeds = props.feeds ?? [];
 
-    const avgProgress = memberProgress.length
-        ? Math.round(memberProgress.reduce((s: number, m: any) => s + (m.progress ?? 0), 0) / memberProgress.length)
+    const feedRanking = useMemo(() => {
+        const map = new Map<string, { name: string; count: number }>();
+        feeds.forEach((f: any) => {
+            const name = f.nickname || f.username || f.memberNickname || '레이서';
+            const e = map.get(name) ?? { name, count: 0 };
+            e.count += 1;
+            map.set(name, e);
+        });
+        const arr = Array.from(map.values()).sort((a, b) => b.count - a.count);
+        const maxCount = Math.max(1, ...arr.map((a) => a.count));
+        return arr.map((e, i) => ({
+            name: e.name, nickname: e.name, rank: i + 1,
+            progress: Math.round((e.count / maxCount) * 100), count: e.count, isMe: false,
+        }));
+    }, [feeds]);
+
+    const ranked = (leaderboard.length > 0
+        ? [...leaderboard].sort((a: any, b: any) => (a.rank ?? 99) - (b.rank ?? 99))
+        : feedRanking
+    ).map((e: any, i: number) => ({
+        ...e,
+        rank: e.rank ?? i + 1,
+        name: e.name ?? e.nickname ?? '레이서',
+        score: Math.round(e.progress ?? e.completionRate ?? 0),
+    }));
+
+    const avgProgress = ranked.length
+        ? Math.round(ranked.reduce((s: number, e: any) => s + e.score, 0) / ranked.length)
         : 0;
-    const activeMembers = memberProgress.filter((m: any) => (m.progress ?? 0) > 0).length;
+    const activeMembers = ranked.filter((e: any) => e.score > 0).length || ranked.length;
 
     const trend = useMemo(() => {
         const days: { key: string; label: string; count: number }[] = [];
@@ -53,7 +79,6 @@ export default function CrewAnalysisTab2(props: any) {
         return { days, points };
     }, [feeds]);
 
-    const ranked = [...leaderboard].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
     const podium = ranked.slice(0, 3);
     const rest = ranked.slice(3);
 
@@ -97,9 +122,9 @@ export default function CrewAnalysisTab2(props: any) {
                         {rest.map((e: any, i: number) => (
                             <View key={i} style={[styles.rankRow, e.isMe && styles.rankRowMe]}>
                                 <Text style={styles.rankNum}>{e.rank ?? i + 4}</Text>
-                                <View style={styles.rankAvatar}><Text style={styles.rankInitial}>{(e.name ?? e.nickname ?? '?').slice(0, 1)}</Text></View>
-                                <Text style={styles.rankName} numberOfLines={1}>{e.name ?? e.nickname}</Text>
-                                <Text style={styles.rankScore}>{Math.round(e.progress ?? 0)}%</Text>
+                                <View style={styles.rankAvatar}><Text style={styles.rankInitial}>{(e.name ?? '?').slice(0, 1)}</Text></View>
+                                <Text style={styles.rankName} numberOfLines={1}>{e.name}</Text>
+                                <Text style={styles.rankScore}>{e.score ?? 0}%</Text>
                             </View>
                         ))}
                     </>
@@ -128,37 +153,37 @@ function PodiumCol({ entry, place }: { entry: any; place: number }) {
                 <Text style={styles.podInitial}>{name.slice(0, 1)}</Text>
             </View>
             <Text style={styles.podName} numberOfLines={1}>{name}</Text>
-            <Text style={styles.podScore}>{Math.round(entry.progress ?? 0)}%</Text>
+            <Text style={styles.podScore}>{entry.score ?? Math.round(entry.progress ?? entry.completionRate ?? 0)}%</Text>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18, marginBottom: 14 },
-    cardTitle: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text, marginBottom: 14 },
+    cardTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text, marginBottom: 14 },
 
     metrics: { flexDirection: 'row', gap: 8 },
     metric: { flex: 1, backgroundColor: '#FBF4FA', borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
-    metricValue: { fontSize: 18, fontFamily: 'SUIT-Bold', color: HC.text },
-    metricLabel: { fontSize: 10, color: HC.faint, fontFamily: 'SUIT', marginTop: 3 },
+    metricValue: { fontSize: 18, fontFamily: 'Maru', color: HC.text },
+    metricLabel: { fontSize: 10, color: HC.faint, fontFamily: 'Maru', marginTop: 3 },
 
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'SUIT', textAlign: 'center', paddingVertical: 10 },
+    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', textAlign: 'center', paddingVertical: 10 },
 
     podium: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-around', marginBottom: 8 },
     podCol: { flex: 1, alignItems: 'center', gap: 4 },
     podMedal: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-    podMedalText: { fontSize: 11, fontFamily: 'SUIT-Bold', color: '#fff' },
+    podMedalText: { fontSize: 11, fontFamily: 'Maru', color: '#fff' },
     podAvatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
     podAvatarTop: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#FFE3EC' },
-    podInitial: { fontSize: 17, fontFamily: 'SUIT-Bold', color: HC.purple },
-    podName: { fontSize: 12, fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 2 },
-    podScore: { fontSize: 11, color: HC.red, fontFamily: 'SUIT-Bold' },
+    podInitial: { fontSize: 17, fontFamily: 'Maru', color: HC.purple },
+    podName: { fontSize: 12, fontFamily: 'Maru', color: HC.text, marginTop: 2 },
+    podScore: { fontSize: 11, color: HC.red, fontFamily: 'Maru' },
 
     rankRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0E8F2' },
     rankRowMe: { backgroundColor: '#FFF1F5', borderRadius: 12, paddingHorizontal: 10, marginHorizontal: -4 },
-    rankNum: { width: 22, textAlign: 'center', fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.faint },
+    rankNum: { width: 22, textAlign: 'center', fontSize: 13, fontFamily: 'Maru', color: HC.faint },
     rankAvatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    rankInitial: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.purple },
-    rankName: { flex: 1, fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text },
-    rankScore: { fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.red },
+    rankInitial: { fontSize: 14, fontFamily: 'Maru', color: HC.purple },
+    rankName: { flex: 1, fontSize: 14, fontFamily: 'Maru', color: HC.text },
+    rankScore: { fontSize: 13, fontFamily: 'Maru', color: HC.red },
 });

@@ -137,18 +137,18 @@ const styles = StyleSheet.create({
     headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     avatar: { width: 54, height: 54, borderRadius: 16, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     avatarImg: { width: '100%', height: '100%' },
-    title: { fontSize: 18, fontFamily: 'SUIT-Bold', color: HC.text, letterSpacing: -0.3 },
-    desc: { fontSize: 13, color: HC.sub, marginTop: 3, fontFamily: 'SUIT' },
+    title: { fontSize: 18, fontFamily: 'Maru', color: HC.text, letterSpacing: -0.3 },
+    desc: { fontSize: 13, color: HC.sub, marginTop: 3, fontFamily: 'Maru' },
 
     statRow: { flexDirection: 'row', marginTop: 16, borderTopWidth: 1, borderTopColor: '#F0E8F2', paddingTop: 14 },
     statItem: { flex: 1, alignItems: 'center', gap: 3 },
     statDivider: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#F0E8F2' },
-    statValue: { fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 2 },
-    statLabel: { fontSize: 11, color: HC.faint, fontFamily: 'SUIT' },
+    statValue: { fontSize: 15, fontFamily: 'Maru', color: HC.text, marginTop: 2 },
+    statLabel: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
 
     aiBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#F1EBFF', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },
-    aiText: { flex: 1, fontSize: 13, fontFamily: 'SUIT-SemiBold', color: HC.purple },
+    aiText: { flex: 1, fontSize: 13, fontFamily: 'Maru', color: HC.purple },
 
     noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11 },
-    noticeText: { flex: 1, fontSize: 13, fontFamily: 'SUIT-SemiBold', color: '#3A3350' },
+    noticeText: { flex: 1, fontSize: 13, fontFamily: 'Maru', color: '#3A3350' },
 });

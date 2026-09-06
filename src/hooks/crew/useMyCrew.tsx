@@ -20,6 +20,7 @@ export const useMyCrew = () => {
     const [designModalVisible, setDesignModalVisible] = useState(false);
     const [feeds, setFeeds] = useState<any[]>([]);
     const [myGoal, setMyGoal] = useState<any>(null);
+    const [todayTasks, setTodayTasks] = useState<any>(null);
     const [leaderboard, setLeaderboard] = useState<any[]>([]);
     const [myProfile, setMyProfile] = useState<ProfileResponse | null>(null);
 
@@ -50,6 +51,14 @@ export const useMyCrew = () => {
             setMyGoal(goalData);
             setLeaderboard(leaderboardData ?? []);
             setMyProfile(profileData);
+
+            if (goalData?.goalId) {
+                const kstToday = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+                const todayData = await goalService.getGoalDayTasks(goalData.goalId, kstToday).catch(() => null);
+                setTodayTasks(todayData);
+            } else {
+                setTodayTasks(null);
+            }
         } catch (error) {
             console.error('크루 데이터 로드 실패:', error);
         } finally {
@@ -67,6 +76,7 @@ export const useMyCrew = () => {
 
     const crewInfo = {
         title: crewDetail?.name || '로딩 중...',
+        crewGoal: crewDetail?.crewGoal || crewDetail?.name || '',
         description: crewDetail?.description || '설명을 불러오는 중입니다.',
         rule: '매일 오전 6시~8시, 1개 이상 Action 인증',
         myName: myProfile?.nickname || myProfile?.username || '나',
@@ -79,6 +89,14 @@ export const useMyCrew = () => {
         { id: 1, name: '나', progress: 0, isMe: true },
     ];
 
+    const todayDoneMap: Record<number, boolean> = {};
+    (todayTasks?.tasks ?? []).forEach((t: any) => {
+        if (t.actionId != null) todayDoneMap[t.actionId] = t.status === 'COMPLETED' || !!t.hasCheckIn;
+    });
+    const todayTotalCount = todayTasks?.totalTaskCount ?? 0;
+    const todayCompletedCount = todayTasks?.completedTaskCount ?? 0;
+    const todayAllDone = todayTotalCount > 0 && todayCompletedCount >= todayTotalCount;
+
     const myActions =
         myGoal?.actions?.map((action: any) => ({
             id: action.actionId,
@@ -90,6 +108,7 @@ export const useMyCrew = () => {
             completionRate: action.completionRate ?? 0,
             successfulCheckins: action.successfulCheckins ?? 0,
             kind: action.kind ?? 'EXECUTION',
+            todayDone: !!todayDoneMap[action.actionId],
         })) || [];
 
     const members = realMembers.map((member: any) => ({
@@ -251,6 +270,9 @@ export const useMyCrew = () => {
         loading,
         loadCrewData,
         myGoalId: myGoal?.goalId ?? null,
+        todayAllDone,
+        todayCompletedCount,
+        todayTotalCount,
         handleGoToSettings,
         handleGoToAiRedesign,
         handleGoToCheckIn,

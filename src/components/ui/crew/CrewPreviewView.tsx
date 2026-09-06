@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
         width: 6, height: 6, borderRadius: 3,
         backgroundColor: 'rgba(255,255,255,0.9)',
     },
-    statusPillText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: 'SUIT' },
+    statusPillText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: 'Maru' },
     publicPill: {
         position: 'absolute', right: Spacing.lg,
         flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10, paddingVertical: 7,
         borderRadius: Radius.full,
     },
-    publicPillText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontFamily: 'SUIT' },
+    publicPillText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontFamily: 'Maru' },
     heroBottom: {
         position: 'absolute', left: Spacing.xl, right: Spacing.xl, bottom: 0,
     },
@@ -338,12 +338,12 @@ const styles = StyleSheet.create({
     },
     themeTagText: {
         color: 'rgba(255,255,255,0.85)',
-        fontSize: 10, fontWeight: '700', letterSpacing: 0.8, fontFamily: 'SUIT',
+        fontSize: 10, fontWeight: '700', letterSpacing: 0.8, fontFamily: 'Maru',
     },
     heroTitle: {
-        fontSize: 26, fontWeight: '800', color: '#fff', lineHeight: 34, fontFamily: 'SUIT-Bold',
+        fontSize: 26, fontWeight: '800', color: '#fff', lineHeight: 34, fontFamily: 'Pretendard-Bold',
     },
-    heroSub: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 5, fontFamily: 'SUIT' },
+    heroSub: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 5, fontFamily: 'Maru' },
 
     card: {
         paddingHorizontal: Spacing.xl,
@@ -354,9 +354,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center',
     },
     statCell: { flex: 1, alignItems: 'center' },
-    statValue: { fontSize: 22, fontWeight: '800', fontFamily: 'SUIT-Bold' },
-    statValueSub: { fontSize: 15, fontWeight: '500', fontFamily: 'SUIT-Bold' },
-    statLabel: { fontSize: 11, marginTop: 4, fontWeight: '500', fontFamily: 'SUIT' },
+    statValue: { fontSize: 22, fontWeight: '800', fontFamily: 'Pretendard-SemiBold' },
+    statValueSub: { fontSize: 15, fontWeight: '500', fontFamily: 'Maru' },
+    statLabel: { fontSize: 11, marginTop: 4, fontWeight: '500', fontFamily: 'Maru' },
     statSep: { width: 1, height: 36 },
 
     rowBetween: {
@@ -364,9 +364,9 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: Spacing.md,
     },
-    cardLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, fontFamily: 'SUIT' },
-    cardLabelRight: { fontSize: 12, fontWeight: '600', fontFamily: 'SUIT' },
-    caption: { fontSize: 11, fontFamily: 'SUIT' },
+    cardLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, fontFamily: 'Maru' },
+    cardLabelRight: { fontSize: 12, fontWeight: '600', fontFamily: 'Maru' },
+    caption: { fontSize: 11, fontFamily: 'Maru' },
 
     progressBg: {
         height: 6, borderRadius: 3, overflow: 'hidden',
@@ -374,14 +374,14 @@ const styles = StyleSheet.create({
     },
     progressFill: { height: '100%', borderRadius: 3 },
 
-    bodyText: { fontSize: 14, lineHeight: 23, fontFamily: 'SUIT' },
+    bodyText: { fontSize: 14, lineHeight: 23, fontFamily: 'Maru' },
     goalCard: {
         marginTop: Spacing.lg,
         borderLeftWidth: 3, borderRadius: Radius.sm,
         padding: Spacing.md,
     },
-    goalCaption: { fontSize: 11, fontWeight: '700', marginBottom: 5, letterSpacing: 0.3, fontFamily: 'SUIT' },
-    goalText: { fontSize: 14, fontWeight: '600', lineHeight: 22, fontFamily: 'SUIT' },
+    goalCaption: { fontSize: 11, fontWeight: '700', marginBottom: 5, letterSpacing: 0.3, fontFamily: 'Maru' },
+    goalText: { fontSize: 14, fontWeight: '600', lineHeight: 22, fontFamily: 'Pretendard-SemiBold' },
 
     tlRow: { flexDirection: 'row', alignItems: 'flex-start' },
     tlTrack: {
@@ -391,14 +391,14 @@ const styles = StyleSheet.create({
     tlDot: { width: 10, height: 10, borderRadius: 5 },
     tlLine: { width: 1.5, flex: 1, minHeight: 24, marginTop: 4 },
     tlBody: { flex: 1 },
-    tlLabel: { fontSize: 11, fontWeight: '600', marginBottom: 3, fontFamily: 'SUIT' },
-    tlDate: { fontSize: 15, fontWeight: '700', fontFamily: 'SUIT-Bold' },
+    tlLabel: { fontSize: 11, fontWeight: '600', marginBottom: 3, fontFamily: 'Maru' },
+    tlDate: { fontSize: 15, fontWeight: '700', fontFamily: 'Maru' },
     ddayTag: {
         borderWidth: 1, borderRadius: Radius.full,
         paddingHorizontal: 10, paddingVertical: 3,
         alignSelf: 'center',
     },
-    ddayText: { fontSize: 12, fontWeight: '800', fontFamily: 'SUIT' },
+    ddayText: { fontSize: 12, fontWeight: '800', fontFamily: 'Maru' },
 
     ctaBar: {
         flexDirection: 'row', alignItems: 'center',
@@ -406,11 +406,11 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
     },
     ctaInfo: { flex: 1, marginRight: Spacing.md },
-    ctaName: { fontSize: 14, fontWeight: '700', marginBottom: 2, fontFamily: 'SUIT' },
-    ctaMeta: { fontSize: 12, fontFamily: 'SUIT' },
+    ctaName: { fontSize: 14, fontWeight: '700', marginBottom: 2, fontFamily: 'Maru' },
+    ctaMeta: { fontSize: 12, fontFamily: 'Maru' },
     ctaBtn: {
         paddingHorizontal: 26, paddingVertical: 14,
         borderRadius: Radius.full,
     },
-    ctaBtnText: { fontSize: 15, fontWeight: '700', fontFamily: 'SUIT-Bold' },
+    ctaBtnText: { fontSize: 15, fontWeight: '700', fontFamily: 'Maru' },
 });
