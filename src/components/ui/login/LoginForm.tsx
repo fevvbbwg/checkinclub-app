@@ -50,7 +50,7 @@ export default function LoginForm(props: any) {
                 </TouchableOpacity>
                 <View style={[styles.linkSep, { backgroundColor: C.border200 }]} />
                 <TouchableOpacity onPress={props.moveToSignUp}>
-                    <Text style={[S.bodyS, S.textRed, { fontFamily: 'SUIT-SemiBold' }]}>회원가입</Text>
+                    <Text style={[S.bodyS, S.textRed, { fontFamily: 'Maru' }]}>회원가입</Text>
                 </TouchableOpacity>
             </View>
 
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     dividerText: {
         marginHorizontal: 10,
         fontSize: 13,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     socialBtn: {
         flexDirection: 'row',
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     kakaoBtnText: {
         color: '#3A1D1D',
         fontSize: 15,
-        fontFamily: 'SUIT-SemiBold',
+        fontFamily: 'Maru',
     },
     googleBtn: {
         backgroundColor: '#FFFFFF',
@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
     googleBtnText: {
         color: '#4A3D63',
         fontSize: 15,
-        fontFamily: 'SUIT-SemiBold',
+        fontFamily: 'Maru',
     },
 });

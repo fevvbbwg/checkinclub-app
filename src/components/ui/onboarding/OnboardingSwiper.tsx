@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     },
     ctaText: {
         fontSize: 17,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
         color: '#FFFFFF',
         letterSpacing: 0.3,
     },
@@ -149,6 +149,6 @@ const styles = StyleSheet.create({
     },
     skipText: {
         fontSize: 14,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 });

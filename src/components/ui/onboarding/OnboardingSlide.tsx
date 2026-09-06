@@ -101,14 +101,14 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: 26,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Pretendard-Bold',
         textAlign: 'center',
         marginBottom: 16,
         lineHeight: 38,
     },
     description: {
         fontSize: 15,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
         textAlign: 'center',
         lineHeight: 26,
     },

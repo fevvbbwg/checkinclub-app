@@ -54,7 +54,7 @@ export default function AuthInput({ label, icon, containerStyle, onFocus, onBlur
 const styles = StyleSheet.create({
     wrap: { marginBottom: 16 },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-    label: { fontSize: 12, fontFamily: 'SUIT-SemiBold', color: '#6F7588' },
+    label: { fontSize: 12, fontFamily: 'Maru', color: '#6F7588' },
     box: {
         height: 50,
         borderRadius: 14,
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     input: {
         fontSize: 15,
         color: '#151A2D',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
         padding: 0,
         height: '100%',
     },

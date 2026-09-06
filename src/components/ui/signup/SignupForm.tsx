@@ -85,7 +85,7 @@ export default function SignupForm(props: any) {
                     <Text style={styles.label}>생년월일</Text>
                 </View>
                 <TouchableOpacity style={styles.dateBox} onPress={props.onShowDatePicker} activeOpacity={0.8}>
-                    <Text style={{ color: props.birthDateString ? '#151A2D' : '#C4B8D4', fontSize: 15, fontFamily: 'SUIT' }}>
+                    <Text style={{ color: props.birthDateString ? '#151A2D' : '#C4B8D4', fontSize: 15, fontFamily: 'Maru' }}>
                         {props.birthDateString || '날짜를 선택하세요'}
                     </Text>
                     <Ionicons name="calendar-outline" size={18} color={C.text400} />
@@ -117,7 +117,7 @@ export default function SignupForm(props: any) {
             <TouchableOpacity style={styles.loginLink} onPress={props.moveToLogin}>
                 <Text style={[S.bodyS, { color: C.text400 }]}>
                     이미 계정이 있나요?{'  '}
-                    <Text style={[S.textRed, { fontFamily: 'SUIT-SemiBold' }]}>로그인</Text>
+                    <Text style={[S.textRed, { fontFamily: 'Maru' }]}>로그인</Text>
                 </Text>
             </TouchableOpacity>
         </View>
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     },
     dateField: { marginBottom: 16 },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-    label: { fontSize: 12, fontFamily: 'SUIT-SemiBold', color: '#6F7588' },
+    label: { fontSize: 12, fontFamily: 'Maru', color: '#6F7588' },
     dateBox: {
         height: 50,
         borderRadius: 14,
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.lg,
     },
     iosConfirmText: {
-        fontFamily: 'SUIT-SemiBold',
+        fontFamily: 'Maru',
     },
     loginLink: {
         alignItems: 'center',
