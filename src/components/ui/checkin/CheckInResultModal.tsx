@@ -19,6 +19,10 @@ interface Props {
     aiFeedback?: string;
     currentStreak?: number;
     distanceEarned?: number;
+    expGained?: number;
+    isVehicleUpgraded?: boolean;
+    newVehicleLevel?: number;
+    newVehicleName?: string;
 }
 
 const CONFETTI = [
@@ -39,7 +43,7 @@ function ConfettiPiece({ x, c, d }: { x: number; c: string; d: number }) {
     return <Animated.View style={[styles.confetti, { left: x, backgroundColor: c }, style]} />;
 }
 
-export default function CheckInResultModal({ visible, onClose, aiFeedback, currentStreak, distanceEarned }: Props) {
+export default function CheckInResultModal({ visible, onClose, aiFeedback, currentStreak, distanceEarned, expGained, isVehicleUpgraded, newVehicleLevel, newVehicleName }: Props) {
     const scale = useSharedValue(0.8);
     const opacity = useSharedValue(0);
     const bounce = useSharedValue(0);
@@ -86,6 +90,13 @@ export default function CheckInResultModal({ visible, onClose, aiFeedback, curre
                             <Text style={styles.statValue}>{currentStreak ?? 0}일</Text>
                             <Text style={styles.statLabel}>연속</Text>
                         </View>
+                        {(expGained ?? 0) > 0 && (
+                            <View style={styles.statChip}>
+                                <PixelIcon name="bolt" size={16} />
+                                <Text style={styles.statValue}>+{expGained}</Text>
+                                <Text style={styles.statLabel}>EXP</Text>
+                            </View>
+                        )}
                         {(distanceEarned ?? 0) > 0 && (
                             <View style={styles.statChip}>
                                 <PixelIcon name="car" size={16} />
@@ -94,6 +105,16 @@ export default function CheckInResultModal({ visible, onClose, aiFeedback, curre
                             </View>
                         )}
                     </View>
+
+                    {isVehicleUpgraded && (
+                        <View style={styles.upgradeBox}>
+                            <View style={styles.upgradeDisc}><PixelIcon name="car" size={20} /></View>
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.upgradeLabel}>차량 진화! Lv.{newVehicleLevel}</Text>
+                                <Text style={styles.upgradeName}>{newVehicleName}(으)로 업그레이드됐어요</Text>
+                            </View>
+                        </View>
+                    )}
 
                     {aiFeedback ? (
                         <View style={styles.aiBox}>
@@ -123,21 +144,26 @@ const styles = StyleSheet.create({
     charDisc: { position: 'absolute', top: -34, width: 80, height: 80, borderRadius: 24, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
 
     badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#DCF6EA', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, marginTop: 8 },
-    badgeText: { fontSize: 10.5, fontFamily: 'SUIT-Bold', color: '#1F9A5C', letterSpacing: 0.5 },
-    title: { fontSize: 22, fontFamily: 'SUIT-Bold', color: '#151A2D', marginTop: 10 },
-    sub: { fontSize: 13, fontFamily: 'SUIT', color: '#6F7588', marginTop: 4 },
+    badgeText: { fontSize: 10.5, fontFamily: 'Maru', color: '#1F9A5C', letterSpacing: 0.5 },
+    title: { fontSize: 22, fontFamily: 'Pretendard-SemiBold', color: '#151A2D', marginTop: 10 },
+    sub: { fontSize: 13, fontFamily: 'Maru', color: '#6F7588', marginTop: 4 },
 
     statRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
     statChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FBF4FA', borderRadius: 13, paddingHorizontal: 14, paddingVertical: 9 },
-    statValue: { fontSize: 14, fontFamily: 'SUIT-Bold', color: '#151A2D' },
-    statLabel: { fontSize: 11, fontFamily: 'SUIT', color: '#9A8BB5' },
+    statValue: { fontSize: 14, fontFamily: 'Maru', color: '#151A2D' },
+    statLabel: { fontSize: 11, fontFamily: 'Maru', color: '#9A8BB5' },
+
+    upgradeBox: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFF0DA', borderWidth: 1, borderColor: '#FFD9A6', borderRadius: 16, padding: 13, marginTop: 14 },
+    upgradeDisc: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+    upgradeLabel: { fontSize: 13, fontFamily: 'Maru', color: '#C77E1A' },
+    upgradeName: { fontSize: 12, fontFamily: 'Maru', color: '#9A7B3A', marginTop: 1 },
 
     aiBox: { width: '100%', backgroundColor: '#F6F1FF', borderRadius: 16, padding: 14, marginTop: 18 },
     aiHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
     aiDisc: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-    aiLabel: { fontSize: 12, fontFamily: 'SUIT-Bold', color: '#7E54C9' },
-    aiText: { fontSize: 13, fontFamily: 'SUIT', color: '#5A4D78', lineHeight: 20 },
+    aiLabel: { fontSize: 12, fontFamily: 'Maru', color: '#7E54C9' },
+    aiText: { fontSize: 13, fontFamily: 'Maru', color: '#5A4D78', lineHeight: 20 },
 
     btn: { width: '100%', backgroundColor: '#FF3048', borderRadius: 15, paddingVertical: 15, alignItems: 'center', marginTop: 18 },
-    btnText: { fontSize: 15, fontFamily: 'SUIT-Bold', color: '#fff' },
+    btnText: { fontSize: 15, fontFamily: 'Maru', color: '#fff' },
 });

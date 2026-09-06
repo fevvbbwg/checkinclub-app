@@ -16,7 +16,7 @@ export default function LevelUpModal({ visible, level, vehicleName, onClose }: P
                 <View style={styles.card}>
                     <Text style={styles.title}>🎉 피트 스탑 완료! 차량 진화 🎉</Text>
                     {level && (
-                        <Image source={VEHICLE_ASSETS[level]} style={styles.image} resizeMode="contain" />
+                        <Image source={{ uri: VEHICLE_ASSETS[level] }} style={styles.image} resizeMode="contain" />
                     )}
                     <Text style={styles.description}>
                         멋집니다! 차량이 <Text style={styles.highlight}>{vehicleName}</Text>(으)로 업그레이드되었습니다.

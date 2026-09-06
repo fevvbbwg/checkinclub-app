@@ -262,6 +262,9 @@ export default function CheckInCalendarView({
                         textDayFontWeight: '500',
                         textMonthFontWeight: '700',
                         textDayHeaderFontWeight: '600',
+                        textDayFontFamily: 'Maru',
+                        textMonthFontFamily: 'Maru',
+                        textDayHeaderFontFamily: 'Maru',
                     }}
                     style={[calStyles.calendar, { backgroundColor: C.bg200 }]}
                 />
