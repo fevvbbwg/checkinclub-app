@@ -585,13 +585,13 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: '700',
         marginBottom: Spacing.lg,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     placeholder: {
         fontSize: 14,
         textAlign: 'center',
         marginVertical: Spacing.xl,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 
     briefingHeader: {
@@ -641,13 +641,13 @@ const styles = StyleSheet.create({
     briefingTitle: {
         fontSize: 15,
         fontWeight: '800',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     briefingSubtitle: {
         fontSize: 11,
         fontWeight: '500',
         marginTop: 2,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     briefingLines: {
         gap: Spacing.sm,
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
         fontSize: 13,
         lineHeight: 19,
         flex: 1,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 
     avgRow: {
@@ -683,12 +683,12 @@ const styles = StyleSheet.create({
     avgValue: {
         fontSize: 20,
         fontWeight: '900',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Pretendard-SemiBold',
     },
     avgLabel: {
         fontSize: 10,
         fontWeight: '600',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     avgBarBg: {
         flex: 1,
@@ -713,17 +713,17 @@ const styles = StyleSheet.create({
     rankMini: {
         fontSize: 13,
         width: 22,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     barName: {
         fontSize: 13,
         fontWeight: '600',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     barPercent: {
         fontSize: 12,
         fontWeight: '600',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     barBg: {
         height: 8,
@@ -746,17 +746,17 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '700',
         width: 36,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     rankName: {
         flex: 1,
         fontSize: 14,
         fontWeight: '600',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     rankScore: {
         fontSize: 13,
         fontWeight: '600',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 });

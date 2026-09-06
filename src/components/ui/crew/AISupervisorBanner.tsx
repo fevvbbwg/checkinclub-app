@@ -231,19 +231,19 @@ const styles = StyleSheet.create({
         fontSize: 10,
         fontWeight: '700',
         letterSpacing: 0.3,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     slideTitle: {
         fontSize: 15,
         fontWeight: '700',
         lineHeight: 21,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     slideMessage: {
         fontSize: 12,
         lineHeight: 18,
         fontWeight: '400',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     dotRow: {
         flexDirection: 'row',

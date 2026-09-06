@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
         gap: 5,
     },
     memberDot: { width: 8, height: 8, borderRadius: 4 },
-    chipText: { fontSize: 12, fontWeight: '600', fontFamily: 'SUIT' },
+    chipText: { fontSize: 12, fontWeight: '600', fontFamily: 'Maru' },
 
     monthNav: {
         flexDirection: 'row',
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
         gap: Spacing.xl,
     },
     navBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-    monthTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, fontWeight: '800', minWidth: 120, textAlign: 'center' },
+    monthTitle: { fontFamily: 'Maru', fontSize: 18, fontWeight: '800', minWidth: 120, textAlign: 'center' },
 
     calGrid: {
         marginHorizontal: Spacing.xl,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     },
     weekRow: { flexDirection: 'row' },
     dayHeader: { flex: 1, alignItems: 'center', paddingVertical: Spacing.sm },
-    dayHeaderText: { fontSize: 12, fontWeight: '700', fontFamily: 'SUIT' },
+    dayHeaderText: { fontSize: 12, fontWeight: '700', fontFamily: 'Maru' },
     dayCell: {
         flex: 1,
         alignItems: 'center',
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
         minHeight: 54,
         gap: 4,
     },
-    dayNum: { fontSize: 13, fontWeight: '600', fontFamily: 'SUIT' },
+    dayNum: { fontSize: 13, fontWeight: '600', fontFamily: 'Maru' },
     dotsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, justifyContent: 'center', maxWidth: 36 },
     dot: { width: 6, height: 6, borderRadius: 3 },
 
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    legendText: { fontSize: 11, fontFamily: 'SUIT' },
+    legendText: { fontSize: 11, fontFamily: 'Maru' },
 
     dayDetail: {
         marginHorizontal: Spacing.xl,
@@ -430,9 +430,9 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.md,
         borderBottomWidth: 1,
     },
-    dayDetailTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, fontWeight: '700', flex: 1 },
+    dayDetailTitle: { fontFamily: 'Maru', fontSize: 15, fontWeight: '700', flex: 1 },
     countBadge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.full },
-    countText: { fontSize: 11, fontWeight: '800', fontFamily: 'SUIT' },
+    countText: { fontSize: 11, fontWeight: '800', fontFamily: 'Maru' },
 });
 
 const cardStyles = StyleSheet.create({
@@ -449,19 +449,19 @@ const cardStyles = StyleSheet.create({
         width: 36, height: 36, borderRadius: 18,
         justifyContent: 'center', alignItems: 'center', overflow: 'hidden',
     },
-    avatarText: { fontSize: 14, fontWeight: '800', fontFamily: 'SUIT' },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'SUIT' },
-    actionTitle: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: 'SUIT' },
+    avatarText: { fontSize: 14, fontWeight: '800', fontFamily: 'Maru' },
+    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'Maru' },
+    actionTitle: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: 'Maru' },
     badge: {
         flexDirection: 'row', alignItems: 'center', gap: 3,
         paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5, borderWidth: 1,
     },
-    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT' },
-    note: { fontSize: 13, lineHeight: 18, fontFamily: 'SUIT' },
+    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
+    note: { fontSize: 13, lineHeight: 18, fontFamily: 'Maru' },
     proofImg: { width: '100%', aspectRatio: 4 / 3, borderRadius: Radius.md },
     aiFeedback: {
         flexDirection: 'row', alignItems: 'flex-start',
         gap: 5, paddingLeft: Spacing.sm, borderLeftWidth: 2,
     },
-    aiFeedbackText: { fontSize: 11, lineHeight: 16, fontStyle: 'italic', flex: 1, fontFamily: 'SUIT' },
+    aiFeedbackText: { fontSize: 11, lineHeight: 16, fontStyle: 'italic', flex: 1, fontFamily: 'Maru' },
 });

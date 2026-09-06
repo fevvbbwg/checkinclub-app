@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     generatingTitle: {
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
         fontSize: 18,
         marginTop: Spacing.xl,
         textAlign: 'center',
@@ -363,6 +363,6 @@ const styles = StyleSheet.create({
         lineHeight: 22,
         textAlign: 'center',
         marginTop: Spacing.sm,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 });

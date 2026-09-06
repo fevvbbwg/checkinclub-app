@@ -137,13 +137,13 @@ const fabStyles = StyleSheet.create({
         paddingRight: 28,
     },
     bubbleTitle: {
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
         fontSize: 14,
         color: '#fff',
         lineHeight: 20,
     },
     bubbleSub: {
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
         fontSize: 12,
         color: 'rgba(255,255,255,0.8)',
         marginTop: 2,
@@ -601,14 +601,14 @@ const styles = StyleSheet.create({
 
     tabContainer: { flexDirection: 'row', marginHorizontal: Spacing.xl, marginBottom: Spacing.lg, borderBottomWidth: 1 },
     tabBtn: { flex: 1, alignItems: 'center', paddingVertical: Spacing.md, position: 'relative' },
-    tabBtnText: { fontSize: 14, fontWeight: '500', fontFamily: 'SUIT' },
+    tabBtnText: { fontSize: 14, fontWeight: '500', fontFamily: 'Maru' },
     tabUnderline: { position: 'absolute', bottom: 0, left: '15%', right: '15%', height: 2, borderRadius: 1 },
 
     scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: 180 },
 
     discoverHeader: { marginBottom: Spacing.xl },
-    discoverTitle: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5, marginBottom: 4, fontFamily: 'SUIT-Bold' },
-    discoverSubtitle: { fontSize: 14, fontWeight: '400', fontFamily: 'SUIT' },
+    discoverTitle: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5, marginBottom: 4, fontFamily: 'Pretendard-Bold' },
+    discoverSubtitle: { fontSize: 14, fontWeight: '400', fontFamily: 'Maru' },
 
     searchPill: {
         flexDirection: 'row',
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
     inviteJoinBox: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, marginBottom: Spacing.xxl },
 
     catTab: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, alignItems: 'center', marginRight: Spacing.xs },
-    catTabText: { fontSize: 14, fontWeight: '500', marginBottom: 6, fontFamily: 'SUIT' },
+    catTabText: { fontSize: 14, fontWeight: '500', marginBottom: 6, fontFamily: 'Maru' },
     catDot: { width: 5, height: 5, borderRadius: 2.5 },
 
     photoCard: {
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 12,
         fontWeight: '700',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 
     myCrewBadge: {
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
         paddingVertical: 4,
         borderRadius: Radius.full,
     },
-    myCrewBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700', fontFamily: 'SUIT' },
+    myCrewBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700', fontFamily: 'Maru' },
 
     imgSection: {
         width: '100%',
@@ -707,31 +707,31 @@ const styles = StyleSheet.create({
     myCrewTagText: {
         fontSize: 10,
         fontWeight: '700',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 
     panelTitle: {
         fontWeight: '700',
         lineHeight: 22,
         marginBottom: 2,
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     panelGoal: {
         fontSize: 12,
         fontWeight: '600',
         marginBottom: 2,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     panelDesc: {
         fontSize: 11,
         lineHeight: 16,
         marginBottom: 3,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     panelSub: {
         fontSize: 12,
         fontWeight: '400',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 
     themeBadge: {
@@ -744,7 +744,7 @@ const styles = StyleSheet.create({
         fontSize: 11,
         fontWeight: '700',
         letterSpacing: 0.2,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 
     avatarCircle: {
@@ -759,7 +759,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    avatarMoreText: { color: '#fff', fontSize: 9, fontWeight: '700', fontFamily: 'SUIT' },
+    avatarMoreText: { color: '#fff', fontSize: 9, fontWeight: '700', fontFamily: 'Maru' },
     statusDot: { width: 6, height: 6, borderRadius: 3 },
 
     statusChip: {
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
         borderRadius: Radius.full,
         borderWidth: 1,
     },
-    statusChipText: { fontSize: 12, fontWeight: '500', fontFamily: 'SUIT' },
+    statusChipText: { fontSize: 12, fontWeight: '500', fontFamily: 'Maru' },
 
     gridToggleRow: {
         flexDirection: 'row',

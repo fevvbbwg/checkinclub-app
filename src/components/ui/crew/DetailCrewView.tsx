@@ -41,6 +41,9 @@ interface CrewViewProps {
 
     isLeader: boolean;
     myGoalId?: number | null;
+    todayAllDone?: boolean;
+    todayCompletedCount?: number;
+    todayTotalCount?: number;
 
     handleGoToSettings: () => void;
     handleGoToAiRedesign?: () => void;
@@ -156,8 +159,6 @@ export default function DetailCrewView(props: CrewViewProps) {
                         isRaceActive={isRaceActive}
                         getFullImageUrl={getFullImageUrl}
                         onToggleLike={handleToggleLike}
-                        // 🛠️ [타입 에러 완전 해결] CrewDashboardTab의 기존 interface 규격을
-                        // 깨지 않으면서 안전하게 DB 연동 함수를 주입하기 위해 as any 처리를 해줍니다!
                         {...({
                             onToggleReaction: handleToggleReaction,
                             onOpenComments: handleOpenComments
@@ -175,7 +176,7 @@ export default function DetailCrewView(props: CrewViewProps) {
                     />
                 );
             case 'member':
-                return <CrewMemberTab members={members} crewId={props.crewId} feeds={feeds} getFullImageUrl={getFullImageUrl} />;
+                return <CrewMemberTab members={members} crewId={props.crewId} feeds={feeds} leaderboard={leaderboard} getFullImageUrl={getFullImageUrl} />;
             case 'analysis':
                 return <CrewAnalysisTab memberProgress={memberProgress} leaderboard={leaderboard} feeds={feeds} />;
             case 'notice':
@@ -190,6 +191,9 @@ export default function DetailCrewView(props: CrewViewProps) {
                         myActions={myActions}
                         crewId={props.crewId}
                         myGoalId={props.myGoalId}
+                        todayAllDone={props.todayAllDone}
+                        todayCompletedCount={props.todayCompletedCount}
+                        todayTotalCount={props.todayTotalCount}
                         getFullImageUrl={getFullImageUrl}
                         onDesignClick={() => setDesignModalVisible(true)}
                     />
@@ -254,7 +258,7 @@ export default function DetailCrewView(props: CrewViewProps) {
             <CourseDesignModal
                 visible={designModalVisible}
                 crewId={props.crewId}
-                goalTitle={crewInfo.title}
+                goalTitle={crewInfo.crewGoal || crewInfo.title}
                 onClose={() => setDesignModalVisible(false)}
                 onSuccess={() => { setDesignModalVisible(false); onDesignSuccess(); }}
             />
@@ -285,7 +289,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         flex: 1,
         lineHeight: 18,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     tabBar: {
         flexDirection: 'row',
@@ -306,12 +310,12 @@ const styles = StyleSheet.create({
     },
     tabItemText: {
         fontSize: 12,
-        fontFamily: 'SUIT-SemiBold',
+        fontFamily: 'Maru',
         color: '#9A8BB5',
     },
     tabItemTextOn: {
         color: '#FF3048',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     stickyBar: {
         flexDirection: 'row',
@@ -324,11 +328,11 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: '500',
         marginRight: 4,
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
     stickyBarValue: {
         fontSize: 16,
         fontWeight: '700',
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
 });

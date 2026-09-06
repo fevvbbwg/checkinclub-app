@@ -27,12 +27,8 @@ export const useCreateCrew = () => {
 
     const handleNextStep = () => {
         if (currentStep === 1) {
-            if (!crewName.trim()) {
-                Alert.alert('알림', '크루 이름을 입력해주세요!');
-                return;
-            }
             if (!crewGoal.trim()) {
-                Alert.alert('알림', '크루 공동 목표를 입력해주세요!');
+                Alert.alert('알림', '크루 목표를 입력해주세요!');
                 return;
             }
         }
@@ -94,9 +90,9 @@ export const useCreateCrew = () => {
             }
 
             const result = await crewService.createCrew({
-                name: crewName,
+                name: crewGoal.trim(),
                 description: description || undefined,
-                crewGoal,
+                crewGoal: crewGoal.trim(),
                 isPublic,
                 crewType: "SQUAD",
                 maxMembers,
@@ -110,7 +106,7 @@ export const useCreateCrew = () => {
 
             Alert.alert(
                 '모집 시작! 🏁',
-                `'${crewName}' 크루 모집이 시작되었습니다!`,
+                `'${crewGoal.trim()}' 크루 모집이 시작되었습니다!`,
                 [
                     {
                         text: '확인',
