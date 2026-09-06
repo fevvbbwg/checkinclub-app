@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import PixelIcon from '@components/pixel/PixelIcon';
+import PageBackdrop from '@components/pixel/PageBackdrop';
 import NotificationRow from '@components/ui/notification/NotificationRow';
 import { dayBucket } from '@components/ui/notification/notiMeta';
 import notificationService from '@services/notificationService';
@@ -57,6 +58,7 @@ export default function NotificationScreen() {
 
     return (
         <SafeAreaView style={styles.screen} edges={['top']}>
+            <PageBackdrop scene="noti" />
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.75}>
                     <Ionicons name="chevron-back" size={22} color={HC.text} />
@@ -121,21 +123,21 @@ const styles = StyleSheet.create({
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
     iconBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.72)', alignItems: 'center', justifyContent: 'center' },
     titleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-    title: { fontSize: 17, fontFamily: 'SUIT-Bold', color: HC.text },
+    title: { fontSize: 17, fontFamily: 'Maru', color: HC.text },
     countBadge: { backgroundColor: HC.primary, borderRadius: 999, minWidth: 20, paddingHorizontal: 6, height: 20, alignItems: 'center', justifyContent: 'center' },
-    countText: { fontSize: 11, fontFamily: 'SUIT-Bold', color: '#fff' },
+    countText: { fontSize: 11, fontFamily: 'Maru', color: '#fff' },
 
     actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 4, paddingBottom: 10 },
-    actionInfo: { fontSize: 12, fontFamily: 'SUIT', color: HC.faint },
+    actionInfo: { fontSize: 12, fontFamily: 'Maru', color: HC.faint },
     readAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 },
-    readAllText: { fontSize: 12, fontFamily: 'SUIT-Bold', color: HC.purple },
+    readAllText: { fontSize: 12, fontFamily: 'Maru', color: HC.purple },
 
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 80, gap: 12 },
     coachDisc: { width: 84, height: 84, borderRadius: 24, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
-    emptyText: { fontSize: 13, fontFamily: 'SUIT', color: HC.faint },
+    emptyText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
 
     scroll: { paddingHorizontal: 16, paddingBottom: 120 },
-    bucketLabel: { fontSize: 12.5, fontFamily: 'SUIT-Bold', color: HC.sub, marginTop: 8, marginBottom: 10, marginLeft: 2 },
+    bucketLabel: { fontSize: 12.5, fontFamily: 'Maru', color: HC.sub, marginTop: 8, marginBottom: 10, marginLeft: 2 },
     archiveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 8, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)', borderRadius: 14, paddingVertical: 14 },
-    archiveText: { fontSize: 13, fontFamily: 'SUIT-SemiBold', color: HC.sub },
+    archiveText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
 });

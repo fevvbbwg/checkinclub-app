@@ -98,18 +98,18 @@ const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: 'transparent' },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
     iconBtn: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-    title: { fontSize: 17, fontFamily: 'SUIT-Bold', color: HC.text },
+    title: { fontSize: 17, fontFamily: 'Maru', color: HC.text },
 
     filterScroll: { maxHeight: 50 },
     filterRow: { paddingHorizontal: 16, paddingVertical: 8, gap: 7 },
     chip: { backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
     chipOn: { backgroundColor: '#FF3048' },
-    chipText: { fontSize: 12.5, fontFamily: 'SUIT-SemiBold', color: HC.faint },
-    chipTextOn: { color: '#fff', fontFamily: 'SUIT-Bold' },
+    chipText: { fontSize: 12.5, fontFamily: 'Maru', color: HC.faint },
+    chipTextOn: { color: '#fff', fontFamily: 'Maru' },
 
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 80, gap: 12 },
-    emptyText: { fontSize: 13, fontFamily: 'SUIT', color: HC.faint },
+    emptyText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
 
     scroll: { paddingHorizontal: 16, paddingBottom: 120, paddingTop: 4 },
-    countLabel: { fontSize: 12, fontFamily: 'SUIT', color: HC.faint, marginBottom: 10, marginLeft: 2 },
+    countLabel: { fontSize: 12, fontFamily: 'Maru', color: HC.faint, marginBottom: 10, marginLeft: 2 },
 });
