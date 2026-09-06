@@ -117,28 +117,28 @@ export default function GoalAdditionalStep({
 
 const styles = StyleSheet.create({
     backRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 14 },
-    backText: { fontSize: 13, fontFamily: 'SUIT-SemiBold', color: HC.red },
+    backText: { fontSize: 13, fontFamily: 'Maru', color: HC.red },
 
     goalCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 16, marginTop: 14, marginBottom: 22 },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-    goalCardLabel: { fontSize: 11, fontFamily: 'SUIT-Bold', color: HC.red },
-    goalTitle: { fontSize: 16, fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 2 },
+    goalCardLabel: { fontSize: 11, fontFamily: 'Maru', color: HC.red },
+    goalTitle: { fontSize: 16, fontFamily: 'Pretendard-SemiBold', color: HC.text, marginTop: 2 },
 
     section: { marginBottom: 22 },
     qHead: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 11 },
     qDisc: { width: 30, height: 30, borderRadius: 10, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    qText: { flex: 1, fontSize: 14.5, fontFamily: 'SUIT-Bold', color: HC.text },
+    qText: { flex: 1, fontSize: 14.5, fontFamily: 'Maru', color: HC.text },
     pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.82)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
     pillOn: { backgroundColor: '#FFE3EC', borderColor: '#FFC0D0' },
-    pillText: { fontSize: 13, fontFamily: 'SUIT-SemiBold', color: HC.sub },
-    pillTextOn: { color: HC.red, fontFamily: 'SUIT-Bold' },
-    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: HC.text, fontFamily: 'SUIT' },
+    pillText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
+    pillTextOn: { color: HC.red, fontFamily: 'Maru' },
+    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: HC.text, fontFamily: 'Maru' },
 
     primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 16, paddingVertical: 15, marginTop: 4 },
     primaryBtnOff: { backgroundColor: '#C9BEDA' },
     btnRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    primaryBtnText: { fontSize: 15, fontFamily: 'SUIT-Bold', color: '#fff' },
+    primaryBtnText: { fontSize: 15, fontFamily: 'Maru', color: '#fff' },
     skipBtn: { alignItems: 'center', marginTop: 14 },
-    skipText: { fontSize: 12.5, fontFamily: 'SUIT', color: HC.faint, textDecorationLine: 'underline' },
+    skipText: { fontSize: 12.5, fontFamily: 'Maru', color: HC.faint, textDecorationLine: 'underline' },
 });

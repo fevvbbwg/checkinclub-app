@@ -164,7 +164,7 @@ function Block({ title, body, color }: { title: string; body: string; color: str
 }
 
 export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Props) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const [expandedKey, setExpandedKey] = useState<string | null>(null);
     const [aiModal, setAIModal] = useState<AINode | null>(null);
 
@@ -266,7 +266,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                     <Text style={[
                         styles.dateText,
                         { color: day.isToday ? '#FF3048' : day.isFuture ? '#C3B6D8' : '#A99AC2' },
-                        day.isToday && { fontFamily: 'SUIT-Bold' },
+                        day.isToday && { fontFamily: 'Maru' },
                     ]}>
                         {mmdd}
                     </Text>
@@ -367,19 +367,19 @@ const styles = StyleSheet.create({
     termRow: { flexDirection: 'row', alignItems: 'center', height: 54 },
     termDate: { width: 38, textAlign: 'right', paddingRight: 8, color: '#A99AC2', fontSize: 10 },
     termNode: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-    termLabel: { fontSize: 10, fontFamily: 'SUIT-Bold', color: '#9A8BB5', letterSpacing: 1.2, marginLeft: 8 },
+    termLabel: { fontSize: 10, fontFamily: 'Maru', color: '#9A8BB5', letterSpacing: 1.2, marginLeft: 8 },
 
     dayRow: { flexDirection: 'row', alignItems: 'stretch', minHeight: 50 },
-    dateText: { width: 38, textAlign: 'right', paddingRight: 8, fontSize: 11, fontFamily: 'SUIT', lineHeight: 50 },
+    dateText: { width: 38, textAlign: 'right', paddingRight: 8, fontSize: 11, fontFamily: 'Maru', lineHeight: 50 },
 
     node: { width: NODE_S, height: NODE_S, borderRadius: NODE_S / 2, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
     carSlot: { alignItems: 'center', justifyContent: 'center', marginVertical: -4 },
 
     statusChip: { borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
-    statusText: { fontSize: 11, fontFamily: 'SUIT-Bold' },
+    statusText: { fontSize: 11, fontFamily: 'Maru' },
     nowBadge: { borderWidth: 1, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
-    nowText: { fontSize: 11, fontFamily: 'SUIT-Bold' },
-    futureText: { fontSize: 10, color: '#C3B6D8', fontFamily: 'SUIT' },
+    nowText: { fontSize: 11, fontFamily: 'Maru' },
+    futureText: { fontSize: 10, color: '#C3B6D8', fontFamily: 'Maru' },
 
     expandPanel: { flexDirection: 'row', paddingLeft: 38 },
     expandTrackLine: { width: TRACK_W, backgroundColor: RAIL, alignSelf: 'stretch', marginLeft: 20, borderRadius: 2 },
@@ -389,30 +389,30 @@ const styles = StyleSheet.create({
     aiInner: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 10 },
     aiTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
     aiChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEE6FB', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
-    aiChipText: { fontSize: 10, color: PURPLE, fontFamily: 'SUIT-Bold' },
-    aiRate: { fontSize: 10, color: '#A99AC2', fontFamily: 'SUIT' },
-    aiReason: { fontSize: 12, color: '#6A5B86', lineHeight: 17, marginBottom: 3, fontFamily: 'SUIT' },
-    aiTap: { fontSize: 10, color: '#A98BD0', fontFamily: 'SUIT' },
+    aiChipText: { fontSize: 10, color: PURPLE, fontFamily: 'Maru' },
+    aiRate: { fontSize: 10, color: '#A99AC2', fontFamily: 'Maru' },
+    aiReason: { fontSize: 12, color: '#6A5B86', lineHeight: 17, marginBottom: 3, fontFamily: 'Maru' },
+    aiTap: { fontSize: 10, color: '#A98BD0', fontFamily: 'Maru' },
 
     newCourseRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 6, paddingHorizontal: 12 },
     ncLine: { flex: 1, height: 1, backgroundColor: '#E3D6F7' },
     ncBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1EBFF', borderRadius: 8, borderWidth: 1, borderColor: '#E3D6F7', paddingHorizontal: 8, paddingVertical: 3 },
-    ncText: { fontSize: 9, color: PURPLE, fontFamily: 'SUIT-Bold' },
+    ncText: { fontSize: 9, color: PURPLE, fontFamily: 'Maru' },
 });
 
 const detail = StyleSheet.create({
     card: { backgroundColor: '#fff', borderRadius: 12, padding: 12, marginTop: 8, borderWidth: 1, borderColor: '#F0E7F5' },
     headerRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
-    title: { flex: 1, color: '#151A2D', fontSize: 13, fontFamily: 'SUIT-Bold' },
+    title: { flex: 1, color: '#151A2D', fontSize: 13, fontFamily: 'Maru' },
     distBadge: { backgroundColor: '#FFE3EC', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-    distText: { color: '#FF3048', fontSize: 11, fontFamily: 'SUIT-Bold' },
+    distText: { color: '#FF3048', fontSize: 11, fontFamily: 'Maru' },
     photo: { width: '100%', height: 160, borderRadius: 8, marginBottom: 8 },
     noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 6 },
-    noteText: { flex: 1, color: '#5A5170', fontSize: 12, lineHeight: 18, fontFamily: 'SUIT' },
+    noteText: { flex: 1, color: '#5A5170', fontSize: 12, lineHeight: 18, fontFamily: 'Maru' },
     feedbackBox: { backgroundColor: '#F6F1FF', borderRadius: 10, padding: 10, borderWidth: 1, borderColor: '#E3D6F7' },
     feedbackHeader: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 5 },
-    feedbackLabel: { color: PURPLE, fontSize: 10, fontFamily: 'SUIT-Bold', letterSpacing: 0.5 },
-    feedbackText: { color: '#6A5B86', fontSize: 12, lineHeight: 18, fontFamily: 'SUIT' },
+    feedbackLabel: { color: PURPLE, fontSize: 10, fontFamily: 'Maru', letterSpacing: 0.5 },
+    feedbackText: { color: '#6A5B86', fontSize: 12, lineHeight: 18, fontFamily: 'Maru' },
 });
 
 const modal = StyleSheet.create({
@@ -421,11 +421,11 @@ const modal = StyleSheet.create({
     handle: { width: 36, height: 4, backgroundColor: '#E3D6F7', borderRadius: 2, alignSelf: 'center', marginBottom: 18 },
     topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
     aiChip: { backgroundColor: '#F1EBFF', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start', marginBottom: 4 },
-    aiChipText: { color: PURPLE, fontSize: 11, fontFamily: 'SUIT-Bold' },
-    rateText: { color: '#9A8BB5', fontSize: 12, fontFamily: 'SUIT' },
+    aiChipText: { color: PURPLE, fontSize: 11, fontFamily: 'Maru' },
+    rateText: { color: '#9A8BB5', fontSize: 12, fontFamily: 'Maru' },
     block: { marginBottom: 16 },
-    blockTitle: { fontSize: 10, fontFamily: 'SUIT-Bold', letterSpacing: 0.8, marginBottom: 6 },
-    blockBody: { color: '#3A3350', fontSize: 14, lineHeight: 20, fontFamily: 'SUIT' },
+    blockTitle: { fontSize: 10, fontFamily: 'Maru', letterSpacing: 0.8, marginBottom: 6 },
+    blockBody: { color: '#3A3350', fontSize: 14, lineHeight: 20, fontFamily: 'Maru' },
     closeBtn: { marginTop: 16, backgroundColor: '#F4EEF7', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-    closeBtnText: { color: '#151A2D', fontFamily: 'SUIT-Bold', fontSize: 15 },
+    closeBtnText: { color: '#151A2D', fontFamily: 'Maru', fontSize: 15 },
 });

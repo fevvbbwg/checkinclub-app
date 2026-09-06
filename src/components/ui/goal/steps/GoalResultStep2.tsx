@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CandidateGroup, CandidateAction } from '@/types/goal';
 import PixelIcon from '@components/pixel/PixelIcon';
-import actionService from '@services/ActionService';
+import actionService, { ClassifiedAction } from '@services/ActionService';
 
 const HC = {
     red: '#FF3048',
@@ -98,17 +98,56 @@ function Coach({ text }: { text: string }) {
 export default function GoalResultStep2(props: Props) {
     const { candidates, loadingCandidates, handleSelectCandidates, handleRegenerate, handleBack, userContext, onComplete, goal } = props;
 
-    const [view, setView] = useState<'candidates' | 'assessment' | 'builder'>('candidates');
+    const [view, setView] = useState<'candidates' | 'assessment' | 'builder' | 'confirmCustom'>('candidates');
+    const [classified, setClassified] = useState<ClassifiedAction[]>([]);
+    const [classifying, setClassifying] = useState(false);
     const [submitting, setSubmitting] = useState<number | null>(null);
+    const [editingGroup, setEditingGroup] = useState<number | null>(null);
+    const [edits, setEdits] = useState<Record<number, string>>({});
+    const [descEdits, setDescEdits] = useState<Record<number, string>>({});
     const [assessment, setAssessment] = useState<Assessment | null>(null);
     const [loadingAssessment, setLoadingAssessment] = useState(false);
     const [customActions, setCustomActions] = useState<CustomAct[]>([]);
     const [newTitle, setNewTitle] = useState('');
     const [creating, setCreating] = useState(false);
 
-    const select = async (id: number) => {
-        setSubmitting(id);
-        try { await handleSelectCandidates(id); } finally { setSubmitting(null); }
+    const startEdit = (group: CandidateGroup) => {
+        const initT: Record<number, string> = {};
+        const initD: Record<number, string> = {};
+        (group.actions ?? []).forEach((a) => {
+            if (a.actionId != null) {
+                initT[a.actionId] = a.title;
+                initD[a.actionId] = a.description ?? '';
+            }
+        });
+        setEdits((prev) => ({ ...prev, ...initT }));
+        setDescEdits((prev) => ({ ...prev, ...initD }));
+        setEditingGroup(group.candidateGroupId);
+    };
+
+    const selectGroup = async (group: CandidateGroup) => {
+        setSubmitting(group.candidateGroupId);
+        try {
+            if (editingGroup === group.candidateGroupId) {
+                const changed = (group.actions ?? []).filter((a) => {
+                    if (a.actionId == null) return false;
+                    const t = edits[a.actionId];
+                    const d = descEdits[a.actionId];
+                    const titleChanged = t != null && t.trim().length > 0 && t.trim() !== a.title;
+                    const descChanged = d != null && d !== (a.description ?? '');
+                    return titleChanged || descChanged;
+                });
+                for (const a of changed) {
+                    await actionService.updateAction(a.actionId, {
+                        title: (edits[a.actionId] ?? a.title).trim() || a.title,
+                        description: descEdits[a.actionId] ?? a.description ?? '',
+                    });
+                }
+            }
+            await handleSelectCandidates(group.candidateGroupId);
+        } finally {
+            setSubmitting(null);
+        }
     };
 
     const goToAssessment = async () => {
@@ -132,13 +171,61 @@ export default function GoalResultStep2(props: Props) {
         setNewTitle('');
     };
 
-    const submitCustom = async () => {
-        if (customActions.length === 0 || !goal?.goalId) return;
+    const fallbackClassified = (): ClassifiedAction[] =>
+        customActions.map((a) => ({
+            title: a.title, kind: 'EXECUTION', verificationMethod: 'CHECK_ONLY',
+            verificationGuide: '완료 후 체크인', milestoneName: '',
+        }));
+
+    const goToConfirm = async () => {
+        if (customActions.length === 0) return;
+        setClassifying(true);
+        try {
+            const res = await actionService.classifyActions(
+                goal?.title ?? '',
+                customActions.map((a) => a.title)
+            );
+            const items = (res?.items?.length === customActions.length) ? res.items : fallbackClassified();
+            setClassified(items);
+        } catch {
+            setClassified(fallbackClassified());
+        } finally {
+            setClassifying(false);
+            setView('confirmCustom');
+        }
+    };
+
+    const toggleKind = (i: number) => {
+        setClassified((prev) => prev.map((c, idx) => {
+            if (idx !== i) return c;
+            const next = c.kind === 'MEASUREMENT' ? 'EXECUTION' : 'MEASUREMENT';
+            return {
+                ...c,
+                kind: next,
+                verificationMethod: next === 'MEASUREMENT' ? 'NUMERIC_ONLY' : 'CHECK_ONLY',
+                milestoneName: next === 'MEASUREMENT' ? (c.milestoneName || c.title) : '',
+            };
+        }));
+    };
+
+    const setGuide = (i: number, g: string) =>
+        setClassified((prev) => prev.map((c, idx) => (idx === i ? { ...c, verificationGuide: g } : c)));
+
+    const submitConfirmed = async () => {
+        if (!goal?.goalId || classified.length === 0) return;
         setCreating(true);
         try {
             await actionService.createCustomActions(
                 goal.goalId,
-                customActions.map((a) => ({ title: a.title, recurrenceRule: 'DAILY', difficultyLevel: 2 }))
+                classified.map((c) => ({
+                    title: c.title,
+                    verificationGuide: c.verificationGuide,
+                    recurrenceRule: 'DAILY',
+                    difficultyLevel: 2,
+                    kind: c.kind,
+                    verificationMethod: c.verificationMethod,
+                    milestoneName: c.milestoneName,
+                }))
             );
             (onComplete ?? handleBack)();
         } finally {
@@ -222,14 +309,75 @@ export default function GoalResultStep2(props: Props) {
 
                 <TouchableOpacity
                     style={[styles.pick, styles.pickSolid, { marginTop: 14, opacity: customActions.length === 0 ? 0.5 : 1 }]}
-                    onPress={submitCustom}
-                    disabled={creating || customActions.length === 0}
+                    onPress={goToConfirm}
+                    disabled={classifying || customActions.length === 0}
+                    activeOpacity={0.88}
+                >
+                    {classifying ? <ActivityIndicator color="#fff" /> : <Text style={[styles.pickText, { color: '#fff' }]}>다음: 행동 유형 확인</Text>}
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setView('assessment')} activeOpacity={0.7}>
+                    <Text style={styles.noMatch}>← 진단으로 돌아가기</Text>
+                </TouchableOpacity>
+            </View>
+        );
+    }
+
+    if (view === 'confirmCustom') {
+        return (
+            <View>
+                <Coach text="입력하신 행동은 그대로 두고, 측정형/노력형만 맞춰봤어요. 맞지 않으면 눌러서 바꾸세요." />
+
+                {classified.map((c, i) => {
+                    const measure = c.kind === 'MEASUREMENT';
+                    return (
+                        <View key={i} style={[styles.confirmCard, softShadow]}>
+                            <View style={styles.confirmTop}>
+                                <View style={[styles.actDisc, { backgroundColor: ACT_BG[i % ACT_BG.length] }]}>
+                                    <PixelIcon name={ACT_ICONS[i % ACT_ICONS.length]} size={14} />
+                                </View>
+                                <Text style={styles.confirmTitle}>{c.title}</Text>
+                            </View>
+
+                            <View style={styles.kindRow}>
+                                <TouchableOpacity
+                                    style={[styles.kindBtn, !measure && styles.kindBtnActiveEffort]}
+                                    onPress={() => measure && toggleKind(i)}
+                                    activeOpacity={0.85}
+                                >
+                                    <Text style={[styles.kindBtnText, !measure && styles.kindBtnTextActive]}>노력형 (O/X)</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={[styles.kindBtn, measure && styles.kindBtnActiveMeasure]}
+                                    onPress={() => !measure && toggleKind(i)}
+                                    activeOpacity={0.85}
+                                >
+                                    <Text style={[styles.kindBtnText, measure && styles.kindBtnTextActive]}>측정형 (수치)</Text>
+                                </TouchableOpacity>
+                            </View>
+
+                            <Text style={styles.guideLabel}>인증 방법</Text>
+                            <TextInput
+                                style={styles.guideInput}
+                                value={c.verificationGuide}
+                                onChangeText={(t) => setGuide(i, t)}
+                                placeholder={measure ? '예: 체중(kg)을 입력해 인증' : '예: 완료 후 사진으로 체크인'}
+                                placeholderTextColor={HC.faint}
+                                multiline
+                            />
+                        </View>
+                    );
+                })}
+
+                <TouchableOpacity
+                    style={[styles.pick, styles.pickSolid, { marginTop: 14 }]}
+                    onPress={submitConfirmed}
+                    disabled={creating || classified.length === 0}
                     activeOpacity={0.88}
                 >
                     {creating ? <ActivityIndicator color="#fff" /> : <Text style={[styles.pickText, { color: '#fff' }]}>이 코스로 시작하기</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => setView('assessment')} activeOpacity={0.7}>
-                    <Text style={styles.noMatch}>← 진단으로 돌아가기</Text>
+                <TouchableOpacity onPress={() => setView('builder')} activeOpacity={0.7}>
+                    <Text style={styles.noMatch}>← 행동 다시 편집</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -242,6 +390,7 @@ export default function GoalResultStep2(props: Props) {
             {candidates.map((group, gi) => {
                 const isRec = gi === 0;
                 const actions = group.actions ?? [];
+                const editing = editingGroup === group.candidateGroupId;
                 return (
                     <View key={group.candidateGroupId} style={[styles.card, softShadow, isRec && styles.cardRec]}>
                         <View style={styles.cardHead}>
@@ -251,30 +400,71 @@ export default function GoalResultStep2(props: Props) {
                         </View>
                         {group.description ? <Text style={styles.cdesc}>{group.description}</Text> : null}
 
-                        <Text style={styles.alabel}>포함된 행동 {actions.length}</Text>
+                        <View style={styles.aHeadRow}>
+                            <Text style={styles.alabel}>포함된 행동 {actions.length}</Text>
+                            <TouchableOpacity
+                                onPress={() => (editing ? setEditingGroup(null) : startEdit(group))}
+                                hitSlop={8}
+                                activeOpacity={0.7}
+                                style={styles.editToggle}
+                            >
+                                <PixelIcon name={editing ? 'check' : 'bulb'} size={11} />
+                                <Text style={styles.editToggleText}>{editing ? '수정 완료' : '직접 수정'}</Text>
+                            </TouchableOpacity>
+                        </View>
+
                         {actions.map((a: CandidateAction, ai: number) => (
                             <View key={a.actionId ?? ai} style={styles.act}>
                                 <View style={[styles.actDisc, { backgroundColor: ACT_BG[ai % ACT_BG.length] }]}>
                                     <PixelIcon name={ACT_ICONS[ai % ACT_ICONS.length]} size={14} />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={styles.actTitle} numberOfLines={1}>{a.title}</Text>
-                                    {a.description ? <Text style={styles.actDesc} numberOfLines={1}>{a.description}</Text> : null}
+                                    {editing && a.actionId != null ? (
+                                        <>
+                                            <TextInput
+                                                style={styles.actEditInput}
+                                                value={edits[a.actionId] ?? a.title}
+                                                onChangeText={(t) => setEdits((prev) => ({ ...prev, [a.actionId]: t }))}
+                                                placeholder="행동 이름 (예: 스쿼트 20개)"
+                                                placeholderTextColor={HC.faint}
+                                                multiline
+                                            />
+                                            <TextInput
+                                                style={styles.actEditDesc}
+                                                value={descEdits[a.actionId] ?? a.description ?? ''}
+                                                onChangeText={(t) => setDescEdits((prev) => ({ ...prev, [a.actionId]: t }))}
+                                                placeholder="행동 설명 (예: 천천히 정자세로 20개)"
+                                                placeholderTextColor={HC.faint}
+                                                multiline
+                                            />
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Text style={styles.actTitle}>{(a.actionId != null && edits[a.actionId]) ? edits[a.actionId] : a.title}</Text>
+                                            {(a.actionId != null && descEdits[a.actionId] != null ? descEdits[a.actionId] : a.description)
+                                                ? <Text style={styles.actDesc}>{a.actionId != null && descEdits[a.actionId] != null ? descEdits[a.actionId] : a.description}</Text>
+                                                : null}
+                                        </>
+                                    )}
                                 </View>
-                                {a.difficultyLevel ? <Text style={styles.freq}>난이도 {a.difficultyLevel}</Text> : null}
+                                {!editing && a.difficultyLevel ? <Text style={styles.freq}>난이도 {a.difficultyLevel}</Text> : null}
                             </View>
                         ))}
 
+                        {editing ? <Text style={styles.editHint}>행동을 숫자 기준으로 구체적으로 수정하면 완주 확률이 올라가요.</Text> : null}
+
                         <TouchableOpacity
                             style={[styles.pick, isRec ? styles.pickSolid : styles.pickGhost]}
-                            onPress={() => select(group.candidateGroupId)}
+                            onPress={() => selectGroup(group)}
                             disabled={submitting !== null}
                             activeOpacity={0.88}
                         >
                             {submitting === group.candidateGroupId ? (
                                 <ActivityIndicator color={isRec ? '#fff' : HC.red} />
                             ) : (
-                                <Text style={[styles.pickText, isRec ? { color: '#fff' } : { color: HC.red }]}>이 코스로 시작</Text>
+                                <Text style={[styles.pickText, isRec ? { color: '#fff' } : { color: HC.red }]}>
+                                    {editing ? '수정한 코스로 시작' : '이 코스로 시작'}
+                                </Text>
                             )}
                         </TouchableOpacity>
                     </View>
@@ -296,51 +486,69 @@ export default function GoalResultStep2(props: Props) {
 const styles = StyleSheet.create({
     center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 50 },
     coachDiscBig: { width: 96, height: 96, borderRadius: 28, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    loadingText: { fontSize: 13, color: HC.sub, fontFamily: 'SUIT', marginTop: 12 },
+    loadingText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', marginTop: 12 },
 
     coach: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, marginBottom: 14 },
     coachDisc: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
     bubble: { flex: 1, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, borderTopLeftRadius: 4, padding: 13 },
-    bubbleT: { fontSize: 12, fontFamily: 'SUIT-Bold', color: HC.purple },
-    bubbleD: { fontSize: 13, color: '#5A4D78', lineHeight: 19, fontFamily: 'SUIT', marginTop: 4 },
+    bubbleT: { fontSize: 12, fontFamily: 'Maru', color: HC.purple },
+    bubbleD: { fontSize: 13, color: '#5A4D78', lineHeight: 19, fontFamily: 'Maru', marginTop: 4 },
 
     card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 15, marginBottom: 12 },
     cardRec: { borderWidth: 2, borderColor: '#FFC0D0' },
-    cardTitle: { fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text, marginBottom: 10 },
+    cardTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.text, marginBottom: 10 },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    theme: { flex: 1, fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text },
+    theme: { flex: 1, fontSize: 15, fontFamily: 'Maru', color: HC.text },
     recBadge: { backgroundColor: '#FFE3EC', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-    recText: { fontSize: 10, fontFamily: 'SUIT-Bold', color: HC.red },
-    cdesc: { fontSize: 12, color: HC.sub, lineHeight: 18, fontFamily: 'SUIT', marginTop: 5 },
+    recText: { fontSize: 10, fontFamily: 'Maru', color: HC.red },
+    cdesc: { fontSize: 12, color: HC.sub, lineHeight: 18, fontFamily: 'Maru', marginTop: 5 },
 
-    alabel: { fontSize: 11, fontFamily: 'SUIT-Bold', color: HC.faint, marginTop: 12, marginBottom: 7 },
+    aHeadRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 7 },
+    alabel: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
+    editToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
+    editToggleText: { fontSize: 10.5, fontFamily: 'Maru', color: HC.purple },
+    actEditInput: { backgroundColor: '#FBF4FA', borderWidth: 1.5, borderColor: '#E7DCF0', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, fontSize: 13, fontFamily: 'Maru', color: HC.text, minHeight: 38, textAlignVertical: 'top' },
+    actEditDesc: { backgroundColor: '#FBF4FA', borderWidth: 1, borderColor: '#EFE7F5', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, fontFamily: 'Maru', color: HC.sub, minHeight: 34, marginTop: 6, textAlignVertical: 'top' },
+    editHint: { fontSize: 11, fontFamily: 'Maru', color: HC.purple, marginTop: 4, marginBottom: 2, lineHeight: 16 },
     act: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
     actDisc: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-    actTitle: { fontSize: 13, fontFamily: 'SUIT-SemiBold', color: '#3A3350' },
-    actDesc: { fontSize: 11, color: HC.faint, fontFamily: 'SUIT', marginTop: 1 },
-    freq: { fontSize: 10, fontFamily: 'SUIT-Bold', color: HC.purple, backgroundColor: '#F1EBFF', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2 },
+    actTitle: { fontSize: 13, fontFamily: 'Maru', color: '#3A3350' },
+    actDesc: { fontSize: 11, color: HC.faint, fontFamily: 'Maru', marginTop: 1 },
+    freq: { fontSize: 10, fontFamily: 'Maru', color: HC.purple, backgroundColor: '#F1EBFF', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2 },
 
     pick: { height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 13 },
     pickSolid: { backgroundColor: HC.red },
     pickGhost: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#FFC0D0' },
-    pickText: { fontSize: 14, fontFamily: 'SUIT-Bold' },
+    pickText: { fontSize: 14, fontFamily: 'Maru' },
 
     softBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: HC.cardBorder, marginBottom: 8 },
-    softText: { fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.purple },
-    noMatch: { textAlign: 'center', fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.sub, textDecorationLine: 'underline', marginTop: 10 },
+    softText: { fontSize: 13, fontFamily: 'Maru', color: HC.purple },
+    noMatch: { textAlign: 'center', fontSize: 13, fontFamily: 'Maru', color: HC.sub, textDecorationLine: 'underline', marginTop: 10 },
 
-    diagSummary: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text, lineHeight: 21, marginBottom: 12 },
+    diagSummary: { fontSize: 14, fontFamily: 'Maru', color: HC.text, lineHeight: 21, marginBottom: 12 },
     ins: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
-    insText: { flex: 1, fontSize: 13, color: '#3A3350', lineHeight: 19, fontFamily: 'SUIT' },
-    quote: { backgroundColor: '#F1EBFF', borderRadius: 13, padding: 13, fontSize: 13, color: HC.purple, fontFamily: 'SUIT-SemiBold', lineHeight: 19, marginTop: 6 },
+    insText: { flex: 1, fontSize: 13, color: '#3A3350', lineHeight: 19, fontFamily: 'Maru' },
+    quote: { backgroundColor: '#F1EBFF', borderRadius: 13, padding: 13, fontSize: 13, color: HC.purple, fontFamily: 'Maru', lineHeight: 19, marginTop: 6 },
 
     recall: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F1EBFF', borderRadius: 12, padding: 11, marginBottom: 14 },
-    recallText: { flex: 1, fontSize: 12, color: HC.purple, fontFamily: 'SUIT-SemiBold', lineHeight: 17 },
-    builderTitle: { fontSize: 17, fontFamily: 'SUIT-Bold', color: HC.text, marginBottom: 14 },
+    recallText: { flex: 1, fontSize: 12, color: HC.purple, fontFamily: 'Maru', lineHeight: 17 },
+    builderTitle: { fontSize: 17, fontFamily: 'Maru', color: HC.text, marginBottom: 14 },
     bact: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 14, padding: 12, marginBottom: 9 },
-    bactTitle: { flex: 1, fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text },
+    bactTitle: { flex: 1, fontSize: 14, fontFamily: 'Maru', color: HC.text },
     del: { fontSize: 18, color: '#C9BEE2', paddingHorizontal: 2 },
     addRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-    addInput: { flex: 1, height: 48, borderRadius: 13, borderWidth: 1.5, borderColor: '#E7DCF0', backgroundColor: '#FBF4FA', paddingHorizontal: 14, fontSize: 14, color: HC.text, fontFamily: 'SUIT' },
+    addInput: { flex: 1, height: 48, borderRadius: 13, borderWidth: 1.5, borderColor: '#E7DCF0', backgroundColor: '#FBF4FA', paddingHorizontal: 14, fontSize: 14, color: HC.text, fontFamily: 'Maru' },
     addBtn: { width: 48, height: 48, borderRadius: 13, backgroundColor: HC.red, alignItems: 'center', justifyContent: 'center' },
+
+    confirmCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 16, marginBottom: 12 },
+    confirmTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+    confirmTitle: { flex: 1, fontSize: 15, fontFamily: 'Maru', color: HC.text, lineHeight: 21 },
+    kindRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+    kindBtn: { flex: 1, paddingVertical: 11, borderRadius: 12, borderWidth: 1.5, borderColor: '#E7DCF0', backgroundColor: '#FBF4FA', alignItems: 'center' },
+    kindBtnActiveEffort: { borderColor: '#D9772F', backgroundColor: '#FFE9D9' },
+    kindBtnActiveMeasure: { borderColor: '#3D6FD1', backgroundColor: '#E8F0FF' },
+    kindBtnText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
+    kindBtnTextActive: { color: HC.text },
+    guideLabel: { fontSize: 12, fontFamily: 'Maru', color: HC.sub, marginBottom: 6 },
+    guideInput: { minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: '#E7DCF0', backgroundColor: '#FBF4FA', paddingHorizontal: 14, paddingVertical: 10, fontSize: 13, color: HC.text, fontFamily: 'Maru', textAlignVertical: 'top' },
 });

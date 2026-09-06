@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import PixelIcon from '@components/pixel/PixelIcon';
+import PageBackdrop from '@components/pixel/PageBackdrop';
 
 import GoalInputStep from './steps/GoalInputStep';
+import GoalValidateStep from './steps/GoalValidateStep';
 import GoalSurveyStep from './steps/GoalSurveyStep';
 import GoalAdditionalStep from './steps/GoalAdditionalStep';
 import GoalResultStep from './steps/GoalResultStep2';
@@ -49,6 +51,9 @@ function StepProgress({ current }: { current: number }) {
 interface CreateGoalViewProps {
     title: string;
     setTitle: (text: string) => void;
+    category: string;
+    setCategory: (val: string) => void;
+    categories: string[];
     startDate: Date | null;
     setStartDate: (date: Date) => void;
     targetDate: Date | null;
@@ -76,6 +81,12 @@ interface CreateGoalViewProps {
     additionalQuestions: any[];
     additionalAnswers: Record<string, string>;
 
+    validation: any;
+    validating: boolean;
+    handleValidateGoal: () => void;
+    applyRefinedGoal: () => void;
+    proceedToSurvey: () => void;
+
     handleSelectAnswer: (id: string, opt: string) => void;
     handleNextToSurvey: () => void;
     handleNextToAdditional: () => void;
@@ -92,6 +103,17 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
 
     const renderStep = () => {
         switch (props.step) {
+            case 'validate':
+                return (
+                    <GoalValidateStep
+                        validation={props.validation}
+                        title={props.title}
+                        setTitle={props.setTitle}
+                        applyRefinedGoal={props.applyRefinedGoal}
+                        handleBack={props.handleBackToInput}
+                        handleNext={props.proceedToSurvey}
+                    />
+                );
             case 'survey':
                 return (
                     <GoalSurveyStep
@@ -150,6 +172,9 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
                     <GoalInputStep
                         title={props.title}
                         setTitle={props.setTitle}
+                        category={props.category}
+                        setCategory={props.setCategory}
+                        categories={props.categories}
                         startDate={props.startDate}
                         setStartDate={props.setStartDate}
                         targetDate={props.targetDate}
@@ -158,7 +183,8 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
                         setShowStartDatePicker={setShowStartDatePicker}
                         showTargetDatePicker={showTargetDatePicker}
                         setShowTargetDatePicker={setShowTargetDatePicker}
-                        handleNext={props.handleNextToSurvey}
+                        handleNext={props.handleValidateGoal}
+                        loading={props.validating}
                         onClose={() => router.back()}
                     />
                 );
@@ -167,6 +193,7 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
 
     return (
         <SafeAreaView style={styles.screen}>
+            <PageBackdrop scene="create" />
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
                 <StepProgress current={stepIndex(props.step)} />
                 {renderStep()}
@@ -185,8 +212,8 @@ const styles = StyleSheet.create({
     progDisc: { width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
     progDiscOn: { backgroundColor: '#FFE3EC', borderWidth: 1.5, borderColor: '#FFC0D0' },
     progDiscDone: { backgroundColor: '#DCF6EA' },
-    progLabel: { fontSize: 10.5, fontFamily: 'SUIT-SemiBold', color: HC.faint, marginTop: 5 },
-    progLabelOn: { color: HC.text, fontFamily: 'SUIT-Bold' },
+    progLabel: { fontSize: 10.5, fontFamily: 'Maru', color: HC.faint, marginTop: 5 },
+    progLabelOn: { color: HC.text, fontFamily: 'Maru' },
     progLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.6)', marginTop: 19, marginHorizontal: -2 },
     progLineOn: { backgroundColor: '#FFC9D6' },
 });

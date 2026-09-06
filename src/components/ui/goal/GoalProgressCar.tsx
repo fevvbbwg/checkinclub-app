@@ -37,9 +37,9 @@ export default function GoalProgressCar({ rate, label = '목표 도달률' }: Pr
 const styles = StyleSheet.create({
     wrap: { marginTop: 4 },
     headRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 7 },
-    label: { fontSize: 12, color: '#9A8BB5', fontFamily: 'SUIT' },
-    pct: { fontSize: 22, color: '#FF3048', fontFamily: 'SUIT-Bold', lineHeight: 24 },
-    pctUnit: { fontSize: 13, fontFamily: 'SUIT-Bold' },
+    label: { fontSize: 12, color: '#9A8BB5', fontFamily: 'Maru' },
+    pct: { fontSize: 22, color: '#FF3048', fontFamily: 'Pretendard-SemiBold', lineHeight: 24 },
+    pctUnit: { fontSize: 13, fontFamily: 'Maru' },
     track: { height: 34, justifyContent: 'center' },
     trackBg: { position: 'absolute', left: 0, right: 0, top: 20, height: 9, borderRadius: 999, backgroundColor: '#F1E4EC' },
     fill: { position: 'absolute', left: 0, top: 20, height: 9, borderRadius: 999, backgroundColor: '#FF3048' },

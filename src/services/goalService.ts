@@ -1,14 +1,29 @@
 import {
     CreateGoalRequest, GoalAIHistoryResponse, GoalCheckinsResponse, GoalDayTasksResponse,
-    GoalFeedResponse, GoalHeatmapResponse, GoalResponse, RaceResultReport
+    GoalFeedResponse, GoalHeatmapResponse, GoalResponse, GoalValidationRequest,
+    GoalValidationResponse, RaceResultReport
 } from '../types/goal';
 import apiClient from './api';
 
 const goalService = {
 
+    validateGoal: async (data: GoalValidationRequest): Promise<GoalValidationResponse> => {
+        const response = await apiClient.post('/goals/validate', data);
+        return response.data.data;
+    },
+
+    completeGoal: async (goalId: number): Promise<void> => {
+        await apiClient.patch(`/goals/${goalId}/complete`);
+    },
+
     createGoal: async (data: CreateGoalRequest): Promise<GoalResponse> => {
         const response = await apiClient.post('/goals', data);
         return response.data.data;
+    },
+
+    getCategories: async (): Promise<string[]> => {
+        const response = await apiClient.get('/goals/categories');
+        return response.data.data ?? [];
     },
     getGoalHeatmap: async (goalId: number): Promise<GoalHeatmapResponse> => {
         const response = await apiClient.get(`/goals/${goalId}/heatmap`);
@@ -28,9 +43,9 @@ const goalService = {
         return response.data.data;
     },
 
-    getMyGoals: async (): Promise<GoalResponse[]> => {
-        const response = await apiClient.get('/goals');
-        return response.data.data;
+    getMyGoals: async (includeCompleted = false): Promise<GoalResponse[]> => {
+        const response = await apiClient.get('/goals/mygoals', { params: { includeCompleted } });
+        return response.data.data ?? [];
     },
     getGoalCheckins: async (goalId: number): Promise<GoalCheckinsResponse> => {
         const response = await apiClient.get(`/goals/${goalId}/checkins`);
@@ -58,7 +73,7 @@ const goalService = {
     },
 
     getArchivedGoals: async (): Promise<GoalResponse[]> => {
-        const today = new Date().toISOString().slice(0, 10);
+        const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
         const map = new Map<number, GoalResponse>();
 
         try {
@@ -88,8 +103,10 @@ const goalService = {
         } catch {  }
 
         try {
-            const completedRes = await apiClient.get('/goals', { params: { status: 'COMPLETED' } });
-            const completed: GoalResponse[] = completedRes.data.data ?? [];
+            const completedRes = await apiClient.get('/goals/mygoals', { params: { includeCompleted: true } });
+            const completed: GoalResponse[] = (completedRes.data.data ?? []).filter(
+                (g: GoalResponse) => g.status === 'COMPLETED' || (g.targetDate != null && g.targetDate <= today)
+            );
             console.log('[Archive] /goals?status=COMPLETED ->', completed.length, '개');
             for (const g of completed) {
                 if (g.status !== 'DELETED') map.set(g.goalId, g);
