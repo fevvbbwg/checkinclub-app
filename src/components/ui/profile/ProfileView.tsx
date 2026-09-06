@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import PixelIcon from '@components/pixel/PixelIcon';
 import authService from '@services/authService';
+import { resolveImageUrl } from '@utils/image';
 import { FeedActivity, ProfileResponse, Crew as ProfileCrew, Stat as ProfileStatItem } from '../../../types/profile';
 
 const HC = {
@@ -39,7 +40,7 @@ const SOFT_SHADOW = {
 const profileOptions = [
     { label: '프로필 편집', href: '/profile/profile-edit', icon: 'create-outline' as const },
     { label: '내 레이스 현황', href: '/profile/race-records', icon: 'speedometer-outline' as const },
-    { label: '내 크루', href: '/crew', icon: 'people-outline' as const },
+    { label: '내 크루 목록', href: '/profile/my-crews', icon: 'people-outline' as const },
     { label: '설정', href: '/profile/settings', icon: 'settings-outline' as const },
 ];
 
@@ -132,7 +133,7 @@ export default function ProfileView({
                     <View style={styles.headerTopRow}>
                         <View style={styles.avatar}>
                             {profile.profileImageUrl ? (
-                                <Image source={{ uri: profile.profileImageUrl }} style={styles.avatarImage} />
+                                <Image source={{ uri: resolveImageUrl(profile.profileImageUrl) }} style={styles.avatarImage} />
                             ) : (
                                 <View style={styles.avatarFallback}>
                                     <Text style={styles.avatarText}>{avatarLetter}</Text>
@@ -273,71 +274,71 @@ const styles = StyleSheet.create({
     scrollContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 180 },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 120 },
     coachDisc: { width: 84, height: 84, borderRadius: 24, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    loadingText: { fontSize: 13, color: HC.sub, fontFamily: 'SUIT', marginTop: 12 },
+    loadingText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', marginTop: 12 },
 
     errorCard: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: HC.card, borderWidth: 1, borderColor: '#FFC0D0', borderRadius: 18, padding: 14, marginBottom: 14 },
     errorIconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#FFE3EC', alignItems: 'center', justifyContent: 'center' },
-    errorTitle: { fontSize: 13.5, fontFamily: 'SUIT-Bold', color: HC.text },
-    errorSub: { fontSize: 11.5, fontFamily: 'SUIT', color: HC.faint, marginTop: 2, lineHeight: 16 },
+    errorTitle: { fontSize: 13.5, fontFamily: 'Maru', color: HC.text },
+    errorSub: { fontSize: 11.5, fontFamily: 'Maru', color: HC.faint, marginTop: 2, lineHeight: 16 },
     retryBtn: { backgroundColor: HC.primary, borderRadius: 11, paddingHorizontal: 13, paddingVertical: 9 },
-    retryBtnText: { fontSize: 12.5, fontFamily: 'SUIT-Bold', color: '#fff' },
+    retryBtnText: { fontSize: 12.5, fontFamily: 'Maru', color: '#fff' },
 
     headerCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18, marginBottom: 14 },
     headerTopRow: { flexDirection: 'row', alignItems: 'center' },
     avatar: { width: 72, height: 72, borderRadius: 36, borderWidth: 2.5, borderColor: '#FFC0D0', overflow: 'hidden' },
     avatarImage: { width: '100%', height: '100%' },
     avatarFallback: { flex: 1, backgroundColor: '#FFE3EC', alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 28, fontFamily: 'SUIT-Bold', color: HC.primary },
+    avatarText: { fontSize: 28, fontFamily: 'Pretendard-Bold', color: HC.primary },
     nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    nickname: { flex: 1, fontSize: 19, fontFamily: 'SUIT-Bold', color: HC.text },
+    nickname: { flex: 1, fontSize: 19, fontFamily: 'Maru', color: HC.text },
     editChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-    editChipText: { fontSize: 11, fontFamily: 'SUIT-Bold', color: HC.purple },
-    handle: { fontSize: 12.5, fontFamily: 'SUIT', color: HC.faint, marginTop: 3, marginBottom: 8 },
+    editChipText: { fontSize: 11, fontFamily: 'Maru', color: HC.purple },
+    handle: { fontSize: 12.5, fontFamily: 'Maru', color: HC.faint, marginTop: 3, marginBottom: 8 },
     vehicleBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-    vehicleText: { fontSize: 11.5, fontFamily: 'SUIT-Bold', color: '#C77E1A', maxWidth: 130 },
+    vehicleText: { fontSize: 11.5, fontFamily: 'Maru', color: '#C77E1A', maxWidth: 130 },
 
     xpRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 16, marginBottom: 7 },
-    xpLabel: { fontSize: 12, fontFamily: 'SUIT-Bold', color: HC.text },
-    xpValue: { fontSize: 11, fontFamily: 'SUIT', color: HC.faint },
+    xpLabel: { fontSize: 12, fontFamily: 'Maru', color: HC.text },
+    xpValue: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
     xpTrack: { height: 9, borderRadius: 999, backgroundColor: '#F1E4EC', overflow: 'hidden' },
     xpFill: { height: '100%', borderRadius: 999, backgroundColor: HC.primary },
 
     statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 2 },
     statBox: { width: '48%', backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, paddingVertical: 16, alignItems: 'center', marginBottom: 12, gap: 7 },
     statIconBox: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-    statValue: { fontSize: 20, fontFamily: 'SUIT-Bold', color: HC.text },
-    statLabel: { fontSize: 11, fontFamily: 'SUIT', color: HC.faint },
+    statValue: { fontSize: 20, fontFamily: 'Pretendard-SemiBold', color: HC.text },
+    statLabel: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
 
     menuList: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, paddingHorizontal: 16, marginBottom: 12 },
     menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 15 },
     menuItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F2EAF6' },
-    menuLabel: { flex: 1, fontSize: 14, fontFamily: 'SUIT-SemiBold', color: HC.text },
+    menuLabel: { flex: 1, fontSize: 14, fontFamily: 'Maru', color: HC.text },
 
     logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: HC.card, borderWidth: 1, borderColor: '#FFC0D0', borderRadius: 16, paddingVertical: 14, marginBottom: 18 },
-    logoutText: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.primary },
+    logoutText: { fontSize: 14, fontFamily: 'Maru', color: HC.primary },
 
     tabContainer: { flexDirection: 'row', gap: 5, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 14, padding: 5, marginBottom: 13 },
     tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10 },
     tabBtnOn: { backgroundColor: '#fff' },
-    tabText: { fontSize: 12.5, fontFamily: 'SUIT-SemiBold', color: HC.faint },
-    tabTextOn: { color: HC.primary, fontFamily: 'SUIT-Bold' },
+    tabText: { fontSize: 12.5, fontFamily: 'Maru', color: HC.faint },
+    tabTextOn: { color: HC.primary, fontFamily: 'Maru' },
 
     emptyBox: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40, gap: 12 },
-    emptyText: { fontSize: 13, fontFamily: 'SUIT', color: HC.faint },
+    emptyText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
 
     crewItem: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 14, marginBottom: 11 },
     crewImage: { width: 52, height: 52, borderRadius: 14, backgroundColor: '#F1EBFF', alignItems: 'center', justifyContent: 'center' },
     crewTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 },
-    crewName: { flex: 1, fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text },
-    crewProgress: { fontSize: 12, fontFamily: 'SUIT-Bold', color: HC.primary },
-    crewMeta: { fontSize: 11.5, fontFamily: 'SUIT', color: HC.faint, marginBottom: 7 },
+    crewName: { flex: 1, fontSize: 15, fontFamily: 'Maru', color: HC.text },
+    crewProgress: { fontSize: 12, fontFamily: 'Maru', color: HC.primary },
+    crewMeta: { fontSize: 11.5, fontFamily: 'Maru', color: HC.faint, marginBottom: 7 },
     crewTrack: { height: 6, borderRadius: 999, backgroundColor: '#F1E4EC', overflow: 'hidden' },
     crewFill: { height: '100%', borderRadius: 999, backgroundColor: HC.primary },
 
     feedCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, padding: 14, marginBottom: 10 },
-    feedTitle: { fontSize: 13.5, fontFamily: 'SUIT-Bold', color: HC.text, marginBottom: 4 },
-    feedDate: { fontSize: 11.5, fontFamily: 'SUIT', color: HC.faint },
+    feedTitle: { fontSize: 13.5, fontFamily: 'Maru', color: HC.text, marginBottom: 4 },
+    feedDate: { fontSize: 11.5, fontFamily: 'Maru', color: HC.faint },
 
     dangerLink: { alignItems: 'center', marginTop: 8 },
-    dangerLinkText: { color: HC.faint, fontSize: 12, fontFamily: 'SUIT', textDecorationLine: 'underline' },
+    dangerLinkText: { color: HC.faint, fontSize: 12, fontFamily: 'Maru', textDecorationLine: 'underline' },
 });
