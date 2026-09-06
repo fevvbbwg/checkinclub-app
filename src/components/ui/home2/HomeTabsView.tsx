@@ -18,6 +18,10 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import { GOAL_TYPE_INFO, type CheckInFeedItem, type DashboardResponse, type GoalResponse, type TodayTask } from '@/types/goal';
 import checkInService from '@services/checkinService';
 import crewService from '@services/CrewService';
+import actionService from '@services/ActionService';
+import notificationService from '@services/notificationService';
+
+const ACTIVITY_EVENT_TYPES = ['GOAL_CREATED', 'CREW_CREATED', 'COURSE_DESIGNED'];
 import { resolveImageUrl } from '@utils/image';
 
 const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
@@ -154,6 +158,13 @@ function GreetingPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
                         <Text style={styles.greetQuote}>오늘의 작은 집중이 내일의 큰 변화를 만들어요.</Text>
                     </View>
                 </View>
+                {dashboard?.vehicleName ? (
+                    <View style={styles.vehicleRow}>
+                        <View style={styles.vehicleDisc}><PixelIcon name="car" size={18} /></View>
+                        <Text style={styles.vehicleName} numberOfLines={1}>{dashboard.vehicleName}</Text>
+                        <View style={styles.lvBadge}><Text style={styles.lvText}>Lv.{dashboard.vehicleLevel ?? 1}</Text></View>
+                    </View>
+                ) : null}
                 <View style={styles.adviceBox}>
                     <Text style={styles.adviceLabel}>AI 매일 조언</Text>
                     <Text style={styles.adviceText}>{advice}</Text>
@@ -183,9 +194,29 @@ function GoalsPanel({
     dashboard: DashboardResponse | null;
     onAddGoal: () => void;
 }) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const goals = (dashboard?.activeGoals ?? []).filter((g) => g.targetDate == null || g.targetDate >= today);
     const tasks = dashboard?.todayTasks ?? [];
+
+    const [goalSource, setGoalSource] = useState<'all' | 'personal' | 'crew'>('all');
+    const [selCat, setSelCat] = useState('전체');
+
+    const sourced = goalSource === 'all' ? goals
+        : goalSource === 'crew' ? goals.filter((g) => g.crewId != null)
+            : goals.filter((g) => g.crewId == null);
+
+    const cats = Array.from(new Set(sourced.map((g) => (g.category || '').trim()).filter((c) => !!c)));
+    const hasUncat = sourced.some((g) => !g.category);
+    const filtered =
+        selCat === '전체' ? sourced
+            : selCat === '미분류' ? sourced.filter((g) => !g.category)
+                : sourced.filter((g) => (g.category || '').trim() === selCat);
+
+    const SOURCE_TABS: { key: 'all' | 'personal' | 'crew'; label: string }[] = [
+        { key: 'all', label: '전체' },
+        { key: 'personal', label: '개인 목표' },
+        { key: 'crew', label: '크루 목표' },
+    ];
 
     const checkinOf = (goalId: number) => {
         const t = tasks.filter((x) => x.goalId === goalId);
@@ -215,11 +246,47 @@ function GoalsPanel({
     return (
         <View>
             <SectionHeader no="2" color="#F39B28" bg="#FFE9D6" title="내 목표" sub="진행 중인 목표 관리" />
-            {goals.map((g) => (
-                <View key={g.goalId} style={{ marginBottom: 14 }}>
-                    <GoalCard goal={g} checkin={checkinOf(g.goalId)} streak={dashboard?.currentStreak ?? 0} large />
+
+            <View style={styles.srcTabs}>
+                {SOURCE_TABS.map((t) => {
+                    const on = goalSource === t.key;
+                    return (
+                        <TouchableOpacity
+                            key={t.key}
+                            style={[styles.srcTab, on && styles.srcTabOn]}
+                            onPress={() => { setGoalSource(t.key); setSelCat('전체'); }}
+                            activeOpacity={0.85}
+                        >
+                            <Text style={[styles.srcTabText, on && styles.srcTabTextOn]}>{t.label}</Text>
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
+
+            {cats.length > 0 && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catBar}>
+                    {['전체', ...cats, ...(hasUncat ? ['미분류'] : [])].map((c) => {
+                        const on = selCat === c;
+                        return (
+                            <TouchableOpacity key={c} style={[styles.catFilterChip, on && styles.catFilterChipOn]} onPress={() => setSelCat(c)} activeOpacity={0.85}>
+                                <Text style={[styles.catFilterText, on && styles.catFilterTextOn]}>{c}</Text>
+                            </TouchableOpacity>
+                        );
+                    })}
+                </ScrollView>
+            )}
+
+            {filtered.length === 0 ? (
+                <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 24 }]}>
+                    <Text style={styles.miniBody}>이 카테고리에 진행 중인 목표가 없어요.</Text>
                 </View>
-            ))}
+            ) : (
+                filtered.map((g) => (
+                    <View key={g.goalId} style={{ marginBottom: 14 }}>
+                        <GoalCard goal={g} checkin={checkinOf(g.goalId)} streak={dashboard?.currentStreak ?? 0} large />
+                    </View>
+                ))
+            )}
 
             <TouchableOpacity onPress={onAddGoal} activeOpacity={0.85}>
                 <Text style={styles.addGoalText}>＋ 새 레이스 추가하기</Text>
@@ -254,8 +321,16 @@ function GoalCard({
             style={[styles.card, softShadow, !large && styles.miniGoal]}
         >
             <View style={styles.rowBetween}>
-                <View style={[styles.badge, { backgroundColor: meta.bg }]}>
-                    <Text style={[styles.badgeText, { color: meta.fg }]}>{meta.label}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                    <View style={[styles.badge, { backgroundColor: meta.bg }]}>
+                        <Text style={[styles.badgeText, { color: meta.fg }]}>{meta.label}</Text>
+                    </View>
+                    {goal.category ? (
+                        <View style={styles.goalCatBadge}>
+                            <PixelIcon name="target" size={9} />
+                            <Text style={styles.goalCatBadgeText} numberOfLines={1}>{goal.category}</Text>
+                        </View>
+                    ) : null}
                 </View>
                 <Text style={[styles.dday, { color: meta.fg }]}>{dday}</Text>
             </View>
@@ -287,71 +362,274 @@ function GoalCard({
     );
 }
 
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+function ymd(d: Date) {
+    const m = `${d.getMonth() + 1}`.padStart(2, '0');
+    const day = `${d.getDate()}`.padStart(2, '0');
+    return `${d.getFullYear()}-${m}-${day}`;
+}
+
+type GoalDist = { title: string; count: number; success: number };
+type AnalysisStats = {
+    dayLabels: string[];
+    counts: number[];
+    successCounts: number[];
+    maxC: number;
+    weekTotal: number;
+    weekSuccess: number;
+    weekRate: number;
+    totalAll: number;
+    allRate: number;
+    score: number;
+    bestDay: string;
+    prevWeekTotal: number;
+    prevWeekRate: number;
+    deltaCount: number;
+    deltaRate: number;
+    goalDist: GoalDist[];
+};
+
 function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
     const streak = dashboard?.currentStreak ?? 0;
+    const [busy, setBusy] = useState(true);
+    const [stats, setStats] = useState<AnalysisStats | null>(null);
+    const [review, setReview] = useState<{ summary: string; insights: string[]; suggestion: string } | null>(null);
+    const [reviewBusy, setReviewBusy] = useState(true);
+
+    useEffect(() => {
+        let alive = true;
+        (async () => {
+            let items: CheckInFeedItem[] = [];
+            try {
+                const f = await checkInService.getCheckInFeed('ALL');
+                items = Array.isArray(f) ? f : [];
+            } catch { items = []; }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const days: string[] = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                days.push(ymd(d));
+            }
+            const dayLabels = days.map((ds) => DOW[new Date(ds).getDay()]);
+            const dayItems = days.map((ds) => items.filter((it) => (it.checkinDate || '').slice(0, 10) === ds));
+            const counts = dayItems.map((arr) => arr.length);
+            const successCounts = dayItems.map((arr) => arr.filter((it) => DONE_ST.includes(it.status)).length);
+
+            const weekTotal = counts.reduce((a, b) => a + b, 0);
+            const weekSuccess = successCounts.reduce((a, b) => a + b, 0);
+            const activeGoals = dashboard?.activeGoals ?? [];
+            const dailyActions = Math.max((dashboard?.todayTasks ?? []).length, activeGoals.length, 1);
+            const weekExpected = dailyActions * 7;
+            const weekRate = weekExpected ? Math.min(100, Math.round((weekSuccess / weekExpected) * 100)) : 0;
+            const totalAll = items.length;
+            const allRate = activeGoals.length
+                ? Math.round(activeGoals.reduce((s, g) => s + (g.checkInRate ?? 0), 0) / activeGoals.length)
+                : 0;
+            const score = Math.min(100, Math.round(weekRate * 0.7 + (Math.min(streak, 14) / 14) * 30));
+            const maxC = Math.max(1, ...counts);
+            let bestIdx = 0;
+            counts.forEach((c, i) => { if (c > counts[bestIdx]) bestIdx = i; });
+            const bestDay = weekTotal ? `${dayLabels[bestIdx]}요일` : '아직 없음';
+
+            const prevDays: string[] = [];
+            for (let i = 13; i >= 7; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                prevDays.push(ymd(d));
+            }
+            const prevItems = items.filter((it) => prevDays.includes((it.checkinDate || '').slice(0, 10)));
+            const prevWeekTotal = prevItems.length;
+            const prevWeekSuccess = prevItems.filter((it) => DONE_ST.includes(it.status)).length;
+            const prevWeekRate = weekExpected ? Math.min(100, Math.round((prevWeekSuccess / weekExpected) * 100)) : 0;
+            const deltaCount = weekTotal - prevWeekTotal;
+            const deltaRate = weekRate - prevWeekRate;
+
+            const goalMap = new Map<string, GoalDist>();
+            for (const it of items) {
+                const title = it.goalTitle || '기타';
+                const g = goalMap.get(title) ?? { title, count: 0, success: 0 };
+                g.count += 1;
+                if (DONE_ST.includes(it.status)) g.success += 1;
+                goalMap.set(title, g);
+            }
+            const goalDist = Array.from(goalMap.values()).sort((a, b) => b.count - a.count).slice(0, 5);
+
+            const st: AnalysisStats = {
+                dayLabels, counts, successCounts, maxC,
+                weekTotal, weekSuccess, weekRate, totalAll, allRate, score, bestDay,
+                prevWeekTotal, prevWeekRate, deltaCount, deltaRate, goalDist,
+            };
+            if (alive) { setStats(st); setBusy(false); }
+
+            const ctx =
+                `최근 7일 체크인 ${weekTotal}회(주간 체크인율 ${weekRate}%). ` +
+                `현재 연속 ${streak}일. 전체 누적 체크인 ${totalAll}회, 누적 체크인율 ${allRate}%. ` +
+                `가장 활발한 요일: ${bestDay}. 종합 점수 ${score}점.`;
+            try {
+                const r = await actionService.getAssessment(ctx);
+                if (alive) setReview(r);
+            } catch {
+                if (alive) setReview(null);
+            } finally {
+                if (alive) setReviewBusy(false);
+            }
+        })();
+        return () => { alive = false; };
+    }, [dashboard]);
+
+    const grade = (s: number) => (s >= 80 ? 'Great!' : s >= 60 ? 'Good!' : s >= 40 ? 'Keep going' : 'Warm-up');
+
+    const W = MINI_W - 32;
+    const padX = 10, topY = 14, botY = 64;
+    const stepX = (W - padX * 2) / 6;
+    const lineOf = (arr: number[], max: number) =>
+        arr.map((c, i) => `${(padX + i * stepX).toFixed(0)},${(botY - (c / max) * (botY - topY)).toFixed(0)}`).join(' ');
+
+    const delColor = (n: number) => (n > 0 ? '#27C36A' : n < 0 ? '#E0466E' : HC.faint);
+    const delStr = (n: number, suf = '') => (n > 0 ? `▲ ${n}${suf}` : n < 0 ? `▼ ${Math.abs(n)}${suf}` : '– 0');
+    const maxGoal = Math.max(1, ...(stats?.goalDist ?? []).map((g) => g.count));
+
     return (
         <View>
             <SectionHeader no="3" color={HC.purple} bg="#ECE4FF" title="AI 분석" sub="활동 리뷰·인사이트" />
+
             <View style={[styles.card, softShadow, { backgroundColor: 'rgba(245,240,255,0.9)' }]}>
                 <View style={styles.rowBetween}>
                     <View>
                         <Text style={[styles.adviceLabel, { color: HC.purple }]}>종합 점수</Text>
-                        <Text style={styles.scoreBig}>85</Text>
-                        <Text style={styles.scoreGr}>Great!</Text>
+                        <Text style={styles.scoreBig}>{busy ? '–' : stats?.score ?? 0}</Text>
+                        <Text style={styles.scoreGr}>{busy ? '계산 중...' : grade(stats?.score ?? 0)}</Text>
                     </View>
                     <View style={styles.scoreAvatar}><PixelIcon name="robot" size={42} /></View>
                 </View>
-                <Text style={styles.scoreReview}>정말 잘하고 있어요! 꾸준한 모습이 멋져요.</Text>
-                <Text style={styles.moreText}>상세 분석 보기 ›</Text>
+                {reviewBusy ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                        <ActivityIndicator color={HC.purple} size="small" />
+                        <Text style={styles.scoreReview}>AI 감독관이 활동을 분석 중...</Text>
+                    </View>
+                ) : (
+                    <Text style={styles.scoreReview}>
+                        {review?.summary || (stats?.totalAll ? '데이터를 바탕으로 분석했어요.' : '아직 체크인 데이터가 없어요. 첫 체크인을 시작해보세요!')}
+                    </Text>
+                )}
             </View>
 
-            <HScroll>
-                <View style={[styles.mini, softShadow]}>
-                    <View style={styles.miniHead}>
-                        <View style={[styles.miniDisc, { backgroundColor: '#ECE4FF' }]}><PixelIcon name="chart" size={18} /></View>
-                        <Text style={styles.miniTitle}>주간 요약</Text>
-                    </View>
-                    <KV k="체크인 횟수" v="12회" up="▲20%" />
-                    <KV k="목표 달성률" v="64%" up="▲12%" />
-                    <KV k="연속 인증" v={`${streak}일`} up="▲2일" />
+            {busy ? (
+                <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 26 }]}>
+                    <ActivityIndicator color={HC.purple} />
+                    <Text style={[styles.miniBody, { marginTop: 10 }]}>통계를 계산하는 중...</Text>
                 </View>
-
-                <View style={[styles.mini, softShadow]}>
-                    <View style={styles.miniHead}>
-                        <View style={[styles.miniDisc, { backgroundColor: '#FFE3EC' }]}><PixelIcon name="chart" size={18} /></View>
-                        <Text style={styles.miniTitle}>활동 추이</Text>
+            ) : (
+                <HScroll>
+                    <View style={[styles.mini, softShadow]}>
+                        <View style={styles.miniHead}>
+                            <View style={[styles.miniDisc, { backgroundColor: '#ECE4FF' }]}><PixelIcon name="chart" size={18} /></View>
+                            <Text style={styles.miniTitle}>주간 요약</Text>
+                        </View>
+                        <KV k="체크인 횟수" v={`${stats?.weekTotal ?? 0}회`} />
+                        <KV k="주간 체크인율" v={`${stats?.weekRate ?? 0}%`} />
+                        <KV k="연속 인증" v={`${streak}일`} />
+                        <KV k="누적 체크인율" v={`${stats?.allRate ?? 0}%`} />
                     </View>
-                    <Svg width={MINI_W - 32} height={84} style={{ marginTop: 8 }}>
-                        <Polyline points="6,58 36,44 66,50 96,28 126,36 156,16" fill="none" stroke="#FF6F8B" strokeWidth={2.5} />
-                        <Polyline points="6,68 36,62 66,38 96,46 126,26 156,32" fill="none" stroke="#9B7AE8" strokeWidth={2.5} />
-                        {['월', '화', '수', '목', '금', '토'].map((d, i) => (
-                            <SvgText key={d} x={4 + i * 30} y={82} fontSize={9} fill="#9A8BB5">{d}</SvgText>
+
+                    <View style={[styles.mini, softShadow]}>
+                        <View style={styles.miniHead}>
+                            <View style={[styles.miniDisc, { backgroundColor: '#DCF6EA' }]}><PixelIcon name="fire" size={18} /></View>
+                            <Text style={styles.miniTitle}>전주 대비</Text>
+                        </View>
+                        <View style={styles.kvRow}>
+                            <Text style={styles.kvK}>체크인 횟수</Text>
+                            <Text style={[styles.kvV, { color: delColor(stats?.deltaCount ?? 0) }]}>{delStr(stats?.deltaCount ?? 0, '회')}</Text>
+                        </View>
+                        <View style={styles.kvRow}>
+                            <Text style={styles.kvK}>성공률</Text>
+                            <Text style={[styles.kvV, { color: delColor(stats?.deltaRate ?? 0) }]}>{delStr(stats?.deltaRate ?? 0, '%p')}</Text>
+                        </View>
+                        <Text style={[styles.miniBody, { marginTop: 6 }]}>
+                            지난주 {stats?.prevWeekTotal ?? 0}회({stats?.prevWeekRate ?? 0}%) → 이번주 {stats?.weekTotal ?? 0}회({stats?.weekRate ?? 0}%)
+                        </Text>
+                    </View>
+
+                    <View style={[styles.mini, softShadow]}>
+                        <View style={styles.miniHead}>
+                            <View style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="target" size={18} /></View>
+                            <Text style={styles.miniTitle}>목표별 분포</Text>
+                        </View>
+                        {(stats?.goalDist ?? []).length === 0 ? (
+                            <Text style={styles.miniBody}>아직 분포 데이터가 없어요.</Text>
+                        ) : (
+                            (stats?.goalDist ?? []).map((g, i) => {
+                                const rate = g.count ? Math.round((g.success / g.count) * 100) : 0;
+                                return (
+                                    <View key={i} style={{ marginBottom: 9 }}>
+                                        <View style={styles.rowBetween}>
+                                            <Text style={[styles.actTitle, { flex: 1 }]} numberOfLines={1}>{g.title}</Text>
+                                            <Text style={styles.distMeta}>{g.count}회 · {rate}%</Text>
+                                        </View>
+                                        <View style={styles.distTrack}>
+                                            <View style={[styles.distFill, { width: `${Math.round((g.count / maxGoal) * 100)}%` }]} />
+                                        </View>
+                                    </View>
+                                );
+                            })
+                        )}
+                    </View>
+
+                    <View style={[styles.mini, softShadow]}>
+                        <View style={styles.miniHead}>
+                            <View style={[styles.miniDisc, { backgroundColor: '#FFE3EC' }]}><PixelIcon name="chart" size={18} /></View>
+                            <Text style={styles.miniTitle}>활동 추이 (7일)</Text>
+                        </View>
+                        <Svg width={W} height={84} style={{ marginTop: 8 }}>
+                            <Polyline points={lineOf(stats?.counts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#FF6F8B" strokeWidth={2.5} />
+                            <Polyline points={lineOf(stats?.successCounts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#9B7AE8" strokeWidth={2.5} />
+                            {(stats?.dayLabels ?? []).map((d, i) => (
+                                <SvgText key={i} x={padX + i * stepX - 3} y={80} fontSize={9} fill="#9A8BB5">{d}</SvgText>
+                            ))}
+                        </Svg>
+                        <Text style={[styles.miniBody, { marginTop: 2 }]}>전체(분홍) · 성공(보라)</Text>
+                    </View>
+
+                    <View style={[styles.mini, softShadow]}>
+                        <View style={styles.miniHead}>
+                            <View style={[styles.miniDisc, { backgroundColor: '#E2ECFF' }]}><PixelIcon name="robot" size={18} /></View>
+                            <Text style={styles.miniTitle}>AI 인사이트</Text>
+                        </View>
+                        {reviewBusy ? (
+                            <Text style={styles.miniBody}>분석 중...</Text>
+                        ) : (review?.insights?.length ? (
+                            review.insights.map((ins, i) => (
+                                <View key={i} style={{ flexDirection: 'row', gap: 6, marginBottom: 6 }}>
+                                    <Text style={[styles.miniBody, { color: HC.purple }]}>•</Text>
+                                    <Text style={[styles.miniBody, { flex: 1 }]}>{ins}</Text>
+                                </View>
+                            ))
+                        ) : (
+                            <Text style={styles.miniBody}>{stats?.bestDay !== '아직 없음' ? `${stats?.bestDay}에 가장 활발했어요.` : '데이터가 쌓이면 인사이트가 보여요.'}</Text>
                         ))}
-                    </Svg>
-                </View>
-
-                <View style={[styles.mini, softShadow]}>
-                    <View style={styles.miniHead}>
-                        <View style={[styles.miniDisc, { backgroundColor: '#E2ECFF' }]}><PixelIcon name="robot" size={18} /></View>
-                        <Text style={styles.miniTitle}>AI 리뷰</Text>
                     </View>
-                    <Text style={styles.miniBody}>이번 주는 운동 목표를 꾸준히 잘 실천했어요! 다음 주엔 학습 목표에도 조금 더 집중해봐요.</Text>
-                </View>
 
-                <View style={[styles.mini, softShadow]}>
-                    <View style={styles.miniHead}>
-                        <View style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="bulb" size={18} /></View>
-                        <Text style={styles.miniTitle}>개선 제안</Text>
+                    <View style={[styles.mini, softShadow]}>
+                        <View style={styles.miniHead}>
+                            <View style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="bulb" size={18} /></View>
+                            <Text style={styles.miniTitle}>개선 제안</Text>
+                        </View>
+                        <Text style={styles.miniBody}>
+                            {reviewBusy ? '분석 중...' : (review?.suggestion || '꾸준함이 가장 강력해요. 가장 쉬운 행동부터 매일 이어가봐요.')}
+                        </Text>
                     </View>
-                    <Text style={styles.miniBody}>학습 목표 체크인 비율을 높여보세요. 저녁 시간대 집중력이 높아요.</Text>
-                </View>
-            </HScroll>
+                </HScroll>
+            )}
         </View>
     );
 }
 
 function ActivityPanel() {
     const [feed, setFeed] = useState<CheckInFeedItem[]>([]);
+    const [events, setEvents] = useState<any[]>([]);
     const [crewActs, setCrewActs] = useState<any[]>([]);
     const [busy, setBusy] = useState(true);
 
@@ -366,10 +644,25 @@ function ActivityPanel() {
                 if (alive) setFeed([]);
             }
             try {
+                const ns = await notificationService.getNotifications();
+                const evs = (Array.isArray(ns) ? ns : []).filter((n: any) => ACTIVITY_EVENT_TYPES.includes(n.type));
+                if (alive) setEvents(evs);
+            } catch {
+                if (alive) setEvents([]);
+            }
+            try {
                 const crews = await crewService.getMyCrews();
                 if (crews && crews.length > 0) {
-                    const cf = await crewService.getCrewFeed(crews[0].crewId);
-                    if (alive) setCrewActs(Array.isArray(cf) ? cf.slice(0, 8) : []);
+                    const feeds = await Promise.all(
+                        crews.slice(0, 5).map((c: any) => crewService.getCrewFeed(c.crewId).catch(() => []))
+                    );
+                    const merged = feeds.flat().filter(Boolean);
+                    merged.sort((a: any, b: any) =>
+                        String(b?.checkinTime ?? b?.checkinDate ?? '').localeCompare(String(a?.checkinTime ?? a?.checkinDate ?? ''))
+                    );
+                    if (alive) setCrewActs(merged.slice(0, 8));
+                } else if (alive) {
+                    setCrewActs([]);
                 }
             } catch {
                 if (alive) setCrewActs([]);
@@ -379,7 +672,37 @@ function ActivityPanel() {
         return () => { alive = false; };
     }, []);
 
-    const myRecent = feed.slice(0, 6);
+    const eventMeta = (type: string) =>
+        type === 'CREW_CREATED' ? { icon: 'people', bg: '#E2ECFF' }
+            : type === 'COURSE_DESIGNED' ? { icon: 'bolt', bg: '#FFF0DA' }
+                : { icon: 'flag', bg: '#E2ECFF' };
+
+    const myRecent = useMemo(() => {
+        const checkins = feed.map((it) => ({
+            key: `c${it.checkInId}`,
+            icon: DONE_ST.includes(it.status) ? 'check' : 'bolt',
+            bg: DONE_ST.includes(it.status) ? '#DCF6EA' : '#FFE3EC',
+            title: it.actionTitle,
+            meta: `${it.goalTitle ? `${it.goalTitle} · ` : ''}${fmtDate(it.checkinDate)}`,
+            dist: it.distanceEarned > 0 ? it.distanceEarned : 0,
+            time: String(it.checkinDate ?? ''),
+        }));
+        const evs = events.map((n: any) => {
+            const m = eventMeta(n.type);
+            return {
+                key: `n${n.id}`,
+                icon: m.icon,
+                bg: m.bg,
+                title: n.title,
+                meta: n.body ?? '',
+                dist: 0,
+                time: String(n.createdAt ?? ''),
+            };
+        });
+        return [...checkins, ...evs]
+            .sort((a, b) => b.time.localeCompare(a.time))
+            .slice(0, 6);
+    }, [feed, events]);
 
     return (
         <View>
@@ -397,23 +720,18 @@ function ActivityPanel() {
                         {myRecent.length === 0 ? (
                             <Text style={[styles.miniBody, { marginTop: 4 }]}>아직 활동 내역이 없어요. 첫 체크인을 시작해보세요!</Text>
                         ) : (
-                            myRecent.map((it, i) => {
-                                const done = DONE_ST.includes(it.status);
-                                return (
-                                    <View key={it.checkInId} style={[styles.actRow, i < myRecent.length - 1 && styles.actRowBorder]}>
-                                        <View style={[styles.actDot, { backgroundColor: done ? '#DCF6EA' : '#FFE3EC' }]}>
-                                            <PixelIcon name={done ? 'check' : 'bolt'} size={12} />
-                                        </View>
-                                        <View style={{ flex: 1 }}>
-                                            <Text style={styles.actTitle} numberOfLines={1}>{it.actionTitle}</Text>
-                                            <Text style={styles.actMeta} numberOfLines={1}>
-                                                {it.goalTitle ? `${it.goalTitle} · ` : ''}{fmtDate(it.checkinDate)}
-                                            </Text>
-                                        </View>
-                                        {it.distanceEarned > 0 && <Text style={styles.actDist}>+{it.distanceEarned}m</Text>}
+                            myRecent.map((it, i) => (
+                                <View key={it.key} style={[styles.actRow, i < myRecent.length - 1 && styles.actRowBorder]}>
+                                    <View style={[styles.actDot, { backgroundColor: it.bg }]}>
+                                        <PixelIcon name={it.icon as any} size={12} />
                                     </View>
-                                );
-                            })
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={styles.actTitle} numberOfLines={1}>{it.title}</Text>
+                                        <Text style={styles.actMeta} numberOfLines={1}>{it.meta}</Text>
+                                    </View>
+                                    {it.dist > 0 && <Text style={styles.actDist}>+{it.dist}m</Text>}
+                                </View>
+                            ))
                         )}
                     </View>
 
@@ -584,49 +902,49 @@ const styles = StyleSheet.create({
     logoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     logoFlag: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.78)', alignItems: 'center', justifyContent: 'center' },
-    logoText: { fontSize: 18, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text, letterSpacing: -0.3 },
+    logoText: { fontSize: 18, fontWeight: '800', fontFamily: 'Maru', color: HC.text, letterSpacing: 0 },
     bell: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.72)', alignItems: 'center', justifyContent: 'center' },
     bellDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: HC.red, borderWidth: 1.5, borderColor: '#fff' },
 
     tabs: { flexDirection: 'row', gap: 4, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 16, padding: 5, marginBottom: 14 },
     tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12 },
     tabOn: { backgroundColor: '#fff' },
-    tabText: { fontSize: 12, fontWeight: '700', fontFamily: 'SUIT-Bold', color: HC.faint },
+    tabText: { fontSize: 12, fontWeight: '700', fontFamily: 'Maru', color: HC.faint },
     tabTextOn: { color: HC.red },
 
-    actBlockTitle: { fontSize: 14, fontFamily: 'SUIT-Bold', color: HC.text, marginBottom: 12 },
+    actBlockTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text, marginBottom: 12 },
     actRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 9 },
     actRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F2EAF6' },
     actDot: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-    actTitle: { fontSize: 13, fontFamily: 'SUIT-SemiBold', color: HC.text },
-    actMeta: { fontSize: 11, fontFamily: 'SUIT', color: HC.faint, marginTop: 1 },
-    actDist: { fontSize: 11, fontFamily: 'SUIT-Bold', color: HC.red },
-    actGroupLabel: { fontSize: 13, fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 18, marginBottom: 10, marginLeft: 2 },
+    actTitle: { fontSize: 13, fontFamily: 'Maru', color: HC.text },
+    actMeta: { fontSize: 11, fontFamily: 'Maru', color: HC.faint, marginTop: 1 },
+    actDist: { fontSize: 11, fontFamily: 'Maru', color: HC.red },
+    actGroupLabel: { fontSize: 13, fontFamily: 'Maru', color: HC.text, marginTop: 18, marginBottom: 10, marginLeft: 2 },
 
     crewActCard: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 14 },
     crewActHead: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
     crewActAvatar: { width: 26, height: 26, borderRadius: 8, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    crewActName: { flex: 1, fontSize: 12.5, fontFamily: 'SUIT-Bold', color: HC.text },
+    crewActName: { flex: 1, fontSize: 12.5, fontFamily: 'Maru', color: HC.text },
     crewActStatus: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-    crewActAction: { fontSize: 12.5, fontFamily: 'SUIT-SemiBold', color: '#3A3350', lineHeight: 18, minHeight: 36 },
-    crewActDate: { fontSize: 10.5, fontFamily: 'SUIT', color: HC.faint, marginTop: 8 },
+    crewActAction: { fontSize: 12.5, fontFamily: 'Maru', color: '#3A3350', lineHeight: 18, minHeight: 36 },
+    crewActDate: { fontSize: 10.5, fontFamily: 'Maru', color: HC.faint, marginTop: 8 },
 
     newsCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, overflow: 'hidden', marginBottom: 12 },
     newsImg: { width: '100%', height: 180 },
     newsBody: { padding: 16 },
     newsBadge: { borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3 },
-    newsBadgeText: { fontSize: 10.5, fontFamily: 'SUIT-Bold' },
-    newsDate: { fontSize: 11, fontFamily: 'SUIT', color: HC.faint },
-    newsTitle: { fontSize: 15, fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 10 },
-    newsGoal: { fontSize: 11.5, fontFamily: 'SUIT', color: HC.faint, marginTop: 2 },
-    newsNote: { fontSize: 13, fontFamily: 'SUIT', color: '#5A5170', lineHeight: 19, marginTop: 8 },
+    newsBadgeText: { fontSize: 10.5, fontFamily: 'Maru' },
+    newsDate: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
+    newsTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.text, marginTop: 10 },
+    newsGoal: { fontSize: 11.5, fontFamily: 'Pretendard-Medium', color: HC.faint, marginTop: 2 },
+    newsNote: { fontSize: 13, fontFamily: 'Maru', color: '#5A5170', lineHeight: 19, marginTop: 8 },
     newsAi: { flexDirection: 'row', gap: 7, backgroundColor: '#F6F1FF', borderRadius: 12, padding: 11, marginTop: 10 },
-    newsAiText: { flex: 1, fontSize: 12, fontFamily: 'SUIT', color: '#6A5B86', lineHeight: 17 },
-    newsDist: { fontSize: 12, fontFamily: 'SUIT-Bold', color: HC.red, marginTop: 10 },
+    newsAiText: { flex: 1, fontSize: 12, fontFamily: 'Maru', color: '#6A5B86', lineHeight: 17 },
+    newsDist: { fontSize: 12, fontFamily: 'Maru', color: HC.red, marginTop: 10 },
 
     banner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,233,243,0.9)', borderRadius: 20, borderWidth: 1, borderColor: HC.cardBorder, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 18, minHeight: 84 },
     bannerAvatar: { width: 48, height: 48, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' },
-    bannerTitle: { fontSize: 13, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text },
+    bannerTitle: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
     bannerDesc: { fontSize: 11, color: '#7C6E9A', marginTop: 3, lineHeight: 15 },
     bannerDots: { position: 'absolute', bottom: 8, left: 16, flexDirection: 'row', gap: 5 },
     dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(150,110,160,0.3)' },
@@ -638,58 +956,78 @@ const styles = StyleSheet.create({
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 2, marginBottom: 12 },
     sectionNo: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-    sectionNoText: { fontSize: 12, fontWeight: '800', fontFamily: 'SUIT-Bold' },
-    sectionTitle: { fontSize: 15, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text },
-    sectionSub: { fontSize: 11, color: HC.faint, fontWeight: '600', fontFamily: 'SUIT-SemiBold' },
+    sectionNoText: { fontSize: 12, fontWeight: '800', fontFamily: 'Maru' },
+    sectionTitle: { fontSize: 15, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
+    sectionSub: { fontSize: 11, color: HC.faint, fontWeight: '600', fontFamily: 'Maru' },
 
     greetRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
     greetAvatar: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    greetTitle: { fontSize: 20, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text, lineHeight: 27, letterSpacing: -0.4 },
+    greetTitle: { fontSize: 20, fontWeight: '800', fontFamily: 'Pretendard-SemiBold', color: HC.text, lineHeight: 27, letterSpacing: -0.4 },
     greetQuote: { fontSize: 13, color: HC.sub, lineHeight: 21, marginTop: 8 },
+    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: '#FFF6E9', borderRadius: 13, paddingHorizontal: 12, paddingVertical: 9 },
+    vehicleDisc: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+    vehicleName: { flex: 1, fontSize: 13, fontFamily: 'Maru', color: '#C77E1A' },
+    lvBadge: { backgroundColor: '#FF3048', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+    lvText: { fontSize: 11, fontFamily: 'Maru', color: '#fff' },
     adviceBox: { marginTop: 14, backgroundColor: '#fff', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#F2E6F0' },
-    adviceLabel: { fontSize: 12, fontWeight: '800', fontFamily: 'SUIT-Bold', color: '#C94AA3' },
+    adviceLabel: { fontSize: 12, fontWeight: '800', fontFamily: 'Maru', color: '#C94AA3' },
     adviceText: { fontSize: 13, color: '#5A4D78', lineHeight: 21, marginTop: 5 },
-    moreText: { marginTop: 12, textAlign: 'center', fontSize: 12, fontWeight: '700', fontFamily: 'SUIT-Bold', color: HC.faint },
+    moreText: { marginTop: 12, textAlign: 'center', fontSize: 12, fontWeight: '700', fontFamily: 'Maru', color: HC.faint },
 
     mini: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16 },
     miniHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     miniDisc: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-    miniTitle: { fontSize: 13, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text },
+    miniTitle: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
     miniBody: { fontSize: 12, color: HC.sub, lineHeight: 18, marginTop: 8 },
 
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     badge: { borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, alignSelf: 'flex-start' },
-    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'SUIT-Bold' },
-    dday: { fontSize: 14, fontWeight: '800', fontFamily: 'SUIT-Bold' },
-    goalTitle: { fontSize: 19, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text, marginTop: 12, marginBottom: 5, letterSpacing: -0.3 },
+    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
+    dday: { fontSize: 14, fontWeight: '800', fontFamily: 'Maru' },
+    goalTitle: { fontSize: 19, fontWeight: '800', fontFamily: 'Pretendard-Bold', color: HC.text, marginTop: 12, marginBottom: 5, letterSpacing: -0.3 },
     goalDate: { fontSize: 12, color: HC.faint },
     prgRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 12 },
-    prgLabel: { fontSize: 12, color: HC.sub, fontWeight: '700', fontFamily: 'SUIT-Bold' },
-    prgPct: { fontSize: 17, fontWeight: '800', fontFamily: 'SUIT-Bold' },
+    prgLabel: { fontSize: 12, color: HC.sub, fontWeight: '700', fontFamily: 'Maru' },
+    prgPct: { fontSize: 17, fontWeight: '800', fontFamily: 'Maru' },
     road: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
     roadTrack: { flex: 1, height: 4, borderRadius: 2, backgroundColor: '#E8DFF0', overflow: 'hidden' },
     roadFill: { height: 4, borderRadius: 2 },
     stat3: { flexDirection: 'row', marginTop: 14, borderTopWidth: 1, borderTopColor: '#F0E8F2', paddingTop: 12 },
     statItem: { flex: 1, alignItems: 'center' },
     statDivider: { borderRightWidth: 1, borderRightColor: '#F0E8F2' },
-    statValue: { fontSize: 14, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text },
+    statValue: { fontSize: 14, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
     statLabel: { fontSize: 10, color: HC.faint, marginTop: 2 },
 
     pager: { alignItems: 'center', marginTop: 8 },
-    pagerText: { fontSize: 11, color: HC.faint, fontWeight: '700', fontFamily: 'SUIT-Bold' },
-    addGoalText: { marginTop: 10, textAlign: 'center', fontSize: 13, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.red },
+    pagerText: { fontSize: 11, color: HC.faint, fontWeight: '700', fontFamily: 'Maru' },
+    addGoalText: { marginTop: 10, textAlign: 'center', fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.red },
     archiveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 14, paddingVertical: 12 },
-    archiveText: { fontSize: 13, fontFamily: 'SUIT-SemiBold', color: HC.sub },
+    archiveText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
     addBtn: { marginTop: 16, backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1, borderColor: '#FFC0D0' },
-    addBtnText: { fontSize: 13, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.red },
+    addBtnText: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.red },
 
-    scoreBig: { fontSize: 40, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.purple, marginTop: 2 },
-    scoreGr: { fontSize: 13, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.purple, marginTop: 4 },
+    scoreBig: { fontSize: 40, fontWeight: '800', fontFamily: 'Pretendard-Bold', color: HC.purple, marginTop: 2 },
+    scoreGr: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.purple, marginTop: 4 },
     scoreReview: { fontSize: 13, color: '#5A4D78', lineHeight: 20, marginTop: 8 },
     scoreAvatar: { width: 64, height: 64, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
 
     kvRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 6 },
-    kvK: { fontSize: 13, color: HC.sub, fontWeight: '600', fontFamily: 'SUIT-SemiBold' },
-    kvV: { fontSize: 13, fontWeight: '800', fontFamily: 'SUIT-Bold', color: HC.text },
-    kvUp: { fontSize: 11, fontWeight: '700', fontFamily: 'SUIT-Bold', color: '#27C36A' },
+    kvK: { fontSize: 13, color: HC.sub, fontWeight: '600', fontFamily: 'Maru' },
+    kvV: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
+    kvUp: { fontSize: 11, fontWeight: '700', fontFamily: 'Maru', color: '#27C36A' },
+    srcTabs: { flexDirection: 'row', gap: 6, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 14, padding: 5, marginBottom: 12 },
+    srcTab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 10 },
+    srcTabOn: { backgroundColor: '#fff' },
+    srcTabText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
+    srcTabTextOn: { color: HC.red },
+    catBar: { gap: 8, paddingBottom: 12, paddingRight: 8 },
+    catFilterChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: HC.cardBorder },
+    catFilterChipOn: { backgroundColor: '#FFE3EC', borderColor: '#FFC0D0' },
+    catFilterText: { fontSize: 12.5, fontFamily: 'Maru', color: HC.sub },
+    catFilterTextOn: { color: HC.red, fontFamily: 'Maru' },
+    goalCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, maxWidth: 130 },
+    goalCatBadgeText: { fontSize: 10.5, fontFamily: 'Maru', color: HC.purple },
+    distMeta: { fontSize: 11, fontFamily: 'Maru', color: HC.purple, marginLeft: 6 },
+    distTrack: { height: 7, borderRadius: 999, backgroundColor: '#F0E8F6', overflow: 'hidden', marginTop: 5 },
+    distFill: { height: '100%', borderRadius: 999, backgroundColor: '#9B7AE8' },
 });

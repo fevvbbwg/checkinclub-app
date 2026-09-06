@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useRef } from 'react'; // 🚀 useEffect, useRef 추가
+import React, { useMemo, useEffect, useRef } from 'react';
 import type { CheckinCarEmotion } from '@/components/character/characterTypes';
 import {
     RefreshControl,
@@ -8,7 +8,7 @@ import {
     Text,
     TouchableOpacity,
     View,
-    Alert, // 🚀 Alert 추가
+    Alert,
 } from 'react-native';
 import CheckInModal from '../checkin/CheckInModal';
 import CarSpinner from '@components/common/CarSpinner';
@@ -32,10 +32,8 @@ export default function MainView(props: any) {
 
     const { dashboard, loading } = props;
 
-    // 🚀 레벨업 감지를 위한 이전 레벨 참조값
     const prevLevel = useRef(dashboard?.vehicleLevel);
 
-    // 🚀 차량 레벨업 감지 로직 [cite: 153, 233]
     useEffect(() => {
         if (prevLevel.current && dashboard?.vehicleLevel > prevLevel.current) {
             Alert.alert(
@@ -48,7 +46,7 @@ export default function MainView(props: any) {
     }, [dashboard?.vehicleLevel, dashboard?.vehicleName]);
 
     const todayTasks: TodayTask[] = dashboard?.todayTasks ?? [];
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
     const allGoals = dashboard?.activeGoals ?? [];
     const activeGoals = allGoals.filter(
