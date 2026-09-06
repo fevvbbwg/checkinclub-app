@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Svg, { Rect } from "react-native-svg";
 
 import type { CheckinCarCharacterProps, CheckinCarEmotion } from "./characterTypes";
@@ -50,8 +50,10 @@ export default function CheckinCarCharacter({
     emotion = "happy",
     width = 160,
     height = 160,
+    level,
 }: CheckinCarCharacterProps) {
     const size = Math.min(width, height);
+    const showBadge = !!level && level > 0 && width > 100;
 
     const data = useMemo(() => {
         const grid = TEMPLATE.map((row) => row.split(""));
@@ -79,12 +81,30 @@ export default function CheckinCarCharacter({
     }, [emotion, size]);
 
     return (
-        <View style={{ width, height, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ width, height: showBadge ? height + 22 : height, alignItems: "center", justifyContent: "center" }}>
             <Svg width={size} height={size}>
                 {data.out.map((r) => (
                     <Rect key={r.key} x={r.x} y={r.y} width={data.cell + 0.5} height={data.cell + 0.5} fill={r.fill} />
                 ))}
             </Svg>
+            {showBadge && (
+                <View style={styles.badge}>
+                    <Text style={styles.badgeText}>Lv.{level}</Text>
+                </View>
+            )}
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    badge: {
+        marginTop: -6,
+        backgroundColor: "#FF3048",
+        borderWidth: 2,
+        borderColor: "#FFFFFF",
+        borderRadius: 999,
+        paddingHorizontal: 10,
+        paddingVertical: 2,
+    },
+    badgeText: { color: "#FFFFFF", fontSize: 11, fontFamily: "SUIT-Bold" },
+});

@@ -79,16 +79,16 @@ export const Spacing = {
 } as const;
 
 export const Typography = {
-    h1: { fontSize: 28, fontWeight: 'bold' as const, letterSpacing: 0.3, fontFamily: 'SUIT-Bold' },
-    h2: { fontSize: 22, fontWeight: 'bold' as const, letterSpacing: 0.2, fontFamily: 'SUIT-Bold' },
-    h3: { fontSize: 18, fontWeight: 'bold' as const, fontFamily: 'SUIT-Bold' },
-    h4: { fontSize: 16, fontWeight: '600' as const, fontFamily: 'SUIT-SemiBold' },
-    h5: { fontSize: 14, fontWeight: '600' as const, fontFamily: 'SUIT-SemiBold' },
-    h6: { fontSize: 13, fontWeight: '600' as const, fontFamily: 'SUIT-SemiBold' },
-    body: { fontSize: 15, fontWeight: 'normal' as const, lineHeight: 22, fontFamily: 'SUIT' },
-    bodyS: { fontSize: 13, fontWeight: 'normal' as const, lineHeight: 19, fontFamily: 'SUIT' },
-    caption: { fontSize: 12, fontWeight: 'normal' as const, fontFamily: 'SUIT' },
-    label: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 0.8, fontFamily: 'SUIT-SemiBold' },
+    h1: { fontSize: 28, fontWeight: 'bold' as const, letterSpacing: 0.3, fontFamily: 'Pretendard-Bold' },
+    h2: { fontSize: 22, fontWeight: 'bold' as const, letterSpacing: 0.2, fontFamily: 'Pretendard-SemiBold' },
+    h3: { fontSize: 18, fontWeight: 'bold' as const, fontFamily: 'Maru' },
+    h4: { fontSize: 16, fontWeight: '600' as const, fontFamily: 'Maru' },
+    h5: { fontSize: 14, fontWeight: '600' as const, fontFamily: 'Maru' },
+    h6: { fontSize: 13, fontWeight: '600' as const, fontFamily: 'Maru' },
+    body: { fontSize: 15, fontWeight: 'normal' as const, lineHeight: 22, fontFamily: 'Maru' },
+    bodyS: { fontSize: 13, fontWeight: 'normal' as const, lineHeight: 19, fontFamily: 'Maru' },
+    caption: { fontSize: 12, fontWeight: 'normal' as const, fontFamily: 'Maru' },
+    label: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 0.8, fontFamily: 'Maru' },
 } as const;
 
 export const Radius = {

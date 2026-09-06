@@ -117,10 +117,10 @@ const styles = StyleSheet.create({
     iconInactive: { opacity: 0.45 },
     label: {
         fontSize: 10,
-        fontFamily: 'SUIT-Medium',
+        fontFamily: 'Maru',
     },
     labelActive: {
-        fontFamily: 'SUIT-Bold',
+        fontFamily: 'Maru',
     },
     centerWrapper: {
         flex: 1,
@@ -140,6 +140,6 @@ const styles = StyleSheet.create({
     },
     centerLabel: {
         fontSize: 10,
-        fontFamily: 'SUIT-Medium',
+        fontFamily: 'Maru',
     },
 });

@@ -215,7 +215,7 @@ export default function AppLoadingScreen() {
 const styles = StyleSheet.create({
     root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     wordmark: { position: 'absolute', top: '18%' },
-    wmText: { fontSize: 26, fontFamily: 'SUIT-Bold', color: '#151A2D', letterSpacing: -0.3 },
+    wmText: { fontSize: 26, fontFamily: 'Maru', color: '#151A2D' },
 
     stage: { width: SW, height: 200, justifyContent: 'flex-end', alignItems: 'center' },
     flag: { position: 'absolute', right: SW * 0.16, bottom: 44 },
@@ -232,10 +232,10 @@ const styles = StyleSheet.create({
     confetti: { position: 'absolute', top: 4, width: 7, height: 7, borderRadius: 2 },
 
     loadingRow: { flexDirection: 'row', alignItems: 'center', marginTop: 30, gap: 6 },
-    loadingText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: '#5A4D78', marginRight: 2 },
+    loadingText: { fontFamily: 'Maru', fontSize: 15, color: '#5A4D78', marginRight: 2 },
     dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#FF3048' },
 
     progTrack: { width: SW * 0.56, height: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.7)', marginTop: 22, overflow: 'hidden' },
     progFill: { height: '100%', borderRadius: 999, backgroundColor: '#FF3048' },
-    subText: { fontSize: 12.5, fontFamily: 'SUIT', color: '#9A8BB5', marginTop: 14 },
+    subText: { fontSize: 13, fontFamily: 'Maru', color: '#9A8BB5', marginTop: 14 },
 });

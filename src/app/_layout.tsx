@@ -11,7 +11,7 @@ SplashScreen.preventAutoHideAsync();
 
 const TextWithDefault = Text as unknown as { defaultProps?: { style?: any } };
 TextWithDefault.defaultProps = TextWithDefault.defaultProps || {};
-TextWithDefault.defaultProps.style = [{ fontFamily: 'SUIT' }, TextWithDefault.defaultProps.style];
+TextWithDefault.defaultProps.style = [{ fontFamily: 'Maru' }, TextWithDefault.defaultProps.style];
 
 export default function RootLayout() {
     const [loaded] = useFonts({
@@ -21,6 +21,11 @@ export default function RootLayout() {
         'SUIT-Medium': require('../../assets/font/SUIT-Medium.ttf'),
         'SUIT-SemiBold': require('../../assets/font/SUIT-SemiBold.ttf'),
         'SUIT-Bold': require('../../assets/font/SUIT-Bold.ttf'),
+        'Maru': require('../../assets/font/x12y12pxMaruMinyaHangul.ttf'),
+        'Pretendard': require('../../assets/font/Pretendard-Regular.ttf'),
+        'Pretendard-Medium': require('../../assets/font/Pretendard-Medium.ttf'),
+        'Pretendard-SemiBold': require('../../assets/font/Pretendard-SemiBold.ttf'),
+        'Pretendard-Bold': require('../../assets/font/Pretendard-Bold.ttf'),
     });
 
     useEffect(() => {
