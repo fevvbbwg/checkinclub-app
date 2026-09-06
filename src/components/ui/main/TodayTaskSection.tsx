@@ -576,6 +576,6 @@ const styles = StyleSheet.create({
     filterChipText: {
         fontSize: 12,
         fontWeight: '700',
-        fontFamily: 'SUIT',
+        fontFamily: 'Maru',
     },
 });
