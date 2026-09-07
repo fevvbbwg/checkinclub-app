@@ -10,7 +10,7 @@ import { dayBucket } from '@components/ui/notification/notiMeta';
 import notificationService from '@services/notificationService';
 import { AppNotification } from '@/types/notification';
 
-const HC = { text: '#151A2D', sub: '#6F7588', faint: '#9A8BB5', primary: '#FF3048', purple: '#7E54C9' };
+const HC = { text: '#2B2520', sub: '#736A5F', faint: '#7E7568', primary: '#FF3048', purple: '#3D6FD1' };
 const BUCKET_ORDER: Array<ReturnType<typeof dayBucket>> = ['오늘', '이전 7일', '지난 알림'];
 
 export default function NotificationScreen() {
@@ -121,23 +121,23 @@ export default function NotificationScreen() {
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: 'transparent' },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
-    iconBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.72)', alignItems: 'center', justifyContent: 'center' },
+    iconBtn: { width: 38, height: 38, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
     titleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-    title: { fontSize: 17, fontFamily: 'Maru', color: HC.text },
+    title: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     countBadge: { backgroundColor: HC.primary, borderRadius: 999, minWidth: 20, paddingHorizontal: 6, height: 20, alignItems: 'center', justifyContent: 'center' },
-    countText: { fontSize: 11, fontFamily: 'Maru', color: '#fff' },
+    countText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
     actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 4, paddingBottom: 10 },
-    actionInfo: { fontSize: 12, fontFamily: 'Maru', color: HC.faint },
-    readAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 },
-    readAllText: { fontSize: 12, fontFamily: 'Maru', color: HC.purple },
+    actionInfo: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
+    readAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 },
+    readAllText: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
 
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 80, gap: 12 },
-    coachDisc: { width: 84, height: 84, borderRadius: 24, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
-    emptyText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
+    coachDisc: { width: 84, height: 84, borderRadius: 22, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
+    emptyText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
 
     scroll: { paddingHorizontal: 16, paddingBottom: 120 },
-    bucketLabel: { fontSize: 12.5, fontFamily: 'Maru', color: HC.sub, marginTop: 8, marginBottom: 10, marginLeft: 2 },
-    archiveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 8, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)', borderRadius: 14, paddingVertical: 14 },
-    archiveText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
+    bucketLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 8, marginBottom: 10, marginLeft: 2 },
+    archiveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 8, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.95)', borderRadius: 18, paddingVertical: 14 },
+    archiveText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
 });

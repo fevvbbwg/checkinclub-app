@@ -6,17 +6,18 @@ import { router } from 'expo-router';
 import PixelIcon from '@components/pixel/PixelIcon';
 import crewService, { CrewMyListResponse } from '@services/CrewService';
 import { resolveImageUrl } from '@utils/image';
+import { SegmentMask } from '@components/ui/progress/SegmentProgress';
 
 const HC = {
-    text: '#151A2D', sub: '#6F7588', faint: '#9A8BB5', red: '#FF3048', purple: '#7E54C9', green: '#27905E',
-    card: 'rgba(255,255,255,0.86)', cardBorder: 'rgba(255,255,255,0.95)',
+    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1', green: '#27905E',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
 };
 const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
 const STATUS: Record<string, { label: string; color: string; bg: string }> = {
     RECRUITING: { label: '모집중', color: '#27905E', bg: '#DCF6EA' },
-    IN_PROGRESS: { label: '활동중', color: '#FF3048', bg: '#FFE3EC' },
-    COMPLETED: { label: '종료', color: '#8073A0', bg: '#EFEAF4' },
+    IN_PROGRESS: { label: '활동중', color: '#FF3048', bg: '#FFECEF' },
+    COMPLETED: { label: '종료', color: '#7E7568', bg: '#F5EDDD' },
 };
 
 function pct(p?: string) {
@@ -101,7 +102,7 @@ export default function MyCrewsScreen() {
                                     </View>
                                 </View>
                                 <View style={styles.barRow}>
-                                    <View style={styles.barTrack}><View style={[styles.barFill, { width: `${fill}%` }]} /></View>
+                                    <View style={styles.barTrack}><View style={[styles.barFill, { width: `${fill}%` }]} /><SegmentMask /></View>
                                     <Text style={styles.barPct}>{c.progress || `${fill}%`}</Text>
                                 </View>
                             </TouchableOpacity>
@@ -117,30 +118,30 @@ const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: 'transparent' },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10 },
     backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-    headerTitle: { fontSize: 17, fontFamily: 'Pretendard-Bold', color: HC.text },
+    headerTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
-    coachDisc: { width: 80, height: 80, borderRadius: 24, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    emptyText: { fontSize: 14, fontFamily: 'Maru', color: HC.sub, marginTop: 14 },
-    findBtn: { marginTop: 16, backgroundColor: HC.red, borderRadius: 13, paddingHorizontal: 20, paddingVertical: 11 },
-    findBtnText: { fontSize: 13, fontFamily: 'Maru', color: '#fff' },
+    coachDisc: { width: 80, height: 80, borderRadius: 22, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    emptyText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 14 },
+    findBtn: { marginTop: 16, backgroundColor: HC.red, borderRadius: 18, paddingHorizontal: 20, paddingVertical: 11 },
+    findBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
     scroll: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 120 },
-    countText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub, marginBottom: 12, marginLeft: 2 },
+    countText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginBottom: 12, marginLeft: 2 },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginBottom: 12 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    crewImg: { width: 50, height: 50, borderRadius: 15, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    crewImg: { width: 50, height: 50, borderRadius: 18, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    crewName: { fontSize: 16, fontFamily: 'Pretendard-Bold', color: HC.text, flexShrink: 1 },
-    leaderBadge: { backgroundColor: '#FFE3EC', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-    leaderText: { fontSize: 10, fontFamily: 'Maru', color: HC.red },
+    crewName: { fontSize: 12, fontFamily: 'Mona', color: HC.text, flexShrink: 1 },
+    leaderBadge: { backgroundColor: '#FFECEF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    leaderText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
     tagRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-    tag: { fontSize: 11.5, fontFamily: 'Maru', color: HC.faint },
+    tag: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint },
     statusBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    statusText: { fontSize: 11, fontFamily: 'Maru' },
+    statusText: { fontSize: 12, fontFamily: 'Mona' },
 
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
-    barTrack: { flex: 1, height: 7, borderRadius: 999, backgroundColor: '#EFE7F5', overflow: 'hidden' },
+    barTrack: { flex: 1, height: 7, borderRadius: 999, backgroundColor: '#F5EDDD', overflow: 'hidden' },
     barFill: { height: 7, borderRadius: 999, backgroundColor: HC.red },
-    barPct: { fontSize: 12, fontFamily: 'Maru', color: HC.red, minWidth: 38, textAlign: 'right' },
+    barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.red, minWidth: 38, textAlign: 'right' },
 });

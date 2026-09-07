@@ -26,7 +26,7 @@ export default function NotificationSettingsScreen() {
         <SafeAreaView style={[S.screen, { backgroundColor: '#E5E5E5' }]}>
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color="black" />
+                    <Ionicons name="arrow-back" size={24} color={theme.colors.text100} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>알림 설정</Text>
                 <View style={{ width: 24 }} />
@@ -37,7 +37,7 @@ export default function NotificationSettingsScreen() {
                 <View style={styles.sectionCard}>
                     <View style={styles.rowBetween}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            <Ionicons name="notifications-outline" size={24} color="black" />
+                            <Ionicons name="notifications-outline" size={24} color={theme.colors.text100} />
                             <View style={{ marginLeft: 12 }}>
                                 <Text style={styles.mainTitle}>모든 알림</Text>
                                 <Text style={styles.subTitle}>전체 알림 켜기/끄기</Text>
@@ -100,15 +100,15 @@ function ToggleItem({ title, desc, value, onValueChange }: any) {
 }
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#eee' },
-    headerTitle: { fontSize: 24, fontWeight: 'bold' },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1.5, borderBottomColor: '#eee' },
+    headerTitle: { fontSize: 24, fontWeight: '400' },
     scrollContent: { padding: 16, paddingBottom: 40 },
-    sectionCard: { backgroundColor: '#fff', borderRadius: 20, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: '#000' },
+    sectionCard: { backgroundColor: '#fff', borderRadius: 22, padding: 20, marginBottom: 16, borderWidth: 1.5, borderColor: '#000' },
     rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    sectionLabel: { fontSize: 14, color: '#666', marginBottom: 16 },
-    mainTitle: { fontSize: 16, fontWeight: 'bold' },
-    itemTitle: { fontSize: 15, fontWeight: '600' },
+    sectionLabel: { fontSize: 12, color: '#666', marginBottom: 16 },
+    mainTitle: { fontSize: 12, fontWeight: '400' },
+    itemTitle: { fontSize: 12, fontWeight: '400' },
     subTitle: { fontSize: 12, color: '#AAA', marginTop: 2 },
     timeLabel: { fontSize: 12, color: '#666', marginBottom: 8 },
-    timeBox: { borderWidth: 1, borderColor: '#000', borderRadius: 12, padding: 12, alignItems: 'center' }
+    timeBox: { borderWidth: 1.5, borderColor: '#000', borderRadius: 18, padding: 12, alignItems: 'center' }
 });

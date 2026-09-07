@@ -24,7 +24,7 @@ export default function PrivacySettingsScreen() {
             {/* 헤더 */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color="black" />
+                    <Ionicons name="arrow-back" size={24} color={theme.colors.text100} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>개인정보 설정</Text>
                 <View style={{ width: 24 }} />
@@ -35,7 +35,7 @@ export default function PrivacySettingsScreen() {
                 {/* 1. 프로필 공개 범위 */}
                 <View style={styles.sectionCard}>
                     <View style={[S.rowCenter, { marginBottom: 16 }]}>
-                        <Ionicons name="eye-outline" size={20} color="#3B82F6" />
+                        <Ionicons name="eye-outline" size={20} color="#5B8DEF" />
                         <Text style={styles.sectionTitle}> 프로필 공개 범위</Text>
                     </View>
 
@@ -77,11 +77,11 @@ export default function PrivacySettingsScreen() {
                 {/* 4. 데이터 관리 */}
                 <View style={styles.sectionCard}>
                     <View style={[S.rowCenter, { marginBottom: 16 }]}>
-                        <Ionicons name="shield-checkmark-outline" size={18} color="black" />
+                        <Ionicons name="shield-checkmark-outline" size={18} color={theme.colors.text100} />
                         <Text style={styles.groupLabel}> 데이터 관리</Text>
                     </View>
                     <TouchableOpacity style={styles.downloadBtn}>
-                        <Ionicons name="download-outline" size={18} color="black" />
+                        <Ionicons name="download-outline" size={18} color={theme.colors.text100} />
                         <Text style={styles.downloadBtnText}> 내 데이터 다운로드</Text>
                     </TouchableOpacity>
                     <Text style={styles.footerNote}>귀하의 모든 데이터를 다운로드할 수 있습니다. 요청 후 24시간 이내에 이메일로 전송됩니다.</Text>
@@ -90,7 +90,7 @@ export default function PrivacySettingsScreen() {
                 {/* 5. 하단 안내문 */}
                 <View style={styles.infoBox}>
                     <View style={S.rowCenter}>
-                        <Ionicons name="shield-half-outline" size={20} color="#4A5568" />
+                        <Ionicons name="shield-half-outline" size={20} color="#635A50" />
                         <Text style={styles.infoBoxTitle}> 개인정보 보호</Text>
                     </View>
                     <Text style={styles.infoBoxText}>
@@ -132,25 +132,25 @@ function ToggleItem({ title, desc, value, onValueChange, isLast }: any) {
 }
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#eee' },
-    headerTitle: { fontSize: 24, fontWeight: 'bold' },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1.5, borderBottomColor: '#eee' },
+    headerTitle: { fontSize: 24, fontWeight: '400' },
     scrollContent: { padding: 16, paddingBottom: 40 },
-    sectionCard: { backgroundColor: '#fff', borderRadius: 24, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: '#000' },
-    sectionTitle: { fontSize: 16, fontWeight: 'bold' },
-    groupLabel: { fontSize: 14, fontWeight: 'bold', marginBottom: 16 },
+    sectionCard: { backgroundColor: '#fff', borderRadius: 22, padding: 20, marginBottom: 16, borderWidth: 1.5, borderColor: '#000' },
+    sectionTitle: { fontSize: 12, fontWeight: '400' },
+    groupLabel: { fontSize: 12, fontWeight: '400', marginBottom: 16 },
     radioItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-    radioCircle: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#000', justifyContent: 'center', alignItems: 'center' },
+    radioCircle: { width: 12, height: 12, borderRadius: 8, borderWidth: 2, borderColor: '#000', justifyContent: 'center', alignItems: 'center' },
     radioSelected: { backgroundColor: '#fff' },
-    radioInner: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#000' },
-    radioLabel: { fontSize: 14, fontWeight: 'bold' },
-    radioDesc: { fontSize: 11, color: '#666' },
+    radioInner: { width: 6, height: 6, borderRadius: 6, backgroundColor: '#000' },
+    radioLabel: { fontSize: 12, fontWeight: '400' },
+    radioDesc: { fontSize: 12, color: '#666' },
     toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-    toggleTitle: { fontSize: 15, fontWeight: 'bold' },
-    toggleDesc: { fontSize: 11, color: '#AAA', marginTop: 2 },
-    downloadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#000', borderRadius: 12, padding: 12 },
-    downloadBtnText: { fontSize: 14, fontWeight: 'bold' },
-    footerNote: { fontSize: 11, color: '#666', marginTop: 12, textAlign: 'center' },
-    infoBox: { backgroundColor: '#E0D7FF', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#C0B3FF' },
-    infoBoxTitle: { fontSize: 14, fontWeight: 'bold', color: '#4A5568' },
-    infoBoxText: { fontSize: 11, color: '#4A5568', marginTop: 8, lineHeight: 16 }
+    toggleTitle: { fontSize: 12, fontWeight: '400' },
+    toggleDesc: { fontSize: 12, color: '#AAA', marginTop: 2 },
+    downloadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#000', borderRadius: 18, padding: 12 },
+    downloadBtnText: { fontSize: 12, fontWeight: '400' },
+    footerNote: { fontSize: 12, color: '#666', marginTop: 12, textAlign: 'center' },
+    infoBox: { backgroundColor: '#E3D8C2', borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: '#A9C6EC' },
+    infoBoxTitle: { fontSize: 12, fontWeight: '400', color: '#635A50' },
+    infoBoxText: { fontSize: 12, color: '#635A50', marginTop: 8, lineHeight: 18 }
 });

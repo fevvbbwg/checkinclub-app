@@ -6,10 +6,12 @@ import { router } from 'expo-router';
 import PixelIcon from '@components/pixel/PixelIcon';
 import goalService from '@services/goalService';
 import { GoalResponse } from '@/types/goal';
+import { SegmentMask } from '@components/ui/progress/SegmentProgress';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#151A2D', sub: '#6F7588', faint: '#9A8BB5', red: '#FF3048', purple: '#7E54C9', green: '#27C36A',
-    card: 'rgba(255,255,255,0.86)', cardBorder: 'rgba(255,255,255,0.95)',
+    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1', green: '#27C36A',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
 };
 const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
@@ -68,25 +70,25 @@ export default function RaceRecordsScreen() {
 
             {loading ? (
                 <View style={styles.center}>
-                    <View style={styles.coachDisc}><PixelIcon name="robot" size={40} /></View>
+                    <View style={styles.coachDisc}><PixelIcon name="aiBuddy" size={40} /></View>
                     <ActivityIndicator color={HC.red} style={{ marginTop: 14 }} />
                 </View>
             ) : (
                 <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-                    <View style={[styles.summary, softShadow]}>
+                    <GlassView style={[styles.summary, softShadow]}>
                         <Summary n={ongoing.length} label="진행 중" color={HC.red} pix="flag" />
                         <View style={styles.summaryDivider} />
                         <Summary n={completed.length} label="완료" color={HC.green} pix="trophy" />
                         <View style={styles.summaryDivider} />
                         <Summary n={avg} label="평균 달성률" color={HC.purple} pix="chart" suffix="%" />
-                    </View>
+                    </GlassView>
 
                     <Text style={styles.section}>진행 중인 레이스</Text>
                     {ongoing.length === 0 ? (
-                        <View style={[styles.card, softShadow, styles.empty]}>
+                        <GlassView style={[styles.card, softShadow, styles.empty]}>
                             <PixelIcon name="flag" size={34} />
                             <Text style={styles.emptyText}>진행 중인 레이스가 없어요.</Text>
-                        </View>
+                        </GlassView>
                     ) : (
                         ongoing.map((g) => {
                             const pct = Math.max(0, Math.min(100, Math.round(g.completionRate ?? 0)));
@@ -101,7 +103,7 @@ export default function RaceRecordsScreen() {
                                     <Text style={styles.goalTitle} numberOfLines={2}>{g.title}</Text>
                                     <Text style={styles.goalDate}>{fmt(g.startDate)} ~ {fmt(g.targetDate)}</Text>
                                     <View style={styles.barRow}>
-                                        <View style={styles.barTrack}><View style={[styles.barFill, { width: `${pct}%` }]} /></View>
+                                        <View style={styles.barTrack}><View style={[styles.barFill, { width: `${pct}%` }]} /><SegmentMask /></View>
                                         <Text style={styles.barPct}>{pct}%</Text>
                                     </View>
                                 </TouchableOpacity>
@@ -116,7 +118,7 @@ export default function RaceRecordsScreen() {
                                 const done = g.status === 'COMPLETED' || (g.checkInRate ?? 0) >= 100;
                                 return (
                                     <TouchableOpacity key={g.goalId} style={[styles.pastRow, softShadow]} onPress={() => open(g.goalId)} activeOpacity={0.85}>
-                                        <View style={[styles.pastDisc, { backgroundColor: done ? '#DCF6EA' : '#EFEAF4' }]}>
+                                        <View style={[styles.pastDisc, { backgroundColor: done ? '#DCF6EA' : '#F5EDDD' }]}>
                                             <PixelIcon name={done ? 'trophy' : 'flag'} size={16} />
                                         </View>
                                         <View style={{ flex: 1 }}>
@@ -138,7 +140,7 @@ export default function RaceRecordsScreen() {
 function Summary({ n, label, color, pix, suffix }: { n: number; label: string; color: string; pix: string; suffix?: string }) {
     return (
         <View style={styles.summaryItem}>
-            <View style={[styles.summaryIcon, { backgroundColor: '#F3EEFA' }]}><PixelIcon name={pix} size={16} /></View>
+            <GlassView style={[styles.summaryIcon, { backgroundColor: 'rgba(255, 255, 255, 0.24)' }]}><PixelIcon name={pix} size={16} /></GlassView>
             <Text style={[styles.summaryNum, { color }]}>{n}{suffix ?? ''}</Text>
             <Text style={styles.summaryLabel}>{label}</Text>
         </View>
@@ -149,38 +151,38 @@ const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: 'transparent' },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10 },
     backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-    headerTitle: { fontSize: 17, fontFamily: 'Pretendard-Bold', color: HC.text },
+    headerTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    coachDisc: { width: 80, height: 80, borderRadius: 24, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
+    coachDisc: { width: 80, height: 80, borderRadius: 22, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
     scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120 },
 
-    summary: { flexDirection: 'row', alignItems: 'center', backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, paddingVertical: 16, marginBottom: 20 },
+    summary: { flexDirection: 'row', alignItems: 'center', backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, paddingVertical: 16, marginBottom: 20 },
     summaryItem: { flex: 1, alignItems: 'center' },
-    summaryIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-    summaryNum: { fontSize: 22, fontFamily: 'Pretendard-Bold' },
-    summaryLabel: { fontSize: 11.5, fontFamily: 'Maru', color: HC.sub, marginTop: 2 },
-    summaryDivider: { width: 1, height: 38, backgroundColor: '#EFE7F5' },
+    summaryIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+    summaryNum: { fontSize: 24, fontFamily: 'Mona' },
+    summaryLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 2 },
+    summaryDivider: { width: 1, height: 38, backgroundColor: '#F5EDDD' },
 
-    section: { fontSize: 13, fontFamily: 'Maru', color: HC.sub, marginBottom: 10, marginLeft: 2 },
+    section: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginBottom: 10, marginLeft: 2 },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginBottom: 12 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    catBadge: { backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: 140 },
-    catText: { fontSize: 10.5, fontFamily: 'Maru', color: HC.purple },
-    dday: { fontSize: 12, fontFamily: 'Maru', color: HC.red },
-    goalTitle: { fontSize: 17, fontFamily: 'Pretendard-Bold', color: HC.text, marginTop: 8, lineHeight: 23 },
-    goalDate: { fontSize: 11.5, fontFamily: 'Maru', color: HC.faint, marginTop: 4 },
+    catBadge: { backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: 140 },
+    catText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
+    dday: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    goalTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 8, lineHeight: 18 },
+    goalDate: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 4 },
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-    barTrack: { flex: 1, height: 7, borderRadius: 999, backgroundColor: '#EFE7F5', overflow: 'hidden' },
+    barTrack: { flex: 1, height: 7, borderRadius: 999, backgroundColor: '#F5EDDD', overflow: 'hidden' },
     barFill: { height: 7, borderRadius: 999, backgroundColor: HC.red },
-    barPct: { fontSize: 12, fontFamily: 'Maru', color: HC.red, width: 38, textAlign: 'right' },
+    barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.red, width: 38, textAlign: 'right' },
 
-    pastRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, padding: 13, marginBottom: 9 },
-    pastDisc: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-    pastTitle: { fontSize: 14, fontFamily: 'Pretendard-SemiBold', color: HC.text },
-    pastMeta: { fontSize: 11.5, fontFamily: 'Maru', color: HC.faint, marginTop: 2 },
-    pastBadge: { fontSize: 12, fontFamily: 'Maru' },
+    pastRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 13, marginBottom: 9 },
+    pastDisc: { width: 34, height: 34, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    pastTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    pastMeta: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 2 },
+    pastBadge: { fontSize: 12, fontFamily: 'Mona' },
 
     empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub, marginTop: 12 },
+    emptyText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 12 },
 });
