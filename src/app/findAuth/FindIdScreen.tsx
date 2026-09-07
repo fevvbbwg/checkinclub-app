@@ -12,6 +12,7 @@ import AuthScaffold from '@components/ui/auth/AuthScaffold';
 import AuthInput from '@components/ui/auth/AuthInput';
 import PressableScale from '@components/ui/auth/PressableScale';
 import authService from '@services/authService';
+import GlassView from '@components/common/GlassView';
 
 export default function FindIdScreen() {
     const { theme } = useTheme();
@@ -46,12 +47,12 @@ export default function FindIdScreen() {
     return (
         <AuthScaffold
             character="profile"
-            discColor="#ECE4FF"
+            discColor="#EFE6D3"
             title="아이디 찾기"
             subtitle={'가입 시 등록한 이름과\n전화번호를 입력해주세요.'}
             showBack
         >
-            <View style={styles.card}>
+            <GlassView style={styles.card}>
                 <AuthInput
                     icon="profile"
                     label="이름"
@@ -72,15 +73,15 @@ export default function FindIdScreen() {
                 <PressableScale style={[S.btnPrimary, theme.shadows.red]} onPress={handleFindId}>
                     <Text style={S.btnPrimaryText}>아이디 찾기</Text>
                 </PressableScale>
-            </View>
+            </GlassView>
         </AuthScaffold>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: 'rgba(255,255,255,0.86)',
-        borderWidth: 1,
+        backgroundColor: 'rgba(255,255,255,0.24)',
+        borderWidth: 1.5,
         borderColor: 'rgba(255,255,255,0.95)',
         borderRadius: 26,
         padding: 22,

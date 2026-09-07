@@ -12,6 +12,7 @@ import AuthScaffold from '@components/ui/auth/AuthScaffold';
 import AuthInput from '@components/ui/auth/AuthInput';
 import PressableScale from '@components/ui/auth/PressableScale';
 import authService from '@services/authService';
+import GlassView from '@components/common/GlassView';
 
 export default function FindPasswordScreen() {
     const { theme } = useTheme();
@@ -54,7 +55,7 @@ export default function FindPasswordScreen() {
             subtitle={'아이디와 전화번호 확인 후\n새 비밀번호를 설정해주세요.'}
             showBack
         >
-            <View style={styles.card}>
+            <GlassView style={styles.card}>
                 <AuthInput
                     icon="profile"
                     label="아이디"
@@ -85,15 +86,15 @@ export default function FindPasswordScreen() {
                 <PressableScale style={[S.btnPrimary, theme.shadows.red]} onPress={handleFindPassword}>
                     <Text style={S.btnPrimaryText}>비밀번호 변경하기</Text>
                 </PressableScale>
-            </View>
+            </GlassView>
         </AuthScaffold>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: 'rgba(255,255,255,0.86)',
-        borderWidth: 1,
+        backgroundColor: 'rgba(255,255,255,0.24)',
+        borderWidth: 1.5,
         borderColor: 'rgba(255,255,255,0.95)',
         borderRadius: 26,
         padding: 22,

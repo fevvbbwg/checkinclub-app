@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { useSignup } from '@hooks/signup/useSignup';
 import SignupForm from '@components/ui/signup/SignupForm';
 import AuthScaffold from '@components/ui/auth/AuthScaffold';
+import GlassView from '@components/common/GlassView';
 
 export default function SignUpScreen() {
     const signup = useSignup();
@@ -14,14 +15,14 @@ export default function SignUpScreen() {
                 showBack
                 subtitle={'정보를 입력하고\n나만의 레이스를 시작해요!'}
             >
-                <View style={styles.card}>
+                <GlassView style={styles.card}>
                     <SignupForm
                         {...signup}
                         onSubmit={signup.handleSignup}
                         onShowDatePicker={() => signup.setShowDatePicker(true)}
                         onCloseDatePicker={() => signup.setShowDatePicker(false)}
                     />
-                </View>
+                </GlassView>
             </AuthScaffold>
         </View>
     );
@@ -29,8 +30,8 @@ export default function SignUpScreen() {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: 'rgba(255,255,255,0.86)',
-        borderWidth: 1,
+        backgroundColor: 'rgba(255,255,255,0.24)',
+        borderWidth: 1.5,
         borderColor: 'rgba(255,255,255,0.95)',
         borderRadius: 26,
         padding: 22,
