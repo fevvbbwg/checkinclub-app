@@ -53,7 +53,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
                             S.caption,
                             {
                                 color: isMeasurement ? C.warning : C.primary,
-                                fontWeight: '700',
+                                fontWeight: '400',
                             },
                         ]}
                     >
@@ -85,7 +85,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
                 <Text
                     style={[
                         S.bodyS,
-                        { color: C.primary, marginBottom: Spacing.sm, fontWeight: '700' },
+                        { color: C.primary, marginBottom: Spacing.sm, fontWeight: '400' },
                     ]}
                 >
                     측정값: {item.valueReported}
@@ -99,7 +99,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
                         {
                             color: C.text300,
                             marginBottom: Spacing.sm,
-                            lineHeight: 20,
+                            lineHeight: 18,
                         },
                     ]}
                 >
@@ -130,7 +130,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
 
             <View style={[S.rowBetween, { marginTop: Spacing.md }]}>
                 <Text
-                    style={[S.caption, { color: C.success, fontWeight: '700' }]}
+                    style={[S.caption, { color: C.success, fontWeight: '400' }]}
                 >
                     +{item.distanceEarned}km
                 </Text>
@@ -145,7 +145,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
 const styles = StyleSheet.create({
     card: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.md,
     },
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
         borderRadius: Radius.sm,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     image: {
         width: '100%',
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
         marginTop: Spacing.sm,
     },
     feedbackBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginTop: Spacing.md,

@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import { Ionicons } from '@expo/vector-icons';
+import PixelIcon from '@components/pixel/PixelIcon';
+import GlassView from '@components/common/GlassView';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing } from '@/constants/theme';
@@ -53,7 +55,7 @@ function formatSelectedDate(dateStr: string) {
     return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
 }
 
-function TimelineItem({ item, isLast }: { item: CheckInFeedItem; isLast: boolean }) {
+export function TimelineItem({ item, isLast }: { item: CheckInFeedItem; isLast: boolean }) {
     const { theme } = useTheme();
     const C = theme.colors;
     const [expanded, setExpanded] = useState(false);
@@ -187,6 +189,8 @@ export default function CheckInCalendarView({
 
     const currentYear = new Date(currentMonth).getFullYear();
     const currentMonthNum = new Date(currentMonth).getMonth() + 1;
+    const monthPrefix = currentMonth.slice(0, 7);
+    const checkedDays = Object.keys(markedDates ?? {}).filter((d) => d.startsWith(monthPrefix)).length;
 
     function jumpToYear(year: number) {
         const newMonth = `${year}-${String(currentMonthNum).padStart(2, '0')}-01`;
@@ -205,7 +209,8 @@ export default function CheckInCalendarView({
                     <RefreshControl refreshing={loading} onRefresh={loadHistory} tintColor={C.primary} />
                 }
             >
-                <View style={[calStyles.yearBarWrapper, { backgroundColor: C.bg200, borderBottomColor: C.border100 }]}>
+                <View style={calStyles.metaRow}>
+                    <Text style={calStyles.metaLabel}>RECORD</Text>
                     <ScrollView
                         ref={yearScrollRef}
                         horizontal
@@ -215,75 +220,80 @@ export default function CheckInCalendarView({
                         {YEARS.map(year => {
                             const isSelected = year === currentYear;
                             return (
-                                <TouchableOpacity
-                                    key={year}
-                                    onPress={() => jumpToYear(year)}
-                                    style={[
-                                        calStyles.yearBtn,
-                                        isSelected && { backgroundColor: C.primary, borderColor: C.primary },
-                                        !isSelected && { borderColor: C.border100 },
-                                    ]}
-                                    activeOpacity={0.8}
-                                >
-                                    <Text style={[
-                                        calStyles.yearBtnText,
-                                        { color: isSelected ? '#fff' : C.text300 },
-                                        isSelected && { fontWeight: '700' },
-                                    ]}>
-                                        {year}
-                                    </Text>
+                                <TouchableOpacity key={year} onPress={() => jumpToYear(year)} activeOpacity={0.7}>
+                                    <Text style={[calStyles.yearText, isSelected && calStyles.yearTextOn]}>{year}</Text>
                                 </TouchableOpacity>
                             );
                         })}
                     </ScrollView>
                 </View>
 
-                <Calendar
-                    key={currentMonth}
-                    current={currentMonth}
-                    onDayPress={(day: any) => setSelectedDate(day.dateString)}
-                    onMonthChange={handleMonthChange}
-                    markedDates={markedDates}
-                    enableSwipeMonths
-                    theme={{
-                        backgroundColor: C.bg200,
-                        calendarBackground: C.bg200,
-                        textSectionTitleColor: C.text300,
-                        selectedDayBackgroundColor: C.primary,
-                        selectedDayTextColor: '#fff',
-                        todayTextColor: C.primary,
-                        dayTextColor: C.text100,
-                        textDisabledColor: C.text500,
-                        dotColor: C.primary,
-                        selectedDotColor: '#fff',
-                        arrowColor: C.primary,
-                        monthTextColor: C.text100,
-                        indicatorColor: C.primary,
-                        textDayFontWeight: '500',
-                        textMonthFontWeight: '700',
-                        textDayHeaderFontWeight: '600',
-                        textDayFontFamily: 'Maru',
-                        textMonthFontFamily: 'Maru',
-                        textDayHeaderFontFamily: 'Maru',
-                    }}
-                    style={[calStyles.calendar, { backgroundColor: C.bg200 }]}
-                />
-
-                <View style={[calStyles.sectionHeader, { paddingHorizontal: Spacing.xl, paddingTop: Spacing.xl, borderTopColor: C.border100 }]}>
-                    <Text style={[calStyles.dateLabel, { color: C.text100 }]}>
-                        {formatSelectedDate(selectedDate)}
-                    </Text>
-                    <View style={[calStyles.countBadge, {
-                        backgroundColor: selectedItems.length > 0 ? C.primaryGlow : C.bg400,
-                        borderColor: selectedItems.length > 0 ? C.primaryBorder : C.border100,
-                    }]}>
-                        <Text style={[calStyles.countText, { color: selectedItems.length > 0 ? C.primary : C.text400 }]}>
-                            {selectedItems.length > 0 ? `${selectedItems.length}건` : '없음'}
-                        </Text>
-                    </View>
+                <View style={calStyles.monthRow}>
+                    <Text style={calStyles.monthTitle}>{currentMonthNum}월</Text>
+                    <PixelIcon name="cal" size={12} tint="#5C554E" />
+                    <Text style={calStyles.monthMeta}>{checkedDays} DAYS CHECKED</Text>
                 </View>
 
-                <View style={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.md, paddingBottom: 100 }}>
+                <GlassView intensity={18} style={calStyles.calCard}>
+                    <Calendar
+                        key={currentMonth}
+                        current={currentMonth}
+                        onDayPress={(day: any) => setSelectedDate(day.dateString)}
+                        onMonthChange={handleMonthChange}
+                        markedDates={markedDates}
+                        enableSwipeMonths
+                        hideExtraDays
+                        renderHeader={() => <View />}
+                        hideArrows
+                        dayComponent={({ date, state }: any) => {
+                            const key = date?.dateString ?? '';
+                            const marked = !!markedDates?.[key];
+                            const selected = key === selectedDate;
+                            return (
+                                <TouchableOpacity
+                                    activeOpacity={0.8}
+                                    onPress={() => setSelectedDate(key)}
+                                    style={[
+                                        calStyles.dayCell,
+                                        marked && calStyles.dayCellMarked,
+                                        selected && calStyles.dayCellOn,
+                                    ]}
+                                >
+                                    <Text style={[
+                                        calStyles.dayText,
+                                        state === 'disabled' && calStyles.dayTextDim,
+                                        selected && calStyles.dayTextOn,
+                                    ]}>
+                                        {date?.day}
+                                    </Text>
+                                    <View style={[
+                                        calStyles.dayDot,
+                                        marked && calStyles.dayDotOn,
+                                        selected && calStyles.dayDotSel,
+                                    ]} />
+                                </TouchableOpacity>
+                            );
+                        }}
+                        theme={{
+                            backgroundColor: 'transparent',
+                            calendarBackground: 'transparent',
+                            textSectionTitleColor: '#7A6F66',
+                            textDayHeaderFontFamily: 'Mona',
+                            textDayHeaderFontWeight: '400',
+                            textDayHeaderFontSize: 12,
+                        }}
+                        style={calStyles.calendar}
+                    />
+                </GlassView>
+
+                <View style={calStyles.sectionHeader}>
+                    <Text style={calStyles.dateLabel}>{formatSelectedDate(selectedDate)}</Text>
+                    <Text style={calStyles.countText}>
+                        {selectedItems.length > 0 ? `${selectedItems.length}건` : '없음'}
+                    </Text>
+                </View>
+
+                <View style={{ paddingHorizontal: 18, paddingTop: 11, paddingBottom: 120 }}>
                     {loading && selectedItems.length === 0 ? (
                         <View style={[S.loadingBox, { marginTop: Spacing.xl }]}>
                             <ActivityIndicator size="small" color={C.primary} />
@@ -323,7 +333,7 @@ const timelineStyles = StyleSheet.create({
     dot: {
         width: 22,
         height: 22,
-        borderRadius: 11,
+        borderRadius: 18,
         borderWidth: 2,
         alignItems: 'center',
         justifyContent: 'center',
@@ -337,7 +347,7 @@ const timelineStyles = StyleSheet.create({
     },
     card: {
         flex: 1,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: Spacing.md,
         marginBottom: Spacing.sm,
@@ -353,16 +363,16 @@ const timelineStyles = StyleSheet.create({
         marginLeft: Spacing.sm,
     },
     cardTitle: {
-        fontSize: 14,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         marginBottom: 2,
     },
     cardGoal: {
-        fontSize: 11,
+        fontSize: 12,
     },
     cardTime: {
         fontSize: 12,
-        fontWeight: '600',
+        fontWeight: '400',
     },
     badgeRow: {
         flexDirection: 'row',
@@ -371,46 +381,46 @@ const timelineStyles = StyleSheet.create({
         marginTop: 4,
     },
     statusBadge: {
-        borderWidth: 1,
-        borderRadius: 4,
+        borderWidth: 1.5,
+        borderRadius: 6,
         paddingHorizontal: 7,
         paddingVertical: 2,
     },
     statusText: {
-        fontSize: 10,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     measureBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
-        borderRadius: 4,
+        borderWidth: 1.5,
+        borderRadius: 6,
         paddingHorizontal: 6,
         paddingVertical: 2,
         gap: 3,
     },
     badgeText: {
-        fontSize: 10,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     expandedSection: {
         marginTop: Spacing.md,
         paddingTop: Spacing.md,
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
         gap: Spacing.sm,
     },
     noteText: {
-        fontSize: 13,
-        lineHeight: 19,
+        fontSize: 12,
+        lineHeight: 18,
     },
     proofImage: {
         width: '100%',
         height: 180,
         borderRadius: Radius.md,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     aiFeedbackBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
     },
@@ -421,56 +431,52 @@ const timelineStyles = StyleSheet.create({
         marginBottom: 6,
     },
     aiFeedbackLabel: {
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     aiFeedbackText: {
-        fontSize: 13,
-        lineHeight: 19,
+        fontSize: 12,
+        lineHeight: 18,
     },
 });
 
 const calStyles = StyleSheet.create({
-    yearBarWrapper: {
-        borderBottomWidth: 1,
+    metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingTop: 6 },
+    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#58514B', letterSpacing: 0.72 },
+    yearBarContent: { gap: 10, paddingLeft: 12, alignItems: 'center' },
+    yearText: { fontSize: 12, fontFamily: 'Mona', color: '#8B8177', letterSpacing: 0.72 },
+    yearTextOn: { color: '#191511' },
+
+    monthRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, paddingHorizontal: 22 },
+    monthTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.72 },
+    monthMeta: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E', letterSpacing: 0.6 },
+
+    calCard: {
+        marginTop: 16, marginHorizontal: 18, borderRadius: 26,
+        backgroundColor: 'rgba(255, 254, 250, 0.19)',
+        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.82)',
+        paddingVertical: 12, paddingHorizontal: 8,
+        shadowColor: '#6E5F45', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.13, shadowRadius: 30, elevation: 3,
     },
-    yearBarContent: {
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.sm,
-        gap: Spacing.xs,
-    },
-    yearBtn: {
-        borderWidth: 1,
-        borderRadius: Radius.md,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: 5,
-    },
-    yearBtnText: {
-        fontSize: 13,
-        fontWeight: '500',
-    },
-    calendar: {
-        paddingBottom: Spacing.sm,
-    },
+    calendar: { backgroundColor: 'transparent' },
+
+    dayCell: { width: 40, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center', gap: 3 },
+    dayCellMarked: { backgroundColor: 'rgba(255, 48, 72, 0.10)' },
+    dayCellOn: { backgroundColor: '#FF3048' },
+    dayText: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520' },
+    dayTextDim: { color: '#B0A897' },
+    dayTextOn: { color: '#FFFFFF' },
+    dayDot: { width: 5, height: 5, borderRadius: 2, backgroundColor: 'transparent' },
+    dayDotOn: { backgroundColor: '#FF3048' },
+    dayDotSel: { backgroundColor: '#FFFFFF' },
+
     sectionHeader: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingBottom: Spacing.md,
-        borderTopWidth: 1,
+        alignItems: 'baseline',
+        gap: 9,
+        marginTop: 22,
+        paddingHorizontal: 24,
     },
-    dateLabel: {
-        fontSize: 17,
-        fontWeight: '700',
-    },
-    countBadge: {
-        borderWidth: 1,
-        borderRadius: Radius.md,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: 4,
-    },
-    countText: {
-        fontSize: 12,
-        fontWeight: '700',
-    },
+    dateLabel: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.48 },
+    countText: { fontSize: 12, fontFamily: 'Mona', color: '#645C56' },
 });

@@ -93,8 +93,8 @@ const styles = StyleSheet.create({
         flexGrow: 1,
     },
     title: {
-        fontSize: 28,
-        fontWeight: '700',
+        fontSize: 24,
+        fontWeight: '400',
         alignSelf: 'center',
         marginBottom: Spacing.sm,
     },

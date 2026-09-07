@@ -32,11 +32,11 @@ export default function LevelUpModal({ visible, level, vehicleName, onClose }: P
 
 const styles = StyleSheet.create({
     overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center' },
-    card: { width: '85%', backgroundColor: '#fff', borderRadius: 16, padding: 24, alignItems: 'center' },
-    title: { fontSize: 20, fontWeight: 'bold', marginBottom: 16, color: '#FF3B30' },
+    card: { width: '85%', backgroundColor: '#fff', borderRadius: 20, padding: 24, alignItems: 'center' },
+    title: { fontSize: 24, fontWeight: '400', marginBottom: 16, color: '#FF3048' },
     image: { width: 180, height: 120, marginBottom: 16 },
-    description: { fontSize: 16, textAlign: 'center', lineHeight: 24, marginBottom: 24 },
-    highlight: { fontWeight: 'bold', color: '#007AFF', fontSize: 18 },
+    description: { fontSize: 12, textAlign: 'center', lineHeight: 18, marginBottom: 24 },
+    highlight: { fontWeight: '400', color: '#5B8DEF', fontSize: 12 },
     button: { backgroundColor: '#333', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 8 },
-    buttonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' }
+    buttonText: { color: '#fff', fontSize: 12, fontWeight: '400' }
 });
