@@ -16,7 +16,7 @@ const COMPLETED_STATUSES = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 const COLOR_DONE = '#27C36A';
 const COLOR_MISS = '#FF3048';
 const COLOR_PARTIAL = '#F39B28';
-const COLOR_AI = '#A855F7';
+const COLOR_AI = '#5B8DEF';
 
 export type DayMarkerStatus = 'completed' | 'partial' | 'missed';
 
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
         width: 36,
         height: 4,
         backgroundColor: '#333',
-        borderRadius: 2,
+        borderRadius: 6,
         alignSelf: 'center',
         marginBottom: 20,
     },
@@ -245,19 +245,19 @@ const styles = StyleSheet.create({
     },
     dateText: {
         color: '#FFFFFF',
-        fontSize: 16,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     statusBadge: {
-        fontSize: 13,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     scroll: {
         flexGrow: 0,
     },
     checkinCard: {
         backgroundColor: '#1E1E1E',
-        borderRadius: 10,
+        borderRadius: 8,
         padding: 12,
         marginBottom: 8,
     },
@@ -268,20 +268,20 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     checkinStatus: {
-        fontSize: 13,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         width: 16,
     },
     checkinTitle: {
         flex: 1,
         color: '#FFFFFF',
-        fontSize: 13,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '400',
     },
     distanceBadge: {
         color: GOLD,
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     noteText: {
         color: '#AAAAAA',
@@ -298,14 +298,14 @@ const styles = StyleSheet.create({
     },
     aiBadge: {
         alignSelf: 'flex-start',
-        backgroundColor: '#2D1B4E',
+        backgroundColor: '#2B2520',
         color: COLOR_AI,
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 1,
         paddingHorizontal: 10,
         paddingVertical: 4,
-        borderRadius: 6,
+        borderRadius: 8,
         marginBottom: 10,
     },
     rateText: {
@@ -318,26 +318,26 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         color: GOLD,
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 0.8,
         marginBottom: 6,
     },
     sectionBody: {
         color: '#CCCCCC',
-        fontSize: 14,
-        lineHeight: 20,
+        fontSize: 12,
+        lineHeight: 18,
     },
     closeBtn: {
         marginTop: 20,
         backgroundColor: '#222',
-        borderRadius: 12,
+        borderRadius: 18,
         paddingVertical: 14,
         alignItems: 'center',
     },
     closeBtnText: {
         color: '#FFFFFF',
-        fontWeight: '700',
-        fontSize: 15,
+        fontWeight: '400',
+        fontSize: 12,
     },
 });

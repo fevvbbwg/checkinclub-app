@@ -9,9 +9,11 @@ import {
     View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import PixelIcon from '@components/pixel/PixelIcon';
 import { RaceResultReport } from '@/types/goal';
+import GlassView from '@components/common/GlassView';
 
-const GOLD = '#D4A017';
+const GOLD = '#F39B28';
 const GREEN = '#27C36A';
 const RED = '#FF3048';
 const BLUE = '#5B8DEF';
@@ -31,14 +33,14 @@ function StatusBadge({ status }: { status: RaceResultReport['status'] }) {
     }[status];
 
     return (
-        <View style={[styles.badge, { borderColor: config.color }]}>
-            <Ionicons name={config.icon} size={16} color={config.color} />
+        <View style={[styles.badge, { borderColor: config.color, backgroundColor: config.color + '14' }]}>
+            <PixelIcon name={config.icon} size={13} tint={config.color} />
             <Text style={[styles.badgeText, { color: config.color }]}>{config.label}</Text>
         </View>
     );
 }
 
-function StatRow({ label, value, color = '#151A2D' }: { label: string; value: string; color?: string }) {
+function StatRow({ label, value, color = '#2B2520' }: { label: string; value: string; color?: string }) {
     return (
         <View style={styles.statRow}>
             <Text style={styles.statLabel}>{label}</Text>
@@ -51,13 +53,13 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
             <View style={styles.overlay}>
-                <View style={styles.sheet}>
+                <GlassView style={styles.sheet}>
                     <View style={styles.handle} />
 
                     <View style={styles.header}>
                         <Text style={styles.headerTitle}>RACE RESULT</Text>
                         <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                            <Ionicons name="close" size={22} color="#555" />
+                            <Text style={styles.headerClose}>닫기</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -77,18 +79,37 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
 
                     {!loading && report && (
                         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
-                            <Text style={styles.goalTitle} numberOfLines={2}>{report.goalTitle}</Text>
+                            <View style={styles.crest}>
+                                <PixelIcon name="flag" size={46} tint="#FF3048" />
+                                <View style={styles.crestRow}>
+                                    <PixelIcon name="trophy" size={20} tint="#191511" />
+                                    <Text style={styles.crestTitle}>레이스 완주</Text>
+                                </View>
+                                <Text style={styles.goalTitle} numberOfLines={2}>{report.goalTitle}</Text>
+                            </View>
                             <StatusBadge status={report.status} />
 
-                            <View style={styles.rateBox}>
+                            <GlassView style={styles.rateBox}>
                                 <Text style={styles.rateLabel}>최종 달성률</Text>
-                                <Text style={[styles.rateValue, {
-                                    color: report.finalCompletionRate >= 80 ? GREEN
-                                         : report.finalCompletionRate >= 50 ? GOLD : RED,
-                                }]}>
+                                <Text style={[styles.rateValue, { color: '#191511' }]}>
                                     {Math.round(report.finalCompletionRate)}%
                                 </Text>
-                                <View style={styles.gaugeTrack}>
+                                <View style={styles.segTrack}>
+                                    {Array.from({ length: 30 }).map((_, i) => (
+                                        <View
+                                            key={i}
+                                            style={[
+                                                styles.seg,
+                                                {
+                                                    backgroundColor: i < Math.round((Math.min(report.finalCompletionRate, 100) / 100) * 30)
+                                                        ? '#FF3048'
+                                                        : 'rgba(112, 96, 82, 0.22)',
+                                                },
+                                            ]}
+                                        />
+                                    ))}
+                                </View>
+                                <View style={[styles.gaugeTrack, { display: 'none' }]}>
                                     <View style={[
                                         styles.gaugeFill,
                                         {
@@ -98,18 +119,18 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                                         },
                                     ]} />
                                 </View>
-                            </View>
+                            </GlassView>
 
-                            <View style={styles.statsCard}>
+                            <GlassView style={styles.statsCard}>
                                 <Text style={styles.sectionTitle}>LAP 기록</Text>
                                 <StatRow label="총 체크인" value={`${report.successfulCheckins} / ${report.totalCheckins}회`} color={BLUE} />
                                 <StatRow label="최장 연속" value={`${report.longestStreak}일`} color={GOLD} />
                                 <StatRow label="참여일" value={`${report.activeDays} / ${report.totalDays}일`} />
-                                <StatRow label="AI 재설계" value={`${report.aiRedesignCount}회`} color="#A855F7" />
-                            </View>
+                                <StatRow label="AI 재설계" value={`${report.aiRedesignCount}회`} color="#5B8DEF" />
+                            </GlassView>
 
                             {report.topFailureReasons.length > 0 && (
-                                <View style={styles.analysisCard}>
+                                <GlassView style={styles.analysisCard}>
                                     <Text style={styles.sectionTitle}>AI 분석 — 주요 장애물</Text>
                                     {report.topFailureReasons.map((reason, idx) => (
                                         <View key={idx} style={styles.reasonRow}>
@@ -119,12 +140,12 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                                             <Text style={styles.reasonText}>{reason}</Text>
                                         </View>
                                     ))}
-                                </View>
+                                </GlassView>
                             )}
 
                             <View style={styles.nextCard}>
                                 <View style={styles.nextHeader}>
-                                    <Ionicons name="sparkles" size={14} color={GOLD} />
+                                    <PixelIcon name="aiBuddy" size={20} />
                                     <Text style={styles.sectionTitle}>다음 레이스 전략</Text>
                                 </View>
                                 <Text style={styles.nextText}>{report.nextActionRecommendation}</Text>
@@ -139,30 +160,38 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                             </TouchableOpacity>
                         </ScrollView>
                     )}
-                </View>
+                </GlassView>
             </View>
         </Modal>
     );
 }
 
 const styles = StyleSheet.create({
+    headerClose: { fontSize: 12, fontFamily: 'Mona', color: '#645C56', letterSpacing: 0.72 },
+    crest: { alignItems: 'center', gap: 12, marginBottom: 16 },
+    crestRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+    crestTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.48 },
+    segTrack: { flexDirection: 'row', gap: 2, height: 15, padding: 4, borderRadius: 10, backgroundColor: 'rgba(112, 96, 82, 0.15)', alignSelf: 'stretch', marginTop: 10 },
+    seg: { flex: 1, borderRadius: 1 },
     overlay: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.75)',
+        backgroundColor: 'rgba(43, 37, 32, 0.38)',
         justifyContent: 'flex-end',
     },
     sheet: {
-        backgroundColor: '#111111',
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        maxHeight: '90%',
+        backgroundColor: 'rgba(255, 254, 250, 0.23)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.82)',
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
+        maxHeight: '92%',
         paddingBottom: 40,
     },
     handle: {
         width: 36,
         height: 4,
-        borderRadius: 2,
-        backgroundColor: '#333',
+        borderRadius: 6,
+        backgroundColor: 'rgba(120, 104, 78, 0.28)',
         alignSelf: 'center',
         marginTop: 12,
         marginBottom: 4,
@@ -174,13 +203,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 14,
         borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255,255,255,0.88)',
+        borderBottomColor: 'rgba(120, 104, 78, 0.14)',
     },
     headerTitle: {
-        fontSize: 11,
-        fontWeight: '700',
-        color: '#6F7588',
-        letterSpacing: 2,
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#58514B',
+        letterSpacing: 0.72,
     },
     loadingBox: {
         alignItems: 'center',
@@ -188,70 +217,79 @@ const styles = StyleSheet.create({
         gap: 14,
     },
     loadingText: {
-        fontSize: 13,
-        color: '#6F7588',
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#645C56',
     },
     body: {
         padding: 20,
         gap: 16,
     },
     goalTitle: {
-        fontSize: 20,
-        fontWeight: '800',
-        color: '#151A2D',
-        lineHeight: 26,
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#524C47',
+        lineHeight: 18,
+        textAlign: 'center',
     },
     badge: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        alignSelf: 'flex-start',
-        borderWidth: 1,
-        borderRadius: 20,
+        alignSelf: 'center',
+        borderWidth: 1.5,
+        borderRadius: 999,
         paddingHorizontal: 12,
-        paddingVertical: 5,
+        paddingVertical: 6,
     },
     badgeText: {
-        fontSize: 13,
-        fontWeight: '700',
+        fontSize: 12,
+        fontFamily: 'Mona',
+        letterSpacing: 0.6,
     },
     rateBox: {
-        backgroundColor: 'rgba(255,255,255,0.88)',
-        borderRadius: 14,
-        padding: 16,
+        backgroundColor: 'rgba(255, 254, 250, 0.13)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.78)',
+        borderRadius: 22,
+        paddingVertical: 15,
+        paddingHorizontal: 16,
         gap: 8,
     },
     rateLabel: {
-        fontSize: 10,
-        color: '#6F7588',
-        fontWeight: '600',
+        fontSize: 12,
+        color: '#736A5F',
+        fontWeight: '400',
         letterSpacing: 1,
     },
     rateValue: {
         fontSize: 36,
-        fontWeight: '900',
+        fontWeight: '400',
     },
     gaugeTrack: {
         height: 6,
         backgroundColor: '#2A2A2A',
-        borderRadius: 3,
+        borderRadius: 6,
         overflow: 'hidden',
     },
     gaugeFill: {
         height: '100%',
-        borderRadius: 3,
+        borderRadius: 6,
     },
     statsCard: {
-        backgroundColor: 'rgba(255,255,255,0.88)',
-        borderRadius: 14,
-        padding: 16,
+        backgroundColor: 'rgba(255, 254, 250, 0.17)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.78)',
+        borderRadius: 22,
+        paddingVertical: 15,
+        paddingHorizontal: 16,
         gap: 10,
     },
     sectionTitle: {
-        fontSize: 10,
-        color: '#6F7588',
-        fontWeight: '700',
-        letterSpacing: 1.2,
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#58514B',
+        letterSpacing: 0.96,
         marginBottom: 4,
     },
     statRow: {
@@ -260,17 +298,21 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     statLabel: {
-        fontSize: 13,
-        color: '#9A8BB5',
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#63594F',
     },
     statValue: {
-        fontSize: 14,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     analysisCard: {
-        backgroundColor: 'rgba(255,255,255,0.88)',
-        borderRadius: 14,
-        padding: 16,
+        backgroundColor: 'rgba(255, 254, 250, 0.17)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.78)',
+        borderRadius: 22,
+        paddingVertical: 15,
+        paddingHorizontal: 16,
         gap: 12,
     },
     reasonRow: {
@@ -281,29 +323,31 @@ const styles = StyleSheet.create({
     reasonBullet: {
         width: 20,
         height: 20,
-        borderRadius: 10,
-        backgroundColor: '#2A2A2A',
+        borderRadius: 8,
+        backgroundColor: 'rgba(255, 48, 72, 0.12)',
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: 1,
     },
     reasonBulletText: {
-        fontSize: 10,
-        fontWeight: '700',
-        color: '#9A8BB5',
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#FF3048',
     },
     reasonText: {
         flex: 1,
-        fontSize: 13,
-        color: '#9A8BB5',
-        lineHeight: 19,
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#3E3833',
+        lineHeight: 18,
     },
     nextCard: {
-        backgroundColor: '#1A1500',
-        borderWidth: 1,
-        borderColor: '#3A2E00',
-        borderRadius: 14,
-        padding: 16,
+        backgroundColor: 'rgba(255, 48, 72, 0.07)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 48, 72, 0.20)',
+        borderRadius: 22,
+        paddingVertical: 15,
+        paddingHorizontal: 16,
         gap: 10,
     },
     nextHeader: {
@@ -312,30 +356,38 @@ const styles = StyleSheet.create({
         gap: 6,
     },
     nextText: {
-        fontSize: 13,
-        color: '#9A8BB5',
-        lineHeight: 20,
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#3E3833',
+        lineHeight: 18,
     },
     encourageCard: {
         paddingHorizontal: 4,
     },
     encourageText: {
-        fontSize: 14,
-        color: '#666',
-        fontStyle: 'italic',
-        lineHeight: 22,
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#645C56',
+        lineHeight: 18,
         textAlign: 'center',
     },
     closeBtn: {
-        backgroundColor: GOLD,
-        borderRadius: 14,
-        paddingVertical: 15,
+        backgroundColor: '#FF3048',
+        borderRadius: 27,
+        height: 54,
         alignItems: 'center',
+        justifyContent: 'center',
         marginTop: 4,
+        shadowColor: '#FF3048',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.34,
+        shadowRadius: 24,
+        elevation: 6,
     },
     closeBtnText: {
-        fontSize: 15,
-        fontWeight: '800',
-        color: '#0D0D0D',
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#FCFCFA',
+        letterSpacing: 0.72,
     },
 });

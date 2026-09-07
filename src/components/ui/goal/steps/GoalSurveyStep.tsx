@@ -5,10 +5,11 @@ import { Ionicons } from '@expo/vector-icons';
 import CharacterSpeechBubble from '@/components/character/CharacterSpeechBubble';
 import PixelIcon from '@components/pixel/PixelIcon';
 import { SURVEY_OPTIONS } from '@/hooks/goal/useCreateGoal';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#151A2D', sub: '#6F7588', faint: '#9A8BB5', red: '#FF3048', purple: '#7E54C9',
-    card: 'rgba(255,255,255,0.86)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF4FA', fieldBorder: '#E7DCF0',
+    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#E3D8C2',
 };
 const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
@@ -76,14 +77,14 @@ export default function GoalSurveyStep(props: GoalSurveyStepProps) {
                 subtitle="더 잘 맞는 코스를 설계하려면 몇 가지를 알아야 해요."
             />
 
-            <View style={[styles.goalCard, softShadow]}>
+            <GlassView style={[styles.goalCard, softShadow]}>
                 <View style={styles.labelRow}>
                     <PixelIcon name="flag" size={14} />
                     <Text style={styles.goalCardLabel}>설계할 목표</Text>
                 </View>
                 <Text style={styles.goalTitle}>{title}</Text>
                 <Text style={styles.goalDate}>시작 {formatDisplayDate(startDate)} · 마감 {formatDisplayDate(targetDate)}</Text>
-            </View>
+            </GlassView>
 
             {questions.map((item, i) => (
                 <View key={i} style={styles.section}>
@@ -133,29 +134,29 @@ export default function GoalSurveyStep(props: GoalSurveyStepProps) {
 
 const styles = StyleSheet.create({
     backRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 14 },
-    backText: { fontSize: 13, fontFamily: 'Maru', color: HC.red },
+    backText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
 
-    goalCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 16, marginTop: 14, marginBottom: 22 },
+    goalCard: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginTop: 14, marginBottom: 22 },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-    goalCardLabel: { fontSize: 11, fontFamily: 'Maru', color: HC.red },
-    goalTitle: { fontSize: 16, fontFamily: 'Pretendard-SemiBold', color: HC.text, marginTop: 2 },
-    goalDate: { fontSize: 11.5, fontFamily: 'Maru', color: HC.faint, marginTop: 6 },
+    goalCardLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    goalTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 2 },
+    goalDate: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 6 },
 
     section: { marginBottom: 22 },
     qHead: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 11 },
-    qDisc: { width: 30, height: 30, borderRadius: 10, backgroundColor: '#F1EBFF', alignItems: 'center', justifyContent: 'center' },
-    qText: { flex: 1, fontSize: 14.5, fontFamily: 'Maru', color: HC.text },
+    qDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#F5EDDD', alignItems: 'center', justifyContent: 'center' },
+    qText: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
     pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.82)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
-    pillOn: { backgroundColor: '#FFE3EC', borderColor: '#FFC0D0' },
-    pillText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
-    pillTextOn: { color: HC.red, fontFamily: 'Maru' },
+    pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+    pillOn: { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' },
+    pillText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
+    pillTextOn: { color: HC.red, fontFamily: 'Mona' },
 
-    label: { fontSize: 13, fontFamily: 'Maru', color: HC.text },
-    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: HC.text, fontFamily: 'Maru' },
+    label: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 12, color: HC.text, fontFamily: 'Mona' },
 
-    primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 16, paddingVertical: 15, marginTop: 4 },
-    primaryBtnOff: { backgroundColor: '#C9BEDA' },
+    primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 20, paddingVertical: 15, marginTop: 4 },
+    primaryBtnOff: { backgroundColor: '#C0B7A4' },
     btnRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    primaryBtnText: { fontSize: 15, fontFamily: 'Maru', color: '#fff' },
+    primaryBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 });

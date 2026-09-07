@@ -12,7 +12,7 @@ import { Spacing, Radius, RacingTheme } from '@/constants/theme';
 import { CandidateGroup, CandidateAction, GOAL_TYPE_INFO } from '@/types/goal';
 import actionService from '@/services/ActionService';
 
-const ACCENTS = ['#FF3048', '#F97316', '#EAB308', '#27C36A', '#5B8DEF', '#A855F7'];
+const ACCENTS = ['#FF3048', '#F39B28', '#F39B28', '#27C36A', '#5B8DEF', '#5B8DEF'];
 
 interface GoalResultStepProps {
     goal: any;
@@ -92,7 +92,7 @@ function ActionCard({
                         placeholderTextColor={C.text500}
                     />
                 ) : (
-                    <Text style={[S.bodyS, { color: C.text400, lineHeight: 20, flex: 1 }]}>
+                    <Text style={[S.bodyS, { color: C.text400, lineHeight: 18, flex: 1 }]}>
                         {action.description}
                     </Text>
                 )}
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     },
     goalCard: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.xxl,
     },
@@ -312,12 +312,12 @@ const styles = StyleSheet.create({
         paddingVertical: 3,
         borderRadius: Radius.sm,
     },
-    typeBadgeText: { fontSize: 11, fontWeight: '600' },
+    typeBadgeText: { fontSize: 12, fontWeight: '400' },
     goalTitle: {
-        fontFamily: 'Pretendard-SemiBold',
-        fontSize: 22,
+        fontFamily: 'Mona',
+        fontSize: 24,
         textAlign: 'center',
-        lineHeight: 30,
+        lineHeight: 32,
     },
     tabRow: {
         flexDirection: 'row',
@@ -328,20 +328,20 @@ const styles = StyleSheet.create({
         flex: 1,
         paddingVertical: Spacing.sm,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
         alignItems: 'center',
     },
-    tabText: { fontSize: 13, fontWeight: '700' },
+    tabText: { fontSize: 12, fontWeight: '400' },
     courseDesc: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.lg,
     },
     courseTheme: {
-        fontFamily: 'Maru',
-        fontSize: 15,
-        lineHeight: 22,
+        fontFamily: 'Mona',
+        fontSize: 12,
+        lineHeight: 18,
     },
     actionScroll: {
         alignItems: 'flex-start',
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: Spacing.xs,
     },
-    actionIndex: { fontSize: 28, fontWeight: '800', letterSpacing: -1, lineHeight: 32 },
+    actionIndex: { fontSize: 24, fontWeight: '400', letterSpacing: -1, lineHeight: 32 },
     editBtn: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -370,23 +370,23 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.sm,
         paddingVertical: 5,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
-    editBtnText: { fontSize: 11, fontWeight: '600' },
-    actionTitle: { fontFamily: 'Maru', fontSize: 17, lineHeight: 24 },
+    editBtnText: { fontSize: 12, fontWeight: '400' },
+    actionTitle: { fontFamily: 'Mona', fontSize: 12, lineHeight: 18 },
     titleInput: {
-        fontFamily: 'Maru',
-        fontSize: 17,
-        lineHeight: 24,
+        fontFamily: 'Mona',
+        fontSize: 12,
+        lineHeight: 18,
         borderBottomWidth: 1.5,
         paddingBottom: 4,
         paddingTop: 0,
     },
     descInput: {
-        fontSize: 13,
-        lineHeight: 19,
+        fontSize: 12,
+        lineHeight: 18,
         borderRadius: Radius.sm,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.sm,
         flex: 1,
         minHeight: 70,
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     verifyRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
         paddingTop: Spacing.sm,
         marginTop: 'auto',
     },
@@ -407,5 +407,5 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.xs,
         alignSelf: 'center',
     },
-    connectorDot: { width: 5, height: 5, borderRadius: 3 },
+    connectorDot: { width: 5, height: 5, borderRadius: 6 },
 });

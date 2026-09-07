@@ -14,7 +14,7 @@ interface Props {
     onSuccess?: () => void;
 }
 
-const HC = { red: '#FF3048', text: '#151A2D' };
+const HC = { red: '#FF3048', text: '#2B2520' };
 
 export default function GoalRedesignModal({ visible, goalId, goalTitle, onClose, onSuccess }: Props) {
     const [candidates, setCandidates] = useState<CandidateGroup[]>([]);
@@ -93,7 +93,7 @@ export default function GoalRedesignModal({ visible, goalId, goalTitle, onClose,
 
 const styles = StyleSheet.create({
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 56, paddingBottom: 8 },
-    closeBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.78)', alignItems: 'center', justifyContent: 'center' },
-    title: { fontSize: 17, fontFamily: 'Maru', color: HC.text },
+    closeBtn: { width: 40, height: 40, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
+    title: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
 });

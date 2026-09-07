@@ -14,13 +14,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useArchivedGoals } from '@hooks/goal/useArchivedGoals';
 import { GoalResponse, GOAL_TYPE_INFO } from '@/types/goal';
 import PixelIcon from '@components/pixel/PixelIcon';
+import { SegmentMask } from '@components/ui/progress/SegmentProgress';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
     red: '#FF3048',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
-    card: 'rgba(255,255,255,0.88)',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
+    card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
@@ -35,8 +37,8 @@ const softShadow = {
 const TYPE_COLOR: Record<string, { fg: string; bg: string }> = {
     TYPE_A: { fg: '#3E6FC4', bg: '#E2ECFF' },
     TYPE_B: { fg: '#27905E', bg: '#DCF6EA' },
-    TYPE_C: { fg: '#7E54C9', bg: '#ECE4FF' },
-    TYPE_D: { fg: '#D33D67', bg: '#FFE3EC' },
+    TYPE_C: { fg: '#3D6FD1', bg: '#EFE6D3' },
+    TYPE_D: { fg: '#D33D67', bg: '#FFECEF' },
 };
 
 function rateMeta(rate: number) {
@@ -77,7 +79,7 @@ function ArchiveCard({ goal }: { goal: GoalResponse }) {
             <Text style={styles.dateText}>{fmt(goal.startDate)} ~ {fmt(goal.targetDate)}</Text>
 
             <View style={styles.barRow}>
-                <View style={styles.barTrack}><View style={[styles.barFill, { width: `${Math.min(pct, 100)}%`, backgroundColor: meta.color }]} /></View>
+                <View style={styles.barTrack}><View style={[styles.barFill, { width: `${Math.min(pct, 100)}%`, backgroundColor: meta.color }]} /><SegmentMask /></View>
                 <Text style={[styles.barPct, { color: meta.color }]}>{pct}%</Text>
             </View>
         </TouchableOpacity>
@@ -112,11 +114,11 @@ export default function GoalArchiveScreen() {
                     refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={HC.red} />}
                 >
                     {goals.length === 0 ? (
-                        <View style={[styles.emptyBox, softShadow]}>
+                        <GlassView style={[styles.emptyBox, softShadow]}>
                             <PixelIcon name="trophy" size={44} />
                             <Text style={styles.emptyTitle}>아직 완료된 레이스가 없어요</Text>
                             <Text style={styles.emptySub}>목표 기간이 끝나면 여기에 모여요</Text>
-                        </View>
+                        </GlassView>
                     ) : (
                         <>
                             <Text style={styles.countLabel}>총 {goals.length}개의 레이스 기록</Text>
@@ -151,33 +153,33 @@ export default function GoalArchiveScreen() {
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: 'transparent' },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
-    backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.78)', alignItems: 'center', justifyContent: 'center' },
-    headerTitle: { fontSize: 18, fontFamily: 'Maru', color: HC.text, textAlign: 'center' },
-    headerSub: { fontSize: 10, fontFamily: 'Maru', color: HC.faint, textAlign: 'center', letterSpacing: 1.5, marginTop: 1 },
+    backBtn: { width: 40, height: 40, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
+    headerTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, textAlign: 'center' },
+    headerSub: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, textAlign: 'center', letterSpacing: 1.5, marginTop: 1 },
 
     loadingBox: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
-    countLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Maru', marginBottom: 14, marginLeft: 2 },
+    countLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginBottom: 14, marginLeft: 2 },
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, marginBottom: 10, marginLeft: 2 },
-    sectionText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
+    sectionText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginBottom: 12 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
     cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-    disc: { width: 46, height: 46, borderRadius: 14, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
+    disc: { width: 46, height: 46, borderRadius: 18, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
     badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-    badgeText: { fontSize: 10, fontFamily: 'Maru' },
-    cardTitle: { fontSize: 15, fontFamily: 'Pretendard-SemiBold', color: HC.text, marginTop: 5 },
+    badgeText: { fontSize: 12, fontFamily: 'Mona' },
+    cardTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 5 },
     statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    statusText: { fontSize: 11, fontFamily: 'Maru' },
+    statusText: { fontSize: 12, fontFamily: 'Mona' },
 
-    dateText: { fontSize: 12, color: HC.faint, fontFamily: 'Maru', marginTop: 12 },
+    dateText: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 12 },
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-    barTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#EFE7F5', overflow: 'hidden' },
-    barFill: { height: 6, borderRadius: 3 },
-    barPct: { fontSize: 12, fontFamily: 'Maru', width: 40, textAlign: 'right' },
+    barTrack: { flex: 1, height: 6, borderRadius: 6, backgroundColor: '#F5EDDD', overflow: 'hidden' },
+    barFill: { height: 6, borderRadius: 6 },
+    barPct: { fontSize: 12, fontFamily: 'Mona', width: 40, textAlign: 'right' },
 
-    emptyBox: { alignItems: 'center', paddingVertical: 40, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, marginTop: 20 },
-    emptyTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.text, marginTop: 14 },
-    emptySub: { fontSize: 12, color: HC.sub, fontFamily: 'Maru', marginTop: 6 },
+    emptyBox: { alignItems: 'center', paddingVertical: 40, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, marginTop: 20 },
+    emptyTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 14 },
+    emptySub: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 6 },
 });
