@@ -22,6 +22,7 @@
     "@react-navigation/native": "^7.3.3",
     "axios": "^1.15.0",
     "expo": "^54.0.35",
+    "expo-blur": "~15.0.8",
     "expo-clipboard": "~8.0.8",
     "expo-constants": "~18.0.13",
     "expo-device": "~8.0.10",
@@ -52,8 +53,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
-    "babel-preset-expo": "54.0.11",
     "babel-plugin-module-resolver": "^5.0.3",
+    "babel-preset-expo": "54.0.11",
     "react-native-svg-transformer": "^1.5.3",
     "typescript": "~5.9.2"
   },
