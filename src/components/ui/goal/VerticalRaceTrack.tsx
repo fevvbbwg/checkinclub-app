@@ -14,10 +14,10 @@ import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
 import PixelIcon from '@components/pixel/PixelIcon';
 import { AIDesignHistoryItem, CheckInFeedItem, GoalHeatmapResponse } from '@/types/goal';
 
-const RAIL = '#FFC9D6';
-const RAIL_FUTURE = '#E7DCF0';
-const PURPLE = '#7E54C9';
-const PURPLE_RAIL = '#D9C9F2';
+const RAIL = '#FFD3D9';
+const RAIL_FUTURE = '#E3D8C2';
+const PURPLE = '#3D6FD1';
+const PURPLE_RAIL = '#D2C5AA';
 const COMPLETED_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 
 type DayStatus = 'completed' | 'partial' | 'missed' | 'today' | 'future' | 'empty';
@@ -42,11 +42,11 @@ type TrackNode = DayNode | AINode;
 
 const STATUS_COLOR: Record<DayStatus, string> = {
     completed: '#27C36A', partial: '#F39B28', missed: '#FF3048',
-    today: '#FF3048', future: '#C9BCDD', empty: '#D9CCE6',
+    today: '#FF3048', future: '#C0B7A4', empty: '#EAE0CB',
 };
 const STATUS_BG: Record<DayStatus, string> = {
-    completed: '#DCF6EA', partial: '#FFF0DA', missed: '#FFE3EC',
-    today: '#FFE3EC', future: '#F4EEF7', empty: '#F4EEF7',
+    completed: '#DCF6EA', partial: '#FFF0DA', missed: '#FFECEF',
+    today: '#FFECEF', future: '#FBF6EA', empty: '#FBF6EA',
 };
 const STATUS_LABEL: Record<DayStatus, string> = {
     completed: '완주', partial: '부분', missed: '미완주',
@@ -106,7 +106,7 @@ function CheckInDetailCard({ item }: { item: CheckInFeedItem }) {
 
             {!!item.note && (
                 <View style={detail.noteRow}>
-                    <Ionicons name="chatbubble-ellipses-outline" size={12} color="#9A8BB5" />
+                    <Ionicons name="chatbubble-ellipses-outline" size={12} color="#7E7568" />
                     <Text style={detail.noteText}>{item.note}</Text>
                 </View>
             )}
@@ -219,7 +219,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                     <TrackFork />
                     <TouchableOpacity style={styles.aiCard} onPress={() => setAIModal(node)} activeOpacity={0.85}>
                         <View style={styles.aiInner}>
-                            <PixelIcon name="coach" size={26} />
+                            <PixelIcon name="aiBuddy" size={26} />
                             <View style={{ flex: 1 }}>
                                 <View style={styles.aiTopRow}>
                                     <View style={styles.aiChip}>
@@ -265,8 +265,8 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                 >
                     <Text style={[
                         styles.dateText,
-                        { color: day.isToday ? '#FF3048' : day.isFuture ? '#C3B6D8' : '#A99AC2' },
-                        day.isToday && { fontFamily: 'Maru' },
+                        { color: day.isToday ? '#FF3048' : day.isFuture ? '#B0A897' : '#B0A897' },
+                        day.isToday && { fontFamily: 'Mona' },
                     ]}>
                         {mmdd}
                     </Text>
@@ -280,7 +280,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                         ) : (
                             <View style={[styles.node, {
                                 borderColor: day.isFuture ? RAIL_FUTURE : color,
-                                backgroundColor: day.isFuture ? '#F4EEF7' : STATUS_BG[day.status],
+                                backgroundColor: day.isFuture ? '#FBF6EA' : STATUS_BG[day.status],
                             }]}>
                                 {!day.isFuture && (
                                     <Ionicons name={STATUS_ICON[day.status]} size={11} color={color} />
@@ -292,7 +292,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
 
                     <View style={styles.infoCol}>
                         {isCarPos && (
-                            <View style={[styles.nowBadge, { borderColor: '#FFC0D0', backgroundColor: '#FFE3EC' }]}>
+                            <View style={[styles.nowBadge, { borderColor: '#FFD3D9', backgroundColor: '#FFECEF' }]}>
                                 <Text style={[styles.nowText, { color: '#FF3048' }]}>NOW · 진행중</Text>
                             </View>
                         )}
@@ -306,7 +306,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                         )}
                         {day.isFuture && <Text style={styles.futureText}>예정</Text>}
                         {canOpen && (
-                            <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={12} color="#C3B6D8" style={{ marginTop: 4 }} />
+                            <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={12} color="#B0A897" style={{ marginTop: 4 }} />
                         )}
                     </View>
                 </TouchableOpacity>
@@ -344,7 +344,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                 <Text style={styles.termDate} />
                 <View style={styles.trackCol}>
                     <View style={[styles.seg, { backgroundColor: RAIL_FUTURE }]} />
-                    <View style={[styles.termNode, { borderColor: PURPLE, backgroundColor: '#F1EBFF' }]}>
+                    <View style={[styles.termNode, { borderColor: PURPLE, backgroundColor: '#F5EDDD' }]}>
                         <Ionicons name="flag-outline" size={15} color={PURPLE} />
                     </View>
                 </View>
@@ -362,70 +362,70 @@ const NODE_S = 22;
 const styles = StyleSheet.create({
     trackCol: { width: 44, alignItems: 'center' },
     infoCol: { flex: 1, paddingLeft: 8, justifyContent: 'center', paddingVertical: 4 },
-    seg: { width: TRACK_W, flex: 1, minHeight: 14, borderRadius: 2 },
+    seg: { width: TRACK_W, flex: 1, minHeight: 14, borderRadius: 6 },
 
     termRow: { flexDirection: 'row', alignItems: 'center', height: 54 },
-    termDate: { width: 38, textAlign: 'right', paddingRight: 8, color: '#A99AC2', fontSize: 10 },
-    termNode: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-    termLabel: { fontSize: 10, fontFamily: 'Maru', color: '#9A8BB5', letterSpacing: 1.2, marginLeft: 8 },
+    termDate: { width: 38, textAlign: 'right', paddingRight: 8, color: '#B0A897', fontSize: 12 },
+    termNode: { width: 32, height: 32, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+    termLabel: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568', letterSpacing: 1.2, marginLeft: 8 },
 
     dayRow: { flexDirection: 'row', alignItems: 'stretch', minHeight: 50 },
-    dateText: { width: 38, textAlign: 'right', paddingRight: 8, fontSize: 11, fontFamily: 'Maru', lineHeight: 50 },
+    dateText: { width: 38, textAlign: 'right', paddingRight: 8, fontSize: 12, fontFamily: 'Mona', lineHeight: 44 },
 
     node: { width: NODE_S, height: NODE_S, borderRadius: NODE_S / 2, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
     carSlot: { alignItems: 'center', justifyContent: 'center', marginVertical: -4 },
 
-    statusChip: { borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
-    statusText: { fontSize: 11, fontFamily: 'Maru' },
-    nowBadge: { borderWidth: 1, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
-    nowText: { fontSize: 11, fontFamily: 'Maru' },
-    futureText: { fontSize: 10, color: '#C3B6D8', fontFamily: 'Maru' },
+    statusChip: { borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
+    statusText: { fontSize: 12, fontFamily: 'Mona' },
+    nowBadge: { borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
+    nowText: { fontSize: 12, fontFamily: 'Mona' },
+    futureText: { fontSize: 12, color: '#B0A897', fontFamily: 'Mona' },
 
     expandPanel: { flexDirection: 'row', paddingLeft: 38 },
-    expandTrackLine: { width: TRACK_W, backgroundColor: RAIL, alignSelf: 'stretch', marginLeft: 20, borderRadius: 2 },
+    expandTrackLine: { width: TRACK_W, backgroundColor: RAIL, alignSelf: 'stretch', marginLeft: 20, borderRadius: 6 },
     expandContent: { flex: 1, paddingLeft: 8, paddingBottom: 8 },
 
-    aiCard: { marginHorizontal: 2, backgroundColor: '#F6F1FF', borderRadius: 14, borderWidth: 1, borderColor: '#E3D6F7' },
+    aiCard: { marginHorizontal: 2, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)' },
     aiInner: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 10 },
     aiTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-    aiChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEE6FB', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
-    aiChipText: { fontSize: 10, color: PURPLE, fontFamily: 'Maru' },
-    aiRate: { fontSize: 10, color: '#A99AC2', fontFamily: 'Maru' },
-    aiReason: { fontSize: 12, color: '#6A5B86', lineHeight: 17, marginBottom: 3, fontFamily: 'Maru' },
-    aiTap: { fontSize: 10, color: '#A98BD0', fontFamily: 'Maru' },
+    aiChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F5EDDD', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
+    aiChipText: { fontSize: 12, color: PURPLE, fontFamily: 'Mona' },
+    aiRate: { fontSize: 12, color: '#B0A897', fontFamily: 'Mona' },
+    aiReason: { fontSize: 12, color: '#635A50', lineHeight: 18, marginBottom: 3, fontFamily: 'Mona' },
+    aiTap: { fontSize: 12, color: '#7FB0F0', fontFamily: 'Mona' },
 
     newCourseRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 6, paddingHorizontal: 12 },
-    ncLine: { flex: 1, height: 1, backgroundColor: '#E3D6F7' },
-    ncBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1EBFF', borderRadius: 8, borderWidth: 1, borderColor: '#E3D6F7', paddingHorizontal: 8, paddingVertical: 3 },
-    ncText: { fontSize: 9, color: PURPLE, fontFamily: 'Maru' },
+    ncLine: { flex: 1, height: 1, backgroundColor: '#E3D8C2' },
+    ncBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F5EDDD', borderRadius: 8, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', paddingHorizontal: 8, paddingVertical: 3 },
+    ncText: { fontSize: 12, color: PURPLE, fontFamily: 'Mona' },
 });
 
 const detail = StyleSheet.create({
-    card: { backgroundColor: '#fff', borderRadius: 12, padding: 12, marginTop: 8, borderWidth: 1, borderColor: '#F0E7F5' },
+    card: { backgroundColor: '#fff', borderRadius: 18, padding: 12, marginTop: 8, borderWidth: 1.5, borderColor: '#F5EDDD' },
     headerRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
-    title: { flex: 1, color: '#151A2D', fontSize: 13, fontFamily: 'Maru' },
-    distBadge: { backgroundColor: '#FFE3EC', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-    distText: { color: '#FF3048', fontSize: 11, fontFamily: 'Maru' },
+    title: { flex: 1, color: '#2B2520', fontSize: 12, fontFamily: 'Mona' },
+    distBadge: { backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
+    distText: { color: '#FF3048', fontSize: 12, fontFamily: 'Mona' },
     photo: { width: '100%', height: 160, borderRadius: 8, marginBottom: 8 },
     noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 6 },
-    noteText: { flex: 1, color: '#5A5170', fontSize: 12, lineHeight: 18, fontFamily: 'Maru' },
-    feedbackBox: { backgroundColor: '#F6F1FF', borderRadius: 10, padding: 10, borderWidth: 1, borderColor: '#E3D6F7' },
+    noteText: { flex: 1, color: '#635A50', fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
+    feedbackBox: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 8, padding: 10, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)' },
     feedbackHeader: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 5 },
-    feedbackLabel: { color: PURPLE, fontSize: 10, fontFamily: 'Maru', letterSpacing: 0.5 },
-    feedbackText: { color: '#6A5B86', fontSize: 12, lineHeight: 18, fontFamily: 'Maru' },
+    feedbackLabel: { color: PURPLE, fontSize: 12, fontFamily: 'Mona', letterSpacing: 0.5 },
+    feedbackText: { color: '#635A50', fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
 });
 
 const modal = StyleSheet.create({
     overlay: { flex: 1, backgroundColor: 'rgba(43,25,60,0.4)', justifyContent: 'flex-end' },
     sheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 44, maxHeight: '75%' },
-    handle: { width: 36, height: 4, backgroundColor: '#E3D6F7', borderRadius: 2, alignSelf: 'center', marginBottom: 18 },
+    handle: { width: 36, height: 4, backgroundColor: '#E3D8C2', borderRadius: 6, alignSelf: 'center', marginBottom: 18 },
     topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-    aiChip: { backgroundColor: '#F1EBFF', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start', marginBottom: 4 },
-    aiChipText: { color: PURPLE, fontSize: 11, fontFamily: 'Maru' },
-    rateText: { color: '#9A8BB5', fontSize: 12, fontFamily: 'Maru' },
+    aiChip: { backgroundColor: '#F5EDDD', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start', marginBottom: 4 },
+    aiChipText: { color: PURPLE, fontSize: 12, fontFamily: 'Mona' },
+    rateText: { color: '#7E7568', fontSize: 12, fontFamily: 'Mona' },
     block: { marginBottom: 16 },
-    blockTitle: { fontSize: 10, fontFamily: 'Maru', letterSpacing: 0.8, marginBottom: 6 },
-    blockBody: { color: '#3A3350', fontSize: 14, lineHeight: 20, fontFamily: 'Maru' },
-    closeBtn: { marginTop: 16, backgroundColor: '#F4EEF7', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-    closeBtnText: { color: '#151A2D', fontFamily: 'Maru', fontSize: 15 },
+    blockTitle: { fontSize: 12, fontFamily: 'Mona', letterSpacing: 0.8, marginBottom: 6 },
+    blockBody: { color: '#2B2520', fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
+    closeBtn: { marginTop: 16, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 14, alignItems: 'center' },
+    closeBtnText: { color: '#2B2520', fontFamily: 'Mona', fontSize: 12 },
 });

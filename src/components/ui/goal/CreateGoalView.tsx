@@ -9,8 +9,9 @@ import GoalValidateStep from './steps/GoalValidateStep';
 import GoalSurveyStep from './steps/GoalSurveyStep';
 import GoalAdditionalStep from './steps/GoalAdditionalStep';
 import GoalResultStep from './steps/GoalResultStep2';
+import GlassView from '@components/common/GlassView';
 
-const HC = { text: '#151A2D', sub: '#6F7588', faint: '#9A8BB5', red: '#FF3048', purple: '#7E54C9' };
+const HC = { text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1' };
 
 const STEPS = [
     { key: 'input', label: '목표', icon: 'flag' },
@@ -35,9 +36,9 @@ function StepProgress({ current }: { current: number }) {
                 return (
                     <View key={s.key} style={styles.progStepWrap}>
                         <View style={styles.progStep}>
-                            <View style={[styles.progDisc, active && styles.progDiscOn, done && styles.progDiscDone]}>
+                            <GlassView style={[styles.progDisc, active && styles.progDiscOn, done && styles.progDiscDone]}>
                                 <PixelIcon name={done ? 'check' : s.icon} size={16} />
-                            </View>
+                            </GlassView>
                             <Text style={[styles.progLabel, (active || done) && styles.progLabelOn]}>{s.label}</Text>
                         </View>
                         {i < STEPS.length - 1 && <View style={[styles.progLine, done && styles.progLineOn]} />}
@@ -209,11 +210,11 @@ const styles = StyleSheet.create({
     progress: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 18, paddingHorizontal: 4 },
     progStepWrap: { flexDirection: 'row', alignItems: 'center', flex: 1 },
     progStep: { alignItems: 'center', width: 52 },
-    progDisc: { width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
-    progDiscOn: { backgroundColor: '#FFE3EC', borderWidth: 1.5, borderColor: '#FFC0D0' },
+    progDisc: { width: 40, height: 40, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
+    progDiscOn: { backgroundColor: '#FFECEF', borderWidth: 1.5, borderColor: '#FFD3D9' },
     progDiscDone: { backgroundColor: '#DCF6EA' },
-    progLabel: { fontSize: 10.5, fontFamily: 'Maru', color: HC.faint, marginTop: 5 },
-    progLabelOn: { color: HC.text, fontFamily: 'Maru' },
+    progLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 5 },
+    progLabelOn: { color: HC.text, fontFamily: 'Mona' },
     progLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.6)', marginTop: 19, marginHorizontal: -2 },
-    progLineOn: { backgroundColor: '#FFC9D6' },
+    progLineOn: { backgroundColor: '#FFD3D9' },
 });

@@ -4,10 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import CharacterSpeechBubble from '@/components/character/CharacterSpeechBubble';
 import PixelIcon from '@components/pixel/PixelIcon';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#151A2D', sub: '#6F7588', faint: '#9A8BB5', red: '#FF3048', purple: '#7E54C9',
-    card: 'rgba(255,255,255,0.86)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF4FA', fieldBorder: '#E7DCF0',
+    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#E3D8C2',
 };
 const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
@@ -56,7 +57,7 @@ export default function GoalInputStep({
                 subtitle="목표를 입력하면 AI가 맞춤 코스를 설계해드려요!"
             />
 
-            <View style={[styles.card, softShadow]}>
+            <GlassView style={[styles.card, softShadow]}>
                 <View style={styles.fieldWrap}>
                     <View style={styles.labelRow}>
                         <PixelIcon name="flag" size={14} />
@@ -141,7 +142,7 @@ export default function GoalInputStep({
                         />
                     )}
                 </View>
-            </View>
+            </GlassView>
 
             <TouchableOpacity
                 style={[styles.primaryBtn, softShadow, loading && { opacity: 0.7 }]}
@@ -166,21 +167,21 @@ export default function GoalInputStep({
 }
 
 const styles = StyleSheet.create({
-    closeBtn: { alignSelf: 'flex-end', width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.72)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18, marginTop: 14, marginBottom: 20 },
+    closeBtn: { alignSelf: 'flex-end', width: 38, height: 38, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 18, marginTop: 14, marginBottom: 20 },
     fieldWrap: { marginBottom: 16 },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-    label: { fontSize: 13, fontFamily: 'Maru', color: HC.text },
-    optional: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
+    label: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    optional: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
     catChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 9 },
-    catChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F1EBFF', borderWidth: 1, borderColor: 'transparent' },
-    catChipOn: { backgroundColor: '#FFE3EC', borderColor: '#FFC0D0' },
-    catChipText: { fontSize: 12.5, fontFamily: 'Maru', color: HC.purple },
+    catChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F5EDDD', borderWidth: 1.5, borderColor: 'transparent' },
+    catChipOn: { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' },
+    catChipText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
     catChipTextOn: { color: HC.red },
-    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: HC.text, fontFamily: 'Maru' },
+    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 12, color: HC.text, fontFamily: 'Mona' },
     inputArea: { minHeight: 52, textAlignVertical: 'top' },
-    dateBtn: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 13, paddingHorizontal: 14, height: 50 },
-    dateText: { fontSize: 14, fontFamily: 'Maru' },
-    primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: HC.red, borderRadius: 16, paddingVertical: 15 },
-    primaryBtnText: { fontSize: 15, fontFamily: 'Maru', color: '#fff' },
+    dateBtn: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, height: 50 },
+    dateText: { fontSize: 12, fontFamily: 'Mona' },
+    primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: HC.red, borderRadius: 20, paddingVertical: 15 },
+    primaryBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 });

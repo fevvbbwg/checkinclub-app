@@ -3,13 +3,14 @@ import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View 
 import { CandidateGroup, CandidateAction } from '@/types/goal';
 import PixelIcon from '@components/pixel/PixelIcon';
 import actionService, { ClassifiedAction } from '@services/ActionService';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
     red: '#FF3048',
-    purple: '#7E54C9',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
+    purple: '#3D6FD1',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
@@ -23,7 +24,7 @@ const softShadow = {
 };
 
 const ACT_ICONS = ['target', 'check', 'fire', 'star'];
-const ACT_BG = ['#FFE3EC', '#E2ECFF', '#FFF0DA', '#DCF6EA'];
+const ACT_BG = ['#FFECEF', '#E2ECFF', '#FFF0DA', '#DCF6EA'];
 
 interface Assessment { summary: string; insights: string[]; suggestion: string }
 interface CustomAct { title: string }
@@ -86,11 +87,11 @@ interface Props {
 function Coach({ text }: { text: string }) {
     return (
         <View style={styles.coach}>
-            <View style={styles.coachDisc}><PixelIcon name="coach" size={34} /></View>
-            <View style={styles.bubble}>
+            <View style={styles.coachDisc}><PixelIcon name="aiBuddy" size={34} /></View>
+            <GlassView style={styles.bubble}>
                 <Text style={styles.bubbleT}>AI 감독관</Text>
                 <Text style={styles.bubbleD}>{text}</Text>
-            </View>
+            </GlassView>
         </View>
     );
 }
@@ -236,7 +237,7 @@ export default function GoalResultStep2(props: Props) {
     if (loadingCandidates) {
         return (
             <View style={styles.center}>
-                <View style={styles.coachDiscBig}><PixelIcon name="coach" size={48} /></View>
+                <View style={styles.coachDiscBig}><PixelIcon name="aiBuddy" size={48} /></View>
                 <ActivityIndicator color={HC.red} style={{ marginTop: 16 }} />
                 <Text style={styles.loadingText}>코스를 가져오는 중...</Text>
             </View>
@@ -250,7 +251,7 @@ export default function GoalResultStep2(props: Props) {
                 {loadingAssessment ? (
                     <View style={styles.center}><ActivityIndicator color={HC.red} /><Text style={styles.loadingText}>진단 중...</Text></View>
                 ) : (
-                    <View style={[styles.card, softShadow]}>
+                    <GlassView style={[styles.card, softShadow]}>
                         <Text style={styles.cardTitle}>AI 감독관 진단</Text>
                         <Text style={styles.diagSummary}>{assessment?.summary}</Text>
                         {(assessment?.insights ?? []).map((ins, i) => (
@@ -262,7 +263,7 @@ export default function GoalResultStep2(props: Props) {
                             </View>
                         ))}
                         {assessment?.suggestion ? <Text style={styles.quote}>{assessment.suggestion}</Text> : null}
-                    </View>
+                    </GlassView>
                 )}
                 <TouchableOpacity style={[styles.pick, styles.pickSolid, { marginTop: 8 }]} onPress={() => setView('builder')} activeOpacity={0.88}>
                     <Text style={[styles.pickText, { color: '#fff' }]}>이 분석으로 직접 코스 만들기</Text>
@@ -485,70 +486,70 @@ export default function GoalResultStep2(props: Props) {
 
 const styles = StyleSheet.create({
     center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 50 },
-    coachDiscBig: { width: 96, height: 96, borderRadius: 28, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    loadingText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', marginTop: 12 },
+    coachDiscBig: { width: 96, height: 96, borderRadius: 26, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    loadingText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12 },
 
     coach: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, marginBottom: 14 },
-    coachDisc: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    bubble: { flex: 1, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, borderTopLeftRadius: 4, padding: 13 },
-    bubbleT: { fontSize: 12, fontFamily: 'Maru', color: HC.purple },
-    bubbleD: { fontSize: 13, color: '#5A4D78', lineHeight: 19, fontFamily: 'Maru', marginTop: 4 },
+    coachDisc: { width: 56, height: 56, borderRadius: 20, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    bubble: { flex: 1, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, borderTopLeftRadius: 4, padding: 13 },
+    bubbleT: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
+    bubbleD: { fontSize: 12, color: '#635A50', lineHeight: 18, fontFamily: 'Mona', marginTop: 4 },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 15, marginBottom: 12 },
-    cardRec: { borderWidth: 2, borderColor: '#FFC0D0' },
-    cardTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.text, marginBottom: 10 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 15, marginBottom: 12 },
+    cardRec: { borderWidth: 2, borderColor: '#FFD3D9' },
+    cardTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 10 },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    theme: { flex: 1, fontSize: 15, fontFamily: 'Maru', color: HC.text },
-    recBadge: { backgroundColor: '#FFE3EC', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-    recText: { fontSize: 10, fontFamily: 'Maru', color: HC.red },
-    cdesc: { fontSize: 12, color: HC.sub, lineHeight: 18, fontFamily: 'Maru', marginTop: 5 },
+    theme: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    recBadge: { backgroundColor: '#FFECEF', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+    recText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    cdesc: { fontSize: 12, color: HC.sub, lineHeight: 18, fontFamily: 'Mona', marginTop: 5 },
 
     aHeadRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 7 },
-    alabel: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
-    editToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
-    editToggleText: { fontSize: 10.5, fontFamily: 'Maru', color: HC.purple },
-    actEditInput: { backgroundColor: '#FBF4FA', borderWidth: 1.5, borderColor: '#E7DCF0', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, fontSize: 13, fontFamily: 'Maru', color: HC.text, minHeight: 38, textAlignVertical: 'top' },
-    actEditDesc: { backgroundColor: '#FBF4FA', borderWidth: 1, borderColor: '#EFE7F5', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, fontFamily: 'Maru', color: HC.sub, minHeight: 34, marginTop: 6, textAlignVertical: 'top' },
-    editHint: { fontSize: 11, fontFamily: 'Maru', color: HC.purple, marginTop: 4, marginBottom: 2, lineHeight: 16 },
+    alabel: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
+    editToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
+    editToggleText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
+    actEditInput: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, fontSize: 12, fontFamily: 'Mona', color: HC.text, minHeight: 38, textAlignVertical: 'top' },
+    actEditDesc: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: '#F5EDDD', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, fontFamily: 'Mona', color: HC.sub, minHeight: 34, marginTop: 6, textAlignVertical: 'top' },
+    editHint: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, marginTop: 4, marginBottom: 2, lineHeight: 18 },
     act: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
     actDisc: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-    actTitle: { fontSize: 13, fontFamily: 'Maru', color: '#3A3350' },
-    actDesc: { fontSize: 11, color: HC.faint, fontFamily: 'Maru', marginTop: 1 },
-    freq: { fontSize: 10, fontFamily: 'Maru', color: HC.purple, backgroundColor: '#F1EBFF', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2 },
+    actTitle: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520' },
+    actDesc: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 1 },
+    freq: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, backgroundColor: '#F5EDDD', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
 
-    pick: { height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 13 },
+    pick: { height: 44, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginTop: 13 },
     pickSolid: { backgroundColor: HC.red },
-    pickGhost: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#FFC0D0' },
-    pickText: { fontSize: 14, fontFamily: 'Maru' },
+    pickGhost: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#FFD3D9' },
+    pickText: { fontSize: 12, fontFamily: 'Mona' },
 
-    softBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: HC.cardBorder, marginBottom: 8 },
-    softText: { fontSize: 13, fontFamily: 'Maru', color: HC.purple },
-    noMatch: { textAlign: 'center', fontSize: 13, fontFamily: 'Maru', color: HC.sub, textDecorationLine: 'underline', marginTop: 10 },
+    softBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 18, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, marginBottom: 8 },
+    softText: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
+    noMatch: { textAlign: 'center', fontSize: 12, fontFamily: 'Mona', color: HC.sub, textDecorationLine: 'underline', marginTop: 10 },
 
-    diagSummary: { fontSize: 14, fontFamily: 'Maru', color: HC.text, lineHeight: 21, marginBottom: 12 },
+    diagSummary: { fontSize: 12, fontFamily: 'Mona', color: HC.text, lineHeight: 18, marginBottom: 12 },
     ins: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
-    insText: { flex: 1, fontSize: 13, color: '#3A3350', lineHeight: 19, fontFamily: 'Maru' },
-    quote: { backgroundColor: '#F1EBFF', borderRadius: 13, padding: 13, fontSize: 13, color: HC.purple, fontFamily: 'Maru', lineHeight: 19, marginTop: 6 },
+    insText: { flex: 1, fontSize: 12, color: '#2B2520', lineHeight: 18, fontFamily: 'Mona' },
+    quote: { backgroundColor: '#F5EDDD', borderRadius: 18, padding: 13, fontSize: 12, color: HC.purple, fontFamily: 'Mona', lineHeight: 18, marginTop: 6 },
 
-    recall: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F1EBFF', borderRadius: 12, padding: 11, marginBottom: 14 },
-    recallText: { flex: 1, fontSize: 12, color: HC.purple, fontFamily: 'Maru', lineHeight: 17 },
-    builderTitle: { fontSize: 17, fontFamily: 'Maru', color: HC.text, marginBottom: 14 },
-    bact: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 14, padding: 12, marginBottom: 9 },
-    bactTitle: { flex: 1, fontSize: 14, fontFamily: 'Maru', color: HC.text },
-    del: { fontSize: 18, color: '#C9BEE2', paddingHorizontal: 2 },
+    recall: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F5EDDD', borderRadius: 18, padding: 11, marginBottom: 14 },
+    recallText: { flex: 1, fontSize: 12, color: HC.purple, fontFamily: 'Mona', lineHeight: 18 },
+    builderTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 14 },
+    bact: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 18, padding: 12, marginBottom: 9 },
+    bactTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    del: { fontSize: 12, color: '#C0B7A4', paddingHorizontal: 2 },
     addRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-    addInput: { flex: 1, height: 48, borderRadius: 13, borderWidth: 1.5, borderColor: '#E7DCF0', backgroundColor: '#FBF4FA', paddingHorizontal: 14, fontSize: 14, color: HC.text, fontFamily: 'Maru' },
-    addBtn: { width: 48, height: 48, borderRadius: 13, backgroundColor: HC.red, alignItems: 'center', justifyContent: 'center' },
+    addInput: { flex: 1, height: 48, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', backgroundColor: 'rgba(255, 255, 255, 0.24)', paddingHorizontal: 14, fontSize: 12, color: HC.text, fontFamily: 'Mona' },
+    addBtn: { width: 48, height: 48, borderRadius: 18, backgroundColor: HC.red, alignItems: 'center', justifyContent: 'center' },
 
-    confirmCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 16, marginBottom: 12 },
+    confirmCard: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginBottom: 12 },
     confirmTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-    confirmTitle: { flex: 1, fontSize: 15, fontFamily: 'Maru', color: HC.text, lineHeight: 21 },
+    confirmTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text, lineHeight: 18 },
     kindRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-    kindBtn: { flex: 1, paddingVertical: 11, borderRadius: 12, borderWidth: 1.5, borderColor: '#E7DCF0', backgroundColor: '#FBF4FA', alignItems: 'center' },
+    kindBtn: { flex: 1, paddingVertical: 11, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', backgroundColor: 'rgba(255, 255, 255, 0.24)', alignItems: 'center' },
     kindBtnActiveEffort: { borderColor: '#D9772F', backgroundColor: '#FFE9D9' },
-    kindBtnActiveMeasure: { borderColor: '#3D6FD1', backgroundColor: '#E8F0FF' },
-    kindBtnText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
+    kindBtnActiveMeasure: { borderColor: '#3D6FD1', backgroundColor: '#E2ECFF' },
+    kindBtnText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
     kindBtnTextActive: { color: HC.text },
-    guideLabel: { fontSize: 12, fontFamily: 'Maru', color: HC.sub, marginBottom: 6 },
-    guideInput: { minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: '#E7DCF0', backgroundColor: '#FBF4FA', paddingHorizontal: 14, paddingVertical: 10, fontSize: 13, color: HC.text, fontFamily: 'Maru', textAlignVertical: 'top' },
+    guideLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginBottom: 6 },
+    guideInput: { minHeight: 44, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', backgroundColor: 'rgba(255, 255, 255, 0.24)', paddingHorizontal: 14, paddingVertical: 10, fontSize: 12, color: HC.text, fontFamily: 'Mona', textAlignVertical: 'top' },
 });

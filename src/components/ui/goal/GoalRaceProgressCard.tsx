@@ -6,8 +6,23 @@ import { AIDesignHistoryItem, GoalFeedResponse, GoalHeatmapResponse } from '@/ty
 import VerticalRaceTrack from './VerticalRaceTrack';
 import { useTheme } from '@/context/ThemeContext';
 import { Radius, Spacing } from '@/constants/theme';
+import GlassView from '@components/common/GlassView';
+import PixelIcon from '@components/pixel/PixelIcon';
 
 type WeekDayStatus = 'completed' | 'today' | 'missed' | 'future' | 'none';
+
+const MON3 = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+function fmtRange(start?: string, end?: string) {
+    const one = (v?: string) => {
+        if (!v) return '';
+        const d = new Date(v);
+        return `${MON3[d.getMonth()]} ${d.getDate()}`;
+    };
+    const a = one(start);
+    const b = one(end);
+    return a && b ? `${a} \u2014 ${b}` : a || b;
+}
 
 const getWeekDates = (): string[] => {
     const today = new Date();
@@ -48,11 +63,66 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
     };
 
     return (
-        <View style={[styles.card, { backgroundColor: C.bg300, borderColor: C.border100 }, theme.shadows.card]}>
-            <Text style={[styles.raceLabel, { color: C.text400 }]}>RACE PROGRESS</Text>
-            <Text style={[styles.raceTitle, { color: C.text100 }]} numberOfLines={2}>
-                {data.goalTitle}
-            </Text>
+        <View>
+            <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>RACE {String(data.goalId).padStart(2, '0')}</Text>
+                <Text style={styles.ddayPill}>
+                    {data.daysRemaining > 0 ? `D-${data.daysRemaining}` : data.daysRemaining === 0 ? 'D-DAY' : 'END'}
+                </Text>
+            </View>
+
+            <GlassView intensity={20} style={styles.heroCard}>
+                <View style={styles.heroTop}>
+                    <PixelIcon name="car" size={112} tint="#FF3048" />
+                    <View style={styles.heroPctRow}>
+                        <Text style={styles.heroPct}>{Math.round(progress)}</Text>
+                        <Text style={styles.heroPctUnit}>%</Text>
+                    </View>
+                </View>
+
+                <View style={styles.segTrack}>
+                    {Array.from({ length: 30 }).map((_, i) => (
+                        <View
+                            key={i}
+                            style={[
+                                styles.seg,
+                                { backgroundColor: i < Math.round((progress / 100) * 30) ? '#FF3048' : 'rgba(112, 96, 82, 0.22)' },
+                            ]}
+                        />
+                    ))}
+                </View>
+
+                <View style={styles.heroFoot}>
+                    <Text style={styles.heroFootText}>LAP {data.totalFeedCount} / {(data.feedItems ?? []).length || data.totalFeedCount}</Text>
+                    <Text style={styles.heroFootText}>{fmtRange(data.startDate, data.targetDate)}</Text>
+                </View>
+            </GlassView>
+
+            <Text style={styles.raceTitle} numberOfLines={2}>{data.goalTitle}</Text>
+
+            <View style={styles.tileRow}>
+                <GlassView intensity={14} style={styles.tile}>
+                    <View style={styles.tileHead}>
+                        <PixelIcon name="fire" size={13} tint="#63594F" />
+                        <Text style={styles.tileLabel}>STREAK</Text>
+                    </View>
+                    <Text style={styles.tileValue}>{data.currentStreak}</Text>
+                </GlassView>
+                <GlassView intensity={14} style={styles.tile}>
+                    <View style={styles.tileHead}>
+                        <PixelIcon name="check" size={13} tint="#63594F" />
+                        <Text style={styles.tileLabel}>DONE</Text>
+                    </View>
+                    <Text style={styles.tileValue}>{data.totalFeedCount}</Text>
+                </GlassView>
+                <GlassView intensity={14} style={styles.tile}>
+                    <View style={styles.tileHead}>
+                        <PixelIcon name="chart" size={13} tint="#63594F" />
+                        <Text style={styles.tileLabel}>POSTS</Text>
+                    </View>
+                    <Text style={styles.tileValue}>{(data.feedItems ?? []).length}</Text>
+                </GlassView>
+            </View>
 
             <View style={styles.characterRow}>
                 <CheckinCarCharacter emotion={characterEmotion} width={80} height={80} />
@@ -148,25 +218,54 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
 }
 
 const styles = StyleSheet.create({
+    metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#58514B', letterSpacing: 0.72 },
+    ddayPill: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#FF3048', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
+    heroCard: {
+        marginTop: 20, borderRadius: 28, paddingVertical: 22, paddingHorizontal: 20, gap: 16,
+        backgroundColor: 'rgba(255, 254, 250, 0.19)',
+        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)',
+        shadowColor: '#6E5F45', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 34, elevation: 3,
+    },
+    heroTop: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+    heroPctRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
+    heroPct: { fontSize: 36, fontFamily: 'Mona', color: '#191511' },
+    heroPctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E' },
+    segTrack: { flexDirection: 'row', gap: 2, height: 15, padding: 4, borderRadius: 10, backgroundColor: 'rgba(112, 96, 82, 0.15)' },
+    seg: { flex: 1, borderRadius: 1 },
+    heroFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+    heroFootText: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E', letterSpacing: 0.72 },
+    tileRow: { flexDirection: 'row', gap: 9, marginTop: 20 },
+    tile: {
+        flex: 1, borderRadius: 18, paddingVertical: 13, paddingHorizontal: 12, gap: 7,
+        backgroundColor: 'rgba(255, 254, 250, 0.15)',
+        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.76)',
+    },
+    tileHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    tileLabel: { fontSize: 12, fontFamily: 'Mona', color: '#63594F', letterSpacing: 0.6 },
+    tileValue: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.72 },
     card: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
     },
     raceLabel: {
-        fontSize: 10,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 1.5,
         marginBottom: 6,
     },
     raceTitle: {
-        fontSize: 22,
-        fontWeight: '800',
-        fontFamily: 'Pretendard-Bold',
-        marginBottom: 14,
-        lineHeight: 28,
+        fontSize: 24,
+        fontWeight: '400',
+        fontFamily: 'Mona',
+        color: '#191511',
+        marginTop: 24,
+        lineHeight: 30,
+        letterSpacing: -0.48,
     },
     characterRow: {
+        marginTop: 20,
         flexDirection: 'row',
         alignItems: 'center',
         marginBottom: 14,
@@ -174,20 +273,20 @@ const styles = StyleSheet.create({
     },
     characterSpeech: {
         flex: 1,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: Spacing.md,
     },
     characterSpeechLabel: {
-        fontSize: 9,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 1,
         marginBottom: 4,
     },
     characterSpeechText: {
-        fontSize: 13,
+        fontSize: 12,
         lineHeight: 18,
-        fontWeight: '500',
+        fontWeight: '400',
     },
     statsRow: {
         flexDirection: 'row',
@@ -196,36 +295,36 @@ const styles = StyleSheet.create({
     },
     statCard: {
         flex: 1,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: 14,
     },
     statLabel: {
-        fontSize: 9,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 1,
         marginBottom: 6,
     },
     statValue: {
-        fontSize: 22,
-        fontWeight: '800',
+        fontSize: 24,
+        fontWeight: '400',
         marginBottom: 2,
     },
-    statSub: { fontSize: 10 },
+    statSub: { fontSize: 12 },
     trackWrapper: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.md,
         marginBottom: 14,
     },
     weeklyCard: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.md,
     },
     weeklyTitle: {
-        fontSize: 11,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '400',
         marginBottom: 14,
     },
     weekRow: {
@@ -239,11 +338,11 @@ const styles = StyleSheet.create({
     dayCircle: {
         width: 36,
         height: 36,
-        borderRadius: 18,
+        borderRadius: 20,
         borderWidth: 2,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    dayCircleText: { fontSize: 10, fontWeight: '700' },
-    dayLabel: { fontSize: 10 },
+    dayCircleText: { fontSize: 12, fontWeight: '400' },
+    dayLabel: { fontSize: 12 },
 });

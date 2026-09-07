@@ -33,6 +33,7 @@ import checkInService from "@services/checkinService";
 import goalService from '@/services/goalService';
 import type { RaceResultReport } from '@/types/goal';
 import * as ImagePicker from 'expo-image-picker';
+import GlassView from '@components/common/GlassView';
 
 
 
@@ -482,7 +483,7 @@ export default function GoalFeedScreen() {
                 >
                     <View style={styles.heroChipRow}>
                         <View style={styles.periodChip}>
-                            <Ionicons name="calendar-outline" size={12} color="#7E54C9" />
+                            <Ionicons name="calendar-outline" size={12} color="#3D6FD1" />
                             <Text style={styles.periodChipText}>
                                 {formatDate(data.startDate)} → {formatDate(data.targetDate)}
                             </Text>
@@ -524,21 +525,21 @@ export default function GoalFeedScreen() {
                     <GoalProgressCar rate={data.completionRate ?? 0} />
 
                     <View style={styles.heroStatRow}>
-                        <View style={styles.heroStatChip}>
+                        <GlassView style={styles.heroStatChip}>
                             <Ionicons name="flame" size={13} color="#FF3048" />
                             <Text style={styles.heroStatValue}>{data.currentStreak}일</Text>
                             <Text style={styles.heroStatLabel}>연속</Text>
-                        </View>
-                        <View style={styles.heroStatChip}>
+                        </GlassView>
+                        <GlassView style={styles.heroStatChip}>
                             <Ionicons name="checkmark-done" size={13} color="#27C36A" />
                             <Text style={styles.heroStatValue}>{Math.round(data.checkInRate ?? 0)}%</Text>
                             <Text style={styles.heroStatLabel}>체크인율</Text>
-                        </View>
-                        <View style={styles.heroStatChip}>
-                            <Ionicons name="images-outline" size={13} color="#7E54C9" />
+                        </GlassView>
+                        <GlassView style={styles.heroStatChip}>
+                            <Ionicons name="images-outline" size={13} color="#3D6FD1" />
                             <Text style={styles.heroStatValue}>{data.totalFeedCount}개</Text>
                             <Text style={styles.heroStatLabel}>게시글</Text>
-                        </View>
+                        </GlassView>
                     </View>
 
                     <View style={styles.heroActionRow}>
@@ -547,7 +548,7 @@ export default function GoalFeedScreen() {
                             <Text style={styles.todayBtnText}>오늘 체크인 하기</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={handleGoToAiRedesign} style={styles.aiBtn} activeOpacity={0.85}>
-                            <Ionicons name="sparkles-outline" size={16} color="#7E54C9" />
+                            <Ionicons name="sparkles-outline" size={16} color="#3D6FD1" />
                         </TouchableOpacity>
                     </View>
 
@@ -557,11 +558,11 @@ export default function GoalFeedScreen() {
                             onPress={() => router.push({ pathname: '/crew/DetailCrewScreen', params: { id: String(data.crewId) } })}
                             activeOpacity={0.85}
                         >
-                            <Ionicons name="people" size={15} color="#7E54C9" />
+                            <Ionicons name="people" size={15} color="#3D6FD1" />
                             <Text style={styles.crewLinkText} numberOfLines={1}>
                                 {data.crewName ? `'${data.crewName}' 크루 보러가기` : '크루 보러가기'}
                             </Text>
-                            <Ionicons name="chevron-forward" size={15} color="#7E54C9" />
+                            <Ionicons name="chevron-forward" size={15} color="#3D6FD1" />
                         </TouchableOpacity>
                     ) : null}
 
@@ -594,7 +595,7 @@ export default function GoalFeedScreen() {
                                     </View>
                                 </View>
                                 {raceResult?.encouragementMessage && (
-                                    <Text style={[S.bodyS, { color: C.text300, marginTop: Spacing.md, lineHeight: 20 }]}>
+                                    <Text style={[S.bodyS, { color: C.text300, marginTop: Spacing.md, lineHeight: 18 }]}>
                                         {raceResult.encouragementMessage}
                                     </Text>
                                 )}
@@ -659,7 +660,7 @@ export default function GoalFeedScreen() {
                                         activeOpacity={0.85}
                                     >
                                         <Ionicons name="sparkles-outline" size={13} color={C.primary} />
-                                        <Text style={[S.caption, { color: C.primary, fontWeight: '700', marginLeft: 4 }]}>AI로 개선하기</Text>
+                                        <Text style={[S.caption, { color: C.primary, fontWeight: '400', marginLeft: 4 }]}>AI로 개선하기</Text>
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         style={[styles.resultBtnHalf, { backgroundColor: C.bg400, borderColor: C.border100 }]}
@@ -675,7 +676,7 @@ export default function GoalFeedScreen() {
                                         activeOpacity={0.85}
                                     >
                                         <Ionicons name="flag-outline" size={13} color={C.text300} />
-                                        <Text style={[S.caption, { color: C.text300, fontWeight: '700', marginLeft: 4 }]}>새 목표 시작</Text>
+                                        <Text style={[S.caption, { color: C.text300, fontWeight: '400', marginLeft: 4 }]}>새 목표 시작</Text>
                                     </TouchableOpacity>
                                 </View>
                             </>
@@ -683,7 +684,7 @@ export default function GoalFeedScreen() {
                     </View>
                 )}
 
-                <View style={styles.detailTabBar}>
+                <GlassView style={styles.detailTabBar}>
                     {([['list', '체크인 목록'], ['feed', '인증 게시물'], ['race', '레이스 히스토리']] as const).map(([key, label]) => {
                         const on = activeDetailTab === key;
                         return (
@@ -697,7 +698,7 @@ export default function GoalFeedScreen() {
                             </TouchableOpacity>
                         );
                     })}
-                </View>
+                </GlassView>
 
                 {activeDetailTab === 'list' && (
                 <>
@@ -741,7 +742,7 @@ export default function GoalFeedScreen() {
                                         S.caption,
                                         {
                                             color: selectedHeatmapDay.future ? C.text400 : C.primary,
-                                            fontWeight: '700',
+                                            fontWeight: '400',
                                         },
                                     ]}
                                 >
@@ -810,7 +811,7 @@ export default function GoalFeedScreen() {
                                     <Text style={styles.pendingBadgeText}>{pending}개 남음</Text>
                                 </View>
                             ) : (
-                                <View style={[styles.pendingBadge, { backgroundColor: C.successBg, borderWidth: 1, borderColor: C.successBorder }]}>
+                                <View style={[styles.pendingBadge, { backgroundColor: C.successBg, borderWidth: 1.5, borderColor: C.successBorder }]}>
                                     <Ionicons name="checkmark" size={10} color={C.success} />
                                     <Text style={[styles.pendingBadgeText, { color: C.success }]}> 모두 완료</Text>
                                 </View>
@@ -883,7 +884,7 @@ export default function GoalFeedScreen() {
                                                     />
                                                     <Text style={[S.caption, {
                                                         color: isMeasure ? C.warning : C.text300,
-                                                        fontWeight: '700',
+                                                        fontWeight: '400',
                                                         marginLeft: 3,
                                                     }]}>
                                                         {getTaskKindLabel(task.actionKind)}
@@ -910,7 +911,7 @@ export default function GoalFeedScreen() {
                                                 />
                                                 <Text style={[S.caption, {
                                                     color: isCompleted ? C.success : isMissed ? C.warning : C.primary,
-                                                    fontWeight: '700',
+                                                    fontWeight: '400',
                                                     marginLeft: 3,
                                                 }]}>
                                                     {isCompleted ? '완료' : isMissed ? '실패' : '대기'}
@@ -944,7 +945,7 @@ export default function GoalFeedScreen() {
                                                 {(task.distanceEarned ?? 0) > 0 && (
                                                     <View style={styles.checkInDistanceRow}>
                                                         <Ionicons name="speedometer-outline" size={12} color={C.primary} />
-                                                        <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
+                                                        <Text style={[S.caption, { color: C.primary, fontWeight: '400' }]}>
                                                             +{task.distanceEarned} km 획득
                                                         </Text>
                                                     </View>
@@ -1000,7 +1001,7 @@ export default function GoalFeedScreen() {
                     <View style={[styles.feedSectionLine, { backgroundColor: C.border100 }]} />
                     <View style={[styles.feedSectionPill, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
                         <Ionicons name="images-outline" size={12} color={C.text400} />
-                        <Text style={[S.caption, { color: C.text400, marginLeft: 4, fontWeight: '700' }]}>인증 피드</Text>
+                        <Text style={[S.caption, { color: C.text400, marginLeft: 4, fontWeight: '400' }]}>인증 피드</Text>
                     </View>
                     <View style={[styles.feedSectionLine, { backgroundColor: C.border100 }]} />
                 </View>
@@ -1026,7 +1027,7 @@ export default function GoalFeedScreen() {
                                         S.caption,
                                         {
                                             color: isActive ? C.primary : C.text300,
-                                            fontWeight: '700',
+                                            fontWeight: '400',
                                         },
                                     ]}
                                 >
@@ -1120,7 +1121,7 @@ export default function GoalFeedScreen() {
                                                 S.caption,
                                                 {
                                                     color: isMeasurement ? C.warning : C.primary,
-                                                    fontWeight: '700',
+                                                    fontWeight: '400',
                                                 },
                                             ]}
                                         >
@@ -1150,7 +1151,7 @@ export default function GoalFeedScreen() {
                                                     S.bodyS,
                                                     {
                                                         color: C.primary,
-                                                        fontWeight: '700',
+                                                        fontWeight: '400',
                                                         marginLeft: Spacing.sm,
                                                     },
                                                 ]}
@@ -1204,7 +1205,7 @@ export default function GoalFeedScreen() {
                                                     {
                                                         color: C.text300,
                                                         marginLeft: Spacing.xs,
-                                                        fontWeight: '700',
+                                                        fontWeight: '400',
                                                     },
                                                 ]}
                                             >
@@ -1235,7 +1236,7 @@ export default function GoalFeedScreen() {
                                                 {
                                                     color: C.success,
                                                     marginLeft: Spacing.xs,
-                                                    fontWeight: '700',
+                                                    fontWeight: '400',
                                                 },
                                             ]}
                                         >
@@ -1344,7 +1345,7 @@ export default function GoalFeedScreen() {
                                                     S.bodyS,
                                                     {
                                                         color: C.primary,
-                                                        fontWeight: '700',
+                                                        fontWeight: '400',
                                                         marginLeft: Spacing.sm,
                                                     },
                                                 ]}
@@ -1377,7 +1378,7 @@ export default function GoalFeedScreen() {
                                         ]}
                                     >
                                         <Text style={[S.label, { marginBottom: Spacing.xs }]}>기록</Text>
-                                        <Text style={[S.bodyS, { color: C.text300, lineHeight: 21 }]}>
+                                        <Text style={[S.bodyS, { color: C.text300, lineHeight: 18 }]}>
                                             {selectedFeedItem.note}
                                         </Text>
                                     </View>
@@ -1398,7 +1399,7 @@ export default function GoalFeedScreen() {
                                                     {
                                                         color: C.text300,
                                                         marginLeft: Spacing.xs,
-                                                        fontWeight: '700',
+                                                        fontWeight: '400',
                                                     },
                                                 ]}
                                             >
@@ -1429,7 +1430,7 @@ export default function GoalFeedScreen() {
                                                 {
                                                     color: C.success,
                                                     marginLeft: Spacing.xs,
-                                                    fontWeight: '700',
+                                                    fontWeight: '400',
                                                 },
                                             ]}
                                         >
@@ -1513,7 +1514,7 @@ export default function GoalFeedScreen() {
                                                             size={11}
                                                             color={accentColor}
                                                         />
-                                                        <Text style={[S.caption, { color: accentColor, fontWeight: '700', marginLeft: 3 }]}>
+                                                        <Text style={[S.caption, { color: accentColor, fontWeight: '400', marginLeft: 3 }]}>
                                                             {isCompleted ? '완료' : isMissed ? '실패' : '대기'}
                                                         </Text>
                                                     </View>
@@ -1590,7 +1591,7 @@ export default function GoalFeedScreen() {
                             <Text style={[S.h4, { marginBottom: Spacing.sm }]}>
                                 왜 놓쳤나요?
                             </Text>
-                            <Text style={[S.bodyS, { color: C.text400, lineHeight: 20 }]}>
+                            <Text style={[S.bodyS, { color: C.text400, lineHeight: 18 }]}>
                                 실패 이유를 선택하면 AI가 더 적절한 재설계를 도와줄 수 있어요.
                             </Text>
                         </View>
@@ -1691,37 +1692,37 @@ const styles = StyleSheet.create({
         flexGrow: 1,
     },
     heroChipRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
-    periodChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    periodChipText: { fontSize: 11, fontFamily: 'Maru', color: '#7E54C9' },
-    ddayChip: { backgroundColor: '#FFE3EC', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    ddayChipText: { fontSize: 11, fontFamily: 'Maru', color: '#FF3048' },
+    periodChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    periodChipText: { fontSize: 12, fontFamily: 'Mona', color: '#3D6FD1' },
+    ddayChip: { backgroundColor: '#FFECEF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    ddayChipText: { fontSize: 12, fontFamily: 'Mona', color: '#FF3048' },
     pendingChip: { backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    pendingChipText: { fontSize: 11, fontFamily: 'Maru', color: '#C77E1A' },
+    pendingChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
     achieveChip: { backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    achieveChipText: { fontSize: 11, fontFamily: 'Maru', color: '#C77E1A' },
-    heroTitle: { fontSize: 20, fontFamily: 'Pretendard-SemiBold', color: '#151A2D', marginBottom: 13, lineHeight: 26 },
+    achieveChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
+    heroTitle: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520', marginBottom: 13, lineHeight: 18 },
     coachRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 15 },
-    coachDisc: { width: 58, height: 58, borderRadius: 16, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    coachBubble: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F0E7F5', borderRadius: 14, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
-    coachName: { fontSize: 11, fontFamily: 'Maru', color: '#7E54C9' },
-    coachMsg: { fontSize: 12.5, fontFamily: 'Maru', color: '#5A4D78', lineHeight: 17, marginTop: 2 },
+    coachDisc: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    coachBubble: { flex: 1, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#F5EDDD', borderRadius: 18, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
+    coachName: { fontSize: 12, fontFamily: 'Mona', color: '#3D6FD1' },
+    coachMsg: { fontSize: 12.5, fontFamily: 'Mona', color: '#635A50', lineHeight: 18, marginTop: 2 },
     heroStatRow: { flexDirection: 'row', gap: 9, marginTop: 15 },
-    heroStatChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: '#FBF4FA', borderRadius: 12, paddingVertical: 10 },
-    heroStatValue: { fontSize: 14, fontFamily: 'Maru', color: '#151A2D' },
-    heroStatLabel: { fontSize: 11, fontFamily: 'Maru', color: '#9A8BB5' },
+    heroStatChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 10 },
+    heroStatValue: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520' },
+    heroStatLabel: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568' },
     heroActionRow: { flexDirection: 'row', gap: 9, marginTop: 11 },
-    todayBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#FF3048', borderRadius: 14, paddingVertical: 13 },
-    todayBtnText: { fontSize: 14, fontFamily: 'Maru', color: '#fff' },
-    crewLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F1EBFF', borderWidth: 1, borderColor: '#E2D6FF', borderRadius: 13, paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
-    crewLinkText: { flex: 1, fontSize: 13, fontFamily: 'Maru', color: '#7E54C9' },
-    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#E3F8EC', borderWidth: 1, borderColor: '#BCEBCF', borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
-    completeBtnText: { fontSize: 13, fontFamily: 'Maru', color: '#1FA45C' },
-    aiBtn: { width: 50, borderRadius: 14, backgroundColor: '#F1EBFF', alignItems: 'center', justifyContent: 'center' },
+    todayBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#FF3048', borderRadius: 18, paddingVertical: 13 },
+    todayBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    crewLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F5EDDD', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
+    crewLinkText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#3D6FD1' },
+    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#E3F8EC', borderWidth: 1.5, borderColor: '#BCEBCF', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+    completeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#27905E' },
+    aiBtn: { width: 50, borderRadius: 18, backgroundColor: '#F5EDDD', alignItems: 'center', justifyContent: 'center' },
     detailTabBar: {
         flexDirection: 'row',
         gap: 5,
         backgroundColor: 'rgba(255,255,255,0.6)',
-        borderRadius: 14,
+        borderRadius: 18,
         padding: 5,
         marginBottom: Spacing.lg,
     },
@@ -1729,37 +1730,37 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         paddingVertical: 9,
-        borderRadius: 10,
+        borderRadius: 8,
     },
     detailTabOn: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'rgba(255, 255, 255, 0.24)',
     },
     detailTabText: {
-        fontSize: 11.5,
-        fontFamily: 'Maru',
-        color: '#9A8BB5',
+        fontSize: 12.5,
+        fontFamily: 'Mona',
+        color: '#7E7568',
     },
     detailTabTextOn: {
         color: '#FF3048',
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     heroCard: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.xl,
     },
     statusBanner: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
     },
     statusLabel: {
         fontSize: 12,
-        fontWeight: '700',
+        fontWeight: '400',
         marginLeft: 6,
     },
     heroTopRow: {
@@ -1770,26 +1771,26 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        borderWidth: 1,
+        borderWidth: 1.5,
         alignItems: 'center',
         justifyContent: 'center',
     },
     goalTitle: {
         fontSize: 24,
-        fontWeight: '700',
-        fontFamily: 'Pretendard-Bold',
+        fontWeight: '400',
+        fontFamily: 'Mona',
         lineHeight: 32,
     },
     periodHighlightBox: {
         marginTop: Spacing.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: Spacing.md,
     },
     periodText: {
         marginTop: Spacing.xs,
-        fontSize: 15,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     metricGrid: {
         flexDirection: 'row',
@@ -1798,14 +1799,14 @@ const styles = StyleSheet.create({
     },
     metricCard: {
         flex: 1,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         paddingVertical: Spacing.md,
         alignItems: 'center',
     },
     metricValue: {
-        fontSize: 18,
-        fontWeight: '800',
+        fontSize: 12,
+        fontWeight: '400',
         marginBottom: 2,
     },
     feedCountRow: {
@@ -1813,7 +1814,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginTop: Spacing.lg,
         paddingTop: Spacing.md,
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
         justifyContent: 'space-between',
     },
     raceBtn: {
@@ -1821,8 +1822,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 10,
         paddingVertical: 5,
-        borderRadius: 20,
-        borderWidth: 1,
+        borderRadius: 22,
+        borderWidth: 1.5,
     },
     feedCountBtnGroup: {
         flexDirection: 'row',
@@ -1835,7 +1836,7 @@ const styles = StyleSheet.create({
     todaySectionHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
@@ -1845,7 +1846,7 @@ const styles = StyleSheet.create({
     todaySectionDot: {
         width: 8,
         height: 8,
-        borderRadius: 4,
+        borderRadius: 6,
     },
     pendingBadge: {
         flexDirection: 'row',
@@ -1856,8 +1857,8 @@ const styles = StyleSheet.create({
         marginLeft: 'auto' as any,
     },
     pendingBadgeText: {
-        fontSize: 10,
-        fontWeight: '800',
+        fontSize: 12,
+        fontWeight: '400',
         color: '#fff',
     },
     feedSectionDivider: {
@@ -1873,19 +1874,19 @@ const styles = StyleSheet.create({
     feedSectionPill: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingHorizontal: 10,
         paddingVertical: 5,
     },
     selectedDayCard: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.xl,
     },
     selectedBadge: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
@@ -1897,14 +1898,14 @@ const styles = StyleSheet.create({
     },
     selectedStatCard: {
         flex: 1,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         paddingVertical: Spacing.md,
         alignItems: 'center',
     },
     selectedStatValue: {
-        fontSize: 18,
-        fontWeight: '800',
+        fontSize: 12,
+        fontWeight: '400',
         marginBottom: 2,
     },
     filterRow: {
@@ -1916,11 +1917,11 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         borderRadius: 999,
         marginRight: 8,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     postCard: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.lg,
     },
@@ -1933,25 +1934,25 @@ const styles = StyleSheet.create({
     avatarCircle: {
         width: 38,
         height: 38,
-        borderRadius: 19,
+        borderRadius: 20,
         alignItems: 'center',
         justifyContent: 'center',
     },
     postTitle: {
-        fontSize: 16,
-        fontWeight: '700',
-        lineHeight: 22,
+        fontSize: 12,
+        fontWeight: '400',
+        lineHeight: 18,
     },
     kindBadge: {
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
         borderRadius: Radius.sm,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     metricBox: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginTop: Spacing.sm,
@@ -1964,11 +1965,11 @@ const styles = StyleSheet.create({
     },
     noteText: {
         marginTop: Spacing.md,
-        fontSize: 14,
-        lineHeight: 21,
+        fontSize: 12,
+        lineHeight: 18,
     },
     feedbackBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginTop: Spacing.md,
@@ -1978,10 +1979,10 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginTop: Spacing.md,
         paddingTop: Spacing.md,
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
     },
     dayTaskLoadingBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.xl,
         padding: Spacing.lg,
         alignItems: 'center',
@@ -1992,7 +1993,7 @@ const styles = StyleSheet.create({
     },
     dayTaskCard: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         marginBottom: Spacing.md,
         flexDirection: 'row',
         overflow: 'hidden',
@@ -2012,15 +2013,15 @@ const styles = StyleSheet.create({
         marginRight: Spacing.sm,
     },
     dayTaskTitle: {
-        fontSize: 16,
-        fontWeight: '700',
-        lineHeight: 22,
+        fontSize: 12,
+        fontWeight: '400',
+        lineHeight: 18,
         marginBottom: Spacing.xs,
     },
     dayTaskStatusBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.sm,
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
@@ -2028,13 +2029,13 @@ const styles = StyleSheet.create({
     dayTaskMetaBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.sm,
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
     },
     checkInInfoBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.sm,
         padding: Spacing.sm,
         marginTop: Spacing.sm,
@@ -2052,7 +2053,7 @@ const styles = StyleSheet.create({
     },
     dayTaskActionButton: {
         marginTop: Spacing.md,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingVertical: Spacing.sm,
         flexDirection: 'row',
@@ -2060,8 +2061,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     dayTaskActionButtonText: {
-        fontSize: 13,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     modalContainer: {
         flex: 1,
@@ -2078,9 +2079,9 @@ const styles = StyleSheet.create({
         borderTopLeftRadius: Radius.xxl,
         borderTopRightRadius: Radius.xxl,
         padding: Spacing.xxl,
-        borderTopWidth: 1,
-        borderLeftWidth: 1,
-        borderRightWidth: 1,
+        borderTopWidth: 1.5,
+        borderLeftWidth: 1.5,
+        borderRightWidth: 1.5,
     },
     detailImage: {
         width: '100%',
@@ -2089,7 +2090,7 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.lg,
     },
     detailBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginBottom: Spacing.md,
@@ -2099,11 +2100,11 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginTop: Spacing.md,
         paddingTop: Spacing.md,
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
     },
-    handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
+    handle: { width: 36, height: 4, borderRadius: 6, alignSelf: 'center', marginBottom: 16 },
     reasonOption: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingVertical: Spacing.md,
         paddingHorizontal: Spacing.lg,
@@ -2112,7 +2113,7 @@ const styles = StyleSheet.create({
 
     resultCard: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.xl,
     },
@@ -2124,14 +2125,14 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        borderWidth: 1,
+        borderWidth: 1.5,
         alignItems: 'center',
         justifyContent: 'center',
     },
     resultTitle: {
-        fontSize: 18,
-        fontWeight: '800',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     failureReasonRow: {
         flexDirection: 'row',
@@ -2139,7 +2140,7 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
     },
     failureReasonChip: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingHorizontal: Spacing.md,
         paddingVertical: 5,
@@ -2147,7 +2148,7 @@ const styles = StyleSheet.create({
     nextActionBox: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginTop: Spacing.md,
@@ -2163,7 +2164,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingVertical: Spacing.md,
     },

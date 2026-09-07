@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GoalHeatmapDay, GoalHeatmapResponse, HeatmapLevel } from '../../../types/goal';
+import GlassView from '@components/common/GlassView';
 
 interface GoalHeatmapProps {
     heatmap: GoalHeatmapResponse | null;
@@ -9,22 +10,22 @@ interface GoalHeatmapProps {
 }
 
 const HC = {
-    card: 'rgba(255,255,255,0.84)',
+    card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
-    text: '#151A2D',
-    sub: '#9A8BB5',
-    faint: '#B6A8CC',
+    text: '#2B2520',
+    sub: '#7E7568',
+    faint: '#B0A897',
     today: '#FF3048',
-    sel: '#7E54C9',
-    futureBorder: '#E7DCF0',
+    sel: '#3D6FD1',
+    futureBorder: '#E3D8C2',
 };
 
 const LEVEL_COLOR: Record<HeatmapLevel, string> = {
-    NONE: '#EFE3F0',
-    LOW: '#FFD0DD',
+    NONE: '#F5EDDD',
+    LOW: '#FFD3D9',
     MID: '#FF9DBA',
     HIGH: '#FF3048',
-    FUTURE: '#F4EEF7',
+    FUTURE: '#FBF6EA',
 };
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -53,7 +54,7 @@ export default function GoalHeatmap({ heatmap, selectedDate, onSelectDate }: Goa
     if (!heatmap || heatmap.days.length === 0) return null;
 
     return (
-        <View style={styles.wrapper}>
+        <GlassView style={styles.wrapper}>
             <View style={styles.headRow}>
                 <View style={styles.titleRow}>
                     <View style={styles.dot} />
@@ -102,38 +103,38 @@ export default function GoalHeatmap({ heatmap, selectedDate, onSelectDate }: Goa
                 ))}
                 <Text style={styles.legendLabel}>많음</Text>
             </View>
-        </View>
+        </GlassView>
     );
 }
 
 const styles = StyleSheet.create({
     wrapper: {
         backgroundColor: HC.card,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderColor: HC.cardBorder,
-        borderRadius: 20,
+        borderRadius: 22,
         padding: 15,
         marginBottom: 12,
     },
     headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    dot: { width: 8, height: 8, borderRadius: 3, backgroundColor: HC.today },
-    title: { fontSize: 13, fontFamily: 'Maru', color: HC.text },
-    count: { fontSize: 11, color: HC.sub, fontFamily: 'Maru' },
+    dot: { width: 8, height: 8, borderRadius: 6, backgroundColor: HC.today },
+    title: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    count: { fontSize: 12, color: HC.sub, fontFamily: 'Mona' },
 
     labelRow: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
     labelCell: { width: CELL, alignItems: 'center' },
-    labelText: { fontSize: 10, color: HC.faint, fontFamily: 'Maru' },
+    labelText: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
 
     weekRow: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
-    cell: { width: CELL, height: CELL, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+    cell: { width: CELL, height: CELL, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
     cellEmpty: { width: CELL, height: CELL },
-    cellFuture: { borderWidth: 1, borderColor: HC.futureBorder },
+    cellFuture: { borderWidth: 1.5, borderColor: HC.futureBorder },
     cellSelected: { borderWidth: 2.5, borderColor: HC.sel },
     cellToday: { borderWidth: 2, borderColor: HC.text },
-    todayText: { fontSize: 8, fontFamily: 'Maru', color: '#fff' },
+    todayText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
     legendRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 13 },
-    legendLabel: { fontSize: 10, color: HC.sub, fontFamily: 'Maru' },
-    legendCell: { width: 13, height: 13, borderRadius: 3 },
+    legendLabel: { fontSize: 12, color: HC.sub, fontFamily: 'Mona' },
+    legendCell: { width: 13, height: 13, borderRadius: 6 },
 });
