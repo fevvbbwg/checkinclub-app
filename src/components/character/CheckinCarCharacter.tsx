@@ -5,13 +5,13 @@ import Svg, { Rect } from "react-native-svg";
 import type { CheckinCarCharacterProps, CheckinCarEmotion } from "./characterTypes";
 
 const COLORS: Record<string, string> = {
-    "#": "#7A6A86",
+    "#": "#736A5F",
     w: "#FFFFFF",
-    k: "#3A3346",
-    p: "#B488EE",
+    k: "#3A342D",
+    p: "#7FB0F0",
     B: "#FF9DBA",
-    d: "#E2496B",
-    l: "#6E9BF0",
+    d: "#D33D67",
+    l: "#5B8DEF",
 };
 
 const TEMPLATE = [
@@ -106,5 +106,5 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 2,
     },
-    badgeText: { color: "#FFFFFF", fontSize: 11, fontFamily: "SUIT-Bold" },
+    badgeText: { color: "#FFFFFF", fontSize: 12, fontFamily: "SUIT-Bold" },
 });

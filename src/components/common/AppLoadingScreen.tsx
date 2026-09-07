@@ -11,13 +11,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Rect } from 'react-native-svg';
 import GradientBackground from '@components/pixel/GradientBackground';
+import GlassView from '@components/common/GlassView';
 
 const { width: SW } = Dimensions.get('window');
 
 const PAL: Record<string, string> = {
-    k: '#4A3A5E', w: '#FFFFFF', B: '#FF9DBA', p: '#FF7DA6', a: '#FF7DA6',
-    e: '#3A3346', m: '#E0466E', h: '#FFFFFF', r: '#E0466E', g: '#6FD79A',
-    c: '#33283F', P: '#4A3A5E', G: '#FFC23C',
+    k: '#4A4239', w: '#FFFFFF', B: '#FF9DBA', p: '#FF3048', a: '#FF3048',
+    e: '#3A342D', m: '#E0466E', h: '#FFFFFF', r: '#E0466E', g: '#6FD79A',
+    c: '#3A342D', P: '#4A4239', G: '#FFC23C',
 };
 
 const BASE = [
@@ -90,7 +91,7 @@ const CONFETTI = [
     { x: 0.18, c: '#6FD79A', delay: 0 },
     { x: 0.34, c: '#7FB0F0', delay: 400 },
     { x: 0.52, c: '#FFD34D', delay: 200 },
-    { x: 0.68, c: '#B488EE', delay: 600 },
+    { x: 0.68, c: '#7FB0F0', delay: 600 },
     { x: 0.82, c: '#FF8AA3', delay: 100 },
 ];
 
@@ -204,9 +205,9 @@ export default function AppLoadingScreen() {
                 ))}
             </View>
 
-            <View style={styles.progTrack}>
+            <GlassView style={styles.progTrack}>
                 <Animated.View style={[styles.progFill, progStyle]} />
-            </View>
+            </GlassView>
             <Text style={styles.subText}>당신의 멋진 여정을 준비하고 있어요!</Text>
         </View>
     );
@@ -215,27 +216,27 @@ export default function AppLoadingScreen() {
 const styles = StyleSheet.create({
     root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     wordmark: { position: 'absolute', top: '18%' },
-    wmText: { fontSize: 26, fontFamily: 'Maru', color: '#151A2D' },
+    wmText: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520' },
 
     stage: { width: SW, height: 200, justifyContent: 'flex-end', alignItems: 'center' },
     flag: { position: 'absolute', right: SW * 0.16, bottom: 44 },
     runnerWrap: { position: 'absolute', left: SW * 0.32, bottom: 38, alignItems: 'center', justifyContent: 'flex-end' },
     speedLines: { position: 'absolute', right: '100%', bottom: 26, gap: 6, alignItems: 'flex-end' },
-    sl: { height: 4, borderRadius: 2 },
-    dust: { position: 'absolute', bottom: 2, left: -6, width: 22, height: 8, borderRadius: 5, backgroundColor: '#E7DCF0' },
+    sl: { height: 4, borderRadius: 6 },
+    dust: { position: 'absolute', bottom: 2, left: -6, width: 22, height: 8, borderRadius: 6, backgroundColor: '#E3D8C2' },
 
     road: { position: 'absolute', bottom: 30, left: 0, right: 0, height: 6, justifyContent: 'center', overflow: 'hidden' },
     dashClip: { overflow: 'hidden', height: 5 },
     dashRow: { flexDirection: 'row', alignItems: 'center' },
-    dash: { width: 26, height: 4, borderRadius: 2, marginHorizontal: 9, backgroundColor: '#D9C9E6' },
+    dash: { width: 26, height: 4, borderRadius: 6, marginHorizontal: 9, backgroundColor: '#D2C5AA' },
 
-    confetti: { position: 'absolute', top: 4, width: 7, height: 7, borderRadius: 2 },
+    confetti: { position: 'absolute', top: 4, width: 7, height: 7, borderRadius: 6 },
 
     loadingRow: { flexDirection: 'row', alignItems: 'center', marginTop: 30, gap: 6 },
-    loadingText: { fontFamily: 'Maru', fontSize: 15, color: '#5A4D78', marginRight: 2 },
-    dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#FF3048' },
+    loadingText: { fontFamily: 'Mona', fontSize: 12, color: '#635A50', marginRight: 2 },
+    dot: { width: 7, height: 7, borderRadius: 6.5, backgroundColor: '#FF3048' },
 
-    progTrack: { width: SW * 0.56, height: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.7)', marginTop: 22, overflow: 'hidden' },
+    progTrack: { width: SW * 0.56, height: 8, borderRadius: 999, backgroundColor: 'rgba(255, 255, 255, 0.24)', marginTop: 22, overflow: 'hidden' },
     progFill: { height: '100%', borderRadius: 999, backgroundColor: '#FF3048' },
-    subText: { fontSize: 13, fontFamily: 'Maru', color: '#9A8BB5', marginTop: 14 },
+    subText: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568', marginTop: 14 },
 });

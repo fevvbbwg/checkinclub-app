@@ -19,7 +19,7 @@ interface Props {
     width?: number;
 }
 
-export default function AnimatedRaceCar({ color = '#FF4D6D', width = 90 }: Props) {
+export default function AnimatedRaceCar({ color = '#FF3048', width = 90 }: Props) {
     const bounceY   = useSharedValue(0);
     const wheelRot  = useSharedValue(0);
     const exhaustX  = useSharedValue(0);
@@ -94,9 +94,9 @@ export default function AnimatedRaceCar({ color = '#FF4D6D', width = 90 }: Props
                 ]}
                 pointerEvents="none"
             >
-                <View style={{ width: 8, height: 6, borderRadius: 4, backgroundColor: 'rgba(180,180,180,0.45)' }} />
-                <View style={{ width: 6, height: 5, borderRadius: 3, backgroundColor: 'rgba(180,180,180,0.25)' }} />
-                <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: 'rgba(180,180,180,0.12)' }} />
+                <View style={{ width: 8, height: 6, borderRadius: 6, backgroundColor: 'rgba(180,180,180,0.45)' }} />
+                <View style={{ width: 6, height: 5, borderRadius: 6, backgroundColor: 'rgba(180,180,180,0.25)' }} />
+                <View style={{ width: 4, height: 4, borderRadius: 6, backgroundColor: 'rgba(180,180,180,0.12)' }} />
             </Animated.View>
 
             <AnimatedView style={[{ width, height: h }, bodyStyle]}>
@@ -134,8 +134,8 @@ export default function AnimatedRaceCar({ color = '#FF4D6D', width = 90 }: Props
                     <Ellipse cx="78" cy="30" rx="3.5" ry="2.5" fill="#FFF8A0" opacity={0.95} />
                     <Ellipse cx="80" cy="30" rx="5.5" ry="4.0" fill="#FFE566" opacity={0.22} />
 
-                    <Rect x="13" y="27" width="4" height="6" rx="1.5" fill="#FF2222" opacity={0.9} />
-                    <Rect x="13" y="27" width="6" height="8" rx="2"   fill="#FF2222" opacity={0.15} />
+                    <Rect x="13" y="27" width="4" height="6" rx="1.5" fill="#FF3048" opacity={0.9} />
+                    <Rect x="13" y="27" width="6" height="8" rx="2"   fill="#FF3048" opacity={0.15} />
 
                     <Rect x="36" y="26" width="18" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
                     <Rect x="39" y="27" width="12" height="8"  rx="1" fill="rgba(255,255,255,0.08)" />
@@ -155,7 +155,7 @@ export default function AnimatedRaceCar({ color = '#FF4D6D', width = 90 }: Props
                         <Line x1={69} y1={33} x2={66} y2={36} stroke="#444" strokeWidth={1.5} strokeLinecap="round" />
                         <Line x1={55} y1={47} x2={58} y2={44} stroke="#444" strokeWidth={1.5} strokeLinecap="round" />
                         <Circle cx={62} cy={40} r={4.5} fill="#2A2A2A" />
-                        <Circle cx={62} cy={40} r={2.5} fill="#E8A820" />
+                        <Circle cx={62} cy={40} r={2.5} fill="#E08A1E" />
                     </AnimatedG>
 
                     <AnimatedG originX={28} originY={40} animatedProps={wheelProps}>
@@ -170,7 +170,7 @@ export default function AnimatedRaceCar({ color = '#FF4D6D', width = 90 }: Props
                         <Line x1={35} y1={33} x2={32} y2={36} stroke="#444" strokeWidth={1.5} strokeLinecap="round" />
                         <Line x1={21} y1={47} x2={24} y2={44} stroke="#444" strokeWidth={1.5} strokeLinecap="round" />
                         <Circle cx={28} cy={40} r={4.5} fill="#2A2A2A" />
-                        <Circle cx={28} cy={40} r={2.5} fill="#E8A820" />
+                        <Circle cx={28} cy={40} r={2.5} fill="#E08A1E" />
                     </AnimatedG>
                 </Svg>
             </AnimatedView>
