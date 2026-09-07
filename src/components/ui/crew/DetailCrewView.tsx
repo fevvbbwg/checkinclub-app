@@ -22,6 +22,7 @@ import CrewAnalysisTab from './CrewAnalysisTab2';
 import CrewProfileTab from './CrewMyCourseTab';
 import CrewNoticeTab from './CrewNoticeTab2';
 import CourseDesignModal from './CourseDesignModal';
+import GlassView from '@components/common/GlassView';
 
 interface CrewViewProps {
     crewId: number;
@@ -127,8 +128,8 @@ export default function DetailCrewView(props: CrewViewProps) {
             },
             COMPLETED: {
                 icon: 'trophy-outline',
-                color: '#8073A0',
-                bg: '#EFEAF4',
+                color: '#7E7568',
+                bg: '#F5EDDD',
                 message: '레이스가 종료되었습니다.',
             },
         };
@@ -219,7 +220,7 @@ export default function DetailCrewView(props: CrewViewProps) {
                 <View style={styles.bodyArea}>
                     {renderStatusBanner()}
 
-                    <View style={styles.tabBar}>
+                    <GlassView style={styles.tabBar}>
                         {tabs.map((tab) => {
                             const isActive = activeTab === tab.key;
                             return (
@@ -235,7 +236,7 @@ export default function DetailCrewView(props: CrewViewProps) {
                                 </TouchableOpacity>
                             );
                         })}
-                    </View>
+                    </GlassView>
 
                     <Animated.View
                         key={activeTab}
@@ -278,24 +279,24 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.sm,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.md,
         marginBottom: Spacing.lg,
     },
     statusBannerText: {
-        fontSize: 13,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '400',
         flex: 1,
         lineHeight: 18,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     tabBar: {
         flexDirection: 'row',
         gap: 4,
-        backgroundColor: 'rgba(255,255,255,0.55)',
-        borderRadius: 14,
+        backgroundColor: 'rgba(255,255,255,0.24)',
+        borderRadius: 18,
         padding: 5,
         marginBottom: Spacing.md,
     },
@@ -303,36 +304,36 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         paddingVertical: 9,
-        borderRadius: 10,
+        borderRadius: 8,
     },
     tabItemOn: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'rgba(255, 255, 255, 0.24)',
     },
     tabItemText: {
         fontSize: 12,
-        fontFamily: 'Maru',
-        color: '#9A8BB5',
+        fontFamily: 'Mona',
+        color: '#7E7568',
     },
     tabItemTextOn: {
         color: '#FF3048',
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     stickyBar: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: Spacing.xl,
         paddingTop: Spacing.lg,
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
     },
     stickyBarLabel: {
         fontSize: 12,
-        fontWeight: '500',
+        fontWeight: '400',
         marginRight: 4,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     stickyBarValue: {
-        fontSize: 16,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
 });

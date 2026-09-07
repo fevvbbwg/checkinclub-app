@@ -13,14 +13,16 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import PixelIcon from '@components/pixel/PixelIcon';
 import crewService from '@services/CrewService';
 import { resolveImageUrl } from '@utils/image';
+import { SegmentMask } from '../progress/SegmentProgress';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
     red: '#FF3048',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
-    purple: '#7E54C9',
-    card: 'rgba(255,255,255,0.86)',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
+    purple: '#3D6FD1',
+    card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
@@ -28,8 +30,8 @@ const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 
 const STATUS: Record<string, { label: string; color: string; bg: string }> = {
     RECRUITING: { label: '모집중', color: '#27905E', bg: '#DCF6EA' },
-    IN_PROGRESS: { label: '활동중', color: '#FF3048', bg: '#FFE3EC' },
-    COMPLETED: { label: '종료', color: '#8073A0', bg: '#EFEAF4' },
+    IN_PROGRESS: { label: '활동중', color: '#FF3048', bg: '#FFECEF' },
+    COMPLETED: { label: '종료', color: '#7E7568', bg: '#F5EDDD' },
 };
 
 const softShadow = {
@@ -41,10 +43,10 @@ const softShadow = {
 };
 
 const BANNERS = [
-    { bg: '#FFE3EC', fg: '#FF3048', icon: 'fire', title: '함께 달리면 더 멀리', sub: '크루와 매일 체크인하고 동기부여 받아요' },
-    { bg: '#ECE4FF', fg: '#7E54C9', icon: 'trophy', title: '이번 주 인기 크루', sub: '활발하게 달리는 크루를 만나보세요' },
-    { bg: '#DCF6EA', fg: '#27905E', icon: 'people', title: '새 동료 모집 중', sub: '관심사가 맞는 레이서를 찾아봐요' },
-    { bg: '#FFF0DA', fg: '#E08A1E', icon: 'flag', title: '나만의 크루 만들기', sub: '직접 크루를 만들고 리더가 되어보세요' },
+    { eyebrow: 'TOGETHER', icon: 'fire', title: '함께 달리면 더 멀리', sub: '크루와 매일 체크인하고 동기부여 받아요' },
+    { eyebrow: 'THIS WEEK', icon: 'trophy', title: '이번 주 인기 크루', sub: '활발하게 달리는 팀을 만나보세요' },
+    { eyebrow: 'RECRUITING', icon: 'people', title: '새 동료 모집 중', sub: '관심사가 맞는 레이서를 찾아봐요' },
+    { eyebrow: 'CREATE', icon: 'flag', title: '나만의 크루 만들기', sub: '직접 크루를 만들고 리더가 되어보세요' },
 ];
 
 const MY_STATUS: { label: string; value: string | null }[] = [
@@ -74,19 +76,19 @@ function BannerCarousel({ onCreate, onExplore }: { onCreate: () => void; onExplo
 
     return (
         <TouchableOpacity activeOpacity={0.92} onPress={isCreate ? onCreate : onExplore}>
-            <Animated.View key={idx} entering={FadeIn.duration(450)} style={[styles.banner, { backgroundColor: b.bg }, softShadow]}>
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.bannerTitle, { color: b.fg }]}>{b.title}</Text>
+            <Animated.View key={idx} entering={FadeIn.duration(450)} style={[styles.banner, softShadow]}>
+                <View style={{ flex: 1, gap: 7 }}>
+                    <Text style={styles.bannerEyebrow}>{b.eyebrow}</Text>
+                    <Text style={styles.bannerTitle}>{b.title}</Text>
                     <Text style={styles.bannerSub}>{b.sub}</Text>
-                    <View style={[styles.bannerCta, { backgroundColor: b.fg }]}>
+                    <View style={styles.bannerCta}>
                         <Text style={styles.bannerCtaText}>{isCreate ? '크루 만들기' : '둘러보기'}</Text>
-                        <PixelIcon name="play" size={9} tint="#fff" />
                     </View>
                 </View>
-                <View style={styles.bannerIcon}><PixelIcon name={b.icon} size={48} /></View>
+                <View style={styles.bannerIcon}><PixelIcon name={b.icon} size={38} tint="#FF3048" /></View>
                 <View style={styles.bannerDots}>
                     {BANNERS.map((_, i) => (
-                        <View key={i} style={[styles.dot, i === idx && { backgroundColor: b.fg, width: 16 }]} />
+                        <View key={i} style={[styles.dot, i === idx && { backgroundColor: '#FF3048', width: 16 }]} />
                     ))}
                 </View>
             </Animated.View>
@@ -105,7 +107,7 @@ function ActivityPreview({ items }: { items: any[] }) {
                     return (
                         <View key={i} style={[styles.actCard, softShadow]}>
                             <View style={styles.actTop}>
-                                <View style={[styles.actDisc, { backgroundColor: done ? '#DCF6EA' : '#FFE3EC' }]}>
+                                <View style={[styles.actDisc, { backgroundColor: done ? '#DCF6EA' : '#FFECEF' }]}>
                                     <PixelIcon name={done ? 'check' : 'fire'} size={13} />
                                 </View>
                                 <Text style={styles.actName} numberOfLines={1}>{a?.nickname || a?.username || '레이서'}</Text>
@@ -160,7 +162,7 @@ function CrewCard({ crew, joined, featured, onPress }: any) {
             </View>
 
             <View style={styles.barRow}>
-                <View style={styles.barTrack}><View style={[styles.barFill, { width: `${fill}%` }]} /></View>
+                <View style={styles.barTrack}><View style={[styles.barFill, { width: `${fill}%` }]} /><SegmentMask /></View>
                 <Text style={styles.barPct}>{fill}%</Text>
             </View>
 
@@ -236,19 +238,13 @@ export default function CrewFindView(props: any) {
         <SafeAreaView style={{ flex: 1 }}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
                 <View style={styles.header}>
-                    <View style={{ flex: 1 }}>
-                        <Text style={styles.bigTitle}>Explore</Text>
-                        <Text style={styles.bigSub}>함께 달릴 크루를 찾고, 활동을 둘러보세요</Text>
-                    </View>
+                    <Text style={styles.bigTitle}>크루</Text>
                     <TouchableOpacity style={styles.createBtn} onPress={handleCreateCrew} activeOpacity={0.85}>
-                        <PixelIcon name="plus" size={12} tint="#fff" />
                         <Text style={styles.createText}>만들기</Text>
                     </TouchableOpacity>
                 </View>
 
-                <BannerCarousel onCreate={handleCreateCrew} onExplore={() => setView('find')} />
-
-                <View style={styles.tabs}>
+                <GlassView style={styles.tabs}>
                     {TABS.map((t) => {
                         const on = view === t.key;
                         return (
@@ -257,13 +253,15 @@ export default function CrewFindView(props: any) {
                             </TouchableOpacity>
                         );
                     })}
-                </View>
+                </GlassView>
+
+                <BannerCarousel onCreate={handleCreateCrew} onExplore={() => setView('find')} />
 
                 {view === 'recommend' && <ActivityPreview items={acts} />}
 
                 {view === 'find' && (
                     <>
-                        <View style={[styles.search, softShadow]}>
+                        <GlassView style={[styles.search, softShadow]}>
                             <PixelIcon name="people" size={16} />
                             <TextInput
                                 style={styles.searchInput}
@@ -272,9 +270,9 @@ export default function CrewFindView(props: any) {
                                 value={searchKeyword}
                                 onChangeText={setSearchKeyword}
                             />
-                        </View>
+                        </GlassView>
 
-                        <View style={[styles.inviteCard, softShadow]}>
+                        <GlassView style={[styles.inviteCard, softShadow]}>
                             <View style={styles.inviteDisc}><PixelIcon name="key" size={18} /></View>
                             <TextInput
                                 style={styles.inviteInput}
@@ -287,7 +285,7 @@ export default function CrewFindView(props: any) {
                             <TouchableOpacity style={styles.inviteBtn} onPress={handleJoinByInvite} activeOpacity={0.85}>
                                 <Text style={styles.inviteBtnText}>가입</Text>
                             </TouchableOpacity>
-                        </View>
+                        </GlassView>
 
                         {allCategories?.length > 0 && (
                             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
@@ -313,12 +311,12 @@ export default function CrewFindView(props: any) {
                 </Text>
 
                 {list.length === 0 ? (
-                    <View style={[styles.card, softShadow, styles.empty]}>
+                    <GlassView style={[styles.card, softShadow, styles.empty]}>
                         <PixelIcon name="people" size={40} />
                         <Text style={styles.emptyText}>
                             {view === 'my' ? '참여 중인 크루가 없어요.' : '아직 크루가 없어요.'}
                         </Text>
-                    </View>
+                    </GlassView>
                 ) : (
                     list.map((crew: any, i: number) => (
                         <CrewCard
@@ -336,80 +334,81 @@ export default function CrewFindView(props: any) {
 }
 
 const styles = StyleSheet.create({
-    scroll: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 150 },
+    scroll: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 150 },
 
-    header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 },
-    bigTitle: { fontSize: 34, fontFamily: 'Pretendard-Bold', color: HC.text, letterSpacing: -0.6 },
-    bigSub: { fontSize: 13, fontFamily: 'Maru', color: HC.sub, marginTop: 4 },
-    createBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: HC.red, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 9, marginTop: 4 },
-    createText: { fontSize: 12, fontFamily: 'Maru', color: '#fff' },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
+    bigTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.84 },
+    bigSub: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 4 },
+    createBtn: { alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 17, paddingHorizontal: 14, height: 34, shadowColor: HC.red, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 4 },
+    createText: { fontSize: 12, fontFamily: 'Mona', color: '#fff', letterSpacing: 0.6 },
 
-    banner: { flexDirection: 'row', borderRadius: 22, padding: 18, paddingBottom: 26, marginBottom: 16, overflow: 'hidden', minHeight: 132 },
-    bannerTitle: { fontSize: 19, fontFamily: 'Pretendard-Bold', letterSpacing: -0.3 },
-    bannerSub: { fontSize: 12.5, fontFamily: 'Maru', color: HC.sub, marginTop: 6, lineHeight: 18 },
-    bannerCta: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, marginTop: 12 },
-    bannerCtaText: { fontSize: 12, fontFamily: 'Maru', color: '#fff' },
-    bannerIcon: { position: 'absolute', right: 18, top: 22, opacity: 0.85 },
+    banner: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: 26, paddingVertical: 20, paddingHorizontal: 18, paddingBottom: 28, marginBottom: 4, overflow: 'hidden', minHeight: 132, backgroundColor: 'rgba(255, 254, 250, 0.13)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)' },
+    bannerEyebrow: { fontSize: 12, fontFamily: 'Mona', color: '#FF3048', letterSpacing: 0.96 },
+    bannerTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.6 },
+    bannerSub: { fontSize: 12, fontFamily: 'Mona', color: '#57514A', lineHeight: 18 },
+    bannerCta: { alignSelf: 'flex-start', borderRadius: 17, paddingHorizontal: 14, height: 34, justifyContent: 'center', marginTop: 5, backgroundColor: '#FF3048' },
+    bannerCtaText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    bannerIcon: { flexShrink: 0 },
     bannerDots: { position: 'absolute', bottom: 12, left: 18, flexDirection: 'row', gap: 5 },
-    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(0,0,0,0.12)' },
+    dot: { width: 6, height: 6, borderRadius: 6, backgroundColor: 'rgba(0,0,0,0.12)' },
 
-    tabs: { flexDirection: 'row', gap: 6, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 14, padding: 5, marginBottom: 16 },
-    tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 10 },
-    tabOn: { backgroundColor: '#fff' },
-    tabText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
-    tabTextOn: { color: HC.red },
+    tabs: { flexDirection: 'row', gap: 6, backgroundColor: 'rgba(255, 254, 250, 0.13)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.73)', borderRadius: 16, padding: 4, marginTop: 16, marginBottom: 16 },
+    tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 34, borderRadius: 12 },
+    tabOn: { backgroundColor: 'rgba(255, 254, 250, 0.66)' },
+    tabText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
+    tabTextOn: { color: '#2E2823' },
 
-    search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, paddingHorizontal: 14, height: 48, marginBottom: 12 },
-    searchInput: { flex: 1, fontSize: 14, color: HC.text, fontFamily: 'Maru', padding: 0 },
+    search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingHorizontal: 14, height: 48, marginBottom: 12 },
+    searchInput: { flex: 1, fontSize: 12, color: HC.text, fontFamily: 'Mona', padding: 0 },
 
-    inviteCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, paddingLeft: 12, paddingRight: 8, height: 52, marginBottom: 14 },
-    inviteDisc: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    inviteInput: { flex: 1, fontSize: 14, color: HC.text, fontFamily: 'Maru', padding: 0 },
-    inviteBtn: { backgroundColor: HC.red, borderRadius: 11, paddingHorizontal: 16, paddingVertical: 9 },
-    inviteBtnText: { fontSize: 13, fontFamily: 'Maru', color: '#fff' },
+    inviteCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingLeft: 12, paddingRight: 8, height: 52, marginBottom: 14 },
+    inviteDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    inviteInput: { flex: 1, fontSize: 12, color: HC.text, fontFamily: 'Mona', padding: 0 },
+    inviteBtn: { backgroundColor: HC.red, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 9 },
+    inviteBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
     chipRow: { gap: 8, paddingBottom: 14, paddingRight: 8 },
-    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: HC.cardBorder },
+    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: HC.cardBorder },
     chipOn: { backgroundColor: HC.red, borderColor: HC.red },
-    chipText: { fontSize: 12, fontFamily: 'Maru', color: HC.sub },
+    chipText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
     chipTextOn: { color: '#fff' },
 
-    sectionLabel: { fontSize: 13, fontFamily: 'Maru', color: HC.sub, marginBottom: 10, marginLeft: 2 },
+    sectionLabel: { fontSize: 12, fontFamily: 'Mona', color: '#58514B', letterSpacing: 1.2, marginTop: 22, marginBottom: 10, marginLeft: 6 },
 
-    actCard: { width: 196, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, padding: 13 },
+    actCard: { width: 196, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 13 },
     actTop: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
     actDisc: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-    actName: { flex: 1, fontSize: 12.5, fontFamily: 'Maru', color: HC.text },
-    actTitle: { fontSize: 13.5, fontFamily: 'Pretendard-SemiBold', color: HC.text, lineHeight: 19, minHeight: 38 },
+    actName: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
+    actTitle: { fontSize: 12.5, fontFamily: 'Mona', color: HC.text, lineHeight: 18, minHeight: 38 },
     actFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-    actMeta: { flex: 1, fontSize: 11, fontFamily: 'Maru', color: HC.faint },
-    actDate: { fontSize: 11, fontFamily: 'Maru', color: HC.purple, marginLeft: 6 },
+    actMeta: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.faint },
+    actDate: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, marginLeft: 6 },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
-    cardFeatured: { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: '#FFD7E4' },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
+    cardFeatured: { backgroundColor: 'rgba(255,255,255,0.24)', borderColor: '#FFE0E4' },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    crewDisc: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-    crewDiscLg: { width: 54, height: 54, borderRadius: 16 },
-    crewName: { fontSize: 15, fontFamily: 'Maru', color: HC.text },
-    crewNameLg: { fontSize: 17 },
+    crewDisc: { width: 44, height: 44, borderRadius: 18, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    crewDiscLg: { width: 54, height: 54, borderRadius: 20 },
+    crewName: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    crewNameLg: { fontSize: 12 },
     tagRow: { flexDirection: 'row', gap: 6, marginTop: 3 },
-    tag: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
+    tag: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
     statusBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    statusText: { fontSize: 11, fontFamily: 'Maru' },
+    statusText: { fontSize: 12, fontFamily: 'Mona' },
 
     metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
-    metaText: { fontSize: 12, fontFamily: 'Maru', color: HC.sub },
+    metaText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
 
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-    barTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#EFE7F5', overflow: 'hidden' },
-    barFill: { height: 6, borderRadius: 3, backgroundColor: HC.red },
-    barPct: { fontSize: 12, fontFamily: 'Maru', color: HC.red, width: 36, textAlign: 'right' },
+    barTrack: { flex: 1, height: 11, borderRadius: 6, padding: 3, backgroundColor: 'rgba(112, 96, 82, 0.15)', overflow: 'hidden' },
+    barFill: { height: 5, backgroundColor: HC.red },
+    barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.red, width: 36, textAlign: 'right' },
 
     cardFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-    footLabel: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
-    actionBtn: { borderWidth: 1.5, borderColor: '#FFC0D0', backgroundColor: '#fff', borderRadius: 11, paddingHorizontal: 14, paddingVertical: 7 },
-    actionText: { fontSize: 12, fontFamily: 'Maru', color: HC.red },
+    footLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
+    actionBtn: { borderWidth: 1.5, borderColor: '#FFD3D9', backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
+    actionText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
 
     empty: { alignItems: 'center', paddingVertical: 32 },
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', marginTop: 12 },
+    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12 },
 });

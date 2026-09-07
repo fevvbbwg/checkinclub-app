@@ -3,13 +3,14 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import PixelIcon from '@components/pixel/PixelIcon';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
     red: '#FF3048',
-    purple: '#7E54C9',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
+    purple: '#3D6FD1',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
@@ -39,7 +40,7 @@ export default function CrewMyCourseTab(props: any) {
         <View>
             {myActions.length > 0 && (
                 <View style={[styles.todayBar, todayAllDone ? styles.todayBarDone : styles.todayBarPending, softShadow]}>
-                    <View style={[styles.todayIcon, { backgroundColor: todayAllDone ? '#DCF6EA' : '#FFE3EC' }]}>
+                    <View style={[styles.todayIcon, { backgroundColor: todayAllDone ? '#DCF6EA' : '#FFECEF' }]}>
                         <PixelIcon name={todayAllDone ? 'check' : 'flag'} size={16} />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -55,7 +56,7 @@ export default function CrewMyCourseTab(props: any) {
             )}
 
             <TouchableOpacity style={[styles.designBanner, softShadow]} onPress={onDesignClick} activeOpacity={0.9}>
-                <View style={styles.designDisc}><PixelIcon name="robot" size={26} /></View>
+                <GlassView style={styles.designDisc}><PixelIcon name="aiBuddy" size={26} /></GlassView>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.designTitle}>AI 감독관과 코스 만들기</Text>
                     <Text style={styles.designDesc}>나에게 맞는 레이스 코스를 설계·관리해요</Text>
@@ -73,13 +74,13 @@ export default function CrewMyCourseTab(props: any) {
             </View>
 
             {myActions.length === 0 ? (
-                <View style={[styles.card, softShadow, styles.empty]}>
+                <GlassView style={[styles.card, softShadow, styles.empty]}>
                     <PixelIcon name="flag" size={38} />
                     <Text style={styles.emptyText}>아직 코스가 없어요.{'\n'}AI 감독관과 나만의 코스를 만들어보세요.</Text>
                     <TouchableOpacity style={styles.makeBtn} onPress={onDesignClick} activeOpacity={0.88}>
                         <Text style={styles.makeText}>＋ 코스 만들기</Text>
                     </TouchableOpacity>
-                </View>
+                </GlassView>
             ) : (
                 myActions.map((a: any, i: number) => (
                     <View key={a.id ?? i} style={[styles.stepCard, softShadow, a.todayDone && styles.stepCardDone]}>
@@ -119,44 +120,44 @@ export default function CrewMyCourseTab(props: any) {
 }
 
 const styles = StyleSheet.create({
-    todayBar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 18, padding: 14, marginBottom: 12 },
+    todayBar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: 20, padding: 14, marginBottom: 12 },
     todayBarDone: { backgroundColor: '#EAF9F1', borderColor: '#BEE9D2' },
-    todayBarPending: { backgroundColor: 'rgba(255,255,255,0.9)', borderColor: '#FFD7E4' },
-    todayIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-    todayTitle: { fontSize: 14, fontFamily: 'Pretendard-Bold' },
-    todaySub: { fontSize: 11.5, fontFamily: 'Maru', color: HC.sub, marginTop: 2 },
+    todayBarPending: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderColor: '#FFE0E4' },
+    todayIcon: { width: 38, height: 38, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    todayTitle: { fontSize: 12, fontFamily: 'Mona' },
+    todaySub: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 2 },
     doneBadge: { backgroundColor: '#27C36A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    doneBadgeText: { fontSize: 10.5, fontFamily: 'Pretendard-Bold', color: '#fff', letterSpacing: 0.5 },
+    doneBadgeText: { fontSize: 12.5, fontFamily: 'Mona', color: '#fff', letterSpacing: 0.5 },
     stepCardDone: { borderColor: '#BEE9D2', backgroundColor: '#F4FCF7' },
     stepTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     todayTag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
-    todayTagText: { fontSize: 10, fontFamily: 'Maru' },
+    todayTagText: { fontSize: 12, fontFamily: 'Mona' },
 
-    designBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#F1EBFF', borderWidth: 1, borderColor: '#E2D6FF', borderRadius: 20, padding: 16, marginBottom: 16 },
-    designDisc: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center' },
-    designTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.purple },
-    designDesc: { fontSize: 12, color: '#8073A0', fontFamily: 'Maru', marginTop: 3 },
+    designBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#F5EDDD', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 22, padding: 16, marginBottom: 16 },
+    designDisc: { width: 48, height: 48, borderRadius: 18, backgroundColor: 'rgba(255, 255, 255, 0.24)', alignItems: 'center', justifyContent: 'center' },
+    designTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
+    designDesc: { fontSize: 12, color: '#7E7568', fontFamily: 'Mona', marginTop: 3 },
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-    sectionTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
-    linkText: { fontSize: 13, fontFamily: 'Maru', color: HC.red },
+    sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    linkText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
     empty: { alignItems: 'center', paddingVertical: 28 },
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', textAlign: 'center', lineHeight: 20, marginTop: 12, marginBottom: 16 },
-    makeBtn: { backgroundColor: HC.red, borderRadius: 14, paddingHorizontal: 20, paddingVertical: 11 },
-    makeText: { fontSize: 14, fontFamily: 'Maru', color: '#fff' },
+    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', textAlign: 'center', lineHeight: 18, marginTop: 12, marginBottom: 16 },
+    makeBtn: { backgroundColor: HC.red, borderRadius: 18, paddingHorizontal: 20, paddingVertical: 11 },
+    makeText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
-    stepCard: { flexDirection: 'row', gap: 12, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 14, marginBottom: 10 },
-    stepNo: { width: 28, height: 28, borderRadius: 9, backgroundColor: '#FFE3EC', alignItems: 'center', justifyContent: 'center' },
-    stepNoText: { fontSize: 13, fontFamily: 'Maru', color: HC.red },
-    stepTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
-    stepDesc: { fontSize: 12, color: HC.sub, fontFamily: 'Maru', marginTop: 3, lineHeight: 17 },
+    stepCard: { flexDirection: 'row', gap: 12, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 14, marginBottom: 10 },
+    stepNo: { width: 28, height: 28, borderRadius: 8, backgroundColor: '#FFECEF', alignItems: 'center', justifyContent: 'center' },
+    stepNoText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    stepTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    stepDesc: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 3, lineHeight: 18 },
     stepMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-    stepChip: { fontSize: 11, fontFamily: 'Maru', color: HC.purple, backgroundColor: '#F1EBFF', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+    stepChip: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, backgroundColor: '#F5EDDD', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
     streakRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    streakText: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
+    streakText: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
 
-    fullBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 16, paddingVertical: 14, marginTop: 4 },
-    fullText: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
+    fullBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingVertical: 14, marginTop: 4 },
+    fullText: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
 });

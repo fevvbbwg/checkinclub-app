@@ -60,8 +60,8 @@ interface CrewDashboardTabProps {
 }
 
 const MEMBER_COLORS = [
-    '#FF3048', '#1E88E5', '#43A047', '#FB8C00',
-    '#8E24AA', '#00ACC1', '#F06292', '#7CB342',
+    '#FF3048', '#5B8DEF', '#27C36A', '#F39B28',
+    '#3D6FD1', '#5B8DEF', '#FF3048', '#27C36A',
 ];
 
 
@@ -118,12 +118,12 @@ function CrewCharacterBanner({ myProgress, isRaceActive, C, shadows }: { myProgr
 }
 
 const bannerStyles = StyleSheet.create({
-    container: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.lg, marginBottom: Spacing.lg, gap: Spacing.md },
+    container: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.lg, borderWidth: 1.5, padding: Spacing.lg, marginBottom: Spacing.lg, gap: Spacing.md },
     textBox: { flex: 1, gap: 4 },
-    label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
-    message: { fontSize: 14, fontWeight: '600', lineHeight: 20 },
-    progressBar: { height: 6, borderRadius: 3, marginTop: 6, overflow: 'hidden' },
-    progressFill: { height: '100%', borderRadius: 3 },
+    label: { fontSize: 12, fontWeight: '400', letterSpacing: 0.3 },
+    message: { fontSize: 12, fontWeight: '400', lineHeight: 18 },
+    progressBar: { height: 6, borderRadius: 6, marginTop: 6, overflow: 'hidden' },
+    progressFill: { height: '100%', borderRadius: 6 },
 });
 
 
@@ -191,7 +191,7 @@ function ProximityView({ members, C }: { members: MemberProgressItem[]; C: any }
                 const diff = isMe ? null : member.progress - myProgress;
                 const isAhead = diff !== null && diff > 0;
                 return (
-                    <View key={member.id} style={[styles.scopeRow, { borderBottomColor: C.border200 }, isMe && { backgroundColor: C.primaryGlow, borderRadius: Radius.md, borderWidth: 1, borderColor: C.primaryBorder, marginVertical: 4 }]}>
+                    <View key={member.id} style={[styles.scopeRow, { borderBottomColor: C.border200 }, isMe && { backgroundColor: C.primaryGlow, borderRadius: Radius.md, borderWidth: 1.5, borderColor: C.primaryBorder, marginVertical: 4 }]}>
                         <Text style={[styles.scopeRank, { color: rank <= 3 ? '#F39B28' : C.text400 }]}>{rankLabel(rank)}</Text>
                         <View style={[styles.scopeAvatar, { backgroundColor: isMe ? C.primary : C.bg400, borderColor: isMe ? C.primary : C.border200 }]}>
                             <Text style={styles.scopeAvatarText}>{member.name.slice(0, 1)}</Text>
@@ -264,7 +264,7 @@ function DifficultyDots({ level, color }: { level: number; color: string }) {
 }
 
 const dotStyles = StyleSheet.create({
-    dot: { width: 7, height: 7, borderRadius: 4 },
+    dot: { width: 7, height: 7, borderRadius: 6 },
 });
 
 function ActionCard({ action, isRaceActive, onCheckIn, C, shadows }: {
@@ -347,7 +347,7 @@ function ActionCard({ action, isRaceActive, onCheckIn, C, shadows }: {
                         actionCardStyles.checkInBtn,
                         isRaceActive
                             ? { backgroundColor: cfg.color }
-                            : { backgroundColor: C.bg400, borderWidth: 1, borderColor: C.border200 },
+                            : { backgroundColor: C.bg400, borderWidth: 1.5, borderColor: C.border200 },
                     ]}
                     onPress={onCheckIn}
                     disabled={!isRaceActive}
@@ -366,31 +366,31 @@ function ActionCard({ action, isRaceActive, onCheckIn, C, shadows }: {
 }
 
 const actionCardStyles = StyleSheet.create({
-    card: { width: 220, borderRadius: Radius.xl, borderWidth: 1, overflow: 'hidden' },
+    card: { width: 220, borderRadius: Radius.xl, borderWidth: 1.5, overflow: 'hidden' },
     accentBar: { height: 5 },
     body: { padding: Spacing.md, gap: Spacing.sm },
     badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
     badge: {
         flexDirection: 'row', alignItems: 'center', gap: 3,
         paddingHorizontal: Spacing.sm, paddingVertical: 3,
-        borderRadius: Radius.full, borderWidth: 1,
+        borderRadius: Radius.full, borderWidth: 1.5,
     },
-    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
-    title: { fontFamily: 'Maru', fontSize: 15, lineHeight: 21 },
-    desc: { fontSize: 12, lineHeight: 17, fontFamily: 'Maru' },
+    badgeText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    title: { fontFamily: 'Mona', fontSize: 12, lineHeight: 18 },
+    desc: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
     statsRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: 2 },
     statItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
     statEmoji: { fontSize: 12 },
-    statValue: { fontSize: 13, fontWeight: '700', fontFamily: 'Maru' },
-    statLabel: { fontSize: 10, fontFamily: 'Maru' },
+    statValue: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    statLabel: { fontSize: 12, fontFamily: 'Mona' },
     statDivider: { width: 1, height: 12 },
-    progressTrack: { height: 5, borderRadius: 3, overflow: 'hidden' },
-    progressFill: { height: '100%', borderRadius: 3 },
+    progressTrack: { height: 5, borderRadius: 6, overflow: 'hidden' },
+    progressFill: { height: '100%', borderRadius: 6 },
     checkInBtn: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
         gap: 5, borderRadius: Radius.full, paddingVertical: 10, marginTop: 4,
     },
-    checkInBtnText: { fontSize: 13, fontWeight: '700', fontFamily: 'Maru' },
+    checkInBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 });
 
 
@@ -439,15 +439,15 @@ function CompactCheckInCard({ feed, color, getFullImageUrl, C }: {
 const compactStyles = StyleSheet.create({
     card: {
         flexDirection: 'row', alignItems: 'center',
-        borderRadius: Radius.lg, borderWidth: 1, borderLeftWidth: 3,
+        borderRadius: Radius.lg, borderWidth: 1.5, borderLeftWidth: 3,
         padding: Spacing.md, gap: Spacing.sm, marginBottom: Spacing.sm,
     },
-    avatar: { width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
-    avatarText: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru' },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'Maru' },
-    action: { fontSize: 11, fontWeight: '600', flex: 1, fontFamily: 'Maru' },
-    note: { fontSize: 11, fontFamily: 'Maru' },
-    date: { fontSize: 10, fontFamily: 'Maru' },
+    avatar: { width: 34, height: 34, borderRadius: 20, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+    avatarText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    nickname: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    action: { fontSize: 12, fontWeight: '400', flex: 1, fontFamily: 'Mona' },
+    note: { fontSize: 12, fontFamily: 'Mona' },
+    date: { fontSize: 12, fontFamily: 'Mona' },
 });
 
 
@@ -626,22 +626,22 @@ export default function CrewDashboardTab({
 
 
 const styles = StyleSheet.create({
-    contentCard: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.xl, marginBottom: Spacing.lg },
+    contentCard: { borderRadius: Radius.lg, borderWidth: 1.5, padding: Spacing.xl, marginBottom: Spacing.lg },
     cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.lg },
-    sectionTitle: { fontSize: 17, fontWeight: '700', fontFamily: 'Maru' },
-    placeholder: { fontSize: 14, textAlign: 'center', fontFamily: 'Maru' },
+    sectionTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    placeholder: { fontSize: 12, textAlign: 'center', fontFamily: 'Mona' },
     countPill: {
         paddingHorizontal: Spacing.sm, paddingVertical: 3,
-        borderRadius: Radius.full, borderWidth: 1,
+        borderRadius: Radius.full, borderWidth: 1.5,
     },
-    countPillText: { fontSize: 11, fontWeight: '700', fontFamily: 'Maru' },
+    countPillText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     calBtn: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
         paddingHorizontal: Spacing.md, paddingVertical: 6,
-        borderRadius: Radius.full, borderWidth: 1,
+        borderRadius: Radius.full, borderWidth: 1.5,
     },
-    calBtnText: { fontSize: 12, fontWeight: '700', fontFamily: 'Maru' },
+    calBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     memberFilter: {
         flexDirection: 'row', gap: Spacing.sm,
@@ -650,41 +650,41 @@ const styles = StyleSheet.create({
     memberChip: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
         paddingHorizontal: Spacing.md, paddingVertical: 6,
-        borderRadius: Radius.full, borderWidth: 1,
+        borderRadius: Radius.full, borderWidth: 1.5,
     },
-    memberDot: { width: 7, height: 7, borderRadius: 4 },
-    memberChipText: { fontSize: 11, fontWeight: '600', fontFamily: 'Maru' },
+    memberDot: { width: 7, height: 7, borderRadius: 6 },
+    memberChipText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     moreBtn: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
         gap: 4, paddingTop: Spacing.sm,
     },
-    moreBtnText: { fontSize: 12, fontFamily: 'Maru' },
+    moreBtnText: { fontSize: 12, fontFamily: 'Mona' },
 
-    toggle: { flexDirection: 'row', borderRadius: Radius.full, borderWidth: 1, padding: 3 },
+    toggle: { flexDirection: 'row', borderRadius: Radius.full, borderWidth: 1.5, padding: 3 },
     toggleBtn: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 5 },
-    toggleLabel: { fontSize: 11, fontWeight: '700', fontFamily: 'Maru' },
+    toggleLabel: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
-    rankRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, borderBottomWidth: 1, gap: Spacing.sm },
-    rankBadge: { fontSize: 15, width: 28, textAlign: 'center', fontFamily: 'Maru' },
-    rankAvatar: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },
-    rankAvatarText: { color: '#fff', fontSize: 12, fontWeight: '800', fontFamily: 'Maru' },
-    rankName: { fontSize: 13, fontWeight: '600', flex: 1, maxWidth: 72, fontFamily: 'Maru' },
-    rankBarBg: { flex: 2, height: 8, borderRadius: 4, overflow: 'hidden' },
-    rankBarFill: { height: '100%', borderRadius: 4 },
+    rankRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, borderBottomWidth: 1.5, gap: Spacing.sm },
+    rankBadge: { fontSize: 12, width: 28, textAlign: 'center', fontFamily: 'Mona' },
+    rankAvatar: { width: 30, height: 30, borderRadius: 18, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },
+    rankAvatarText: { color: '#fff', fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    rankName: { fontSize: 12, fontWeight: '400', flex: 1, maxWidth: 72, fontFamily: 'Mona' },
+    rankBarBg: { flex: 2, height: 8, borderRadius: 6, overflow: 'hidden' },
+    rankBarFill: { height: '100%', borderRadius: 6 },
     rankRight: { alignItems: 'flex-end', width: 42 },
-    rankPercent: { fontSize: 12, fontWeight: '700', fontFamily: 'Maru' },
-    rankGap: { fontSize: 10, fontWeight: '600', fontFamily: 'Maru' },
+    rankPercent: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    rankGap: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
-    motivBanner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, marginBottom: Spacing.md },
-    motivText: { fontSize: 12, fontWeight: '700', flex: 1, lineHeight: 17, fontFamily: 'Maru' },
-    scopeRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, borderBottomWidth: 1, gap: Spacing.sm },
-    scopeRank: { fontSize: 14, width: 28, textAlign: 'center', fontFamily: 'Maru' },
-    scopeAvatar: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },
-    scopeAvatarText: { color: '#fff', fontSize: 11, fontWeight: '800', fontFamily: 'Maru' },
-    scopeName: { fontSize: 13, fontWeight: '600', maxWidth: 80, fontFamily: 'Maru' },
-    diffBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 },
-    diffText: { fontSize: 11, fontWeight: '700', fontFamily: 'Maru' },
-    scopeProgress: { fontSize: 12, fontWeight: '600', width: 36, textAlign: 'right', fontFamily: 'Maru' },
-    scopeNote: { fontSize: 10, textAlign: 'center', marginTop: Spacing.sm, fontFamily: 'Maru' },
+    motivBanner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, borderWidth: 1.5, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, marginBottom: Spacing.md },
+    motivText: { fontSize: 12, fontWeight: '400', flex: 1, lineHeight: 18, fontFamily: 'Mona' },
+    scopeRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, borderBottomWidth: 1.5, gap: Spacing.sm },
+    scopeRank: { fontSize: 12, width: 28, textAlign: 'center', fontFamily: 'Mona' },
+    scopeAvatar: { width: 28, height: 28, borderRadius: 18, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },
+    scopeAvatarText: { color: '#fff', fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    scopeName: { fontSize: 12, fontWeight: '400', maxWidth: 80, fontFamily: 'Mona' },
+    diffBadge: { borderWidth: 1.5, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 },
+    diffText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    scopeProgress: { fontSize: 12, fontWeight: '400', width: 36, textAlign: 'right', fontFamily: 'Mona' },
+    scopeNote: { fontSize: 12, textAlign: 'center', marginTop: Spacing.sm, fontFamily: 'Mona' },
 });

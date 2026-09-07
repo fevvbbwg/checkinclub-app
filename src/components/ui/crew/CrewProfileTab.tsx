@@ -55,7 +55,7 @@ export default function CrewProfileTab({
                         <Image source={{ uri: profileImageUrl }} style={styles.avatar} />
                     ) : (
                         <View style={[styles.avatarPlaceholder, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
-                            <Text style={{ fontSize: 28 }}>🏎️</Text>
+                            <Text style={{ fontSize: 24 }}>🏎️</Text>
                         </View>
                     )}
                     <View style={{ marginLeft: 16, flex: 1 }}>
@@ -237,7 +237,7 @@ export default function CrewProfileTab({
 const styles = StyleSheet.create({
     card: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.xl,
         marginBottom: Spacing.lg,
     },
@@ -245,16 +245,16 @@ const styles = StyleSheet.create({
     avatar: { width: 72, height: 72, borderRadius: 36 },
     avatarPlaceholder: {
         width: 72, height: 72, borderRadius: 36,
-        borderWidth: 1, alignItems: 'center', justifyContent: 'center',
+        borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
     },
-    profileName: { fontSize: 18, fontWeight: '700', fontFamily: 'Maru' },
-    profileHandle: { fontSize: 13, marginTop: 2, fontFamily: 'Maru' },
+    profileName: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    profileHandle: { fontSize: 12, marginTop: 2, fontFamily: 'Mona' },
     statsRow: { flexDirection: 'row', alignItems: 'center', marginTop: Spacing.md, gap: Spacing.md },
     statItem: { alignItems: 'center' },
-    statValue: { fontSize: 16, fontWeight: '700', fontFamily: 'Maru' },
-    statLabel: { fontSize: 11, fontFamily: 'Maru' },
+    statValue: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    statLabel: { fontSize: 12, fontFamily: 'Mona' },
     statDivider: { width: 1, height: 24 },
-    bio: { fontSize: 13, marginTop: Spacing.md, lineHeight: 18, fontFamily: 'Maru' },
+    bio: { fontSize: 12, marginTop: Spacing.md, lineHeight: 18, fontFamily: 'Mona' },
 
     sectionHeader: {
         flexDirection: 'row',
@@ -262,33 +262,33 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: Spacing.lg,
     },
-    sectionTitle: { fontSize: 16, fontWeight: '700', fontFamily: 'Maru' },
+    sectionTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     raceBtn: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingHorizontal: Spacing.md,
         paddingVertical: 5,
     },
-    raceBtnText: { fontSize: 12, fontWeight: '700', fontFamily: 'Maru' },
+    raceBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     emptyBox: { alignItems: 'center', paddingVertical: Spacing.xl, gap: Spacing.sm },
-    emptyText: { fontSize: 14, fontFamily: 'Maru' },
-    emptySubText: { fontSize: 12, fontFamily: 'Maru' },
+    emptyText: { fontSize: 12, fontFamily: 'Mona' },
+    emptySubText: { fontSize: 12, fontFamily: 'Mona' },
 
     actionRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md },
     orderBadge: {
-        width: 26, height: 26, borderRadius: 13,
-        borderWidth: 1, alignItems: 'center', justifyContent: 'center',
+        width: 26, height: 26, borderRadius: 18,
+        borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
     },
-    orderText: { fontSize: 12, fontWeight: '800' },
-    actionTitle: { fontSize: 14, fontWeight: '600', fontFamily: 'Maru', marginBottom: 4 },
+    orderText: { fontSize: 12, fontWeight: '400' },
+    actionTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', marginBottom: 4 },
     actionMeta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    rateBar: { flex: 1, height: 5, borderRadius: 3, overflow: 'hidden' },
-    rateBarFill: { height: '100%', borderRadius: 3 },
-    rateText: { fontSize: 11, fontWeight: '700', minWidth: 32, textAlign: 'right' },
+    rateBar: { flex: 1, height: 5, borderRadius: 6, overflow: 'hidden' },
+    rateBarFill: { height: '100%', borderRadius: 6 },
+    rateText: { fontSize: 12, fontWeight: '400', minWidth: 32, textAlign: 'right' },
     divider: { height: StyleSheet.hairlineWidth, marginLeft: 42 },
 
     goRaceBtn: {
@@ -296,20 +296,20 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: Spacing.sm,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         paddingVertical: Spacing.md,
         marginTop: Spacing.lg,
     },
-    goRaceBtnText: { fontSize: 14, fontWeight: '700', fontFamily: 'Maru' },
+    goRaceBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
-    feedItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, borderBottomWidth: 1 },
+    feedItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, borderBottomWidth: 1.5 },
     feedLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
     feedThumb: { width: 52, height: 52, borderRadius: Radius.md },
     feedThumbPlaceholder: { width: 52, height: 52, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-    feedAction: { fontSize: 14, fontWeight: '600', fontFamily: 'Maru' },
-    feedNote: { fontSize: 12, marginTop: 2, fontFamily: 'Maru' },
-    feedDate: { fontSize: 11, marginTop: 4, fontFamily: 'Maru' },
+    feedAction: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    feedNote: { fontSize: 12, marginTop: 2, fontFamily: 'Mona' },
+    feedDate: { fontSize: 12, marginTop: 4, fontFamily: 'Mona' },
     likeRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: Spacing.sm },
-    likeCount: { fontSize: 12, fontFamily: 'Maru' },
+    likeCount: { fontSize: 12, fontFamily: 'Mona' },
 });

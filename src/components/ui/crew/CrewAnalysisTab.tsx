@@ -86,7 +86,7 @@ function buildAiBriefing(
     } else {
         lines.push({
             icon: 'rocket-outline',
-            color: '#A78BFA',
+            color: '#7FB0F0',
             bg: '#1E1B4B22',
             border: '#A78BFA33',
             text: `크루가 레이스를 준비 중이에요. 오늘 첫 체크인으로 시동을 걸어보세요!`,
@@ -577,21 +577,21 @@ export default function CrewAnalysisTab({
 const styles = StyleSheet.create({
     card: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.xl,
         marginBottom: Spacing.lg,
     },
     sectionTitle: {
-        fontSize: 17,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         marginBottom: Spacing.lg,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     placeholder: {
-        fontSize: 14,
+        fontSize: 12,
         textAlign: 'center',
         marginVertical: Spacing.xl,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
 
     briefingHeader: {
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
     },
     briefingSpeechBubble: {
         flex: 1,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
@@ -639,15 +639,15 @@ const styles = StyleSheet.create({
         gap: 4,
     },
     briefingTitle: {
-        fontSize: 15,
-        fontWeight: '800',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     briefingSubtitle: {
-        fontSize: 11,
-        fontWeight: '500',
+        fontSize: 12,
+        fontWeight: '400',
         marginTop: 2,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     briefingLines: {
         gap: Spacing.sm,
@@ -656,22 +656,22 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: Spacing.sm,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
     },
     briefingLineText: {
-        fontSize: 13,
-        lineHeight: 19,
+        fontSize: 12,
+        lineHeight: 18,
         flex: 1,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
 
     avgRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         gap: Spacing.md,
@@ -681,24 +681,24 @@ const styles = StyleSheet.create({
         width: 56,
     },
     avgValue: {
-        fontSize: 20,
-        fontWeight: '900',
-        fontFamily: 'Pretendard-SemiBold',
+        fontSize: 24,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     avgLabel: {
-        fontSize: 10,
-        fontWeight: '600',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     avgBarBg: {
         flex: 1,
         height: 10,
-        borderRadius: 5,
+        borderRadius: 6,
         overflow: 'hidden',
     },
     avgBarFill: {
         height: '100%',
-        borderRadius: 5,
+        borderRadius: 6,
     },
 
     barRow: {
@@ -711,28 +711,28 @@ const styles = StyleSheet.create({
         marginBottom: 6,
     },
     rankMini: {
-        fontSize: 13,
+        fontSize: 12,
         width: 22,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     barName: {
-        fontSize: 13,
-        fontWeight: '600',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     barPercent: {
         fontSize: 12,
-        fontWeight: '600',
-        fontFamily: 'Maru',
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     barBg: {
         height: 8,
-        borderRadius: 4,
+        borderRadius: 6,
         overflow: 'hidden',
     },
     barFill: {
         height: '100%',
-        borderRadius: 4,
+        borderRadius: 6,
     },
 
     rankRow: {
@@ -740,23 +740,23 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: Spacing.sm,
         paddingHorizontal: Spacing.xs,
-        borderBottomWidth: 1,
+        borderBottomWidth: 1.5,
     },
     rankNum: {
-        fontSize: 16,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         width: 36,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     rankName: {
         flex: 1,
-        fontSize: 14,
-        fontWeight: '600',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     rankScore: {
-        fontSize: 13,
-        fontWeight: '600',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
 });

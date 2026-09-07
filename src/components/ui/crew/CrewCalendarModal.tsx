@@ -10,8 +10,8 @@ import { Radius, Spacing } from '@/constants/theme';
 
 const WEEK_DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MEMBER_COLORS = [
-    '#FF3048', '#1E88E5', '#43A047', '#FB8C00',
-    '#8E24AA', '#00ACC1', '#F06292', '#7CB342',
+    '#FF3048', '#5B8DEF', '#27C36A', '#F39B28',
+    '#3D6FD1', '#5B8DEF', '#FF3048', '#27C36A',
 ];
 
 export interface FeedItem {
@@ -279,7 +279,7 @@ export default function CrewCalendarModal({ visible, feeds, members, getFullImag
                                                 {
                                                     color: di === 0 ? '#FF3048' : di === 6 ? '#5B8DEF' : C.text200,
                                                 },
-                                                (todayMark || isSelected) && { color: C.primary, fontWeight: '900' },
+                                                (todayMark || isSelected) && { color: C.primary, fontWeight: '400' },
                                             ]}>
                                                 {day}
                                             </Text>
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         height: 56,
         paddingHorizontal: Spacing.md,
-        borderBottomWidth: 1,
+        borderBottomWidth: 1.5,
     },
     headerBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
 
@@ -371,11 +371,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: 7,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
         gap: 5,
     },
-    memberDot: { width: 8, height: 8, borderRadius: 4 },
-    chipText: { fontSize: 12, fontWeight: '600', fontFamily: 'Maru' },
+    memberDot: { width: 8, height: 8, borderRadius: 6 },
+    chipText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     monthNav: {
         flexDirection: 'row',
@@ -385,19 +385,19 @@ const styles = StyleSheet.create({
         gap: Spacing.xl,
     },
     navBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-    monthTitle: { fontFamily: 'Maru', fontSize: 18, fontWeight: '800', minWidth: 120, textAlign: 'center' },
+    monthTitle: { fontFamily: 'Mona', fontSize: 12, fontWeight: '400', minWidth: 120, textAlign: 'center' },
 
     calGrid: {
         marginHorizontal: Spacing.xl,
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         overflow: 'hidden',
         paddingHorizontal: Spacing.xs,
         paddingBottom: Spacing.sm,
     },
     weekRow: { flexDirection: 'row' },
     dayHeader: { flex: 1, alignItems: 'center', paddingVertical: Spacing.sm },
-    dayHeaderText: { fontSize: 12, fontWeight: '700', fontFamily: 'Maru' },
+    dayHeaderText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     dayCell: {
         flex: 1,
         alignItems: 'center',
@@ -405,9 +405,9 @@ const styles = StyleSheet.create({
         minHeight: 54,
         gap: 4,
     },
-    dayNum: { fontSize: 13, fontWeight: '600', fontFamily: 'Maru' },
+    dayNum: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     dotsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, justifyContent: 'center', maxWidth: 36 },
-    dot: { width: 6, height: 6, borderRadius: 3 },
+    dot: { width: 6, height: 6, borderRadius: 6 },
 
     legendRow: {
         paddingHorizontal: Spacing.xl,
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    legendText: { fontSize: 11, fontFamily: 'Maru' },
+    legendText: { fontSize: 12, fontFamily: 'Mona' },
 
     dayDetail: {
         marginHorizontal: Spacing.xl,
@@ -428,17 +428,17 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
         paddingBottom: Spacing.md,
         marginBottom: Spacing.md,
-        borderBottomWidth: 1,
+        borderBottomWidth: 1.5,
     },
-    dayDetailTitle: { fontFamily: 'Maru', fontSize: 15, fontWeight: '700', flex: 1 },
+    dayDetailTitle: { fontFamily: 'Mona', fontSize: 12, fontWeight: '400', flex: 1 },
     countBadge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.full },
-    countText: { fontSize: 11, fontWeight: '800', fontFamily: 'Maru' },
+    countText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 });
 
 const cardStyles = StyleSheet.create({
     card: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderLeftWidth: 3,
         padding: Spacing.md,
         marginBottom: Spacing.md,
@@ -446,22 +446,22 @@ const cardStyles = StyleSheet.create({
     },
     header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     avatar: {
-        width: 36, height: 36, borderRadius: 18,
+        width: 36, height: 36, borderRadius: 20,
         justifyContent: 'center', alignItems: 'center', overflow: 'hidden',
     },
-    avatarText: { fontSize: 14, fontWeight: '800', fontFamily: 'Maru' },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'Maru' },
-    actionTitle: { fontSize: 11, fontWeight: '600', marginTop: 1, fontFamily: 'Maru' },
+    avatarText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    nickname: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    actionTitle: { fontSize: 12, fontWeight: '400', marginTop: 1, fontFamily: 'Mona' },
     badge: {
         flexDirection: 'row', alignItems: 'center', gap: 3,
-        paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5, borderWidth: 1,
+        paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, borderWidth: 1.5,
     },
-    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
-    note: { fontSize: 13, lineHeight: 18, fontFamily: 'Maru' },
+    badgeText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    note: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
     proofImg: { width: '100%', aspectRatio: 4 / 3, borderRadius: Radius.md },
     aiFeedback: {
         flexDirection: 'row', alignItems: 'flex-start',
         gap: 5, paddingLeft: Spacing.sm, borderLeftWidth: 2,
     },
-    aiFeedbackText: { fontSize: 11, lineHeight: 16, fontStyle: 'italic', flex: 1, fontFamily: 'Maru' },
+    aiFeedbackText: { fontSize: 12, lineHeight: 18, fontStyle: 'italic', flex: 1, fontFamily: 'Mona' },
 });
