@@ -85,10 +85,10 @@ export default function CrewJoinForm(props: any) {
 
                     {isLocked && crewStart && (
                         <View style={[styles.lockBanner, { backgroundColor: C.bg300, borderColor: C.primaryBorder }]}>
-                            <Text style={{ fontSize: 20 }}>🔒</Text>
-                            <Text style={[S.bodyS, { color: C.text300, flex: 1, marginLeft: Spacing.sm, lineHeight: 20 }]}>
+                            <Text style={{ fontSize: 24 }}>🔒</Text>
+                            <Text style={[S.bodyS, { color: C.text300, flex: 1, marginLeft: Spacing.sm, lineHeight: 18 }]}>
                                 크루가 시작되면 체크인할 수 있어요!{'\n'}
-                                <Text style={{ color: C.primary, fontWeight: '700' }}>
+                                <Text style={{ color: C.primary, fontWeight: '400' }}>
                                     D-DAY: {crewStart.toLocaleDateString('ko-KR')}
                                 </Text>
                             </Text>
@@ -107,7 +107,7 @@ export default function CrewJoinForm(props: any) {
                         >
                             <View style={[S.rowCenter, { marginBottom: Spacing.sm }]}>
                                 <View style={[styles.indexBadge, { backgroundColor: C.primary }]}>
-                                    <Text style={[S.caption, { color: '#fff', fontWeight: '700' }]}>{index + 1}</Text>
+                                    <Text style={[S.caption, { color: '#fff', fontWeight: '400' }]}>{index + 1}</Text>
                                 </View>
                                 <Text style={[S.h5, { flex: 1 }]}>{action.title}</Text>
                                 {isLocked && (
@@ -158,7 +158,7 @@ export default function CrewJoinForm(props: any) {
                         <Image source={{ uri: props.crewInfo.coverImageUrl }} style={styles.crewImage} />
                     ) : (
                         <View style={[styles.crewImagePlaceholder, { backgroundColor: C.bg500 }]}>
-                            <Text style={{ fontSize: 40 }}>🏁</Text>
+                            <Text style={{ fontSize: 36 }}>🏁</Text>
                         </View>
                     )}
                     <View style={styles.crewCardBody}>
@@ -166,7 +166,7 @@ export default function CrewJoinForm(props: any) {
                         {props.crewInfo.crewGoal ? (
                             <View style={S.rowCenter}>
                                 <Ionicons name="flag" size={13} color={C.primary} />
-                                <Text style={[S.bodyS, { color: C.primary, fontWeight: '600', marginLeft: Spacing.xs }]}>
+                                <Text style={[S.bodyS, { color: C.primary, fontWeight: '400', marginLeft: Spacing.xs }]}>
                                     {props.crewInfo.crewGoal}
                                 </Text>
                             </View>
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     },
     crewCard: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         marginBottom: Spacing.xxl,
         overflow: 'hidden',
     },
@@ -325,10 +325,10 @@ const styles = StyleSheet.create({
         borderRadius: Radius.full,
         borderWidth: 1.5,
     },
-    chipText: { fontSize: 14 },
+    chipText: { fontSize: 12 },
     footer: {
         padding: Spacing.xl,
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
     },
     iconCircle: {
         width: 80,
@@ -342,20 +342,20 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         borderRadius: Radius.md,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.xxl,
     },
     actionCard: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.md,
     },
     indexBadge: {
         width: 26,
         height: 26,
-        borderRadius: 13,
+        borderRadius: 18,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: Spacing.md,

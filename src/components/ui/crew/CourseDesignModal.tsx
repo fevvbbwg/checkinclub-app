@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: Spacing.md,
         height: 56,
-        borderBottomWidth: 1,
+        borderBottomWidth: 1.5,
     },
     headerBtn: {
         width: 44,
@@ -333,10 +333,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         paddingVertical: 10,
         borderRadius: Radius.md,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     surveyOptionText: {
-        fontSize: 14,
+        fontSize: 12,
     },
     generatingBox: {
         flex: 1,
@@ -353,16 +353,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     generatingTitle: {
-        fontFamily: 'Maru',
-        fontSize: 18,
+        fontFamily: 'Mona',
+        fontSize: 12,
         marginTop: Spacing.xl,
         textAlign: 'center',
     },
     generatingSubtitle: {
-        fontSize: 14,
-        lineHeight: 22,
+        fontSize: 12,
+        lineHeight: 18,
         textAlign: 'center',
         marginTop: Spacing.sm,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
 });

@@ -90,7 +90,7 @@ export default function CrewComments() {
                     ListEmptyComponent={
                         <View style={[S.center, { marginTop: 100 }]}>
                             <Ionicons name="chatbubble-ellipses-outline" size={48} color={C.text500} />
-                            <Text style={{ color: C.text500, marginTop: 12, fontFamily: 'Maru' }}>
+                            <Text style={{ color: C.text500, marginTop: 12, fontFamily: 'Mona' }}>
                                 첫 응원을 남겨보세요!
                             </Text>
                         </View>
@@ -112,7 +112,7 @@ export default function CrewComments() {
                     onPress={handleAddComment}
                     style={[styles.sendBtn, { backgroundColor: C.primary }]}
                 >
-                    <Ionicons name="send" size={18} color="#000" />
+                    <Ionicons name="send" size={18} color={C.text100} />
                 </TouchableOpacity>
             </View>
         </KeyboardAvoidingView>
@@ -128,21 +128,21 @@ const styles = StyleSheet.create({
         paddingTop: 50,
         paddingBottom: 16,
         paddingHorizontal: 16,
-        borderBottomWidth: 1
+        borderBottomWidth: 1.5
     },
     backBtn: { padding: 4 },
-    headerTitle: { fontSize: 16, fontWeight: '800', fontFamily: 'Maru' },
+    headerTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     commentItem: { paddingVertical: 14, borderBottomWidth: 0.5 },
-    nickname: { fontSize: 13, fontWeight: '700', fontFamily: 'Maru', marginBottom: 4 },
-    content: { fontSize: 14, lineHeight: 20, fontFamily: 'Maru' },
-    date: { fontSize: 10, fontFamily: 'Maru' },
+    nickname: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', marginBottom: 4 },
+    content: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
+    date: { fontSize: 12, fontFamily: 'Mona' },
     inputBar: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 16,
         paddingVertical: 12,
         paddingBottom: Platform.OS === 'ios' ? 30 : 12,
-        borderTopWidth: 1
+        borderTopWidth: 1.5
     },
     input: {
         flex: 1,
@@ -150,14 +150,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 8,
         maxHeight: 100,
-        fontSize: 14,
-        fontFamily: 'Maru'
+        fontSize: 12,
+        fontFamily: 'Mona'
     },
     sendBtn: {
         marginLeft: 12,
         width: 36,
         height: 36,
-        borderRadius: 18,
+        borderRadius: 20,
         justifyContent: 'center',
         alignItems: 'center'
     }

@@ -119,8 +119,8 @@ export default function CrewSettingsForm({
                                         style={{ width: '100%', height: '100%' }} 
                                     />
                                 ) : (
-                                    <View style={{ flex: 1, backgroundColor: '#E9ECEF', justifyContent: 'center', alignItems: 'center' }}>
-                                        <Text style={{ fontSize: 12, color: '#ADB5BD', fontFamily: 'Maru' }}>{member.name?.slice(0,1)}</Text>
+                                    <View style={{ flex: 1, backgroundColor: '#EFE6D3', justifyContent: 'center', alignItems: 'center' }}>
+                                        <Text style={{ fontSize: 12, color: '#B0A897', fontFamily: 'Mona' }}>{member.name?.slice(0,1)}</Text>
                                     </View>
                                 )}
                             </View>
@@ -168,7 +168,7 @@ export default function CrewSettingsForm({
                                         <Text style={styles.copyButtonText}>복사하기</Text>
                                     </TouchableOpacity>
                                     <TouchableOpacity
-                                        style={[styles.copyButton, { backgroundColor: '#495057' }]}
+                                        style={[styles.copyButton, { backgroundColor: '#635A50' }]}
                                         onPress={actions.handleShareInviteCode}
                                     >
                                         <Text style={[styles.copyButtonText, { color: '#fff' }]}>공유하기</Text>
@@ -190,79 +190,79 @@ export default function CrewSettingsForm({
 
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#F8F9FA' },
+    container: { flex: 1, backgroundColor: '#FBF6EA' },
 
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE' },
-    headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'Maru' },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#FFF', borderBottomWidth: 1.5, borderBottomColor: '#EEE' },
+    headerTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     backBtn: { padding: 5 },
-    backBtnText: { fontSize: 16, color: '#333', fontFamily: 'Maru' },
+    backBtnText: { fontSize: 12, color: '#333', fontFamily: 'Mona' },
     headerRightSpace: { width: 50 },
 
     scrollContent: { padding: 16, paddingBottom: 40 },
 
-    card: { backgroundColor: '#FFF', borderRadius: 12, padding: 20, marginBottom: 24, borderWidth: 1, borderColor: '#E0E0E0' },
-    sectionTitle: { fontSize: 16, fontWeight: 'bold', marginBottom: 16, color: '#333', fontFamily: 'Maru' },
+    card: { backgroundColor: '#FFF', borderRadius: 18, padding: 20, marginBottom: 24, borderWidth: 1.5, borderColor: '#E0E0E0' },
+    sectionTitle: { fontSize: 12, fontWeight: '400', marginBottom: 16, color: '#333', fontFamily: 'Mona' },
 
     formRow: { flexDirection: 'row', marginBottom: 12 },
-    imagePicker: { width: 80, height: 80, backgroundColor: '#F1F3F5', justifyContent: 'center', alignItems: 'center', borderRadius: 8, marginRight: 12, borderWidth: 1, borderColor: '#DDD', borderStyle: 'dashed' },
-    imagePickerText: { fontSize: 24, color: '#999', fontFamily: 'Pretendard-Bold' },
+    imagePicker: { width: 80, height: 80, backgroundColor: '#F5EDDD', justifyContent: 'center', alignItems: 'center', borderRadius: 8, marginRight: 12, borderWidth: 1.5, borderColor: '#DDD', borderStyle: 'dashed' },
+    imagePickerText: { fontSize: 24, color: '#999', fontFamily: 'Mona' },
     inputColumn: { flex: 1, justifyContent: 'space-between' },
-    input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 6, padding: 10, backgroundColor: '#FFF', fontSize: 14, fontFamily: 'Maru' },
+    input: { borderWidth: 1.5, borderColor: '#DDD', borderRadius: 8, padding: 10, backgroundColor: '#FFF', fontSize: 12, fontFamily: 'Mona' },
     textArea: { height: 80, textAlignVertical: 'top', marginTop: 10 },
 
     switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 15 },
     switchWrapper: { flexDirection: 'row', alignItems: 'center' },
-    switchLabel: { marginRight: 10, fontSize: 14, color: '#555', fontWeight: '500', fontFamily: 'Maru' },
-    submitButton: { backgroundColor: '#495057', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6 },
-    submitButtonText: { color: '#FFF', fontWeight: 'bold', fontSize: 14, fontFamily: 'Maru' },
+    switchLabel: { marginRight: 10, fontSize: 12, color: '#555', fontWeight: '400', fontFamily: 'Mona' },
+    submitButton: { backgroundColor: '#635A50', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8 },
+    submitButtonText: { color: '#FFF', fontWeight: '400', fontSize: 12, fontFamily: 'Mona' },
 
 
-    memberSection: { marginBottom: 32, backgroundColor: '#FFF', borderRadius: 12, padding: 20, borderWidth: 1, borderColor: '#E0E0E0' },
-    memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F1F3F5' },
-    memberAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#E9ECEF', marginRight: 12 },
-    memberName: { flex: 1, fontSize: 15, fontWeight: '500', color: '#333', fontFamily: 'Maru' },
-    roleBadge: { backgroundColor: '#F1F3F5', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 12, marginRight: 10 },
-    roleText: { fontSize: 12, color: '#555', fontWeight: 'bold', fontFamily: 'Maru' },
-    kickButton: { backgroundColor: '#FFE3E3', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6 },
-    kickButtonText: { fontSize: 12, color: '#FA5252', fontWeight: 'bold', fontFamily: 'Maru' },
+    memberSection: { marginBottom: 32, backgroundColor: '#FFF', borderRadius: 18, padding: 20, borderWidth: 1.5, borderColor: '#E0E0E0' },
+    memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1.5, borderBottomColor: '#F5EDDD' },
+    memberAvatar: { width: 36, height: 36, borderRadius: 20, backgroundColor: '#EFE6D3', marginRight: 12 },
+    memberName: { flex: 1, fontSize: 12, fontWeight: '400', color: '#333', fontFamily: 'Mona' },
+    roleBadge: { backgroundColor: '#F5EDDD', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 18, marginRight: 10 },
+    roleText: { fontSize: 12, color: '#555', fontWeight: '400', fontFamily: 'Mona' },
+    kickButton: { backgroundColor: '#FFECEF', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8 },
+    kickButtonText: { fontSize: 12, color: '#FF3048', fontWeight: '400', fontFamily: 'Mona' },
     kickButtonPlaceholder: { width: 45 },
 
     inviteCodeBox: {
         marginTop: 16,
         padding: 16,
         borderRadius: 8,
-        backgroundColor: '#F8F9FA',
-        borderWidth: 1,
-        borderColor: '#E9ECEF',
+        backgroundColor: '#FBF6EA',
+        borderWidth: 1.5,
+        borderColor: '#EFE6D3',
     },
     inviteCodeLabel: {
-        fontSize: 13,
+        fontSize: 12,
         color: '#666',
         marginBottom: 8,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     inviteCodeText: {
-        fontSize: 20,
-        fontWeight: 'bold',
+        fontSize: 24,
+        fontWeight: '400',
         color: '#333',
         letterSpacing: 1,
         marginBottom: 12,
-        fontFamily: 'Pretendard-SemiBold',
+        fontFamily: 'Mona',
     },
     copyButton: {
         alignSelf: 'flex-start',
-        backgroundColor: '#E9ECEF',
+        backgroundColor: '#EFE6D3',
         paddingVertical: 8,
         paddingHorizontal: 12,
-        borderRadius: 6,
+        borderRadius: 8,
     },
     copyButtonText: {
-        fontSize: 13,
-        fontWeight: 'bold',
+        fontSize: 12,
+        fontWeight: '400',
         color: '#333',
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
 
-    deleteCrewButton: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1, borderColor: '#FFA8A8', borderRadius: 8, backgroundColor: '#FFF5F5' },
-    deleteCrewText: { color: '#FA5252', fontWeight: 'bold', fontSize: 14, fontFamily: 'Maru' }
+    deleteCrewButton: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1.5, borderColor: '#FFD3D9', borderRadius: 8, backgroundColor: '#FFECEF' },
+    deleteCrewText: { color: '#FF3048', fontWeight: '400', fontSize: 12, fontFamily: 'Mona' }
 });

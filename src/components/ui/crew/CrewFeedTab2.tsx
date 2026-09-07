@@ -2,13 +2,14 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import PixelIcon from '@components/pixel/PixelIcon';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
     red: '#FF3048',
-    purple: '#7E54C9',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
+    purple: '#3D6FD1',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
@@ -46,10 +47,10 @@ export default function CrewFeedTab2(props: any) {
             </View>
 
             {feeds.length === 0 ? (
-                <View style={[styles.card, styles.empty, softShadow]}>
+                <GlassView style={[styles.card, styles.empty, softShadow]}>
                     <PixelIcon name="people" size={38} />
                     <Text style={styles.emptyText}>아직 피드가 없어요.{'\n'}첫 체크인을 올려보세요!</Text>
-                </View>
+                </GlassView>
             ) : (
                 feeds.map((f: any) => {
                     const avatar = getFullImageUrl?.(f.profileImageUrl);
@@ -124,34 +125,34 @@ export default function CrewFeedTab2(props: any) {
 }
 
 const styles = StyleSheet.create({
-    prompt: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF1F5', borderWidth: 1, borderColor: '#FFD7E4', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
-    promptText: { fontSize: 13, fontFamily: 'Maru', color: '#C94066' },
+    prompt: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF3F4', borderWidth: 1.5, borderColor: '#FFE0E4', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+    promptText: { fontSize: 12, fontFamily: 'Mona', color: '#D33D67' },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginBottom: 12 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    avatar: { width: 40, height: 40, borderRadius: 20 },
-    avatarFallback: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    avatarInitial: { fontSize: 16, fontFamily: 'Maru', color: HC.purple },
-    name: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
-    nameSub: { fontSize: 12, fontFamily: 'Maru', color: HC.faint },
-    time: { fontSize: 11, color: HC.faint, fontFamily: 'Maru', marginTop: 2 },
+    avatar: { width: 40, height: 40, borderRadius: 22 },
+    avatarFallback: { width: 40, height: 40, borderRadius: 22, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    avatarInitial: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
+    name: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    nameSub: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
+    time: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 2 },
 
-    actionChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#FFE3EC', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5, marginTop: 12 },
-    actionText: { fontSize: 12, fontFamily: 'Maru', color: '#D33D67' },
-    note: { fontSize: 14, color: '#3A3350', lineHeight: 21, fontFamily: 'Maru', marginTop: 10 },
-    proof: { width: '100%', height: 180, borderRadius: 14, marginTop: 12 },
-    aiBox: { flexDirection: 'row', gap: 8, backgroundColor: '#F1EBFF', borderRadius: 12, padding: 12, marginTop: 12 },
-    aiText: { flex: 1, fontSize: 12, color: HC.purple, lineHeight: 18, fontFamily: 'Maru' },
+    actionChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, marginTop: 12 },
+    actionText: { fontSize: 12, fontFamily: 'Mona', color: '#D33D67' },
+    note: { fontSize: 12, color: '#2B2520', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
+    proof: { width: '100%', height: 180, borderRadius: 18, marginTop: 12 },
+    aiBox: { flexDirection: 'row', gap: 8, backgroundColor: '#F5EDDD', borderRadius: 18, padding: 12, marginTop: 12 },
+    aiText: { flex: 1, fontSize: 12, color: HC.purple, lineHeight: 18, fontFamily: 'Mona' },
 
-    footer: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14, borderTopWidth: 1, borderTopColor: '#F0E8F2', paddingTop: 12 },
+    footer: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14, borderTopWidth: 1.5, borderTopColor: '#F5EDDD', paddingTop: 12 },
     fBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    fCount: { fontSize: 12, color: HC.faint, fontFamily: 'Maru' },
+    fCount: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
     reactionRow: { flexDirection: 'row', gap: 6, marginLeft: 'auto' },
-    reaction: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FBF4FA', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5 },
-    reactionOn: { backgroundColor: '#FFE3EC' },
-    reactionEmoji: { fontSize: 13 },
-    reactionCount: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
+    reaction: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5 },
+    reactionOn: { backgroundColor: '#FFECEF' },
+    reactionEmoji: { fontSize: 12 },
+    reactionCount: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
 
     empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', textAlign: 'center', lineHeight: 20, marginTop: 12 },
+    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', textAlign: 'center', lineHeight: 18, marginTop: 12 },
 });

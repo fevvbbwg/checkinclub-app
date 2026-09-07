@@ -20,6 +20,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { Radius, Spacing } from '@/constants/theme';
 import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
 import type { CheckinCarEmotion } from '@/components/character/characterTypes';
+import PixelIcon from '@components/pixel/PixelIcon';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SLIDE_WIDTH = SCREEN_WIDTH - Spacing.xl * 2;
@@ -39,28 +40,28 @@ const SLIDES: Slide[] = [
         tag: 'AI 감독관',
         title: '크루를 찾고 계신가요?',
         message: '목표가 비슷한 크루원들과 함께하면 달성률이 2배 올라가요!',
-        accentColor: '#4FC3F7',
+        accentColor: '#5B8DEF',
     },
     {
         emotion: 'happy',
         tag: '초대코드',
         title: '친구 크루에 바로 참여!',
         message: '초대코드가 있다면 아래 입력창에 넣어 바로 합류하세요.',
-        accentColor: '#66BB6A',
+        accentColor: '#27C36A',
     },
     {
         emotion: 'overjoyed',
         tag: '꾸준함의 힘',
         title: '함께하면 더 멀리 달려요',
         message: '크루 레이스를 완주한 멤버의 목표 달성률은 무려 87%예요!',
-        accentColor: '#FFA726',
+        accentColor: '#F39B28',
     },
     {
         emotion: 'annoyed',
         tag: '감독관 경고',
         title: '혼자 하면 저 삐칩니다',
         message: '미루다간 제가 화낼 수도 있어요. 지금 바로 크루를 찾아봐요!',
-        accentColor: '#EF5350',
+        accentColor: '#FF3048',
     },
 ];
 
@@ -87,7 +88,7 @@ function AnimatedCharacter({ emotion, accentColor }: { emotion: CheckinCarEmotio
 
     return (
         <Animated.View style={[styles.characterBox, { backgroundColor: accentColor + '20' }, animStyle]}>
-            <CheckinCarCharacter emotion={emotion} width={110} height={110} />
+            <PixelIcon name="aiBuddy" size={92} />
         </Animated.View>
     );
 }
@@ -192,7 +193,7 @@ export default function AISupervisorBanner() {
 const styles = StyleSheet.create({
     container: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         overflow: 'hidden',
         marginBottom: Spacing.xl,
         alignItems: 'center',
@@ -224,26 +225,26 @@ const styles = StyleSheet.create({
         paddingHorizontal: 9,
         paddingVertical: 3,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
         marginBottom: 2,
     },
     tagText: {
-        fontSize: 10,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 0.3,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     slideTitle: {
-        fontSize: 15,
-        fontWeight: '700',
-        lineHeight: 21,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        lineHeight: 18,
+        fontFamily: 'Mona',
     },
     slideMessage: {
         fontSize: 12,
         lineHeight: 18,
         fontWeight: '400',
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     dotRow: {
         flexDirection: 'row',
@@ -253,6 +254,6 @@ const styles = StyleSheet.create({
     },
     dot: {
         height: 6,
-        borderRadius: 3,
+        borderRadius: 6,
     },
 });

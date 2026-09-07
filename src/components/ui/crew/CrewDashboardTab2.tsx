@@ -2,13 +2,15 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import PixelIcon from '@components/pixel/PixelIcon';
+import GlassView from '@components/common/GlassView';
+import { useTheme } from '@/context/ThemeContext';
 
 const HC = {
     red: '#FF3048',
-    purple: '#7E54C9',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
+    purple: '#3D6FD1',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
@@ -22,6 +24,7 @@ const softShadow = {
 };
 
 function Donut({ percent }: { percent: number }) {
+    const { isDark } = useTheme();
     const size = 120;
     const stroke = 13;
     const r = (size - stroke) / 2;
@@ -30,7 +33,7 @@ function Donut({ percent }: { percent: number }) {
     return (
         <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={size} height={size}>
-                <Circle cx={size / 2} cy={size / 2} r={r} stroke="#EFE7F5" strokeWidth={stroke} fill="none" />
+                <Circle cx={size / 2} cy={size / 2} r={r} stroke={isDark ? 'rgba(255, 250, 240, 0.12)' : '#F5EDDD'} strokeWidth={stroke} fill="none" />
                 <Circle
                     cx={size / 2}
                     cy={size / 2}
@@ -73,12 +76,12 @@ export default function CrewDashboardTab2(props: any) {
 
     return (
         <View>
-            <View style={[styles.card, softShadow]}>
+            <GlassView style={[styles.card, softShadow]}>
                 <Text style={styles.cardTitle}>오늘의 체크인 현황</Text>
                 <View style={styles.statusRow}>
                     <Donut percent={myProgress} />
                     <View style={styles.charBox}>
-                        <PixelIcon name="robot" size={56} />
+                        <PixelIcon name="aiBuddy" size={56} />
                     </View>
                 </View>
                 <Text style={styles.message}>{messageFor(myProgress)}</Text>
@@ -88,7 +91,7 @@ export default function CrewDashboardTab2(props: any) {
                     <MeCell value={`${totalCheckins}회`} label="누적 체크인" />
                     <MeCell value={`${myProgress}%`} label="달성률" />
                 </View>
-            </View>
+            </GlassView>
 
             <View style={styles.sectionHead}>
                 <Text style={styles.sectionTitle}>오늘의 미션</Text>
@@ -101,10 +104,10 @@ export default function CrewDashboardTab2(props: any) {
             </View>
 
             {myActions.length === 0 ? (
-                <View style={[styles.card, softShadow, styles.empty]}>
+                <GlassView style={[styles.card, softShadow, styles.empty]}>
                     <PixelIcon name="target" size={36} />
                     <Text style={styles.emptyText}>아직 코스가 없어요.{'\n'}AI 코스 설계로 나만의 미션을 만들어보세요.</Text>
-                </View>
+                </GlassView>
             ) : (
                 myActions.map((a: any) => (
                     <View key={a.id} style={[styles.missionCard, softShadow]}>
@@ -129,42 +132,42 @@ export default function CrewDashboardTab2(props: any) {
 
 function MeCell({ value, label }: { value: string; label: string }) {
     return (
-        <View style={styles.meCell}>
+        <GlassView style={styles.meCell}>
             <Text style={styles.meValue}>{value}</Text>
             <Text style={styles.meLabel}>{label}</Text>
-        </View>
+        </GlassView>
     );
 }
 
 const styles = StyleSheet.create({
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 22, padding: 18, marginBottom: 14 },
-    cardTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text, marginBottom: 12 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 18, marginBottom: 14 },
+    cardTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 12 },
     statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    charBox: { width: 96, height: 96, borderRadius: 24, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    charBox: { width: 96, height: 96, borderRadius: 22, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
     donutCenter: { position: 'absolute', alignItems: 'center' },
-    donutBig: { fontSize: 26, fontFamily: 'Pretendard-Bold', color: HC.text },
-    donutSm: { fontSize: 11, color: HC.faint, fontFamily: 'Maru', marginTop: 2 },
-    message: { textAlign: 'center', fontSize: 13, color: HC.sub, fontFamily: 'Maru', marginTop: 14 },
+    donutBig: { fontSize: 24, fontFamily: 'Mona', color: HC.text },
+    donutSm: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 2 },
+    message: { textAlign: 'center', fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 14 },
 
     meRow: { flexDirection: 'row', gap: 8, marginTop: 14 },
-    meCell: { flex: 1, backgroundColor: '#FBF4FA', borderRadius: 14, paddingVertical: 12, alignItems: 'center' },
-    meValue: { fontSize: 16, fontFamily: 'Maru', color: HC.text },
-    meLabel: { fontSize: 10, color: HC.faint, fontFamily: 'Maru', marginTop: 3 },
+    meCell: { flex: 1, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 12, alignItems: 'center' },
+    meValue: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    meLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 3 },
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
-    sectionTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
-    designBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
-    designText: { fontSize: 12, fontFamily: 'Maru', color: HC.purple },
+    sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    designBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+    designText: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
 
-    missionCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 14, marginBottom: 10 },
-    missionDisc: { width: 42, height: 42, borderRadius: 13, backgroundColor: '#FFE3EC', alignItems: 'center', justifyContent: 'center' },
-    missionTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
-    missionDesc: { fontSize: 12, color: HC.sub, fontFamily: 'Maru', marginTop: 2 },
+    missionCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 14, marginBottom: 10 },
+    missionDisc: { width: 42, height: 42, borderRadius: 18, backgroundColor: '#FFECEF', alignItems: 'center', justifyContent: 'center' },
+    missionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    missionDesc: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 2 },
     missionMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
-    missionMetaText: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
-    checkBtn: { backgroundColor: HC.red, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 9 },
-    checkText: { fontSize: 13, fontFamily: 'Maru', color: '#fff' },
+    missionMetaText: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
+    checkBtn: { backgroundColor: HC.red, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 9 },
+    checkText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
     empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', textAlign: 'center', lineHeight: 20, marginTop: 12 },
+    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', textAlign: 'center', lineHeight: 18, marginTop: 12 },
 });

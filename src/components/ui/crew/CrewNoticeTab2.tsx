@@ -3,13 +3,14 @@ import { Alert, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } fr
 import { Ionicons } from '@expo/vector-icons';
 import PixelIcon from '@components/pixel/PixelIcon';
 import crewService, { CrewNotice } from '@/services/CrewService';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
     red: '#FF3048',
-    purple: '#7E54C9',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
+    purple: '#3D6FD1',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
@@ -94,19 +95,19 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
         <View>
             {isLeader && (
                 formOpen ? (
-                    <View style={[styles.card, softShadow]}>
+                    <GlassView style={[styles.card, softShadow]}>
                         <Text style={styles.formTitle}>{editTarget ? '공지 수정' : '새 공지 작성'}</Text>
                         <TextInput style={styles.input} placeholder="제목" placeholderTextColor={HC.faint} value={title} onChangeText={setTitle} />
                         <TextInput style={[styles.input, styles.textarea]} placeholder="내용을 입력하세요" placeholderTextColor={HC.faint} value={content} onChangeText={setContent} multiline />
                         <View style={styles.pinRow}>
                             <Text style={styles.pinLabel}>상단 고정</Text>
-                            <Switch value={pinned} onValueChange={setPinned} trackColor={{ true: HC.red, false: '#E0D6EC' }} thumbColor="#fff" />
+                            <Switch value={pinned} onValueChange={setPinned} trackColor={{ true: HC.red, false: '#EFE6D3' }} thumbColor="#fff" />
                         </View>
                         <View style={styles.formBtns}>
                             <TouchableOpacity style={styles.cancelBtn} onPress={resetForm} activeOpacity={0.85}><Text style={styles.cancelText}>취소</Text></TouchableOpacity>
                             <TouchableOpacity style={styles.saveBtn} onPress={submit} activeOpacity={0.88}><Text style={styles.saveText}>{editTarget ? '수정' : '등록'}</Text></TouchableOpacity>
                         </View>
-                    </View>
+                    </GlassView>
                 ) : (
                     <TouchableOpacity style={[styles.writeBtn, softShadow]} onPress={() => setFormOpen(true)} activeOpacity={0.88}>
                         <PixelIcon name="plus" size={12} tint="#fff" />
@@ -116,10 +117,10 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
             )}
 
             {notices.length === 0 ? (
-                <View style={[styles.card, styles.empty, softShadow]}>
+                <GlassView style={[styles.card, styles.empty, softShadow]}>
                     <PixelIcon name="bell" size={36} />
                     <Text style={styles.emptyText}>아직 공지가 없어요.</Text>
-                </View>
+                </GlassView>
             ) : (
                 notices.map((n) => (
                     <View key={n.noticeId} style={[styles.card, softShadow, n.isPinned && styles.cardPinned]}>
@@ -147,32 +148,32 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
 }
 
 const styles = StyleSheet.create({
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginBottom: 12 },
-    cardPinned: { borderColor: '#FFD7E4', backgroundColor: 'rgba(255,243,247,0.92)' },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
+    cardPinned: { borderColor: '#FFE0E4', backgroundColor: 'rgba(255, 255, 255, 0.24)' },
 
-    writeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: HC.red, borderRadius: 14, paddingVertical: 13, marginBottom: 14 },
-    writeText: { fontSize: 14, fontFamily: 'Maru', color: '#fff' },
+    writeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: HC.red, borderRadius: 18, paddingVertical: 13, marginBottom: 14 },
+    writeText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
-    formTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text, marginBottom: 12 },
-    input: { backgroundColor: '#FBF4FA', borderWidth: 1.5, borderColor: '#E7DCF0', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, fontSize: 14, color: HC.text, fontFamily: 'Maru', marginBottom: 10 },
+    formTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 12 },
+    input: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, fontSize: 12, color: HC.text, fontFamily: 'Mona', marginBottom: 10 },
     textarea: { height: 96, textAlignVertical: 'top' },
     pinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-    pinLabel: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
+    pinLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
     formBtns: { flexDirection: 'row', gap: 10 },
-    cancelBtn: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 12, backgroundColor: '#F1EAF4' },
-    cancelText: { fontSize: 14, fontFamily: 'Maru', color: HC.sub },
-    saveBtn: { flex: 1.6, alignItems: 'center', paddingVertical: 12, borderRadius: 12, backgroundColor: HC.red },
-    saveText: { fontSize: 14, fontFamily: 'Maru', color: '#fff' },
+    cancelBtn: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 18, backgroundColor: '#F5EDDD' },
+    cancelText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
+    saveBtn: { flex: 1.6, alignItems: 'center', paddingVertical: 12, borderRadius: 18, backgroundColor: HC.red },
+    saveText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 
     noticeHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    pinBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFE3EC', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 3 },
-    pinBadgeText: { fontSize: 10, fontFamily: 'Maru', color: HC.red },
-    noticeTitle: { flex: 1, fontSize: 15, fontFamily: 'Maru', color: HC.text },
-    noticeContent: { fontSize: 14, color: '#3A3350', lineHeight: 21, fontFamily: 'Maru', marginTop: 10 },
+    pinBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 },
+    pinBadgeText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    noticeTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    noticeContent: { fontSize: 12, color: '#2B2520', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
     noticeFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
-    noticeMeta: { fontSize: 11, color: HC.faint, fontFamily: 'Maru' },
+    noticeMeta: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
     noticeActions: { flexDirection: 'row', gap: 14 },
 
     empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', marginTop: 12 },
+    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12 },
 });

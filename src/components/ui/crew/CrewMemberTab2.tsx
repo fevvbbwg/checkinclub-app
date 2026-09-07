@@ -2,13 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import PixelIcon from '@components/pixel/PixelIcon';
+import { SegmentMask } from '../progress/SegmentProgress';
+import GlassView from '@components/common/GlassView';
 
 const HC = {
     red: '#FF3048',
-    purple: '#7E54C9',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
+    purple: '#3D6FD1',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
@@ -65,10 +67,10 @@ export default function CrewMemberTab2(props: any) {
             </View>
 
             {members.length === 0 ? (
-                <View style={[styles.card, styles.empty, softShadow]}>
+                <GlassView style={[styles.card, styles.empty, softShadow]}>
                     <PixelIcon name="people" size={38} />
                     <Text style={styles.emptyText}>아직 멤버가 없어요.</Text>
-                </View>
+                </GlassView>
             ) : (
                 sorted.map((m, i) => {
                     const info = rankInfoOf(m);
@@ -97,7 +99,7 @@ export default function CrewMemberTab2(props: any) {
                                     ) : null}
                                 </View>
                                 <View style={styles.barRow}>
-                                    <View style={styles.barTrack}><View style={[styles.barFill, { width: `${pct}%` }]} /></View>
+                                    <View style={styles.barTrack}><View style={[styles.barFill, { width: `${pct}%` }]} /><SegmentMask /></View>
                                     <Text style={styles.barText}>{pct}%</Text>
                                 </View>
                             </View>
@@ -151,18 +153,18 @@ function MemberDetailModal({ member, info, avatar, onClose }: any) {
                     </View>
 
                     <View style={styles.statRow}>
-                        <View style={styles.statBox}>
+                        <GlassView style={styles.statBox}>
                             <Text style={styles.statValue}>{info?.rank ? `#${info.rank}` : '-'}</Text>
                             <Text style={styles.statLabel}>크루 순위</Text>
-                        </View>
-                        <View style={styles.statBox}>
+                        </GlassView>
+                        <GlassView style={styles.statBox}>
                             <Text style={[styles.statValue, { color: HC.red }]}>{rate}%</Text>
                             <Text style={styles.statLabel}>수행률</Text>
-                        </View>
-                        <View style={styles.statBox}>
+                        </GlassView>
+                        <GlassView style={styles.statBox}>
                             <Text style={styles.statValue}>{t.done}/{t.total}</Text>
                             <Text style={styles.statLabel}>오늘 체크인</Text>
-                        </View>
+                        </GlassView>
                     </View>
 
                     <Text style={styles.sectionTitle}>코스 행동 {actions.length}</Text>
@@ -203,62 +205,62 @@ function MemberDetailModal({ member, info, avatar, onClose }: any) {
 
 const styles = StyleSheet.create({
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, marginHorizontal: 2 },
-    headTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.text },
-    headSort: { fontSize: 12, color: HC.faint, fontFamily: 'Maru' },
+    headTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    headSort: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16 },
     empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 13, color: HC.sub, fontFamily: 'Maru', marginTop: 12, textAlign: 'center' },
+    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12, textAlign: 'center' },
 
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 10 },
-    rank: { width: 26, height: 26, borderRadius: 9, backgroundColor: '#F1EAF4', alignItems: 'center', justifyContent: 'center' },
-    rankTop: { backgroundColor: '#FFE3EC' },
-    rankText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 10 },
+    rank: { width: 26, height: 26, borderRadius: 8, backgroundColor: '#F5EDDD', alignItems: 'center', justifyContent: 'center' },
+    rankTop: { backgroundColor: '#FFECEF' },
+    rankText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
     rankTextTop: { color: HC.red },
-    avatar: { width: 42, height: 42, borderRadius: 21 },
-    avatarFallback: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    avatarInitial: { fontSize: 16, fontFamily: 'Maru', color: HC.purple },
+    avatar: { width: 42, height: 42, borderRadius: 22 },
+    avatarFallback: { width: 42, height: 42, borderRadius: 22, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    avatarInitial: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    name: { fontSize: 14, fontFamily: 'Maru', color: HC.text },
-    leaderChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFF0DA', borderRadius: 7, paddingHorizontal: 6, paddingVertical: 2 },
-    leaderText: { fontSize: 10, fontFamily: 'Maru', color: '#D98A12' },
+    name: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    leaderChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFF0DA', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
+    leaderText: { fontSize: 12, fontFamily: 'Mona', color: '#E08A1E' },
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 7 },
-    barTrack: { flex: 1, height: 5, borderRadius: 3, backgroundColor: '#EFE7F5', overflow: 'hidden' },
-    barFill: { height: 5, borderRadius: 3, backgroundColor: HC.red },
-    barText: { fontSize: 11, fontFamily: 'Maru', color: HC.faint, width: 38, textAlign: 'right' },
+    barTrack: { flex: 1, height: 5, borderRadius: 6, backgroundColor: '#F5EDDD', overflow: 'hidden' },
+    barFill: { height: 5, borderRadius: 6, backgroundColor: HC.red },
+    barText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, width: 38, textAlign: 'right' },
 
     backdrop: { flex: 1, backgroundColor: 'rgba(20,16,30,0.45)', justifyContent: 'flex-end' },
-    sheet: { backgroundColor: '#FFFDFE', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26 },
-    sheetHandle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: '#E3D9EC', marginBottom: 16 },
+    sheet: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26 },
+    sheetHandle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 6, backgroundColor: '#E3D8C2', marginBottom: 16 },
 
     profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
-    bigAvatar: { width: 60, height: 60, borderRadius: 30 },
-    bigAvatarFallback: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    bigAvatarInitial: { fontSize: 24, fontFamily: 'Maru', color: HC.purple },
-    bigName: { fontSize: 18, fontFamily: 'Maru', color: HC.text },
-    roleText: { fontSize: 12, fontFamily: 'Maru', color: HC.faint, marginTop: 4 },
+    bigAvatar: { width: 60, height: 60, borderRadius: 26 },
+    bigAvatarFallback: { width: 60, height: 60, borderRadius: 26, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    bigAvatarInitial: { fontSize: 24, fontFamily: 'Mona', color: HC.purple },
+    bigName: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    roleText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, marginTop: 4 },
 
     statRow: { flexDirection: 'row', gap: 8, marginBottom: 18 },
-    statBox: { flex: 1, backgroundColor: '#FBF4FA', borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
-    statValue: { fontSize: 18, fontFamily: 'Maru', color: HC.text },
-    statLabel: { fontSize: 10, fontFamily: 'Maru', color: HC.faint, marginTop: 4 },
+    statBox: { flex: 1, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 14, alignItems: 'center' },
+    statValue: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    statLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, marginTop: 4 },
 
-    sectionTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text, marginBottom: 10 },
-    actionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: 1, borderTopColor: '#F0E8F2' },
-    kindChip: { borderRadius: 7, paddingHorizontal: 7, paddingVertical: 3 },
-    kindMeasure: { backgroundColor: '#E8F0FF' },
+    sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 10 },
+    actionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: 1.5, borderTopColor: '#F5EDDD' },
+    kindChip: { borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 },
+    kindMeasure: { backgroundColor: '#E2ECFF' },
     kindEffort: { backgroundColor: '#FFE9D9' },
-    kindText: { fontSize: 10, fontFamily: 'Maru' },
+    kindText: { fontSize: 12, fontFamily: 'Mona' },
     kindTextMeasure: { color: '#3D6FD1' },
     kindTextEffort: { color: '#D9772F' },
-    actionTitle: { flex: 1, fontSize: 13, fontFamily: 'Maru', color: HC.text, lineHeight: 19 },
+    actionTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text, lineHeight: 18 },
     todayChip: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
     todayDone: { backgroundColor: '#E3F8EC' },
-    todayWait: { backgroundColor: '#F1EAF4' },
-    todayChipText: { fontSize: 10, fontFamily: 'Maru' },
-    todayDoneText: { color: '#1FA45C' },
+    todayWait: { backgroundColor: '#F5EDDD' },
+    todayChipText: { fontSize: 12, fontFamily: 'Mona' },
+    todayDoneText: { color: '#27905E' },
     todayWaitText: { color: HC.faint },
 
-    closeBtn: { marginTop: 18, backgroundColor: HC.text, borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
-    closeBtnText: { fontSize: 14, fontFamily: 'Maru', color: '#fff' },
+    closeBtn: { marginTop: 18, backgroundColor: HC.text, borderRadius: 18, paddingVertical: 14, alignItems: 'center' },
+    closeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 });

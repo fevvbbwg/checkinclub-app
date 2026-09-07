@@ -269,9 +269,9 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.sm,
     },
     headerTitle: {
-        fontSize: 16,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     createBtn: {
         flexDirection: 'row',
@@ -283,9 +283,9 @@ const styles = StyleSheet.create({
     },
     createBtnText: {
         color: '#fff',
-        fontSize: 13,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     emptyWrap: {
         alignItems: 'center',
@@ -293,11 +293,11 @@ const styles = StyleSheet.create({
         gap: Spacing.md,
     },
     emptyText: {
-        fontSize: 14,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
     },
     card: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.lg,
         gap: Spacing.sm,
@@ -319,10 +319,10 @@ const styles = StyleSheet.create({
     },
     cardTitle: {
         flex: 1,
-        fontSize: 15,
-        fontWeight: '700',
-        fontFamily: 'Maru',
-        lineHeight: 21,
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
+        lineHeight: 18,
     },
     actions: {
         flexDirection: 'row',
@@ -333,13 +333,13 @@ const styles = StyleSheet.create({
         marginLeft: 2,
     },
     cardContent: {
-        fontSize: 13,
-        lineHeight: 20,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        lineHeight: 18,
+        fontFamily: 'Mona',
     },
     cardMeta: {
-        fontSize: 11,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
     },
 
     backdrop: {
@@ -352,32 +352,32 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.xl,
     },
     modal: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: Spacing.xl,
         gap: Spacing.md,
     },
     modalTitle: {
-        fontSize: 16,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
         marginBottom: Spacing.xs,
     },
     input: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.md,
         paddingVertical: 10,
-        fontSize: 14,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
     },
     textarea: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.md,
         paddingVertical: 10,
-        fontSize: 14,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
         minHeight: 100,
     },
     pinRow: {
@@ -389,13 +389,13 @@ const styles = StyleSheet.create({
         width: 18,
         height: 18,
         borderWidth: 1.5,
-        borderRadius: 4,
+        borderRadius: 6,
         alignItems: 'center',
         justifyContent: 'center',
     },
     pinLabel: {
-        fontSize: 13,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
     },
     modalBtns: {
         flexDirection: 'row',
@@ -404,15 +404,15 @@ const styles = StyleSheet.create({
     },
     cancelBtn: {
         flex: 1,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingVertical: 12,
         alignItems: 'center',
     },
     cancelBtnText: {
-        fontSize: 14,
-        fontWeight: '600',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
     submitBtn: {
         flex: 1,
@@ -422,8 +422,8 @@ const styles = StyleSheet.create({
     },
     submitBtnText: {
         color: '#fff',
-        fontSize: 14,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
 });

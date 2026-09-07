@@ -25,15 +25,15 @@ interface CrewPreviewViewProps {
 }
 
 const STATUS_MAP: Record<string, { label: string; color: string }> = {
-    RECRUITING:       { label: '모집 중',   color: '#4FC3F7' },
+    RECRUITING:       { label: '모집 중',   color: '#5B8DEF' },
     WAITING_TO_START: { label: '시작 대기', color: '#D4A017' },
-    IN_PROGRESS:      { label: '레이스 중', color: '#FF7043' },
+    IN_PROGRESS:      { label: '레이스 중', color: '#FF3048' },
     COMPLETED:        { label: '완료',      color: '#9E9E9E' },
 };
 
 const THEME_COLORS: Record<string, string> = {
-    '운동': '#FF6B6B', '독서': '#4ECDC4', '명상': '#A78BFA',
-    '건강': '#34D399', '외국어': '#5B8DEF', '공부': '#FBBF24',
+    '운동': '#FF3048', '독서': '#27C36A', '명상': '#7FB0F0',
+    '건강': '#27C36A', '외국어': '#5B8DEF', '공부': '#F39B28',
 };
 
 function formatDate(raw?: string) {
@@ -108,7 +108,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
     const schedule = [
         { label: '모집 마감',  date: recruitEnd, color: statusInfo.color },
         { label: '레이스 시작', date: startDate,  color: C.primary },
-        { label: '레이스 종료', date: endDate,    color: '#66BB6A' },
+        { label: '레이스 종료', date: endDate,    color: '#27C36A' },
     ];
 
     return (
@@ -168,7 +168,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
 
                 <View style={[styles.card, styles.statsStrip, { backgroundColor: C.bg100 }]}>
                     <View style={styles.statCell}>
-                        <Text style={[styles.statValue, { color: isFull ? '#FF7043' : C.text100 }]}>
+                        <Text style={[styles.statValue, { color: isFull ? '#FF3048' : C.text100 }]}>
                             {current}
                             <Text style={[styles.statValueSub, { color: C.text400 }]}>/{max}</Text>
                         </Text>
@@ -193,7 +193,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
                 <View style={[styles.card, { backgroundColor: C.bg100 }]}>
                     <View style={styles.rowBetween}>
                         <Text style={[styles.cardLabel, { color: C.text300 }]}>멤버 현황</Text>
-                        <Text style={[styles.cardLabelRight, { color: isFull ? '#FF7043' : C.text400 }]}>
+                        <Text style={[styles.cardLabelRight, { color: isFull ? '#FF3048' : C.text400 }]}>
                             {isFull ? '정원 마감' : `${spotsLeft}자리 남음`}
                         </Text>
                     </View>
@@ -202,7 +202,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
                             styles.progressFill,
                             {
                                 width: `${Math.max(Math.round(fillPct * 100), fillPct > 0 ? 2 : 0)}%`,
-                                backgroundColor: fillPct >= 0.9 ? '#FF7043' : C.primary,
+                                backgroundColor: fillPct >= 0.9 ? '#FF3048' : C.primary,
                             }
                         ]} />
                     </View>
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     },
     backBtn: {
         position: 'absolute', left: Spacing.lg,
-        width: 36, height: 36, borderRadius: 18,
+        width: 36, height: 36, borderRadius: 20,
         backgroundColor: 'rgba(0,0,0,0.35)',
         alignItems: 'center', justifyContent: 'center',
     },
@@ -314,10 +314,10 @@ const styles = StyleSheet.create({
         borderRadius: Radius.full,
     },
     statusDot: {
-        width: 6, height: 6, borderRadius: 3,
-        backgroundColor: 'rgba(255,255,255,0.9)',
+        width: 6, height: 6, borderRadius: 6,
+        backgroundColor: 'rgba(255, 255, 255, 0.24)',
     },
-    statusPillText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: 'Maru' },
+    statusPillText: { color: '#fff', fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     publicPill: {
         position: 'absolute', right: Spacing.lg,
         flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -325,25 +325,25 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10, paddingVertical: 7,
         borderRadius: Radius.full,
     },
-    publicPillText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontFamily: 'Maru' },
+    publicPillText: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontFamily: 'Mona' },
     heroBottom: {
         position: 'absolute', left: Spacing.xl, right: Spacing.xl, bottom: 0,
     },
     themeTag: {
         alignSelf: 'flex-start',
-        borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)',
+        borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
         paddingHorizontal: 9, paddingVertical: 3,
         borderRadius: Radius.full,
         marginBottom: 8,
     },
     themeTagText: {
         color: 'rgba(255,255,255,0.85)',
-        fontSize: 10, fontWeight: '700', letterSpacing: 0.8, fontFamily: 'Maru',
+        fontSize: 12, fontWeight: '400', letterSpacing: 0.8, fontFamily: 'Mona',
     },
     heroTitle: {
-        fontSize: 26, fontWeight: '800', color: '#fff', lineHeight: 34, fontFamily: 'Pretendard-Bold',
+        fontSize: 24, fontWeight: '400', color: '#fff', lineHeight: 32, fontFamily: 'Mona',
     },
-    heroSub: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 5, fontFamily: 'Maru' },
+    heroSub: { color: 'rgba(255,255,255,0.65)', fontSize: 12, marginTop: 5, fontFamily: 'Mona' },
 
     card: {
         paddingHorizontal: Spacing.xl,
@@ -354,9 +354,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center',
     },
     statCell: { flex: 1, alignItems: 'center' },
-    statValue: { fontSize: 22, fontWeight: '800', fontFamily: 'Pretendard-SemiBold' },
-    statValueSub: { fontSize: 15, fontWeight: '500', fontFamily: 'Maru' },
-    statLabel: { fontSize: 11, marginTop: 4, fontWeight: '500', fontFamily: 'Maru' },
+    statValue: { fontSize: 24, fontWeight: '400', fontFamily: 'Mona' },
+    statValueSub: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    statLabel: { fontSize: 12, marginTop: 4, fontWeight: '400', fontFamily: 'Mona' },
     statSep: { width: 1, height: 36 },
 
     rowBetween: {
@@ -364,41 +364,41 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: Spacing.md,
     },
-    cardLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, fontFamily: 'Maru' },
-    cardLabelRight: { fontSize: 12, fontWeight: '600', fontFamily: 'Maru' },
-    caption: { fontSize: 11, fontFamily: 'Maru' },
+    cardLabel: { fontSize: 12, fontWeight: '400', letterSpacing: 0.3, fontFamily: 'Mona' },
+    cardLabelRight: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    caption: { fontSize: 12, fontFamily: 'Mona' },
 
     progressBg: {
-        height: 6, borderRadius: 3, overflow: 'hidden',
+        height: 6, borderRadius: 6, overflow: 'hidden',
         marginBottom: Spacing.sm,
     },
-    progressFill: { height: '100%', borderRadius: 3 },
+    progressFill: { height: '100%', borderRadius: 6 },
 
-    bodyText: { fontSize: 14, lineHeight: 23, fontFamily: 'Maru' },
+    bodyText: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
     goalCard: {
         marginTop: Spacing.lg,
         borderLeftWidth: 3, borderRadius: Radius.sm,
         padding: Spacing.md,
     },
-    goalCaption: { fontSize: 11, fontWeight: '700', marginBottom: 5, letterSpacing: 0.3, fontFamily: 'Maru' },
-    goalText: { fontSize: 14, fontWeight: '600', lineHeight: 22, fontFamily: 'Pretendard-SemiBold' },
+    goalCaption: { fontSize: 12, fontWeight: '400', marginBottom: 5, letterSpacing: 0.3, fontFamily: 'Mona' },
+    goalText: { fontSize: 12, fontWeight: '400', lineHeight: 18, fontFamily: 'Mona' },
 
     tlRow: { flexDirection: 'row', alignItems: 'flex-start' },
     tlTrack: {
         width: 20, alignItems: 'center',
         marginRight: Spacing.md, paddingTop: 3,
     },
-    tlDot: { width: 10, height: 10, borderRadius: 5 },
+    tlDot: { width: 10, height: 10, borderRadius: 6 },
     tlLine: { width: 1.5, flex: 1, minHeight: 24, marginTop: 4 },
     tlBody: { flex: 1 },
-    tlLabel: { fontSize: 11, fontWeight: '600', marginBottom: 3, fontFamily: 'Maru' },
-    tlDate: { fontSize: 15, fontWeight: '700', fontFamily: 'Maru' },
+    tlLabel: { fontSize: 12, fontWeight: '400', marginBottom: 3, fontFamily: 'Mona' },
+    tlDate: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     ddayTag: {
-        borderWidth: 1, borderRadius: Radius.full,
+        borderWidth: 1.5, borderRadius: Radius.full,
         paddingHorizontal: 10, paddingVertical: 3,
         alignSelf: 'center',
     },
-    ddayText: { fontSize: 12, fontWeight: '800', fontFamily: 'Maru' },
+    ddayText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     ctaBar: {
         flexDirection: 'row', alignItems: 'center',
@@ -406,11 +406,11 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
     },
     ctaInfo: { flex: 1, marginRight: Spacing.md },
-    ctaName: { fontSize: 14, fontWeight: '700', marginBottom: 2, fontFamily: 'Maru' },
-    ctaMeta: { fontSize: 12, fontFamily: 'Maru' },
+    ctaName: { fontSize: 12, fontWeight: '400', marginBottom: 2, fontFamily: 'Mona' },
+    ctaMeta: { fontSize: 12, fontFamily: 'Mona' },
     ctaBtn: {
         paddingHorizontal: 26, paddingVertical: 14,
         borderRadius: Radius.full,
     },
-    ctaBtnText: { fontSize: 15, fontWeight: '700', fontFamily: 'Maru' },
+    ctaBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 });

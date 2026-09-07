@@ -109,7 +109,7 @@ const fabStyles = StyleSheet.create({
         right: 0,
         width: 18,
         height: 18,
-        borderRadius: 9,
+        borderRadius: 8,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -137,13 +137,13 @@ const fabStyles = StyleSheet.create({
         paddingRight: 28,
     },
     bubbleTitle: {
-        fontFamily: 'Maru',
-        fontSize: 14,
+        fontFamily: 'Mona',
+        fontSize: 12,
         color: '#fff',
-        lineHeight: 20,
+        lineHeight: 18,
     },
     bubbleSub: {
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
         fontSize: 12,
         color: 'rgba(255,255,255,0.8)',
         marginTop: 2,
@@ -207,13 +207,13 @@ export default function FindCrewView(props: any) {
         return `${baseUrl}${path}`;
     };
 
-    const THEME_PALETTE = ['#FF6B6B', '#4ECDC4', '#A78BFA', '#34D399', '#5B8DEF', '#FBBF24', '#F472B6', '#FB923C'];
+    const THEME_PALETTE = ['#FF3048', '#27C36A', '#7FB0F0', '#27C36A', '#5B8DEF', '#F39B28', '#FF3048', '#F39B28'];
     const getThemeColor = (key: string) => {
         const idx = key.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % THEME_PALETTE.length;
         return THEME_PALETTE[idx];
     };
 
-    const FALLBACK_BG = ['#2D2040', '#1A2A3A', '#0D2010', '#1A1030', '#102030', '#2A1A00'];
+    const FALLBACK_BG = ['#2B2520', '#1A2A3A', '#0D2010', '#2B2520', '#102030', '#2A1A00'];
 
     const renderPhotoCard = (
         crew: any,
@@ -253,7 +253,7 @@ export default function FindCrewView(props: any) {
 
                     <View style={styles.statusBadge}>
                         <View style={[styles.statusBadgeDot, { backgroundColor: statusInfo.color }]} />
-                        <Text style={[styles.statusBadgeText, compact && { fontSize: 10 }]}>{statusInfo.label}</Text>
+                        <Text style={[styles.statusBadgeText, compact && { fontSize: 12 }]}>{statusInfo.label}</Text>
                     </View>
                 </View>
 
@@ -315,14 +315,14 @@ export default function FindCrewView(props: any) {
     const renderCatTabs = (activeKey: string, onSelect: (k: string) => void, categories: string[]) => (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.lg }}>
             <TouchableOpacity key="" style={styles.catTab} onPress={() => onSelect('')}>
-                <Text style={[styles.catTabText, { color: activeKey === '' ? C.text100 : C.text400 }, activeKey === '' && { fontWeight: '700' }]}>
+                <Text style={[styles.catTabText, { color: activeKey === '' ? C.text100 : C.text400 }, activeKey === '' && { fontWeight: '400' }]}>
                     전체
                 </Text>
                 {activeKey === '' && <View style={[styles.catDot, { backgroundColor: C.primary }]} />}
             </TouchableOpacity>
             {categories.map((cat) => (
                 <TouchableOpacity key={cat} style={styles.catTab} onPress={() => onSelect(cat)}>
-                    <Text style={[styles.catTabText, { color: activeKey === cat ? C.text100 : C.text400 }, activeKey === cat && { fontWeight: '700' }]}>
+                    <Text style={[styles.catTabText, { color: activeKey === cat ? C.text100 : C.text400 }, activeKey === cat && { fontWeight: '400' }]}>
                         {cat}
                     </Text>
                     {activeKey === cat && <View style={[styles.catDot, { backgroundColor: C.primary }]} />}
@@ -408,7 +408,7 @@ export default function FindCrewView(props: any) {
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingRight: Spacing.md }}>
                         {STATUS_FILTERS.map((sf, idx) => {
                             const active = selectedStatusIndex === idx;
-                            const statusColor = idx === 1 ? C.primary : idx === 2 ? '#FF7043' : idx === 3 ? '#9E9E9E' : C.text300;
+                            const statusColor = idx === 1 ? C.primary : idx === 2 ? '#FF3048' : idx === 3 ? '#9E9E9E' : C.text300;
                             return (
                                 <TouchableOpacity
                                     key={idx}
@@ -431,7 +431,7 @@ export default function FindCrewView(props: any) {
             </View>
 
             <Text style={[S.caption, { color: C.text400, marginBottom: Spacing.md }]}>
-                총 <Text style={{ color: C.text100, fontWeight: '700' }}>{safeAllCrews.length}</Text>개 크루
+                총 <Text style={{ color: C.text100, fontWeight: '400' }}>{safeAllCrews.length}</Text>개 크루
             </Text>
 
             {findCategory === '' && selectedStatusIndex === 0 && !props.searchKeyword && (
@@ -490,7 +490,7 @@ export default function FindCrewView(props: any) {
 
             <View style={[S.rowBetween, { marginBottom: Spacing.lg }]}>
                 <Text style={[S.caption, { color: C.text400 }]}>
-                    총 <Text style={{ color: C.text100, fontWeight: '700' }}>{myCrews.length}</Text>개 크루
+                    총 <Text style={{ color: C.text100, fontWeight: '400' }}>{myCrews.length}</Text>개 크루
                 </Text>
                 <View style={[styles.gridToggleRow, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
                     {([1, 2, 3] as GridColumns[]).map((col) => (
@@ -549,7 +549,7 @@ export default function FindCrewView(props: any) {
                                 style={styles.profileImage}
                             />
                         ) : (
-                            <Text style={{ color: C.text300, fontWeight: '700', fontSize: 13 }}>
+                            <Text style={{ color: C.text300, fontWeight: '400', fontSize: 12 }}>
                                 {props.profileNickname ? props.profileNickname.charAt(0).toUpperCase() : 'P'}
                             </Text>
                         )}
@@ -574,7 +574,7 @@ export default function FindCrewView(props: any) {
                         <Text style={[
                             styles.tabBtnText,
                             { color: props.activeTab === tab ? C.text100 : C.text400 },
-                            props.activeTab === tab && { fontWeight: '700' }
+                            props.activeTab === tab && { fontWeight: '400' }
                         ]}>
                             {tab === 'my' ? '내 크루 목록' : '새로운 크루 찾기'}
                         </Text>
@@ -594,26 +594,26 @@ export default function FindCrewView(props: any) {
 
 const styles = StyleSheet.create({
     header: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md },
-    profileCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, overflow: 'hidden' },
-    profileImage: { width: 32, height: 32, borderRadius: 16 },
+    profileCircle: { width: 32, height: 32, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, overflow: 'hidden' },
+    profileImage: { width: 32, height: 32, borderRadius: 20 },
     headerRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    notifBtn: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+    notifBtn: { width: 34, height: 34, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 
-    tabContainer: { flexDirection: 'row', marginHorizontal: Spacing.xl, marginBottom: Spacing.lg, borderBottomWidth: 1 },
+    tabContainer: { flexDirection: 'row', marginHorizontal: Spacing.xl, marginBottom: Spacing.lg, borderBottomWidth: 1.5 },
     tabBtn: { flex: 1, alignItems: 'center', paddingVertical: Spacing.md, position: 'relative' },
-    tabBtnText: { fontSize: 14, fontWeight: '500', fontFamily: 'Maru' },
+    tabBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     tabUnderline: { position: 'absolute', bottom: 0, left: '15%', right: '15%', height: 2, borderRadius: 1 },
 
     scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: 180 },
 
     discoverHeader: { marginBottom: Spacing.xl },
-    discoverTitle: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5, marginBottom: 4, fontFamily: 'Pretendard-Bold' },
-    discoverSubtitle: { fontSize: 14, fontWeight: '400', fontFamily: 'Maru' },
+    discoverTitle: { fontSize: 36, fontWeight: '400', letterSpacing: -0.5, marginBottom: 4, fontFamily: 'Mona' },
+    discoverSubtitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     searchPill: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingLeft: Spacing.lg,
         paddingRight: 6,
@@ -622,19 +622,19 @@ const styles = StyleSheet.create({
     searchIconBtn: {
         width: 36,
         height: 36,
-        borderRadius: 18,
+        borderRadius: 20,
         justifyContent: 'center',
         alignItems: 'center',
     },
 
-    inviteJoinBox: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, marginBottom: Spacing.xxl },
+    inviteJoinBox: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1.5, marginBottom: Spacing.xxl },
 
     catTab: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, alignItems: 'center', marginRight: Spacing.xs },
-    catTabText: { fontSize: 14, fontWeight: '500', marginBottom: 6, fontFamily: 'Maru' },
-    catDot: { width: 5, height: 5, borderRadius: 2.5 },
+    catTabText: { fontSize: 12, fontWeight: '400', marginBottom: 6, fontFamily: 'Mona' },
+    catDot: { width: 5, height: 5, borderRadius: 6.5 },
 
     photoCard: {
-        borderRadius: 20,
+        borderRadius: 22,
         overflow: 'hidden',
         marginBottom: Spacing.lg,
     },
@@ -654,13 +654,13 @@ const styles = StyleSheet.create({
     statusBadgeDot: {
         width: 7,
         height: 7,
-        borderRadius: 4,
+        borderRadius: 6,
     },
     statusBadgeText: {
         color: '#fff',
         fontSize: 12,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
 
     myCrewBadge: {
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
         paddingVertical: 4,
         borderRadius: Radius.full,
     },
-    myCrewBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700', fontFamily: 'Maru' },
+    myCrewBadgeText: { color: '#fff', fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     imgSection: {
         width: '100%',
@@ -702,55 +702,55 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     myCrewTagText: {
-        fontSize: 10,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
 
     panelTitle: {
-        fontWeight: '700',
-        lineHeight: 22,
+        fontWeight: '400',
+        lineHeight: 18,
         marginBottom: 2,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     panelGoal: {
         fontSize: 12,
-        fontWeight: '600',
+        fontWeight: '400',
         marginBottom: 2,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     panelDesc: {
-        fontSize: 11,
-        lineHeight: 16,
+        fontSize: 12,
+        lineHeight: 18,
         marginBottom: 3,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     panelSub: {
         fontSize: 12,
         fontWeight: '400',
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
 
     themeBadge: {
         paddingHorizontal: 9,
         paddingVertical: 4,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     themeBadgeText: {
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 0.2,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
 
     avatarCircle: {
         width: 30,
         height: 30,
-        borderRadius: 15,
+        borderRadius: 18,
         borderWidth: 2,
         borderColor: '#fff',
     },
@@ -759,8 +759,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    avatarMoreText: { color: '#fff', fontSize: 9, fontWeight: '700', fontFamily: 'Maru' },
-    statusDot: { width: 6, height: 6, borderRadius: 3 },
+    avatarMoreText: { color: '#fff', fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    statusDot: { width: 6, height: 6, borderRadius: 6 },
 
     statusChip: {
         flexDirection: 'row',
@@ -769,14 +769,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: 7,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
-    statusChipText: { fontSize: 12, fontWeight: '500', fontFamily: 'Maru' },
+    statusChipText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     gridToggleRow: {
         flexDirection: 'row',
         borderRadius: Radius.md,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: 3,
         gap: 2,
     },
@@ -797,7 +797,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         paddingVertical: Spacing.lg,
         alignItems: 'center',
         marginTop: Spacing.sm,
@@ -809,7 +809,7 @@ const styles = StyleSheet.create({
         right: Spacing.xl,
         width: 56,
         height: 56,
-        borderRadius: 28,
+        borderRadius: 26,
         alignItems: 'center',
         justifyContent: 'center',
     },
