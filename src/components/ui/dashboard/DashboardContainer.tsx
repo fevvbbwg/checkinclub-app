@@ -12,6 +12,7 @@ import { DashboardAnalysisResponse, GoalRateDto } from '../../../types/dashboard
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
 import { Radius, Spacing, Typography } from '@/constants/theme';
+import { SegmentMask } from '../progress/SegmentProgress';
 
 interface DashboardContainerProps {
     dashboard: DashboardAnalysisResponse | null;
@@ -320,6 +321,7 @@ const GoalRateBar = ({ goal, ui }: { goal: GoalRateDto; ui: any }) => (
         </View>
         <View style={ui.goalRateTrack}>
             <View style={[ui.goalRateFill, { width: `${Math.max(0, Math.min(goal.rate, 100))}%` }]} />
+            <SegmentMask />
         </View>
         <Text style={ui.goalRateType}>{goal.goalType ?? '타입 없음'}</Text>
     </View>
@@ -356,7 +358,7 @@ const createDashboardStyles = (C: any) =>
             alignSelf: 'flex-start',
             backgroundColor: C.primaryGlow,
             borderColor: C.primaryBorder,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderRadius: Radius.full,
             paddingHorizontal: 12,
             paddingVertical: 6,
@@ -365,7 +367,7 @@ const createDashboardStyles = (C: any) =>
         heroBadgeText: {
             ...Typography.caption,
             color: C.primary,
-            fontWeight: '700',
+            fontWeight: '400',
             letterSpacing: 1,
         },
         heroTitle: {
@@ -383,7 +385,7 @@ const createDashboardStyles = (C: any) =>
             borderRadius: Radius.xl,
             padding: Spacing.xl,
             marginBottom: Spacing.xl,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: C.border100,
         },
         vehicleHeaderRow: {
@@ -401,12 +403,12 @@ const createDashboardStyles = (C: any) =>
         vehicleLevelText: {
             ...Typography.bodyS,
             color: '#FFFFFF',
-            fontWeight: '800',
+            fontWeight: '400',
         },
         vehicleName: {
             ...Typography.h4,
             color: C.text100,
-            fontWeight: '700',
+            fontWeight: '400',
         },
         vehicleExpContainer: {
             marginTop: 4,
@@ -424,7 +426,7 @@ const createDashboardStyles = (C: any) =>
         vehicleExpValue: {
             ...Typography.body,
             color: C.primary,
-            fontWeight: '700',
+            fontWeight: '400',
         },
         vehicleExpTrack: {
             height: 12,
@@ -455,7 +457,7 @@ const createDashboardStyles = (C: any) =>
         },
         summaryValue: {
             fontSize: 24,
-            fontWeight: '800',
+            fontWeight: '400',
             color: C.text100,
         },
         summarySubText: {
@@ -472,7 +474,7 @@ const createDashboardStyles = (C: any) =>
             paddingVertical: 8,
             borderRadius: Radius.full,
             backgroundColor: C.bg400,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: C.border100,
             marginRight: 8,
         },
@@ -483,7 +485,7 @@ const createDashboardStyles = (C: any) =>
         tabButtonText: {
             ...Typography.bodyS,
             color: C.text300,
-            fontWeight: '600',
+            fontWeight: '400',
         },
         tabButtonTextActive: {
             color: '#FFFFFF',
@@ -537,7 +539,7 @@ const createDashboardStyles = (C: any) =>
             flexDirection: 'row',
             justifyContent: 'space-between',
             paddingVertical: 10,
-            borderBottomWidth: 1,
+            borderBottomWidth: 1.5,
             borderBottomColor: C.border100,
         },
         patternLabel: {
@@ -547,7 +549,7 @@ const createDashboardStyles = (C: any) =>
         patternValue: {
             ...Typography.bodyS,
             color: C.text100,
-            fontWeight: '700',
+            fontWeight: '400',
         },
         aiCard: {
             borderRadius: Radius.xl,
@@ -577,12 +579,12 @@ const createDashboardStyles = (C: any) =>
             color: C.text100,
             flex: 1,
             marginRight: 12,
-            fontWeight: '600',
+            fontWeight: '400',
         },
         goalRatePercent: {
             ...Typography.body,
             color: C.text100,
-            fontWeight: '700',
+            fontWeight: '400',
         },
         goalRateTrack: {
             height: 10,
@@ -610,7 +612,7 @@ const createDashboardStyles = (C: any) =>
         heatmapCell: {
             width: 18,
             height: 18,
-            borderRadius: 5,
+            borderRadius: 6,
             marginRight: 8,
         },
         heatmapCellActive: {
