@@ -50,7 +50,7 @@ export default function LoginForm(props: any) {
                 </TouchableOpacity>
                 <View style={[styles.linkSep, { backgroundColor: C.border200 }]} />
                 <TouchableOpacity onPress={props.moveToSignUp}>
-                    <Text style={[S.bodyS, S.textRed, { fontFamily: 'Maru' }]}>회원가입</Text>
+                    <Text style={[S.bodyS, S.textRed, { fontFamily: 'Mona' }]}>회원가입</Text>
                 </TouchableOpacity>
             </View>
 
@@ -62,12 +62,12 @@ export default function LoginForm(props: any) {
 
             <PressableScale style={[styles.socialBtn, styles.kakaoBtn]} onPress={props.handleKakaoLogin}>
                 <Ionicons name="chatbubble" size={18} color="#3A1D1D" style={styles.socialIcon} />
-                <Text style={styles.kakaoBtnText}>카카오로 시작하기</Text>
+                <Text style={[styles.socialLabel, styles.kakaoBtnText]}>카카오로 시작하기</Text>
             </PressableScale>
 
-            <PressableScale style={[styles.socialBtn, styles.googleBtn, { borderColor: C.border200 }]} onPress={props.handleGoogleLogin}>
-                <Ionicons name="logo-google" size={18} color="#4A3D63" style={styles.socialIcon} />
-                <Text style={styles.googleBtnText}>Google로 시작하기</Text>
+            <PressableScale style={[styles.socialBtn, styles.googleBtn, { backgroundColor: C.bg300, borderColor: C.border100 }]} onPress={props.handleGoogleLogin}>
+                <Ionicons name="logo-google" size={18} color={C.text100} style={styles.socialIcon} />
+                <Text style={[styles.socialLabel, { color: C.text100 }]}>Google로 시작하기</Text>
             </PressableScale>
         </View>
     );
@@ -81,34 +81,38 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: Spacing.xl,
+        marginTop: 18,
     },
     linkSep: {
         width: 1,
-        height: 12,
-        marginHorizontal: Spacing.sm,
+        height: 11,
+        marginHorizontal: 10,
+        backgroundColor: 'rgba(120, 104, 78, 0.22)',
     },
     dividerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginVertical: Spacing.xl,
+        marginTop: 22,
+        marginBottom: 18,
     },
     dividerLine: {
         flex: 1,
         height: 1,
+        backgroundColor: 'rgba(120, 104, 78, 0.14)',
     },
     dividerText: {
-        marginHorizontal: 10,
-        fontSize: 13,
-        fontFamily: 'Maru',
+        marginHorizontal: 12,
+        fontSize: 12,
+        fontFamily: 'Mona',
+        letterSpacing: 0.72,
     },
     socialBtn: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 14,
-        borderRadius: 14,
-        marginBottom: Spacing.sm,
+        height: 52,
+        borderRadius: 26,
+        marginBottom: 9,
     },
     socialIcon: {
         position: 'absolute',
@@ -117,18 +121,22 @@ const styles = StyleSheet.create({
     kakaoBtn: {
         backgroundColor: '#FEE500',
     },
+    socialLabel: {
+        fontSize: 12,
+        fontFamily: 'Mona',
+        letterSpacing: 0.6,
+    },
     kakaoBtnText: {
         color: '#3A1D1D',
-        fontSize: 15,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
     },
     googleBtn: {
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     googleBtnText: {
-        color: '#4A3D63',
-        fontSize: 15,
-        fontFamily: 'Maru',
+        color: '#3A342D',
+        fontSize: 12,
+        fontFamily: 'Mona',
     },
 });

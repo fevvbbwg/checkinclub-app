@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import { useColors } from '@/context/ThemeContext';
 import OnboardingSwiper from '@components/ui/onboarding/OnboardingSwiper';
 import { storage } from '@utils/storage';
+import GradientBackground from '@components/pixel/GradientBackground';
 
 import WelcomeCar from '../../../assets/characters/07_onboarding_welcome.svg';
 import ExplainCar from '../../../assets/characters/08_onboarding_explain.svg';
@@ -53,9 +54,10 @@ export default function OnboardingScreen() {
     };
 
     return (
-        <Animated.View style={[styles.container, { backgroundColor: colors.bg200 }, screenStyle]}>
+        <Animated.View style={[styles.container, screenStyle]}>
+            <GradientBackground strong />
             <StatusBar
-                barStyle={colors.bg200 === '#161B24' ? 'light-content' : 'dark-content'}
+                barStyle={colors.bg200 === '#2B2520' ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.bg200}
             />
             <View style={styles.inner}>
