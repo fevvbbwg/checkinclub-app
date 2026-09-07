@@ -18,7 +18,7 @@ export default function SettingsScreen() {
             {/* 헤더 */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color="black" />
+                    <Ionicons name="arrow-back" size={24} color={theme.colors.text100} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>설정</Text>
                 <View style={{ width: 24 }} />
@@ -88,15 +88,15 @@ function SettingItem({ icon, title, subTitle, isLast, onPress }: any) {
 
 const styles = StyleSheet.create({
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff' },
-    headerTitle: { fontSize: 24, fontWeight: 'bold' },
+    headerTitle: { fontSize: 24, fontWeight: '400' },
     scrollContent: { padding: 16 },
-    menuGroup: { backgroundColor: '#fff', borderRadius: 24, paddingHorizontal: 16, borderWidth: 1, borderColor: '#000', overflow: 'hidden' },
-    menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#EEE' },
-    iconCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center' },
-    itemTitle: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+    menuGroup: { backgroundColor: '#fff', borderRadius: 22, paddingHorizontal: 16, borderWidth: 1.5, borderColor: '#000', overflow: 'hidden' },
+    menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1.5, borderBottomColor: '#EEE' },
+    iconCircle: { width: 36, height: 36, borderRadius: 20, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center' },
+    itemTitle: { fontSize: 12, fontWeight: '400', color: '#000' },
     itemSubTitle: { fontSize: 12, color: '#AAA', marginTop: 2 },
-    infoCard: { marginTop: 20, backgroundColor: '#fff', borderRadius: 24, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: '#000' },
-    infoTitle: { fontSize: 16, fontWeight: 'bold', marginBottom: 8 },
-    versionText: { fontSize: 16, fontWeight: 'bold', marginBottom: 24 },
-    copyright: { fontSize: 12, fontWeight: 'bold', color: '#000' },
+    infoCard: { marginTop: 20, backgroundColor: '#fff', borderRadius: 22, padding: 32, alignItems: 'center', borderWidth: 1.5, borderColor: '#000' },
+    infoTitle: { fontSize: 12, fontWeight: '400', marginBottom: 8 },
+    versionText: { fontSize: 12, fontWeight: '400', marginBottom: 24 },
+    copyright: { fontSize: 12, fontWeight: '400', color: '#000' },
 });

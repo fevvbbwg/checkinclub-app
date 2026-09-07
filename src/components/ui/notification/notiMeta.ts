@@ -8,13 +8,13 @@ interface NotiVisual {
 }
 
 export const NOTI_META: Record<NotiType, NotiVisual> = {
-    AI_INTERVENTION: { icon: 'coach', bg: '#ECE4FF', accent: '#7E54C9', label: 'AI 감독관' },
-    AI_REPORT: { icon: 'chart', bg: '#ECE4FF', accent: '#7E54C9', label: 'AI 리포트' },
+    AI_INTERVENTION: { icon: 'coach', bg: '#EFE6D3', accent: '#3D6FD1', label: 'AI 감독관' },
+    AI_REPORT: { icon: 'chart', bg: '#EFE6D3', accent: '#3D6FD1', label: 'AI 리포트' },
     CHECKIN_CREATED: { icon: 'check', bg: '#DCF6EA', accent: '#27C36A', label: '체크인' },
-    CHECKIN_STATUS: { icon: 'bolt', bg: '#FFE3EC', accent: '#FF3048', label: '체크인' },
+    CHECKIN_STATUS: { icon: 'bolt', bg: '#FFECEF', accent: '#FF3048', label: '체크인' },
     CREW_ACTIVITY: { icon: 'people', bg: '#E2ECFF', accent: '#5B8DEF', label: '크루' },
-    COMMENT: { icon: 'comment', bg: '#F1EBFF', accent: '#7E54C9', label: '댓글' },
-    REACTION: { icon: 'heart', bg: '#FFE3EC', accent: '#FF6F8B', label: '좋아요' },
+    COMMENT: { icon: 'comment', bg: '#F5EDDD', accent: '#3D6FD1', label: '댓글' },
+    REACTION: { icon: 'heart', bg: '#FFECEF', accent: '#FF3048', label: '좋아요' },
     SYSTEM: { icon: 'mega', bg: '#FFF0DA', accent: '#F39B28', label: '소식' },
 };
 
