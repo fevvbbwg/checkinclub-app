@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
@@ -15,17 +16,22 @@ export default function CheckInCalendarScreen() {
     const calendarProps = useCheckInCalendar();
 
     return (
-        <View style={[S.screen, { flex: 1 }]}>
-            <View style={[styles.header, { borderBottomColor: C.border100, backgroundColor: C.bg200 }]}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
-                    <Ionicons name="chevron-back" size={24} color={C.text100} />
+        <SafeAreaView style={[S.screen, { flex: 1, paddingTop: 0 }]} edges={['top']}>
+            <View style={styles.header}>
+                <TouchableOpacity
+                    onPress={() => (router.canGoBack() ? router.back() : router.replace('/main/MainScreen' as any))}
+                    style={styles.backBtn}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                    <Ionicons name="chevron-back" size={20} color="#58514B" />
                 </TouchableOpacity>
-                <Text style={[styles.headerTitle, { color: C.text100 }]}>체크인 캘린더</Text>
+                <Text style={styles.headerTitle}>CHECK-IN CALENDAR</Text>
                 <View style={styles.backBtn} />
             </View>
 
             <CheckInCalendarView {...calendarProps} />
-        </View>
+        </SafeAreaView>
     );
 }
 
@@ -34,17 +40,22 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.md,
-        borderBottomWidth: 1,
+        paddingHorizontal: 18,
+        paddingTop: 2,
+        paddingBottom: 6,
     },
     headerTitle: {
-        fontSize: 17,
-        fontWeight: '700',
+        flex: 1,
+        fontSize: 24,
+        lineHeight: 34,
+        fontFamily: 'Mona',
+        color: '#635A50',
+        letterSpacing: 0.6,
+        textAlign: 'center',
     },
     backBtn: {
-        width: 40,
-        height: 40,
+        width: 34,
+        height: 34,
         alignItems: 'center',
         justifyContent: 'center',
     },

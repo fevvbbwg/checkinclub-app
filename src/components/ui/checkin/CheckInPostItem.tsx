@@ -56,7 +56,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                     </View>
 
                     <View style={{ marginLeft: Spacing.sm, flex: 1 }}>
-                        <Text style={[S.bodyS, { fontWeight: '700' }]}>
+                        <Text style={[S.bodyS, { fontWeight: '400' }]}>
                             {item.goalTitle ?? '목표 체크인'}
                         </Text>
                         <Text style={[S.caption, { color: C.text400 }]}>
@@ -79,7 +79,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                             S.caption,
                             {
                                 color: isMeasurement ? C.warning : C.primary,
-                                fontWeight: '700',
+                                fontWeight: '400',
                             },
                         ]}
                     >
@@ -103,7 +103,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                     <Text
                         style={[
                             S.bodyS,
-                            { color: C.primary, fontWeight: '700', marginLeft: Spacing.sm },
+                            { color: C.primary, fontWeight: '400', marginLeft: Spacing.sm },
                         ]}
                     >
                         측정값 {item.valueReported}
@@ -126,7 +126,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                         {
                             color: C.text300,
                             marginTop: Spacing.md,
-                            lineHeight: 21,
+                            lineHeight: 18,
                         },
                     ]}
                 >
@@ -146,7 +146,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                         <Text
                             style={[
                                 S.caption,
-                                { color: C.text300, marginLeft: Spacing.xs, fontWeight: '700' },
+                                { color: C.text300, marginLeft: Spacing.xs, fontWeight: '400' },
                             ]}
                         >
                             AI 코멘트
@@ -173,7 +173,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                     <Text
                         style={[
                             S.caption,
-                            { color: C.success, marginLeft: Spacing.xs, fontWeight: '700' },
+                            { color: C.success, marginLeft: Spacing.xs, fontWeight: '400' },
                         ]}
                     >
                         +{item.distanceEarned}km
@@ -191,7 +191,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
 const styles = StyleSheet.create({
     postCard: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginBottom: Spacing.lg,
     },
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     avatarCircle: {
         width: 38,
         height: 38,
-        borderRadius: 19,
+        borderRadius: 20,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -212,17 +212,17 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
         borderRadius: Radius.sm,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     actionTitle: {
-        fontSize: 18,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         marginBottom: Spacing.sm,
     },
     metricBox: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginTop: Spacing.sm,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
         marginTop: Spacing.md,
     },
     feedbackBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginTop: Spacing.md,
@@ -244,6 +244,6 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginTop: Spacing.md,
         paddingTop: Spacing.md,
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
     },
 });

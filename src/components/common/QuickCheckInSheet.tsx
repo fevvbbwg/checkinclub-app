@@ -79,8 +79,8 @@ const FOLDER_CENTER_OFFSET = Math.max(0, (CARD_AREA_H - FOLDER_TOTAL) / 2);
 const TASK_CENTER_OFFSET = Math.max(0, (CARD_AREA_H - TASK_H) / 2);
 
 
-const CREW_ACCENT = ['#FF3048', '#7E54C9', '#5B8DEF', '#F39B28', '#27C36A', '#FF7596'];
-const INDIVIDUAL_ACCENT = '#9A8BB5';
+const CREW_ACCENT = ['#FF3048', '#3D6FD1', '#5B8DEF', '#F39B28', '#27C36A', '#FF3048'];
+const INDIVIDUAL_ACCENT = '#7E7568';
 
 const SOFT_SHADOW = {
     shadowColor: '#9A78AF',
@@ -330,7 +330,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
     const cardBg = 'rgba(255, 255, 255, 0.97)';
     const headerBtnBorder = 'rgba(255,255,255,0.9)';
     const headerBtnBg = 'rgba(255,255,255,0.72)';
-    const progressTrackBg = '#F1E4EC';
+    const progressTrackBg = '#F5EDDD';
 
     return (
         <>
@@ -355,7 +355,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                                 <Ionicons name="chevron-back" size={17} color={C.text200} />
                             </TouchableOpacity>
                         ) : (
-                            <View style={[styles.headerBtn, { backgroundColor: '#FFE3EC', borderColor: '#FFC0D0' }]}>
+                            <View style={[styles.headerBtn, { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' }]}>
                                 <PixelIcon name="bolt" size={16} />
                             </View>
                         )}
@@ -473,7 +473,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
 }
 
 
-const PERSONAL_ACCENT = ['#7E54C9', '#FF3048', '#5B8DEF', '#27C36A', '#FF7596', '#F39B28'];
+const PERSONAL_ACCENT = ['#3D6FD1', '#FF3048', '#5B8DEF', '#27C36A', '#FF3048', '#F39B28'];
 
 function FolderCard({
     crew, paletteIndex, cardIndex, scrollY, cardBg, progressTrackBg, onPress,
@@ -497,7 +497,7 @@ function FolderCard({
     const progress = crew.totalCount > 0 ? crew.totalDone / crew.totalCount : 0;
 
     const textPrimary = isDark ? '#FFFFFF' : C.text100;
-    const textSub = isDark ? 'rgba(255,255,255,0.38)' : C.text300;
+    const textSub = isDark ? 'rgba(255,255,255,0.32)' : C.text300;
     const textFaint = isDark ? 'rgba(255,255,255,0.28)' : C.text400;
     const textActive = isDark ? 'rgba(255,255,255,0.7)' : C.text200;
     const textDone = isDark ? 'rgba(255,255,255,0.35)' : C.text400;
@@ -816,8 +816,8 @@ const styles = StyleSheet.create({
     handle: {
         width: 40,
         height: 5,
-        borderRadius: 3,
-        backgroundColor: '#E3D6F7',
+        borderRadius: 6,
+        backgroundColor: '#E3D8C2',
         alignSelf: 'center',
         marginTop: 10,
         marginBottom: 6,
@@ -832,21 +832,21 @@ const styles = StyleSheet.create({
     headerBtn: {
         width: 34, height: 34,
         borderRadius: Radius.md,
-        borderWidth: 1,
+        borderWidth: 1.5,
         justifyContent: 'center',
         alignItems: 'center',
     },
     headerTitle: {
-        fontSize: 17,
-        fontWeight: '800',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: -0.2,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
     headerSub: {
-        fontSize: 11,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '400',
         marginTop: 2,
-        fontFamily: 'Maru',
+        fontFamily: 'Mona',
     },
 
     cardArea: { flex: 1 },
@@ -857,8 +857,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: Spacing.md,
     },
-    centerText: { fontSize: 15, fontWeight: '700', fontFamily: 'Maru' },
-    centerSub: { fontSize: 12, fontWeight: '500', fontFamily: 'Maru' },
+    centerText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    centerSub: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     folderTab: {
         width: 62,
@@ -869,8 +869,8 @@ const styles = StyleSheet.create({
     },
     folderBody: {
         height: FOLDER_BODY_H,
-        borderRadius: 20,
-        borderWidth: 1,
+        borderRadius: 22,
+        borderWidth: 1.5,
         overflow: 'hidden',
     },
     folderTopLine: { height: 2, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
@@ -881,18 +881,18 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     folderTopRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    folderIconBox: { width: 46, height: 46, borderRadius: 13, justifyContent: 'center', alignItems: 'center' },
+    folderIconBox: { width: 46, height: 46, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
     folderNameBlock: { flex: 1 },
     folderNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-    folderName: { fontSize: 17, fontWeight: '800', letterSpacing: -0.3, fontFamily: 'Pretendard-Bold' },
-    folderMeta: { fontSize: 11, fontWeight: '600', marginTop: 3, fontFamily: 'Maru' },
+    folderName: { fontSize: 12, fontWeight: '400', letterSpacing: -0.3, fontFamily: 'Mona' },
+    folderMeta: { fontSize: 12, fontWeight: '400', marginTop: 3, fontFamily: 'Mona' },
     personalBadge: {
-        borderWidth: 1,
-        borderRadius: 4,
+        borderWidth: 1.5,
+        borderRadius: 6,
         paddingHorizontal: 5,
         paddingVertical: 2,
     },
-    personalBadgeText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.3, fontFamily: 'Maru' },
+    personalBadgeText: { fontSize: 12, fontWeight: '400', letterSpacing: 0.3, fontFamily: 'Mona' },
     folderStatBlock: {
         alignItems: 'flex-end',
         flexDirection: 'row',
@@ -900,27 +900,27 @@ const styles = StyleSheet.create({
         gap: 1,
         paddingBottom: 2,
     },
-    folderStatBig: { fontSize: 26, fontWeight: '800', lineHeight: 30, fontFamily: 'Pretendard-Bold' },
-    folderStatSmall: { fontSize: 14, fontWeight: '600', paddingBottom: 2, alignSelf: 'flex-end', fontFamily: 'Maru' },
+    folderStatBig: { fontSize: 24, fontWeight: '400', lineHeight: 32, fontFamily: 'Mona' },
+    folderStatSmall: { fontSize: 12, fontWeight: '400', paddingBottom: 2, alignSelf: 'flex-end', fontFamily: 'Mona' },
 
     goalList: { gap: 7 },
     goalRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    goalDot: { width: 5, height: 5, borderRadius: 3 },
-    goalRowText: { flex: 1, fontSize: 12, fontWeight: '600', fontFamily: 'Pretendard-Medium' },
+    goalDot: { width: 5, height: 5, borderRadius: 6 },
+    goalRowText: { flex: 1, fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     strikethrough: { textDecorationLine: 'line-through' },
-    goalRowCount: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
-    moreGoals: { fontSize: 10, fontWeight: '600', paddingLeft: 13, fontFamily: 'Maru' },
+    goalRowCount: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    moreGoals: { fontSize: 12, fontWeight: '400', paddingLeft: 13, fontFamily: 'Mona' },
 
     folderProgressSection: { gap: 7 },
-    progressTrack: { height: 3, borderRadius: 2, overflow: 'hidden' },
-    progressFill: { height: '100%', borderRadius: 2 },
+    progressTrack: { height: 3, borderRadius: 6, overflow: 'hidden' },
+    progressFill: { height: '100%', borderRadius: 6 },
     progressFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    progressPct: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
-    progressCta: { fontSize: 11, fontWeight: '700', fontFamily: 'Maru' },
+    progressPct: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    progressCta: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     taskCard: {
-        borderRadius: 20,
-        borderWidth: 1,
+        borderRadius: 22,
+        borderWidth: 1.5,
         flexDirection: 'row',
         overflow: 'hidden',
     },
@@ -932,47 +932,47 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     taskTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    taskGoalLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3, flex: 1, marginRight: 8, fontFamily: 'Maru' },
-    taskCounter: { fontSize: 11, fontWeight: '600', fontFamily: 'Maru' },
-    taskTitle: { fontSize: 18, fontWeight: '800', lineHeight: 25, letterSpacing: -0.3, fontFamily: 'Maru' },
-    taskDescription: { fontSize: 12, lineHeight: 17, marginTop: 4, fontFamily: 'Maru' },
+    taskGoalLabel: { fontSize: 12, fontWeight: '400', letterSpacing: 0.3, flex: 1, marginRight: 8, fontFamily: 'Mona' },
+    taskCounter: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    taskTitle: { fontSize: 12, fontWeight: '400', lineHeight: 18, letterSpacing: -0.3, fontFamily: 'Mona' },
+    taskDescription: { fontSize: 12, lineHeight: 18, marginTop: 4, fontFamily: 'Mona' },
     taskRationale: {
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: 5,
-        borderWidth: 1,
-        borderRadius: 6,
+        borderWidth: 1.5,
+        borderRadius: 8,
         paddingHorizontal: 8,
         paddingVertical: 5,
         marginTop: 6,
     },
-    taskRationaleText: { fontSize: 10, fontWeight: '600', flex: 1, lineHeight: 14, fontFamily: 'Maru' },
+    taskRationaleText: { fontSize: 12, fontWeight: '400', flex: 1, lineHeight: 18, fontFamily: 'Mona' },
     taskFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     typeBadge: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
-        borderWidth: 1, borderRadius: Radius.xs,
+        borderWidth: 1.5, borderRadius: Radius.xs,
         paddingHorizontal: 7, paddingVertical: 4,
     },
-    typeText: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
+    typeText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     doneChip: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
-        borderWidth: 1, borderRadius: Radius.md,
+        borderWidth: 1.5, borderRadius: Radius.md,
         paddingHorizontal: 12, paddingVertical: 7,
         borderColor: 'rgba(39,195,106,0.35)',
         backgroundColor: 'rgba(39,195,106,0.1)',
     },
-    doneChipText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'Maru' },
+    doneChipText: { fontSize: 12, fontWeight: '400', color: '#27C36A', fontFamily: 'Mona' },
     checkInBtn: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
         borderRadius: Radius.md, paddingHorizontal: 16, paddingVertical: 9,
     },
-    checkInBtnText: { fontSize: 14, fontWeight: '800', color: '#fff', fontFamily: 'Maru' },
+    checkInBtnText: { fontSize: 12, fontWeight: '400', color: '#fff', fontFamily: 'Mona' },
 
     allDoneBanner: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-        borderWidth: 1, borderRadius: Radius.lg, paddingVertical: 8, marginBottom: 10,
+        borderWidth: 1.5, borderRadius: Radius.lg, paddingVertical: 8, marginBottom: 10,
         borderColor: 'rgba(39,195,106,0.3)',
         backgroundColor: 'rgba(39,195,106,0.08)',
     },
-    allDoneText: { fontSize: 12, fontWeight: '700', color: '#27C36A', fontFamily: 'Maru' },
+    allDoneText: { fontSize: 12, fontWeight: '400', color: '#27C36A', fontFamily: 'Mona' },
 });

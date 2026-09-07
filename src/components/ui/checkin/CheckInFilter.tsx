@@ -43,7 +43,7 @@ export default function CheckInFilter({ filter, onFilterChange }: CheckInFilterP
                                 S.caption,
                                 {
                                     color: isActive ? C.primary : C.text300,
-                                    fontWeight: '700',
+                                    fontWeight: '400',
                                 },
                             ]}
                         >
@@ -66,6 +66,6 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         borderRadius: 999,
         marginRight: 8,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
 });

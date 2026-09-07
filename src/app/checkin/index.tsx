@@ -6,6 +6,8 @@ import { useRouter } from 'expo-router';
 import { VEHICLE_LEVELS, VEHICLE_ASSETS } from '../../constants/vehicle';
 import checkInService from '../../services/checkinService';
 import LevelUpModal from '../../components/ui/checkin/LevelUpModal';
+import SegmentProgress from '@components/ui/progress/SegmentProgress';
+import GlassView from '@components/common/GlassView';
 
 export default function CheckInScreen() {
     const router = useRouter();
@@ -55,8 +57,12 @@ export default function CheckInScreen() {
 
     return (
         <View style={styles.container}>
-            {/* 차량 표시 영역 */}
-            <View style={styles.vehicleSection}>
+            <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>CHECK IN</Text>
+                <Text style={styles.metaLv}>LV {vehicleLevel}</Text>
+            </View>
+
+            <GlassView intensity={20} style={styles.vehicleSection}>
                 {vehicleLevel ? (
                     <Image
                         source={{ uri: VEHICLE_ASSETS[vehicleLevel] }}
@@ -64,20 +70,17 @@ export default function CheckInScreen() {
                         resizeMode="contain"
                     />
                 ) : null}
-                <Text style={styles.vehicleTitle}>Lv.{vehicleLevel} {vehicleName}</Text>
-            </View>
+                <Text style={styles.vehicleTitle}>{vehicleName}</Text>
 
-            {/* 경험치 바 */}
-            <View style={styles.expSection}>
-                <View style={styles.progressBar}>
-                    <View style={[styles.progressFill, { width: `${progress}%` }]} />
+                <View style={styles.expRow}>
+                    <Text style={styles.expLabel}>NEXT LEVEL</Text>
+                    <Text style={styles.expText}>
+                        {exp} / {nextLevelData?.requiredExp || 'MAX'} EXP
+                    </Text>
                 </View>
-                <Text style={styles.expText}>
-                    {exp} / {nextLevelData?.requiredExp || 'MAX'} EXP
-                </Text>
-            </View>
+                <SegmentProgress percent={progress} />
+            </GlassView>
 
-            {/* 하단 버튼 */}
             <TouchableOpacity style={styles.actionButton} onPress={handleCheckIn}>
                 <Text style={styles.actionButtonText}>Vision AI 스캔 및 체크인</Text>
             </TouchableOpacity>
@@ -94,14 +97,24 @@ export default function CheckInScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, padding: 24, backgroundColor: '#F9FAFB', justifyContent: 'center' },
-    vehicleSection: { alignItems: 'center', marginBottom: 48 },
-    vehicleImage: { width: 240, height: 160, marginBottom: 16 },
-    vehicleTitle: { fontSize: 24, fontWeight: '800', color: '#111827' },
-    expSection: { marginBottom: 48 },
-    progressBar: { height: 16, backgroundColor: '#E5E7EB', borderRadius: 8, overflow: 'hidden' },
-    progressFill: { height: '100%', backgroundColor: '#10B981' },
-    expText: { textAlign: 'right', marginTop: 8, fontSize: 14, color: '#6B7280', fontWeight: '600' },
-    actionButton: { backgroundColor: '#2563EB', paddingVertical: 20, borderRadius: 12, alignItems: 'center' },
-    actionButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' }
+    container: { flex: 1, paddingHorizontal: 18, paddingTop: 58, paddingBottom: 24, justifyContent: 'center' },
+    metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, marginBottom: 18 },
+    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#58514B', letterSpacing: 0.72 },
+    metaLv: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#191511', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
+    vehicleSection: {
+        alignItems: 'center', marginBottom: 20, borderRadius: 28, paddingVertical: 26, paddingHorizontal: 20, gap: 14,
+        backgroundColor: 'rgba(255, 254, 250, 0.14)',
+        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.82)',
+        shadowColor: '#6E5F45', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 32, elevation: 3,
+    },
+    vehicleImage: { width: 240, height: 160 },
+    vehicleTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.48 },
+    expRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', alignSelf: 'stretch' },
+    expLabel: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E', letterSpacing: 0.72 },
+    expText: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E' },
+    actionButton: {
+        height: 54, borderRadius: 27, backgroundColor: '#FF3048', alignItems: 'center', justifyContent: 'center',
+        shadowColor: '#FF3048', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.34, shadowRadius: 24, elevation: 6,
+    },
+    actionButtonText: { color: '#FCFCFA', fontSize: 12, fontFamily: 'Mona', letterSpacing: 0.72 },
 });
