@@ -9,7 +9,7 @@ interface CarSpinnerProps {
 }
 
 
-export default function CarSpinner({ size = 'large', label, labelColor = '#9CA3AF' }: CarSpinnerProps) {
+export default function CarSpinner({ size = 'large', label, labelColor = '#B0A897' }: CarSpinnerProps) {
     if (size === 'small') {
         return (
             <View style={styles.smallWrap}>
@@ -40,8 +40,8 @@ const styles = StyleSheet.create({
         paddingVertical: 24,
     },
     label: {
-        fontSize: 13,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
         textAlign: 'center',
     },
 });

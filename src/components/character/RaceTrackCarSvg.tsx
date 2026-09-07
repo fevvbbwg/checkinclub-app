@@ -5,7 +5,7 @@ interface Props {
     color?: string;
 }
 
-export function RaceTrackCarSvg({ color = '#FF4D6D' }: Props) {
+export function RaceTrackCarSvg({ color = '#FF3048' }: Props) {
     return (
         <G>
             <Ellipse cx="1" cy="2" rx="11" ry="5" fill="rgba(0,0,0,0.35)" />
@@ -39,8 +39,8 @@ export function RaceTrackCarSvg({ color = '#FF4D6D' }: Props) {
             <Ellipse cx="12.5" cy="-2.5" rx="2.2" ry="1.4" fill="#FFE566" opacity="0.3" />
             <Ellipse cx="12.5" cy="2.5" rx="2.2" ry="1.4" fill="#FFE566" opacity="0.3" />
 
-            <Rect x="-11.5" y="-4.5" width="2" height="2" rx="0.7" fill="#FF2222" opacity="0.9" />
-            <Rect x="-11.5" y="2.5" width="2" height="2" rx="0.7" fill="#FF2222" opacity="0.9" />
+            <Rect x="-11.5" y="-4.5" width="2" height="2" rx="0.7" fill="#FF3048" opacity="0.9" />
+            <Rect x="-11.5" y="2.5" width="2" height="2" rx="0.7" fill="#FF3048" opacity="0.9" />
 
             <Circle cx="-9" cy="0" r="1.2" fill="rgba(255,255,255,0.5)" />
         </G>
