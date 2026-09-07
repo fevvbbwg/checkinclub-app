@@ -143,7 +143,7 @@ export default function AIRecommendationScreen() {
                             <Text style={[S.h2, { marginTop: Spacing.lg, marginBottom: Spacing.sm, textAlign: 'center' }]}>
                                 재설계 이유를 알려주세요
                             </Text>
-                            <Text style={[S.bodyS, { color: C.text400, textAlign: 'center', lineHeight: 22 }]}>
+                            <Text style={[S.bodyS, { color: C.text400, textAlign: 'center', lineHeight: 18 }]}>
                                 이유를 알면 AI가 더 딱 맞는{'\n'}코스를 다시 짜줄 수 있어요.
                             </Text>
                         </View>
@@ -259,7 +259,7 @@ export default function AIRecommendationScreen() {
                     <Text
                         style={[
                             S.bodyS,
-                            { color: C.text400, textAlign: 'center', marginTop: Spacing.sm, lineHeight: 22 },
+                            { color: C.text400, textAlign: 'center', marginTop: Spacing.sm, lineHeight: 18 },
                         ]}
                     >
                         {loadError}
@@ -341,7 +341,7 @@ export default function AIRecommendationScreen() {
                             {
                                 color: C.text400,
                                 textAlign: 'center',
-                                lineHeight: 22,
+                                lineHeight: 18,
                             },
                         ]}
                     >
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.xxxl,
     },
     contextCard: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: Spacing.lg,
         marginBottom: Spacing.xl,
@@ -569,17 +569,17 @@ const styles = StyleSheet.create({
         gap: 6,
     },
     contextTitle: {
-        fontSize: 16,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     contextText: {
-        fontSize: 14,
-        lineHeight: 20,
+        fontSize: 12,
+        lineHeight: 18,
         marginTop: 2,
     },
     card: {
         borderRadius: Radius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.xl,
         marginBottom: Spacing.xl,
     },
@@ -593,13 +593,13 @@ const styles = StyleSheet.create({
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginBottom: Spacing.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     reasonBox: {
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginBottom: Spacing.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
     },
     buttonRow: {
         flexDirection: 'row',
@@ -628,38 +628,38 @@ const styles = StyleSheet.create({
     noticeBox: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         padding: Spacing.md,
         marginTop: Spacing.sm,
         marginBottom: Spacing.lg,
     },
     goalTitleCard: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.xl,
         padding: Spacing.xl,
         marginBottom: Spacing.xl,
     },
     goalLabel: {
-        fontSize: 13,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '400',
         marginBottom: Spacing.sm,
     },
     goalBigTitle: {
-        fontSize: 26,
-        fontWeight: '800',
-        lineHeight: 34,
+        fontSize: 24,
+        fontWeight: '400',
+        lineHeight: 32,
     },
 
     presetCard: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.xl,
         padding: Spacing.xl,
         marginBottom: Spacing.xl,
     },
     presetLabel: {
         fontSize: 12,
-        fontWeight: '700',
+        fontWeight: '400',
         letterSpacing: 0.4,
         marginBottom: Spacing.md,
     },
@@ -672,21 +672,21 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
     },
     presetChipText: {
-        fontSize: 13,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '400',
     },
     reasonInput: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: Spacing.md,
-        fontSize: 14,
-        lineHeight: 22,
+        fontSize: 12,
+        lineHeight: 18,
         minHeight: 90,
         marginTop: Spacing.sm,
     },

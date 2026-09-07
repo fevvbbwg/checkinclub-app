@@ -5,6 +5,7 @@ import {
     KeyboardAvoidingView, Platform, SafeAreaView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import PixelIcon from '@components/pixel/PixelIcon';
 import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
@@ -32,34 +33,12 @@ export default function AIChattingContainer() {
                 style={{ flex: 1 }}
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
-                <View style={[S.rowBetween, styles.header, {
-                    borderBottomColor: C.border100,
-                    backgroundColor: C.bg100,
-                }]}>
-                    <View style={S.rowCenter}>
-                        <TouchableOpacity
-                            onPress={() => router.back()}
-                            style={styles.backBtn}
-                        >
-                            <Ionicons name="chevron-back" size={22} color={C.primary} />
-                        </TouchableOpacity>
-                        <Text style={S.h4}>AI 채팅</Text>
-                    </View>
-
-                    <TouchableOpacity
-                        style={[styles.themeBtn, {
-                            backgroundColor: C.bg300,
-                            borderColor: C.border100,
-                        }]}
-                        onPress={toggleTheme}
-                        activeOpacity={0.8}
-                    >
-                        <Ionicons
-                            name={isDark ? 'sunny-outline' : 'moon-outline'}
-                            size={18}
-                            color={C.primaryBorder}
-                        />
+                <View style={styles.header}>
+                    <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
+                        <PixelIcon name="aiBuddy" size={30} />
                     </TouchableOpacity>
+                    <Text style={styles.headerTitle}>AI 코치</Text>
+                    <Text style={styles.onlinePill}>ONLINE</Text>
                 </View>
 
                 <ScrollView
@@ -149,7 +128,7 @@ export default function AIChattingContainer() {
 }
 
 function AIAvatar() {
-    return <CheckinCarCharacter emotion="happy" width={36} height={36} />;
+    return <PixelIcon name="aiBuddy" size={34} />;
 }
 
 function MessageBubble({
@@ -173,7 +152,7 @@ function MessageBubble({
                             backgroundColor: C.bg300,
                             borderColor: C.border100,
                         }]}>
-                            <Text style={[S.bodyS, { lineHeight: 20 }]}>
+                            <Text style={[S.bodyS, { lineHeight: 18 }]}>
                                 {message.content}
                             </Text>
                         </View>
@@ -205,7 +184,7 @@ function MessageBubble({
                         backgroundColor: C.primary,
                         ...theme.shadows.red,
                     }]}>
-                        <Text style={[S.bodyS, { color: '#fff', lineHeight: 20 }]}>
+                        <Text style={[S.bodyS, { color: '#fff', lineHeight: 18 }]}>
                             {message.content}
                         </Text>
                     </View>
@@ -217,9 +196,28 @@ function MessageBubble({
 
 const styles = StyleSheet.create({
     header: {
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.md,
-        borderBottomWidth: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 11,
+        paddingHorizontal: 22,
+        paddingVertical: 14,
+    },
+    headerTitle: {
+        flex: 1,
+        fontSize: 24,
+        fontFamily: 'Mona',
+        color: '#191511',
+    },
+    onlinePill: {
+        fontSize: 12,
+        fontFamily: 'Mona',
+        color: '#FF3048',
+        backgroundColor: 'rgba(255, 48, 72, 0.12)',
+        paddingHorizontal: 9,
+        paddingVertical: 4,
+        borderRadius: 9,
+        letterSpacing: 0.6,
+        overflow: 'hidden',
     },
     backBtn: {
         marginRight: Spacing.sm,
@@ -228,8 +226,8 @@ const styles = StyleSheet.create({
     themeBtn: {
         width: 36,
         height: 36,
-        borderRadius: 18,
-        borderWidth: 1,
+        borderRadius: 20,
+        borderWidth: 1.5,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -244,19 +242,21 @@ const styles = StyleSheet.create({
     },
     aiBubble: {
         flex: 1,
-        borderRadius: Radius.lg,
-        borderWidth: 1,
-        padding: Spacing.md,
-        borderTopLeftRadius: Radius.xs,
+        borderRadius: 22,
+        borderBottomLeftRadius: 8,
+        borderWidth: 1.5,
+        paddingVertical: 15,
+        paddingHorizontal: 16,
     },
     userRow: {
         alignItems: 'flex-end',
     },
     userBubble: {
         maxWidth: '80%',
-        borderRadius: Radius.lg,
-        padding: Spacing.md,
-        borderTopRightRadius: Radius.xs,
+        borderRadius: 22,
+        borderBottomRightRadius: 8,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
     },
     quickReplies: {
         flexDirection: 'row',
@@ -266,37 +266,36 @@ const styles = StyleSheet.create({
         marginLeft: Spacing.xs,
     },
     quickReplyBtn: {
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm,
-        borderRadius: Radius.full,
-        borderWidth: 1,
+        paddingHorizontal: 14,
+        paddingVertical: 9,
+        borderRadius: 16,
+        borderWidth: 1.5,
     },
     inputArea: {
-        paddingHorizontal: Spacing.lg,
+        paddingHorizontal: 18,
         paddingVertical: Spacing.md,
-        borderTopWidth: 1,
         paddingBottom: Platform.OS === 'ios' ? 120 : 100,
     },
     inputWrapper: {
         flexDirection: 'row',
         alignItems: 'flex-end',
-        borderRadius: Radius.xxl,
-        borderWidth: 1,
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.sm,
+        borderRadius: 26,
+        borderWidth: 1.5,
+        paddingHorizontal: 18,
+        paddingVertical: 10,
         gap: Spacing.sm,
     },
     input: {
         flex: 1,
-        fontSize: 15,
+        fontSize: 12,
         maxHeight: 100,
         paddingVertical: Spacing.xs,
     },
     sendBtn: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        borderWidth: 1,
+        width: 34,
+        height: 34,
+        borderRadius: 17,
+        borderWidth: 1.5,
         alignItems: 'center',
         justifyContent: 'center',
     },
