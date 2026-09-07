@@ -11,4 +11,12 @@ export const storage = {
     async setHasSeenOnboarding(): Promise<void> {
         await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
     },
+
+    async getItem(key: string): Promise<string | null> {
+        return AsyncStorage.getItem(key);
+    },
+
+    async setItem(key: string, value: string): Promise<void> {
+        await AsyncStorage.setItem(key, value);
+    },
 };
