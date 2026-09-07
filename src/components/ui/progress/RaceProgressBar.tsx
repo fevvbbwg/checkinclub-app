@@ -58,7 +58,7 @@ function RacingCar({ color }: { color: string }) {
             </View>
             <View style={carStyles.exhaustRow}>
                 <View style={[carStyles.flame1, { backgroundColor: '#FF6B00' }]} />
-                <View style={[carStyles.flame2, { backgroundColor: '#FFB300' }]} />
+                <View style={[carStyles.flame2, { backgroundColor: '#F39B28' }]} />
             </View>
         </View>
     );
@@ -68,11 +68,11 @@ const carStyles = StyleSheet.create({
     car: { width: CAR_W, height: CAR_H, position: 'relative' },
     body: {
         position: 'absolute', left: 6, top: 3, right: 2, height: 11,
-        borderRadius: 4, borderTopLeftRadius: 2, borderTopRightRadius: 6,
+        borderRadius: 6, borderTopLeftRadius: 2, borderTopRightRadius: 6,
     },
     windshield: {
         position: 'absolute', right: 5, top: 1, width: 9, height: 7,
-        backgroundColor: 'rgba(180,230,255,0.7)', borderRadius: 2,
+        backgroundColor: 'rgba(180,230,255,0.7)', borderRadius: 6,
     },
     intake: {
         position: 'absolute', left: 6, top: 3, width: 5, height: 3,
@@ -82,15 +82,15 @@ const carStyles = StyleSheet.create({
     spoilerRear:  { position: 'absolute', left: 4, top: 9, width: 3, height: 4, borderRadius: 1, opacity: 0.75 },
     wheelFront: {
         position: 'absolute', right: 3, bottom: 0, width: 9, height: 9,
-        borderRadius: 5, borderWidth: 2, backgroundColor: '#1a1a1a',
+        borderRadius: 6, borderWidth: 2, backgroundColor: '#1a1a1a',
     },
     wheelRear: {
         position: 'absolute', left: 6, bottom: 0, width: 10, height: 10,
-        borderRadius: 5, borderWidth: 2, backgroundColor: '#1a1a1a',
+        borderRadius: 6, borderWidth: 2, backgroundColor: '#1a1a1a',
     },
-    hubcap: { position: 'absolute', top: 2, left: 2, width: 3, height: 3, borderRadius: 2, opacity: 0.6 },
+    hubcap: { position: 'absolute', top: 2, left: 2, width: 3, height: 3, borderRadius: 6, opacity: 0.6 },
     exhaustRow: { position: 'absolute', left: 0, bottom: 4, flexDirection: 'row', gap: 1 },
-    flame1: { width: 5, height: 4, borderRadius: 2, opacity: 0.9 },
+    flame1: { width: 5, height: 4, borderRadius: 6, opacity: 0.9 },
     flame2: { width: 3, height: 3, borderRadius: 1.5, opacity: 0.7 },
 });
 
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     },
     pct: {
         fontSize: 12,
-        fontWeight: '800',
+        fontWeight: '400',
         minWidth: 34,
         textAlign: 'right',
     },
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
     flag: {
         width: 22,
         height: 22,
-        borderRadius: 11,
-        borderWidth: 1,
+        borderRadius: 18,
+        borderWidth: 1.5,
         alignItems: 'center',
         justifyContent: 'center',
     },

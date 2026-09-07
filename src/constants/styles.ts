@@ -18,7 +18,7 @@ export const createStyles = (colors: AppColors) =>
         card: {
             backgroundColor: colors.bg300,
             borderRadius: Radius.xxl,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.border100,
             padding: Layout.cardPadding,
             shadowColor: '#9A78AF',
@@ -30,7 +30,7 @@ export const createStyles = (colors: AppColors) =>
         cardRed: {
             backgroundColor: colors.bg300,
             borderRadius: Radius.xxl,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.primaryBorder,
             padding: Layout.cardPadding,
             shadowColor: '#9A78AF',
@@ -64,7 +64,7 @@ export const createStyles = (colors: AppColors) =>
 
         btnPrimary: {
             backgroundColor: colors.primary,
-            borderRadius: Radius.md,
+            borderRadius: 26,
             height: 52,
             justifyContent: 'center' as const,
             alignItems: 'center' as const,
@@ -80,7 +80,7 @@ export const createStyles = (colors: AppColors) =>
             height: 52,
             justifyContent: 'center' as const,
             alignItems: 'center' as const,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.border200,
         },
         btnSecondaryText: {
@@ -88,7 +88,7 @@ export const createStyles = (colors: AppColors) =>
             color: colors.text300,
         },
         btnOutline: {
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.border100,
             borderRadius: Radius.md,
             height: 52,
@@ -112,13 +112,13 @@ export const createStyles = (colors: AppColors) =>
         input: {
             height: 50,
             backgroundColor: colors.bg500,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.border100,
             borderRadius: Radius.md,
             paddingHorizontal: Spacing.lg,
             color: colors.text100,
-            fontSize: 15,
-            fontFamily: 'Maru',
+            fontSize: 12,
+            fontFamily: 'Mona',
         },
         inputFocused: {
             borderColor: colors.primary,
@@ -126,14 +126,14 @@ export const createStyles = (colors: AppColors) =>
         },
         textArea: {
             backgroundColor: colors.bg500,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.border100,
             borderRadius: Radius.md,
             paddingHorizontal: Spacing.lg,
             paddingVertical: Spacing.md,
             color: colors.text100,
-            fontSize: 15,
-            fontFamily: 'Maru',
+            fontSize: 12,
+            fontFamily: 'Mona',
             textAlignVertical: 'top' as const,
             minHeight: 100,
         },
@@ -141,7 +141,7 @@ export const createStyles = (colors: AppColors) =>
             paddingHorizontal: Spacing.sm,
             paddingVertical: Spacing.xs,
             borderRadius: Radius.sm,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.border100,
             backgroundColor: colors.bg400,
             alignSelf: 'flex-start' as const,
@@ -155,7 +155,7 @@ export const createStyles = (colors: AppColors) =>
             paddingHorizontal: Spacing.sm,
             paddingVertical: Spacing.xs,
             borderRadius: Radius.sm,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.primaryBorder,
             backgroundColor: colors.primaryGlow,
             alignSelf: 'flex-start' as const,
@@ -163,13 +163,13 @@ export const createStyles = (colors: AppColors) =>
         badgeRedText: {
             ...Typography.caption,
             color: colors.primary,
-            fontWeight: '600' as const,
+            fontWeight: '400' as const,
         },
         badgeGreen: {
             paddingHorizontal: Spacing.sm,
             paddingVertical: Spacing.xs,
             borderRadius: Radius.sm,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.successBorder,
             backgroundColor: colors.successBg,
             alignSelf: 'flex-start' as const,
@@ -177,13 +177,13 @@ export const createStyles = (colors: AppColors) =>
         badgeGreenText: {
             ...Typography.caption,
             color: colors.success,
-            fontWeight: '600' as const,
+            fontWeight: '400' as const,
         },
         badgeWarning: {
             paddingHorizontal: Spacing.sm,
             paddingVertical: Spacing.xs,
             borderRadius: Radius.sm,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.warningBorder,
             backgroundColor: colors.warningBg,
             alignSelf: 'flex-start' as const,
@@ -191,7 +191,7 @@ export const createStyles = (colors: AppColors) =>
         badgeWarningText: {
             ...Typography.caption,
             color: colors.warning,
-            fontWeight: '600' as const,
+            fontWeight: '400' as const,
         },
 
         row: { flexDirection: 'row' as const },
@@ -230,7 +230,7 @@ export const createStyles = (colors: AppColors) =>
         emptyBox: {
             backgroundColor: colors.bg300,
             borderRadius: Radius.lg,
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: colors.border100,
             padding: Spacing.xxxl,
             alignItems: 'center' as const,

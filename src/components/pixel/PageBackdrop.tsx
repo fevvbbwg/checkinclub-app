@@ -3,12 +3,12 @@ import { Dimensions, StyleSheet, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
 const PAL: Record<string, string> = {
-    k: '#2B2433', o: '#4A3A5E', P: '#4A3A5E',
+    k: '#2B2520', o: '#4A4239', P: '#4A4239',
     w: '#FFFFFF',
     p: '#FF85AC', B: '#FF9DBA', r: '#FF4D7D', d: '#D8355F', m: '#E0466E', t: '#FF5C8A', R: '#FF3B5C',
     G: '#FFC23C', D: '#E0A020', s: '#FFD34D', y: '#FFF0C0',
-    q: '#9B7AE8', Q: '#7E54C9',
-    C: '#D9CCEC', M: '#E7DCF4',
+    q: '#5B8DEF', Q: '#3D6FD1',
+    C: '#E3D8C2', M: '#E3D8C2',
     b: '#CDEBF5', g: '#6FD79A',
 };
 
@@ -211,7 +211,7 @@ interface Props {
     bottomInset?: number;
 }
 
-export default function PageBackdrop({ scene, width, opacity = 0.09, bottomInset = 104 }: Props) {
+export default function PageBackdrop({ scene, width, opacity = 0.045, bottomInset = 104 }: Props) {
     const w = width ?? Dimensions.get('window').width * 0.92;
     const data = useMemo(() => (BUILDERS[scene] ?? buildCrew)(), [scene]);
     const height = (data.gh / data.gw) * w;

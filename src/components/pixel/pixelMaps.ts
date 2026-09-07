@@ -1,8 +1,8 @@
 
 export const PAL: Record<string, string> = {
-    '#': '#7A6A86', w: '#FFFFFF', r: '#FF8AA3', d: '#E2496B', p: '#B488EE', q: '#7E54C9',
-    y: '#FFD15C', o: '#FFA95C', g: '#6FD79A', k: '#3A3346', b: '#C58A5C', s: '#CDD5E4',
-    c: '#46C083', l: '#6E9BF0', h: '#FF7596', B: '#FF9DBA',
+    '#': '#736A5F', w: '#FFFFFF', r: '#FF8AA3', d: '#D33D67', p: '#7FB0F0', q: '#3D6FD1',
+    y: '#FFD15C', o: '#FFA95C', g: '#6FD79A', k: '#3A342D', b: '#C58A5C', s: '#D2C5AA',
+    c: '#27C36A', l: '#5B8DEF', h: '#FF3048', B: '#FF9DBA',
 };
 
 export type PixelMap = string[];
@@ -10,6 +10,7 @@ export type PixelMap = string[];
 export const ICONS: Record<string, PixelMap> = {
     flag: ['..#.....', '..#kwkw.', '..#wkwk.', '..#kwkw.', '..#wkwk.', '..#.....', '..#.....', '..#.....'],
     robot: ['....pp....', '....##....', '.########.', '#wwwwwwww#', '#wkkwwkkw#', '#wwwwwwww#', '#wBwppwBw#', '#wwwwwwww#', '.########.', '..#....#..'],
+    aiBuddy: ['....pp....', '....##....', '.########.', '#wwwwwwww#', '#wkkwwkkw#', '#wwwwwwww#', '#wBwppwBw#', '#wwwwwwww#', '.########.', '..#....#..'],
     home: ['.....d.....', '....ddd....', '...ddddd...', '..ddddddd..', '.ddddddddd.', 'ddddddddddd', '.wwwwwwwww.', '.ww.ppp.ww.', '.ww.ppp.ww.', '.ww.ppp.ww.'],
     people: ['..rr....pp..', '.rkrr..pkpp.', '.rrrr..pppp.', '..rr....pp..', '.rrrr..pppp.', 'rrrrrrpppppp', 'rrrrrrpppppp', '.rrrrr.pppp.'],
     profile: ['...###...', '..#ppp#..', '..#pkp#..', '...###...', '.#######.', '#ppppppp#', '#ppppppp#', '#ppppppp#'],

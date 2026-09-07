@@ -39,21 +39,21 @@ export interface AppColors {
 export const ColorsLight: AppColors = {
     primary: '#FF3048',
     primaryDark: '#D81B3A',
-    primaryGlow: 'rgba(255, 48, 72, 0.10)',
-    primaryBorder: 'rgba(255, 48, 72, 0.25)',
-    bg100: '#FBF4FA',
-    bg200: '#F3E9F4',
-    bg300: 'rgba(255, 255, 255, 0.86)',
-    bg400: 'rgba(255, 255, 255, 0.62)',
-    bg500: '#EFE7FA',
-    border100: 'rgba(255, 255, 255, 0.9)',
-    border200: '#E7DCF0',
-    border300: '#D4C7E2',
-    text100: '#151A2D',
-    text200: '#3A3350',
-    text300: '#6F7588',
-    text400: '#9A8BB5',
-    text500: '#C4B8D4',
+    primaryGlow: 'rgba(255, 48, 72, 0.12)',
+    primaryBorder: 'rgba(255, 48, 72, 0.28)',
+    bg100: '#F5EDDD',
+    bg200: '#EFE6D3',
+    bg300: 'rgba(255, 255, 255, 0.27)',
+    bg400: 'rgba(255, 255, 255, 0.24)',
+    bg500: '#EAE0CB',
+    border100: 'rgba(255, 255, 255, 0.78)',
+    border200: '#E3D8C2',
+    border300: '#D2C5AA',
+    text100: '#2B2520',
+    text200: '#635A50',
+    text300: '#736A5F',
+    text400: '#7E7568',
+    text500: '#B0A897',
     success: '#27C36A',
     successBg: '#E7F9EF',
     successBorder: 'rgba(39, 195, 106, 0.25)',
@@ -66,38 +66,103 @@ export const ColorsLight: AppColors = {
     danger: '#FF3048',
     dangerBg: '#FFECEF',
     dangerBorder: 'rgba(255, 48, 72, 0.25)',
-    gaugeTrack: '#E8DFF0',
+    gaugeTrack: 'rgba(120, 104, 78, 0.18)',
     gaugeFill: '#FF3048',
-    overlay: 'rgba(60, 40, 80, 0.35)',
-    overlayLight: 'rgba(60, 40, 80, 0.15)',
+    overlay: 'rgba(43, 37, 32, 0.38)',
+    overlayLight: 'rgba(43, 37, 32, 0.16)',
 };
 
-export const ColorsDark: AppColors = ColorsLight;
+// 라이트와 같은 색조(웜 뉴트럴 + 브랜드 레드/블루), 명도만 내린 값
+export const ColorsDark: AppColors = {
+    primary: '#FF3048',
+    primaryDark: '#D81B3A',
+    primaryGlow: 'rgba(255, 48, 72, 0.16)',
+    primaryBorder: 'rgba(255, 48, 72, 0.34)',
+    bg100: '#1C1813',
+    bg200: '#241F19',
+    bg300: 'rgba(255, 250, 240, 0.09)',
+    bg400: 'rgba(255, 250, 240, 0.06)',
+    bg500: '#2E2820',
+    border100: 'rgba(255, 250, 240, 0.16)',
+    border200: '#3A3329',
+    border300: '#4A4237',
+    text100: '#F4EEE2',
+    text200: '#D2C9BA',
+    text300: '#B6AC9C',
+    text400: '#9B9182',
+    text500: '#6F675B',
+    success: '#3ED47E',
+    successBg: 'rgba(62, 212, 126, 0.14)',
+    successBorder: 'rgba(62, 212, 126, 0.30)',
+    warning: '#F5A93D',
+    warningBg: 'rgba(245, 169, 61, 0.14)',
+    warningBorder: 'rgba(245, 169, 61, 0.30)',
+    info: '#7BA5F2',
+    infoBg: 'rgba(123, 165, 242, 0.14)',
+    infoBorder: 'rgba(123, 165, 242, 0.30)',
+    danger: '#FF4A5E',
+    dangerBg: 'rgba(255, 74, 94, 0.14)',
+    dangerBorder: 'rgba(255, 74, 94, 0.30)',
+    gaugeTrack: 'rgba(255, 250, 240, 0.12)',
+    gaugeFill: '#FF3048',
+    overlay: 'rgba(10, 8, 6, 0.58)',
+    overlayLight: 'rgba(10, 8, 6, 0.30)',
+};
 export const Spacing = {
     xs: 4, sm: 8, md: 12, lg: 16,
     xl: 20, xxl: 24, xxxl: 32, huge: 48,
 } as const;
 
 export const Typography = {
-    h1: { fontSize: 28, fontWeight: 'bold' as const, letterSpacing: 0.3, fontFamily: 'Pretendard-Bold' },
-    h2: { fontSize: 22, fontWeight: 'bold' as const, letterSpacing: 0.2, fontFamily: 'Pretendard-SemiBold' },
-    h3: { fontSize: 18, fontWeight: 'bold' as const, fontFamily: 'Maru' },
-    h4: { fontSize: 16, fontWeight: '600' as const, fontFamily: 'Maru' },
-    h5: { fontSize: 14, fontWeight: '600' as const, fontFamily: 'Maru' },
-    h6: { fontSize: 13, fontWeight: '600' as const, fontFamily: 'Maru' },
-    body: { fontSize: 15, fontWeight: 'normal' as const, lineHeight: 22, fontFamily: 'Maru' },
-    bodyS: { fontSize: 13, fontWeight: 'normal' as const, lineHeight: 19, fontFamily: 'Maru' },
-    caption: { fontSize: 12, fontWeight: 'normal' as const, fontFamily: 'Maru' },
-    label: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 0.8, fontFamily: 'Maru' },
+    h1: { fontSize: 36, fontWeight: '400' as const, letterSpacing: 0, fontFamily: 'Mona' },
+    h2: { fontSize: 24, fontWeight: '400' as const, letterSpacing: 0, fontFamily: 'Mona' },
+    h3: { fontSize: 24, fontWeight: '400' as const, fontFamily: 'Mona' },
+    h4: { fontSize: 12, fontWeight: '400' as const, fontFamily: 'Mona' },
+    h5: { fontSize: 12, fontWeight: '400' as const, fontFamily: 'Mona' },
+    h6: { fontSize: 12, fontWeight: '400' as const, fontFamily: 'Mona' },
+    body: { fontSize: 12, fontWeight: '400' as const, lineHeight: 18, fontFamily: 'Mona' },
+    bodyS: { fontSize: 12, fontWeight: '400' as const, lineHeight: 18, fontFamily: 'Mona' },
+    caption: { fontSize: 12, fontWeight: '400' as const, fontFamily: 'Mona' },
+    label: { fontSize: 12, fontWeight: '400' as const, letterSpacing: 0.6, fontFamily: 'Mona' },
 } as const;
 
 export const Radius = {
-    xs: 4, sm: 6, md: 8, lg: 12,
-    xl: 16, xxl: 20, full: 999,
+    xs: 6, sm: 8, md: 12, lg: 18,
+    xl: 20, xxl: 22, hero: 26, full: 999,
 } as const;
 
-const SOFT_SHADOW = '#9A78AF';
-export const getShadows = (colors: AppColors) => ({
+export const Glass = {
+    hero: {
+        backgroundColor: 'rgba(255, 255, 255, 0.24)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.80)',
+        borderRadius: 26,
+    },
+    panel: {
+        backgroundColor: 'rgba(255, 255, 255, 0.22)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.76)',
+        borderRadius: 22,
+    },
+    tile: {
+        backgroundColor: 'rgba(255, 255, 255, 0.19)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.70)',
+        borderRadius: 18,
+    },
+    nav: {
+        backgroundColor: 'rgba(255, 255, 255, 0.38)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.82)',
+    },
+    divider: 'rgba(120, 104, 78, 0.14)',
+} as const;
+
+const SOFT_SHADOW = '#6E5F45';
+const SOFT_SHADOW_DARK = '#050403';
+export const getShadows = (colors: AppColors) => {
+    const soft = colors.bg100 === ColorsDark.bg100 ? SOFT_SHADOW_DARK : SOFT_SHADOW;
+    return ({
     red: Platform.select({
         ios: {
             shadowColor: colors.primary,
@@ -118,23 +183,24 @@ export const getShadows = (colors: AppColors) => ({
     }),
     card: Platform.select({
         ios: {
-            shadowColor: SOFT_SHADOW,
+            shadowColor: soft,
             shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: 0.16,
-            shadowRadius: 18,
+            shadowOpacity: 0.14,
+            shadowRadius: 32,
         },
         android: { elevation: 3 },
     }),
     modal: Platform.select({
         ios: {
-            shadowColor: SOFT_SHADOW,
+            shadowColor: soft,
             shadowOffset: { width: 0, height: -6 },
             shadowOpacity: 0.18,
             shadowRadius: 24,
         },
         android: { elevation: 12 },
     }),
-});
+    });
+};
 
 export const Layout = {
     screenPaddingH: Spacing.xl,
