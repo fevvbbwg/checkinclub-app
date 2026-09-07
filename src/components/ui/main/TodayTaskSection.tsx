@@ -20,7 +20,7 @@ function getStepConfig(order?: number) {
         case 1: return { label: 'Warm-up',    color: '#5B8DEF' };
         case 2: return { label: 'Sprint',      color: '#F39B28' };
         case 3: return { label: 'Checkpoint', color: '#27C36A' };
-        default: return { label: `Step ${order ?? '?'}`, color: '#A0AAB5' };
+        default: return { label: `Step ${order ?? '?'}`, color: '#B0A897' };
     }
 }
 
@@ -78,7 +78,7 @@ const stepIconStyles = StyleSheet.create({
     wrapper: {
         width: 36,
         height: 36,
-        borderRadius: 18,
+        borderRadius: 20,
         borderWidth: 1.5,
         alignItems: 'center',
         justifyContent: 'center',
@@ -112,7 +112,7 @@ function RationaleRow({ rationale }: { rationale: string }) {
                 />
             </View>
             {open && (
-                <Text style={[S.caption, { color: C.text300, marginTop: 6, lineHeight: 17 }]}>
+                <Text style={[S.caption, { color: C.text300, marginTop: 6, lineHeight: 18 }]}>
                     {rationale}
                 </Text>
             )}
@@ -122,7 +122,7 @@ function RationaleRow({ rationale }: { rationale: string }) {
 
 const rationaleStyles = StyleSheet.create({
     container: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: 8,
         padding: 8,
         marginTop: 6,
@@ -176,7 +176,7 @@ export default function TodayTaskSection({
                         activeOpacity={0.85}
                     >
                         <Ionicons name="time-outline" size={14} color={C.text300} />
-                        <Text style={[S.caption, { color: C.text300, marginLeft: Spacing.xs, fontWeight: '600' }]}>
+                        <Text style={[S.caption, { color: C.text300, marginLeft: Spacing.xs, fontWeight: '400' }]}>
                             전체 피드 보기
                         </Text>
                     </TouchableOpacity>
@@ -259,13 +259,13 @@ export default function TodayTaskSection({
                                             <View style={[S.rowCenter, { marginBottom: Spacing.sm }]}>
                                                 {goal && typeInfo ? (
                                                     <View style={[styles.goalTypeBadge, { backgroundColor: typeColor?.bg }]}>
-                                                        <Text style={[S.caption, { color: typeColor?.color, fontWeight: '700' }]}>
+                                                        <Text style={[S.caption, { color: typeColor?.color, fontWeight: '400' }]}>
                                                             {typeInfo.label}
                                                         </Text>
                                                     </View>
                                                 ) : (
                                                     <View style={[styles.goalTypeBadge, { backgroundColor: C.bg500 }]}>
-                                                        <Text style={[S.caption, { color: C.text300, fontWeight: '700' }]}>기타</Text>
+                                                        <Text style={[S.caption, { color: C.text300, fontWeight: '400' }]}>기타</Text>
                                                     </View>
                                                 )}
                                             </View>
@@ -274,7 +274,7 @@ export default function TodayTaskSection({
                                             </Text>
                                             {!!goal?.progressMessage && (
                                                 <Text
-                                                    style={[S.caption, { color: C.text400, marginTop: Spacing.xs, lineHeight: 16 }]}
+                                                    style={[S.caption, { color: C.text400, marginTop: Spacing.xs, lineHeight: 18 }]}
                                                     numberOfLines={2}
                                                 >
                                                     {goal.progressMessage}
@@ -282,7 +282,7 @@ export default function TodayTaskSection({
                                             )}
                                         </View>
                                         <View style={styles.goalTaskSideInfo}>
-                                            <Text style={[S.caption, { color: C.primary, fontWeight: '700' }]}>
+                                            <Text style={[S.caption, { color: C.primary, fontWeight: '400' }]}>
                                                 {goal?.completionRate ?? group.groupPercent}%
                                             </Text>
                                             <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
@@ -390,14 +390,14 @@ export default function TodayTaskSection({
                                                                 )}
                                                             </View>
 
-                                                            <Text style={[S.bodyS, { color: C.text100, fontWeight: '700' }]} numberOfLines={1}>
+                                                            <Text style={[S.bodyS, { color: C.text100, fontWeight: '400' }]} numberOfLines={1}>
                                                                 {task.title}
                                                             </Text>
 
                                                             {task.actionKind === 'MEASUREMENT' && (
                                                                 <View style={[styles.measureBadge, { backgroundColor: C.warningBg, borderColor: C.warningBorder }]}>
                                                                     <Ionicons name="bar-chart-outline" size={10} color={C.warning} />
-                                                                    <Text style={[S.caption, { color: C.warning, marginLeft: 3, fontWeight: '700' }]}>수치 측정</Text>
+                                                                    <Text style={[S.caption, { color: C.warning, marginLeft: 3, fontWeight: '400' }]}>수치 측정</Text>
                                                                 </View>
                                                             )}
 
@@ -415,7 +415,7 @@ export default function TodayTaskSection({
                                                         ]}>
                                                             <Text style={[S.caption, {
                                                                 color: isCompleted ? C.success : isMissed ? C.warning : isLocked ? C.text400 : C.primary,
-                                                                fontWeight: '700',
+                                                                fontWeight: '400',
                                                             }]}>
                                                                 {isCompleted ? '완료' : isMissed ? '재설계' : isLocked ? `🔒 ${lockDateStr}` : '하기'}
                                                             </Text>
@@ -464,14 +464,14 @@ const styles = StyleSheet.create({
     goalTaskCarouselCard: {
         width: 320,
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
         marginRight: Spacing.md,
     },
     goalTaskCardTitle: {
-        fontSize: 20,
-        fontWeight: '700',
-        lineHeight: 26,
+        fontSize: 24,
+        fontWeight: '400',
+        lineHeight: 18,
     },
     goalTaskSideInfo: {
         minWidth: 56,
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     inlineHistoryBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
     taskRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         padding: Spacing.md,
         marginBottom: Spacing.sm,
@@ -526,38 +526,38 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     stepLabel: {
-        fontSize: 10,
-        fontWeight: '800',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 0.5,
     },
     milestoneName: {
-        fontSize: 10,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         paddingHorizontal: 6,
         paddingVertical: 2,
-        borderRadius: 4,
-        borderWidth: 1,
+        borderRadius: 6,
+        borderWidth: 1.5,
         overflow: 'hidden',
     },
     measureBadge: {
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-start',
-        borderWidth: 1,
-        borderRadius: 4,
+        borderWidth: 1.5,
+        borderRadius: 6,
         paddingHorizontal: 6,
         paddingVertical: 2,
         marginTop: 4,
     },
     statusBadge: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.sm,
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
         alignSelf: 'flex-start',
     },
     moreTasksBox: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingVertical: Spacing.sm,
         alignItems: 'center',
@@ -568,14 +568,14 @@ const styles = StyleSheet.create({
         gap: Spacing.xs,
     },
     filterChip: {
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingHorizontal: Spacing.md,
         paddingVertical: 5,
     },
     filterChipText: {
         fontSize: 12,
-        fontWeight: '700',
-        fontFamily: 'Maru',
+        fontWeight: '400',
+        fontFamily: 'Mona',
     },
 });

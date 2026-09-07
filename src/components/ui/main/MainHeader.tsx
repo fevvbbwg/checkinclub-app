@@ -43,15 +43,15 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.xl,
     },
     appName: {
-        fontSize: 20,
-        fontWeight: 'bold',
+        fontSize: 24,
+        fontWeight: '400',
         letterSpacing: 0.5,
     },
     notifBtn: {
         width: 38,
         height: 38,
         borderRadius: Radius.full,
-        borderWidth: 1,
+        borderWidth: 1.5,
         alignItems: 'center',
         justifyContent: 'center',
     },

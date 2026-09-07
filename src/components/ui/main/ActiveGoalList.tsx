@@ -7,6 +7,7 @@ import { createStyles } from '@/constants/styles';
 import { GOAL_TYPE_INFO } from '../../../types/goal';
 import { Radius, RacingTheme, Spacing } from '@/constants/theme';
 import GoalStackModal from './GoalStackModal';
+import { SegmentMask } from '../progress/SegmentProgress';
 
 const GOLD = '#D4A017';
 
@@ -107,6 +108,7 @@ export default function ActiveGoalList({ activeGoals, getGaugeWidth, expiredCoun
                                                     { width: `${Math.min(rate, 100)}%` as any, backgroundColor: accentColor },
                                                 ]}
                                             />
+                                            <SegmentMask />
                                         </View>
                                     </View>
 
@@ -162,7 +164,7 @@ const styles = StyleSheet.create({
     goalCard: {
         width: 192,
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         marginRight: Spacing.md,
         overflow: 'hidden',
     },
@@ -188,16 +190,16 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     typeLabel: {
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 0.2,
     },
 
     goalTitle: {
-        fontSize: 14,
-        fontWeight: '700',
-        lineHeight: 20,
-        fontFamily: 'Pretendard-Bold',
+        fontSize: 12,
+        fontWeight: '400',
+        lineHeight: 18,
+        fontFamily: 'Mona',
     },
 
 
@@ -207,31 +209,31 @@ const styles = StyleSheet.create({
     },
     dDayBadge: {
         alignSelf: 'flex-start',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.full,
         paddingHorizontal: Spacing.sm,
         paddingVertical: 2,
     },
     dDayText: {
-        fontSize: 11,
-        fontWeight: '800',
+        fontSize: 12,
+        fontWeight: '400',
         letterSpacing: 0.3,
     },
     progressMsg: {
-        fontSize: 11,
-        lineHeight: 15,
+        fontSize: 12,
+        lineHeight: 18,
     },
 
     progressSection: { gap: Spacing.xs, marginTop: 2 },
     progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    progressLabel: { fontSize: 11, fontWeight: '600' },
-    progressRate: { fontSize: 13, fontWeight: '800' },
+    progressLabel: { fontSize: 12, fontWeight: '400' },
+    progressRate: { fontSize: 12, fontWeight: '400' },
     progressTrack: { height: 7, borderRadius: Radius.full, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: Radius.full },
     archiveBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: Spacing.md, alignSelf: 'flex-start' },
-    archiveBtnText: { fontSize: 12, color: GOLD, fontWeight: '600' },
+    archiveBtnText: { fontSize: 12, color: GOLD, fontWeight: '400' },
     archiveBadge: { backgroundColor: GOLD, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 },
-    archiveBadgeText: { fontSize: 10, color: '#0D0D0D', fontWeight: '800' },
+    archiveBadgeText: { fontSize: 12, color: '#0D0D0D', fontWeight: '400' },
     detailBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-    detailBtnText: { fontSize: 13, fontWeight: '600' },
+    detailBtnText: { fontSize: 12, fontWeight: '400' },
 });

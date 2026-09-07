@@ -102,11 +102,11 @@
 //                     <View style={[styles.aiAdviceBox, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
 //                         <View style={S.rowCenter}>
 //                             <CheckinCarCharacter emotion="happy" width={20} height={20} />
-//                             <Text style={[S.caption, { color: C.text200, fontWeight: '700', marginLeft: Spacing.xs }]}>
+//                             <Text style={[S.caption, { color: C.text200, fontWeight: '400', marginLeft: Spacing.xs }]}>
 //                                 AI 코치
 //                             </Text>
 //                         </View>
-//                         <Text style={[S.bodyS, { color: C.text200, marginTop: Spacing.xs, lineHeight: 20 }]}>
+//                         <Text style={[S.bodyS, { color: C.text200, marginTop: Spacing.xs, lineHeight: 18 }]}>
 //                             {dailyInspiration.aiAdvice}
 //                         </Text>
 //                     </View>
@@ -130,40 +130,40 @@
 //         paddingRight: Spacing.sm,
 //     },
 //     greetingTitle: {
-//         fontSize: 28,
-//         fontWeight: '700',
-//         lineHeight: 37,
+//         fontSize: 24,
+//         fontWeight: '400',
+//         lineHeight: 32,
 //     },
 //     inspirationCard: {
 //         padding: Spacing.lg,
 //         borderRadius: Radius.lg,
-//         borderWidth: 1,
+//         borderWidth: 1.5,
 //     },
 //     quoteBox: {
 //         marginBottom: Spacing.md,
 //     },
 //     quoteText: {
-//         fontSize: 16,
-//         fontWeight: '700',
+//         fontSize: 12,
+//         fontWeight: '400',
 //         fontStyle: 'italic',
-//         lineHeight: 24,
+//         lineHeight: 18,
 //         textAlign: 'center',
 //     },
 //     authorText: {
-//         fontSize: 13,
+//         fontSize: 12,
 //         textAlign: 'right',
 //         marginTop: Spacing.xs,
 //     },
 //     aiAdviceBox: {
 //         padding: Spacing.md,
 //         borderRadius: Radius.md,
-//         borderWidth: 1,
+//         borderWidth: 1.5,
 //         marginTop: Spacing.sm,
 //     },
 //     aiMiniBadge: {
 //         width: 18,
 //         height: 18,
-//         borderRadius: 9,
+//         borderRadius: 8,
 //         justifyContent: 'center',
 //         alignItems: 'center',
 //     },
@@ -280,11 +280,11 @@ export default function GreetingSection({
                     <View style={[styles.aiAdviceBox, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
                         <View style={S.rowCenter}>
                             <CheckinCarCharacter emotion="happy" level={vehicleLevel} width={20} height={20} />
-                            <Text style={[S.caption, { color: C.text200, fontWeight: '700', marginLeft: Spacing.xs }]}>
+                            <Text style={[S.caption, { color: C.text200, fontWeight: '400', marginLeft: Spacing.xs }]}>
                                 AI 코치
                             </Text>
                         </View>
-                        <Text style={[S.bodyS, { color: C.text200, marginTop: Spacing.xs, lineHeight: 20 }]}>
+                        <Text style={[S.bodyS, { color: C.text200, marginTop: Spacing.xs, lineHeight: 18 }]}>
                             {dailyInspiration.aiAdvice}
                         </Text>
                     </View>
@@ -298,11 +298,11 @@ const styles = StyleSheet.create({
     section: { marginBottom: Spacing.xxxl },
     heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     greetingText: { flex: 1, paddingRight: Spacing.sm },
-    greetingTitle: { fontSize: 28, fontWeight: '700', lineHeight: 37 },
-    inspirationCard: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1 },
+    greetingTitle: { fontSize: 24, fontWeight: '400', lineHeight: 32 },
+    inspirationCard: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1.5 },
     quoteBox: { marginBottom: Spacing.md },
-    quoteText: { fontSize: 16, fontWeight: '700', fontStyle: 'italic', lineHeight: 24, textAlign: 'center' },
-    authorText: { fontSize: 13, textAlign: 'right', marginTop: Spacing.xs },
-    aiAdviceBox: { padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, marginTop: Spacing.sm },
-    aiMiniBadge: { width: 18, height: 18, borderRadius: 9, justifyContent: 'center', alignItems: 'center' },
+    quoteText: { fontSize: 12, fontWeight: '400', fontStyle: 'italic', lineHeight: 18, textAlign: 'center' },
+    authorText: { fontSize: 12, textAlign: 'right', marginTop: Spacing.xs },
+    aiAdviceBox: { padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1.5, marginTop: Spacing.sm },
+    aiMiniBadge: { width: 18, height: 18, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
 });

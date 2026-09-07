@@ -78,7 +78,7 @@ export default function AiCoachingSection({ currentStreak, completionPercent = 0
                 <FloatingCharacter emotion={emotion} />
 
                 <View style={styles.textArea}>
-                    <Text style={[S.bodyS, { lineHeight: 22 }]}>
+                    <Text style={[S.bodyS, { lineHeight: 18 }]}>
                         {coachingText}
                     </Text>
 
@@ -90,7 +90,7 @@ export default function AiCoachingSection({ currentStreak, completionPercent = 0
                         onPress={() => router.push('/ai/AiRecommendationScreen')}
                     >
                         <CheckinCarCharacter emotion="happy" width={20} height={20} />
-                        <Text style={[S.caption, { color: C.text300, marginLeft: Spacing.xs, fontWeight: '700' }]}>
+                        <Text style={[S.caption, { color: C.text300, marginLeft: Spacing.xs, fontWeight: '400' }]}>
                             AI 감독관 제안 보러가기
                         </Text>
                         <Ionicons name="chevron-forward" size={14} color={C.text400} />
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         borderRadius: Radius.md,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.md,
         gap: Spacing.xs,
     },
