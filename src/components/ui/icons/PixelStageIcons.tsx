@@ -124,7 +124,7 @@ export function PixelBolt({ color = '#F39B28', size = 32 }: IconProps) {
             {boltPixels.map(([c, r], i) => (
                 <Pixel key={i} c={c} r={r} color={color} scale={scale} />
             ))}
-            <Pixel c={5} r={5} color="#FDE68A" scale={scale} />
+            <Pixel c={5} r={5} color="#FFF0DA" scale={scale} />
         </Svg>
     );
 }

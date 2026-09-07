@@ -3,9 +3,9 @@ import Svg, { Rect } from 'react-native-svg';
 
 const PAL: Record<string, string> = {
     '#': '#8A7E96',
-    c: '#33283F',
+    c: '#3A342D',
     w: '#FFFFFF',
-    e: '#3A3346',
+    e: '#3A342D',
     m: '#E0466E',
     B: '#FF9DBA',
     p: '#FF85AC',
@@ -14,18 +14,18 @@ const PAL: Record<string, string> = {
     d: '#D8355F',
     b: '#CDEBF5',
     y: '#FFF0C0',
-    k: '#2B2433',
-    P: '#4A3A5E',
+    k: '#2B2520',
+    P: '#4A4239',
     t: '#FF5C8A',
     G: '#FFC23C',
     D: '#E0A020',
     s: '#FFD34D',
-    q: '#9B7AE8',
-    Q: '#7E54C9',
-    o: '#4A3A5E',
+    q: '#5B8DEF',
+    Q: '#3D6FD1',
+    o: '#4A4239',
     R: '#FF3B5C',
-    C: '#D9CCEC',
-    M: '#E7DCF4',
+    C: '#E3D8C2',
+    M: '#E3D8C2',
 };
 
 type Px = { x: number; y: number; w: number; h: number; f: string };
@@ -83,9 +83,9 @@ function stamp(out: Px[], map: string[], ox: number, oy: number) {
 }
 
 const SCENE_CONFETTI: [number, number, string][] = [
-    [20, 8, '#6FD79A'], [73, 7, '#B488EE'], [16, 30, '#FFA95C'], [80, 27, '#6FD79A'],
-    [27, 41, '#7FB0F0'], [71, 43, '#B488EE'], [25, 13, '#FFA95C'], [75, 15, '#6FD79A'],
-    [33, 5, '#7FB0F0'], [61, 4, '#FFA95C'], [14, 47, '#B488EE'], [82, 47, '#6FD79A'],
+    [20, 8, '#6FD79A'], [73, 7, '#7FB0F0'], [16, 30, '#FFA95C'], [80, 27, '#6FD79A'],
+    [27, 41, '#7FB0F0'], [71, 43, '#7FB0F0'], [25, 13, '#FFA95C'], [75, 15, '#6FD79A'],
+    [33, 5, '#7FB0F0'], [61, 4, '#FFA95C'], [14, 47, '#7FB0F0'], [82, 47, '#6FD79A'],
     [40, 9, '#FF8AA3'], [56, 9, '#FFD34D'],
 ];
 
@@ -166,8 +166,8 @@ const CITY: [number, number, number, string][] = [
     [49, 11, 16, 'C'], [61, 8, 30, 'M'], [70, 12, 22, 'C'], [83, 9, 28, 'M'], [93, 6, 24, 'C'],
 ];
 const HERO_SPARK: [number, number, string][] = [
-    [20, 11, '#B488EE'], [34, 8, '#FFD34D'], [40, 5, '#FF8AA3'], [58, 9, '#7FB0F0'],
-    [66, 13, '#B488EE'], [31, 31, '#FFD34D'], [60, 30, '#FF8AA3'], [9, 17, '#7FB0F0'], [97, 31, '#B488EE'],
+    [20, 11, '#7FB0F0'], [34, 8, '#FFD34D'], [40, 5, '#FF8AA3'], [58, 9, '#7FB0F0'],
+    [66, 13, '#7FB0F0'], [31, 31, '#FFD34D'], [60, 30, '#FF8AA3'], [9, 17, '#7FB0F0'], [97, 31, '#7FB0F0'],
 ];
 
 function buildHeroScene(): { rects: Px[]; gw: number; gh: number } {

@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import Svg, { Rect } from 'react-native-svg';
 import { ICONS, PAL } from './pixelMaps';
+import { SPEC_ICONS } from './specIcons';
+import { useTheme } from '@/context/ThemeContext';
 
 interface PixelIconProps {
     name: string;
@@ -8,7 +10,14 @@ interface PixelIconProps {
     tint?: string;
 }
 
+const SPEC_INK = '#635A50';
+const SPEC_INK_DARK = '#B6AC9C';
+
 export default function PixelIcon({ name, size = 24, tint }: PixelIconProps) {
+    const { isDark } = useTheme();
+    const ink = tint ?? (isDark ? SPEC_INK_DARK : SPEC_INK);
+    const spec = SPEC_ICONS[name];
+
     const data = useMemo(() => {
         const map = ICONS[name];
         if (!map) return null;
@@ -29,13 +38,35 @@ export default function PixelIcon({ name, size = 24, tint }: PixelIconProps) {
                 rects.push({
                     x: offsetX + x * cell,
                     y: offsetY + y * cell,
-                    fill: tint ?? PAL[ch] ?? '#000000',
+                    fill: tint ?? PAL[ch] ?? ink,
                     key: `${x}-${y}`,
                 });
             }
         }
         return { cell, rects, total: dim * cell };
-    }, [name, size, tint]);
+    }, [name, size, tint, ink]);
+
+    if (spec) {
+        const [vw, vh] = spec.vb;
+        const dim = Math.max(vw, vh);
+        const cell = size / dim;
+        const ox = ((dim - vw) / 2) * cell;
+        const oy = ((dim - vh) / 2) * cell;
+        return (
+            <Svg width={size} height={size}>
+                {spec.rects.map(([x, y, w, h], i) => (
+                    <Rect
+                        key={i}
+                        x={Math.round(ox + x * cell)}
+                        y={Math.round(oy + y * cell)}
+                        width={Math.round((x + w) * cell) - Math.round(x * cell)}
+                        height={Math.round((y + h) * cell) - Math.round(y * cell)}
+                        fill={ink}
+                    />
+                ))}
+            </Svg>
+        );
+    }
 
     if (!data) return null;
 
