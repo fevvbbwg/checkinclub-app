@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useMain } from '@hooks/main/useMain';
 import HomeTabsView from '@components/ui/home2/HomeTabsView';
-import { Dimensions, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import MainBottomNav from "@components/common/MainButtonNav";
-import FinishLineArt from '@components/pixel/FinishLineArt';
 import AppLoadingScreen from '@components/common/AppLoadingScreen';
 import { useLocalSearchParams } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -51,10 +50,6 @@ export default function MainScreen() {
 
     return (
         <View style={{ flex: 1 }}>
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.backdrop]}>
-                <FinishLineArt width={Dimensions.get('window').width * 0.94} opacity={0.1} />
-                <View style={{ height: 104 }} />
-            </View>
             <HomeTabsView {...mainLogic} />
             <MainBottomNav currentTab="home" />
         </View>

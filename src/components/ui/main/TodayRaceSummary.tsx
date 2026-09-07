@@ -139,7 +139,7 @@ const gaugeStyles = StyleSheet.create({
         left: GAUGE_W / 2 - 2,
         width: 4,
         height: GAUGE_H - 20,
-        borderRadius: 2,
+        borderRadius: 6,
         transformOrigin: 'bottom center',
     },
     centerDot: {
@@ -151,13 +151,13 @@ const gaugeStyles = StyleSheet.create({
         borderRadius: 8,
     },
     percentText: {
-        fontSize: 28,
-        fontWeight: '800',
+        fontSize: 24,
+        fontWeight: '400',
         marginTop: -4,
     },
     labelText: {
         fontSize: 12,
-        color: '#A0AAB5',
+        color: '#B0A897',
         marginTop: 2,
     },
 });
@@ -190,7 +190,7 @@ export default function TodayRaceSummary({
                     </View>
                     <View style={[styles.energyBadge, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
                         <Ionicons name="flash" size={13} color={RacingTheme.energyColor(energy ?? 100)} />
-                        <Text style={[S.caption, { color: RacingTheme.energyColor(energy ?? 100), marginLeft: Spacing.xs, fontWeight: '700' }]}>
+                        <Text style={[S.caption, { color: RacingTheme.energyColor(energy ?? 100), marginLeft: Spacing.xs, fontWeight: '400' }]}>
                             {energy ?? 100}
                         </Text>
                     </View>
@@ -235,13 +235,13 @@ const styles = StyleSheet.create({
     },
     heroCard: {
         borderRadius: Radius.xl,
-        borderWidth: 1,
+        borderWidth: 1.5,
         padding: Spacing.lg,
     },
     energyBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.md,
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.xs,
@@ -253,13 +253,13 @@ const styles = StyleSheet.create({
     },
     summaryItem: {
         width: '48%',
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: Radius.lg,
         paddingVertical: Spacing.lg,
         alignItems: 'center',
     },
     summaryValue: {
         fontSize: 24,
-        fontWeight: '700',
+        fontWeight: '400',
     },
 });

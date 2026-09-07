@@ -23,19 +23,23 @@ import notificationService from '@services/notificationService';
 
 const ACTIVITY_EVENT_TYPES = ['GOAL_CREATED', 'CREW_CREATED', 'COURSE_DESIGNED'];
 import { resolveImageUrl } from '@utils/image';
+import GlassView from '@components/common/GlassView';
+import GlassHomeView from './GlassHomeView';
+import SegmentProgress from '@components/ui/progress/SegmentProgress';
+import { useTheme } from '@/context/ThemeContext';
 
 const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 
 const HC = {
     red: '#FF3048',
-    pink: '#F36BA4',
-    purple: '#9B7AE8',
-    text: '#151A2D',
-    sub: '#6F7588',
-    faint: '#9A8BB5',
-    card: 'rgba(255,255,255,0.86)',
-    cardBorder: 'rgba(255,255,255,0.95)',
-    glass: 'rgba(255,255,255,0.6)',
+    pink: '#FF3048',
+    purple: '#5B8DEF',
+    text: '#2B2520',
+    sub: '#736A5F',
+    faint: '#7E7568',
+    card: 'rgba(255, 255, 255, 0.24)',
+    cardBorder: 'rgba(255, 255, 255, 0.80)',
+    glass: 'rgba(255, 255, 255, 0.20)',
 };
 
 const SCREEN_W = Dimensions.get('window').width;
@@ -53,8 +57,8 @@ const softShadow = {
 const TYPE_COLOR: Record<string, { fg: string; bg: string }> = {
     TYPE_A: { fg: '#3E6FC4', bg: '#E2ECFF' },
     TYPE_B: { fg: '#E08A1E', bg: '#FFF0DA' },
-    TYPE_C: { fg: '#7E54C9', bg: '#ECE4FF' },
-    TYPE_D: { fg: '#D33D67', bg: '#FFE3EC' },
+    TYPE_C: { fg: '#3D6FD1', bg: '#EFE6D3' },
+    TYPE_D: { fg: '#D33D67', bg: '#FFECEF' },
 };
 
 function typeMeta(goalType?: string) {
@@ -68,6 +72,14 @@ function fmtDate(s?: string) {
     return s.slice(0, 10).replace(/-/g, '.');
 }
 
+const WDAY = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+function topDate() {
+    const d = new Date();
+    return `${WDAY[d.getDay()]} \u00B7 ${MON[d.getMonth()]} ${d.getDate()}`;
+}
+
 function greetingByHour() {
     const h = new Date().getHours();
     if (h < 6) return '늦은 밤이에요';
@@ -77,11 +89,11 @@ function greetingByHour() {
     return '오늘도 수고했어요';
 }
 
-const TABS = ['AI 인삿말', '내 목표', 'AI 분석', '내 활동'];
+const TABS = ['내 목표', 'AI 분석', '내 활동'];
 
 function DetailTabs({ active, onChange }: { active: number; onChange: (i: number) => void }) {
     return (
-        <View style={styles.tabs}>
+        <GlassView style={styles.tabs}>
             {TABS.map((t, i) => {
                 const on = i === active;
                 return (
@@ -90,14 +102,14 @@ function DetailTabs({ active, onChange }: { active: number; onChange: (i: number
                     </TouchableOpacity>
                 );
             })}
-        </View>
+        </GlassView>
     );
 }
 
 const BANNER_SLIDES = [
-    { icon: 'robot', title: 'CheckInClub에 오신 걸 환영해요!', desc: '목표를 세우고, 체크인하고, 성장하는 나를 만나보세요.' },
+    { icon: 'aiBuddy', title: 'CheckInClub에 오신 걸 환영해요!', desc: '목표를 세우고, 체크인하고, 성장하는 나를 만나보세요.' },
     { icon: 'flag', title: '작은 체크인이 큰 변화를 만들어요', desc: '오늘의 한 걸음이 내일의 성취로 이어져요.' },
-    { icon: 'robot', title: 'AI가 매일 당신을 도와드려요', desc: '조언·명언·분석으로 꾸준한 루틴을 만들어드려요.' },
+    { icon: 'aiBuddy', title: 'AI가 매일 당신을 도와드려요', desc: '조언·명언·분석으로 꾸준한 루틴을 만들어드려요.' },
     { icon: 'trophy', title: '목표는 기록될 때 더 강해져요', desc: '나의 진행률과 활동 패턴을 한눈에 확인해보세요.' },
 ];
 
@@ -113,10 +125,10 @@ function OnboardingBanner() {
 
     const slide = BANNER_SLIDES[idx];
     return (
-        <View style={[styles.banner, softShadow]}>
-            <View style={styles.bannerAvatar}>
+        <GlassView style={[styles.banner, softShadow]}>
+            <GlassView style={styles.bannerAvatar}>
                 <PixelIcon name={slide.icon} size={30} />
-            </View>
+            </GlassView>
             <View style={{ flex: 1 }}>
                 <Text style={styles.bannerTitle} numberOfLines={1}>{slide.title}</Text>
                 <Text style={styles.bannerDesc} numberOfLines={2}>{slide.desc}</Text>
@@ -129,7 +141,7 @@ function OnboardingBanner() {
             <TouchableOpacity style={styles.bannerPause} onPress={() => setPlaying((p) => !p)} activeOpacity={0.7}>
                 <PixelIcon name={playing ? 'pause' : 'play'} size={12} />
             </TouchableOpacity>
-        </View>
+        </GlassView>
     );
 }
 
@@ -141,42 +153,35 @@ function GreetingPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
     const advice = insp?.aiAdvice ?? '완벽하려고 하지 않아도 괜찮아요. 오늘 할 수 있는 작은 한 걸음이면 충분해요.';
 
     const miniCards = [
-        { icon: 'star', discBg: '#FFE3EC', title: '오늘의 명언', body: author ? `${quote}\n— ${author}` : quote },
+        { icon: 'star', discBg: '#FFECEF', title: '오늘의 명언', body: author ? `${quote}\n— ${author}` : quote },
         { icon: 'timer', discBg: '#FFF0DA', title: '오늘의 미션', body: '오늘 목표 하나를 확인하고 체크인을 시작해보세요.' },
-        { icon: 'fire', discBg: '#FFE3EC', title: '동기부여 한마디', body: '지금의 노력이 미래의 나를 바꿔요!' },
-        { icon: 'bgm', discBg: '#ECE4FF', title: '집중 BGM', body: '집중력을 높이는 플레이리스트' },
+        { icon: 'fire', discBg: '#FFECEF', title: '동기부여 한마디', body: '지금의 노력이 미래의 나를 바꿔요!' },
+        { icon: 'bgm', discBg: '#EFE6D3', title: '집중 BGM', body: '집중력을 높이는 플레이리스트' },
     ];
 
     return (
         <View>
-            <SectionHeader no="1" color={HC.red} bg="#FFE3EC" title="AI 인삿말" sub="매일 인사·조언·명언" />
-            <View style={[styles.card, softShadow]}>
+            <SectionHeader no="1" color={HC.red} bg="#FFECEF" title="AI 데일리 리포트" sub="매일 조언 · 명언 · 미션" />
+            <GlassView intensity={17} style={[styles.card, softShadow]}>
                 <View style={styles.greetRow}>
-                    <View style={styles.greetAvatar}><PixelIcon name="robot" size={42} /></View>
-                    <View style={{ flex: 1 }}>
-                        <Text style={styles.greetTitle}>{nickname}님,{'\n'}{greetingByHour()}!</Text>
-                        <Text style={styles.greetQuote}>오늘의 작은 집중이 내일의 큰 변화를 만들어요.</Text>
+                    <PixelIcon name="aiBuddy" size={40} />
+                    <View style={{ flex: 1, gap: 6 }}>
+                        <Text style={styles.reportLabel}>AI 감독관 브리핑</Text>
+                        <Text style={styles.reportText}>{advice}</Text>
                     </View>
                 </View>
-                {dashboard?.vehicleName ? (
-                    <View style={styles.vehicleRow}>
-                        <View style={styles.vehicleDisc}><PixelIcon name="car" size={18} /></View>
-                        <Text style={styles.vehicleName} numberOfLines={1}>{dashboard.vehicleName}</Text>
-                        <View style={styles.lvBadge}><Text style={styles.lvText}>Lv.{dashboard.vehicleLevel ?? 1}</Text></View>
-                    </View>
-                ) : null}
-                <View style={styles.adviceBox}>
-                    <Text style={styles.adviceLabel}>AI 매일 조언</Text>
-                    <Text style={styles.adviceText}>{advice}</Text>
-                </View>
+                <GlassView intensity={13} style={styles.adviceBox}>
+                    <Text style={styles.adviceLabel}>오늘의 명언</Text>
+                    <Text style={styles.adviceText}>{author ? `${quote}\n— ${author}` : quote}</Text>
+                </GlassView>
                 <Text style={styles.moreText}>더 많은 조언 보기 ›</Text>
-            </View>
+            </GlassView>
 
             <HScroll>
                 {miniCards.map((m) => (
                     <View key={m.title} style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <View style={[styles.miniDisc, { backgroundColor: m.discBg }]}><PixelIcon name={m.icon} size={18} /></View>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: m.discBg }]}><PixelIcon name={m.icon} size={18} /></GlassView>
                             <Text style={styles.miniTitle}>{m.title}</Text>
                         </View>
                         <Text style={styles.miniBody}>{m.body}</Text>
@@ -228,13 +233,13 @@ function GoalsPanel({
         return (
             <View>
                 <SectionHeader no="2" color="#F39B28" bg="#FFE9D6" title="내 목표" sub="진행 중인 목표 관리" />
-                <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 32 }]}>
+                <GlassView style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 32 }]}>
                     <PixelIcon name="flag" size={40} />
                     <Text style={[styles.greetQuote, { marginTop: 12, textAlign: 'center' }]}>아직 진행 중인 목표가 없어요.{'\n'}첫 레이스를 시작해볼까요?</Text>
                     <TouchableOpacity onPress={onAddGoal} activeOpacity={0.85} style={styles.addBtn}>
                         <Text style={styles.addBtnText}>＋ 새 레이스 추가하기</Text>
                     </TouchableOpacity>
-                </View>
+                </GlassView>
                 <TouchableOpacity style={styles.archiveBtn} onPress={() => router.push('/goal/GoalArchiveScreen')} activeOpacity={0.85}>
                     <PixelIcon name="trophy" size={14} />
                     <Text style={styles.archiveText}>지난 목표 보기 ›</Text>
@@ -247,7 +252,7 @@ function GoalsPanel({
         <View>
             <SectionHeader no="2" color="#F39B28" bg="#FFE9D6" title="내 목표" sub="진행 중인 목표 관리" />
 
-            <View style={styles.srcTabs}>
+            <GlassView style={styles.srcTabs}>
                 {SOURCE_TABS.map((t) => {
                     const on = goalSource === t.key;
                     return (
@@ -261,7 +266,7 @@ function GoalsPanel({
                         </TouchableOpacity>
                     );
                 })}
-            </View>
+            </GlassView>
 
             {cats.length > 0 && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catBar}>
@@ -277,9 +282,9 @@ function GoalsPanel({
             )}
 
             {filtered.length === 0 ? (
-                <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 24 }]}>
+                <GlassView style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 24 }]}>
                     <Text style={styles.miniBody}>이 카테고리에 진행 중인 목표가 없어요.</Text>
-                </View>
+                </GlassView>
             ) : (
                 filtered.map((g) => (
                     <View key={g.goalId} style={{ marginBottom: 14 }}>
@@ -335,21 +340,19 @@ function GoalCard({
                 <Text style={[styles.dday, { color: meta.fg }]}>{dday}</Text>
             </View>
 
-            <Text style={[styles.goalTitle, !large && { fontSize: 16 }]} numberOfLines={2}>{goal.title}</Text>
-            {large && <Text style={styles.goalDate}>{fmtDate(goal.startDate)} ~ {fmtDate(goal.targetDate)} ({goal.daysRemaining}일)</Text>}
-
-            <View style={styles.prgRow}>
-                <Text style={styles.prgLabel}>오늘 진행률 · {checkin.done} / {checkin.total} 완료</Text>
-                <Text style={[styles.prgPct, { color: meta.fg }]}>{pct}%</Text>
-            </View>
-
-            <View style={styles.road}>
-                <PixelIcon name="car" size={large ? 22 : 18} />
-                <View style={styles.roadTrack}>
-                    <View style={[styles.roadFill, { width: `${pct}%`, backgroundColor: meta.fg }]} />
+            <View style={styles.raceHead}>
+                <Text style={[styles.goalTitle, { flex: 1 }]} numberOfLines={2}>{goal.title}</Text>
+                <View style={styles.racePctRow}>
+                    <Text style={styles.racePct}>{pct}</Text>
+                    <Text style={styles.racePctUnit}>%</Text>
                 </View>
-                <PixelIcon name="flag" size={large ? 20 : 16} />
             </View>
+
+            <SegmentProgress percent={pct} color={meta.fg} style={{ marginTop: 11 }} />
+
+            <Text style={styles.raceMeta}>
+                {dday} \u00B7 LAP {checkin.done} / {checkin.total} \u00B7 {streak > 0 ? `${streak}일 연속` : '오늘 미완료'}
+            </Text>
 
             {large && (
                 <View style={styles.stat3}>
@@ -390,6 +393,7 @@ type AnalysisStats = {
 };
 
 function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
+    const { isDark } = useTheme();
     const streak = dashboard?.currentStreak ?? 0;
     const [busy, setBusy] = useState(true);
     const [stats, setStats] = useState<AnalysisStats | null>(null);
@@ -494,16 +498,16 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
 
     return (
         <View>
-            <SectionHeader no="3" color={HC.purple} bg="#ECE4FF" title="AI 분석" sub="활동 리뷰·인사이트" />
+            <SectionHeader no="3" color={HC.purple} bg="#EFE6D3" title="AI 분석" sub="활동 리뷰·인사이트" />
 
-            <View style={[styles.card, softShadow, { backgroundColor: 'rgba(245,240,255,0.9)' }]}>
+            <GlassView style={[styles.card, softShadow, { backgroundColor: 'rgba(255, 255, 255, 0.29)' }]}>
                 <View style={styles.rowBetween}>
                     <View>
                         <Text style={[styles.adviceLabel, { color: HC.purple }]}>종합 점수</Text>
                         <Text style={styles.scoreBig}>{busy ? '–' : stats?.score ?? 0}</Text>
                         <Text style={styles.scoreGr}>{busy ? '계산 중...' : grade(stats?.score ?? 0)}</Text>
                     </View>
-                    <View style={styles.scoreAvatar}><PixelIcon name="robot" size={42} /></View>
+                    <GlassView style={styles.scoreAvatar}><PixelIcon name="aiBuddy" size={42} /></GlassView>
                 </View>
                 {reviewBusy ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
@@ -515,29 +519,29 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
                         {review?.summary || (stats?.totalAll ? '데이터를 바탕으로 분석했어요.' : '아직 체크인 데이터가 없어요. 첫 체크인을 시작해보세요!')}
                     </Text>
                 )}
-            </View>
+            </GlassView>
 
             {busy ? (
-                <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 26 }]}>
+                <GlassView style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 26 }]}>
                     <ActivityIndicator color={HC.purple} />
                     <Text style={[styles.miniBody, { marginTop: 10 }]}>통계를 계산하는 중...</Text>
-                </View>
+                </GlassView>
             ) : (
                 <HScroll>
-                    <View style={[styles.mini, softShadow]}>
+                    <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <View style={[styles.miniDisc, { backgroundColor: '#ECE4FF' }]}><PixelIcon name="chart" size={18} /></View>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#EFE6D3' }]}><PixelIcon name="chart" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>주간 요약</Text>
                         </View>
                         <KV k="체크인 횟수" v={`${stats?.weekTotal ?? 0}회`} />
                         <KV k="주간 체크인율" v={`${stats?.weekRate ?? 0}%`} />
                         <KV k="연속 인증" v={`${streak}일`} />
                         <KV k="누적 체크인율" v={`${stats?.allRate ?? 0}%`} />
-                    </View>
+                    </GlassView>
 
-                    <View style={[styles.mini, softShadow]}>
+                    <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <View style={[styles.miniDisc, { backgroundColor: '#DCF6EA' }]}><PixelIcon name="fire" size={18} /></View>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#DCF6EA' }]}><PixelIcon name="fire" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>전주 대비</Text>
                         </View>
                         <View style={styles.kvRow}>
@@ -551,11 +555,11 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
                         <Text style={[styles.miniBody, { marginTop: 6 }]}>
                             지난주 {stats?.prevWeekTotal ?? 0}회({stats?.prevWeekRate ?? 0}%) → 이번주 {stats?.weekTotal ?? 0}회({stats?.weekRate ?? 0}%)
                         </Text>
-                    </View>
+                    </GlassView>
 
-                    <View style={[styles.mini, softShadow]}>
+                    <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <View style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="target" size={18} /></View>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="target" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>목표별 분포</Text>
                         </View>
                         {(stats?.goalDist ?? []).length === 0 ? (
@@ -576,26 +580,26 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
                                 );
                             })
                         )}
-                    </View>
+                    </GlassView>
 
-                    <View style={[styles.mini, softShadow]}>
+                    <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <View style={[styles.miniDisc, { backgroundColor: '#FFE3EC' }]}><PixelIcon name="chart" size={18} /></View>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#FFECEF' }]}><PixelIcon name="chart" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>활동 추이 (7일)</Text>
                         </View>
                         <Svg width={W} height={84} style={{ marginTop: 8 }}>
-                            <Polyline points={lineOf(stats?.counts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#FF6F8B" strokeWidth={2.5} />
-                            <Polyline points={lineOf(stats?.successCounts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#9B7AE8" strokeWidth={2.5} />
+                            <Polyline points={lineOf(stats?.counts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#FF3048" strokeWidth={2.5} />
+                            <Polyline points={lineOf(stats?.successCounts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#5B8DEF" strokeWidth={2.5} />
                             {(stats?.dayLabels ?? []).map((d, i) => (
-                                <SvgText key={i} x={padX + i * stepX - 3} y={80} fontSize={9} fill="#9A8BB5">{d}</SvgText>
+                                <SvgText key={i} x={padX + i * stepX - 3} y={80} fontSize={9} fill={isDark ? '#9B9182' : '#7E7568'}>{d}</SvgText>
                             ))}
                         </Svg>
                         <Text style={[styles.miniBody, { marginTop: 2 }]}>전체(분홍) · 성공(보라)</Text>
-                    </View>
+                    </GlassView>
 
-                    <View style={[styles.mini, softShadow]}>
+                    <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <View style={[styles.miniDisc, { backgroundColor: '#E2ECFF' }]}><PixelIcon name="robot" size={18} /></View>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#E2ECFF' }]}><PixelIcon name="aiBuddy" size={20} /></GlassView>
                             <Text style={styles.miniTitle}>AI 인사이트</Text>
                         </View>
                         {reviewBusy ? (
@@ -610,17 +614,17 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
                         ) : (
                             <Text style={styles.miniBody}>{stats?.bestDay !== '아직 없음' ? `${stats?.bestDay}에 가장 활발했어요.` : '데이터가 쌓이면 인사이트가 보여요.'}</Text>
                         ))}
-                    </View>
+                    </GlassView>
 
-                    <View style={[styles.mini, softShadow]}>
+                    <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <View style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="bulb" size={18} /></View>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="bulb" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>개선 제안</Text>
                         </View>
                         <Text style={styles.miniBody}>
                             {reviewBusy ? '분석 중...' : (review?.suggestion || '꾸준함이 가장 강력해요. 가장 쉬운 행동부터 매일 이어가봐요.')}
                         </Text>
-                    </View>
+                    </GlassView>
                 </HScroll>
             )}
         </View>
@@ -681,7 +685,7 @@ function ActivityPanel() {
         const checkins = feed.map((it) => ({
             key: `c${it.checkInId}`,
             icon: DONE_ST.includes(it.status) ? 'check' : 'bolt',
-            bg: DONE_ST.includes(it.status) ? '#DCF6EA' : '#FFE3EC',
+            bg: DONE_ST.includes(it.status) ? '#DCF6EA' : '#FFECEF',
             title: it.actionTitle,
             meta: `${it.goalTitle ? `${it.goalTitle} · ` : ''}${fmtDate(it.checkinDate)}`,
             dist: it.distanceEarned > 0 ? it.distanceEarned : 0,
@@ -709,13 +713,13 @@ function ActivityPanel() {
             <SectionHeader no="4" color="#27C36A" bg="#DCF6EA" title="내 활동" sub="활동 내역 · 크루 소식 · 카드뉴스" />
 
             {busy ? (
-                <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 30 }]}>
+                <GlassView style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 30 }]}>
                     <ActivityIndicator color={HC.red} />
                     <Text style={[styles.miniBody, { marginTop: 10 }]}>활동을 불러오는 중...</Text>
-                </View>
+                </GlassView>
             ) : (
                 <>
-                    <View style={[styles.card, softShadow]}>
+                    <GlassView style={[styles.card, softShadow]}>
                         <Text style={styles.actBlockTitle}>내 활동 내역</Text>
                         {myRecent.length === 0 ? (
                             <Text style={[styles.miniBody, { marginTop: 4 }]}>아직 활동 내역이 없어요. 첫 체크인을 시작해보세요!</Text>
@@ -733,14 +737,14 @@ function ActivityPanel() {
                                 </View>
                             ))
                         )}
-                    </View>
+                    </GlassView>
 
                     <Text style={styles.actGroupLabel}>크루 최근 활동</Text>
                     {crewActs.length === 0 ? (
-                        <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 24 }]}>
+                        <GlassView style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 24 }]}>
                             <PixelIcon name="people" size={30} />
                             <Text style={[styles.miniBody, { textAlign: 'center', marginTop: 8 }]}>크루 활동 소식이 아직 없어요</Text>
-                        </View>
+                        </GlassView>
                     ) : (
                         <HScroll>
                             {crewActs.map((c, i) => {
@@ -750,7 +754,7 @@ function ActivityPanel() {
                                         <View style={styles.crewActHead}>
                                             <View style={styles.crewActAvatar}><PixelIcon name="profile" size={15} /></View>
                                             <Text style={styles.crewActName} numberOfLines={1}>{c.nickname || c.username || '멤버'}</Text>
-                                            <View style={[styles.crewActStatus, { backgroundColor: done ? '#DCF6EA' : '#FFE3EC' }]}>
+                                            <View style={[styles.crewActStatus, { backgroundColor: done ? '#DCF6EA' : '#FFECEF' }]}>
                                                 <PixelIcon name={done ? 'check' : 'bolt'} size={10} />
                                             </View>
                                         </View>
@@ -764,10 +768,10 @@ function ActivityPanel() {
 
                     <Text style={styles.actGroupLabel}>전체 체크인 · 카드뉴스</Text>
                     {feed.length === 0 ? (
-                        <View style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 24 }]}>
+                        <GlassView style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 24 }]}>
                             <PixelIcon name="chart" size={30} />
                             <Text style={[styles.miniBody, { textAlign: 'center', marginTop: 8 }]}>표시할 게시물이 없어요</Text>
-                        </View>
+                        </GlassView>
                     ) : (
                         feed.map((it) => {
                             const img = resolveImageUrl(it.proofImageUrl);
@@ -777,8 +781,8 @@ function ActivityPanel() {
                                     {img ? <Image source={{ uri: img }} style={styles.newsImg} resizeMode="cover" /> : null}
                                     <View style={styles.newsBody}>
                                         <View style={styles.rowBetween}>
-                                            <View style={[styles.newsBadge, { backgroundColor: done ? '#DCF6EA' : '#FFE3EC' }]}>
-                                                <Text style={[styles.newsBadgeText, { color: done ? '#1F9A5C' : '#FF3048' }]}>{done ? '완료' : '미완'}</Text>
+                                            <View style={[styles.newsBadge, { backgroundColor: done ? '#DCF6EA' : '#FFECEF' }]}>
+                                                <Text style={[styles.newsBadgeText, { color: done ? '#27905E' : '#FF3048' }]}>{done ? '완료' : '미완'}</Text>
                                             </View>
                                             <Text style={styles.newsDate}>{fmtDate(it.checkinDate)}</Text>
                                         </View>
@@ -786,10 +790,10 @@ function ActivityPanel() {
                                         {it.goalTitle ? <Text style={styles.newsGoal} numberOfLines={1}>{it.goalTitle}</Text> : null}
                                         {it.note ? <Text style={styles.newsNote} numberOfLines={3}>{it.note}</Text> : null}
                                         {it.aiFeedback ? (
-                                            <View style={styles.newsAi}>
-                                                <PixelIcon name="robot" size={14} />
+                                            <GlassView style={styles.newsAi}>
+                                                <PixelIcon name="aiBuddy" size={18} />
                                                 <Text style={styles.newsAiText} numberOfLines={3}>{it.aiFeedback}</Text>
-                                            </View>
+                                            </GlassView>
                                         ) : null}
                                         {it.distanceEarned > 0 ? <Text style={styles.newsDist}>+{it.distanceEarned}m 획득</Text> : null}
                                     </View>
@@ -806,7 +810,6 @@ function ActivityPanel() {
 function SectionHeader({ no, color, bg, title, sub }: { no: string; color: string; bg: string; title: string; sub: string }) {
     return (
         <View style={styles.sectionHead}>
-            <View style={[styles.sectionNo, { backgroundColor: bg }]}><Text style={[styles.sectionNoText, { color }]}>{no}</Text></View>
             <Text style={styles.sectionTitle}>{title}</Text>
             <Text style={styles.sectionSub}>{sub}</Text>
         </View>
@@ -849,6 +852,8 @@ function KV({ k, v, up }: { k: string; v: string; up?: string }) {
 export default function HomeTabsView(props: any) {
     const { dashboard, loading, loadDashboard, moveToCreateGoal } = props;
     const [tab, setTab] = useState(0);
+    const { isDark, toggleTheme } = useTheme();
+    const quickTint = isDark ? '#C4BAAA' : '#58514B';
 
     return (
         <View style={{ flex: 1 }}>
@@ -858,37 +863,57 @@ export default function HomeTabsView(props: any) {
                     contentContainerStyle={styles.scroll}
                     refreshControl={<RefreshControl refreshing={!!loading} onRefresh={loadDashboard} tintColor={HC.red} />}
                 >
-                    <View style={styles.header}>
-                        <View style={styles.logoRow}>
-                            <View style={styles.logoFlag}><PixelIcon name="flag" size={22} /></View>
-                            <Text style={styles.logoText}>CheckIn<Text style={{ color: HC.red }}>Club</Text></Text>
+                    <View style={styles.quickRow}>
+                        <View style={styles.brand}>
+                            <PixelIcon name="flag" size={22} tint={HC.red} />
+                            <Text style={styles.brandText}>
+                                CheckIn<Text style={{ color: HC.red }}>Club</Text>
+                            </Text>
                         </View>
-                        <View style={styles.headerRight}>
-                            <TouchableOpacity
-                                style={styles.bell}
-                                activeOpacity={0.75}
-                                onPress={() => router.push('/checkin/CheckInCalendarScreen')}
-                            >
-                                <PixelIcon name="cal" size={18} />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={styles.bell}
-                                activeOpacity={0.75}
-                                onPress={() => router.push('/notification/NotificationScreen' as any)}
-                            >
-                                <PixelIcon name="bell" size={18} />
-                                <View style={styles.bellDot} />
-                            </TouchableOpacity>
-                        </View>
+                        <TouchableOpacity
+                            style={styles.quickBtn}
+                            activeOpacity={0.75}
+                            onPress={toggleTheme}
+                        >
+                            <PixelIcon name={isDark ? 'sun' : 'moon'} size={16} tint={quickTint} />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.quickBtn}
+                            activeOpacity={0.75}
+                            onPress={() => router.push('/checkin/CheckInHistoryScreen' as any)}
+                        >
+                            <PixelIcon name="chart" size={16} tint={quickTint} />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.quickBtn}
+                            activeOpacity={0.75}
+                            onPress={() => router.push('/checkin/CheckInCalendarScreen')}
+                        >
+                            <PixelIcon name="cal" size={16} tint={quickTint} />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.quickBtn}
+                            activeOpacity={0.75}
+                            onPress={() => router.push('/notification/NotificationScreen' as any)}
+                        >
+                            <PixelIcon name="bell" size={16} tint={quickTint} />
+                            <View style={styles.bellDot} />
+                        </TouchableOpacity>
                     </View>
+
+                    <GlassHomeView dashboard={dashboard} />
+
+                    <View style={styles.reportGap} />
+                    <GreetingPanel dashboard={dashboard} />
+
+                    <View style={styles.moreDivider} />
 
                     <DetailTabs active={tab} onChange={setTab} />
                     <OnboardingBanner />
 
-                    {tab === 0 && <GreetingPanel dashboard={dashboard} />}
-                    {tab === 1 && <GoalsPanel dashboard={dashboard} onAddGoal={moveToCreateGoal} />}
-                    {tab === 2 && <AnalysisPanel dashboard={dashboard} />}
-                    {tab === 3 && <ActivityPanel />}
+                    {tab === 0 && <GoalsPanel dashboard={dashboard} onAddGoal={moveToCreateGoal} />}
+                    {tab === 1 && <AnalysisPanel dashboard={dashboard} />}
+                    {tab === 2 && <ActivityPanel />}
                 </ScrollView>
             </SafeAreaView>
         </View>
@@ -896,138 +921,154 @@ export default function HomeTabsView(props: any) {
 }
 
 const styles = StyleSheet.create({
-    scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 150 },
+    scroll: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 150 },
+    quickRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14, paddingHorizontal: 4 },
+    brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
+    brandText: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.6 },
+    quickBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.74)', alignItems: 'center', justifyContent: 'center' },
+    moreDivider: { height: 1, backgroundColor: 'rgba(120, 104, 78, 0.14)', marginTop: 30, marginBottom: 20, marginHorizontal: 6 },
+    reportGap: { height: 22 },
+    reportLabel: { fontSize: 12, fontFamily: 'Mona', color: '#FF3048', letterSpacing: 0.72 },
+    reportText: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520', lineHeight: 18 },
 
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
     logoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    logoFlag: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.78)', alignItems: 'center', justifyContent: 'center' },
-    logoText: { fontSize: 18, fontWeight: '800', fontFamily: 'Maru', color: HC.text, letterSpacing: 0 },
-    bell: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.72)', alignItems: 'center', justifyContent: 'center' },
-    bellDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: HC.red, borderWidth: 1.5, borderColor: '#fff' },
+    logoFlag: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
+    logoText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text, letterSpacing: 0 },
+    bell: { width: 38, height: 38, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
+    bellDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 6, backgroundColor: HC.red, borderWidth: 1.5, borderColor: '#fff' },
 
-    tabs: { flexDirection: 'row', gap: 4, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 16, padding: 5, marginBottom: 14 },
-    tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12 },
+    tabs: { flexDirection: 'row', gap: 4, backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 20, padding: 5, marginBottom: 14 },
+    tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 18 },
     tabOn: { backgroundColor: '#fff' },
-    tabText: { fontSize: 12, fontWeight: '700', fontFamily: 'Maru', color: HC.faint },
+    tabText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.faint },
     tabTextOn: { color: HC.red },
 
-    actBlockTitle: { fontSize: 14, fontFamily: 'Maru', color: HC.text, marginBottom: 12 },
+    actBlockTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 12 },
     actRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 9 },
-    actRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F2EAF6' },
-    actDot: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-    actTitle: { fontSize: 13, fontFamily: 'Maru', color: HC.text },
-    actMeta: { fontSize: 11, fontFamily: 'Maru', color: HC.faint, marginTop: 1 },
-    actDist: { fontSize: 11, fontFamily: 'Maru', color: HC.red },
-    actGroupLabel: { fontSize: 13, fontFamily: 'Maru', color: HC.text, marginTop: 18, marginBottom: 10, marginLeft: 2 },
+    actRowBorder: { borderBottomWidth: 1.5, borderBottomColor: '#F5EDDD' },
+    actDot: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+    actTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
+    actMeta: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, marginTop: 1 },
+    actDist: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    actGroupLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 18, marginBottom: 10, marginLeft: 2 },
 
-    crewActCard: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 18, padding: 14 },
+    crewActCard: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 14 },
     crewActHead: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
     crewActAvatar: { width: 26, height: 26, borderRadius: 8, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    crewActName: { flex: 1, fontSize: 12.5, fontFamily: 'Maru', color: HC.text },
-    crewActStatus: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-    crewActAction: { fontSize: 12.5, fontFamily: 'Maru', color: '#3A3350', lineHeight: 18, minHeight: 36 },
-    crewActDate: { fontSize: 10.5, fontFamily: 'Maru', color: HC.faint, marginTop: 8 },
+    crewActName: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
+    crewActStatus: { width: 22, height: 22, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+    crewActAction: { fontSize: 12.5, fontFamily: 'Mona', color: '#2B2520', lineHeight: 18, minHeight: 36 },
+    crewActDate: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 8 },
 
-    newsCard: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, overflow: 'hidden', marginBottom: 12 },
+    newsCard: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, overflow: 'hidden', marginBottom: 12 },
     newsImg: { width: '100%', height: 180 },
     newsBody: { padding: 16 },
-    newsBadge: { borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3 },
-    newsBadgeText: { fontSize: 10.5, fontFamily: 'Maru' },
-    newsDate: { fontSize: 11, fontFamily: 'Maru', color: HC.faint },
-    newsTitle: { fontSize: 15, fontFamily: 'Maru', color: HC.text, marginTop: 10 },
-    newsGoal: { fontSize: 11.5, fontFamily: 'Pretendard-Medium', color: HC.faint, marginTop: 2 },
-    newsNote: { fontSize: 13, fontFamily: 'Maru', color: '#5A5170', lineHeight: 19, marginTop: 8 },
-    newsAi: { flexDirection: 'row', gap: 7, backgroundColor: '#F6F1FF', borderRadius: 12, padding: 11, marginTop: 10 },
-    newsAiText: { flex: 1, fontSize: 12, fontFamily: 'Maru', color: '#6A5B86', lineHeight: 17 },
-    newsDist: { fontSize: 12, fontFamily: 'Maru', color: HC.red, marginTop: 10 },
+    newsBadge: { borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3 },
+    newsBadgeText: { fontSize: 12.5, fontFamily: 'Mona' },
+    newsDate: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
+    newsTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 10 },
+    newsGoal: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 2 },
+    newsNote: { fontSize: 12, fontFamily: 'Mona', color: '#635A50', lineHeight: 18, marginTop: 8 },
+    newsAi: { flexDirection: 'row', gap: 7, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, padding: 11, marginTop: 10 },
+    newsAiText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#635A50', lineHeight: 18 },
+    newsDist: { fontSize: 12, fontFamily: 'Mona', color: HC.red, marginTop: 10 },
 
-    banner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,233,243,0.9)', borderRadius: 20, borderWidth: 1, borderColor: HC.cardBorder, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 18, minHeight: 84 },
-    bannerAvatar: { width: 48, height: 48, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' },
-    bannerTitle: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
-    bannerDesc: { fontSize: 11, color: '#7C6E9A', marginTop: 3, lineHeight: 15 },
+    banner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 22, borderWidth: 1.5, borderColor: HC.cardBorder, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 18, minHeight: 84 },
+    bannerAvatar: { width: 48, height: 48, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
+    bannerTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text },
+    bannerDesc: { fontSize: 12, color: '#736A5F', marginTop: 3, lineHeight: 18 },
     bannerDots: { position: 'absolute', bottom: 8, left: 16, flexDirection: 'row', gap: 5 },
-    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(150,110,160,0.3)' },
+    dot: { width: 6, height: 6, borderRadius: 6, backgroundColor: 'rgba(150,110,160,0.3)' },
     dotOn: { width: 14, backgroundColor: HC.red },
-    bannerPause: { position: 'absolute', bottom: 8, right: 10, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center' },
+    bannerPause: { position: 'absolute', bottom: 8, right: 10, width: 22, height: 22, borderRadius: 18, backgroundColor: 'rgba(255, 255, 255, 0.24)', alignItems: 'center', justifyContent: 'center' },
 
-    card: { backgroundColor: HC.card, borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 24, padding: 20 },
-    miniGoal: { padding: 16, borderRadius: 20 },
+    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 26, padding: 18 },
+    miniGoal: { padding: 16, borderRadius: 22 },
 
-    sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 2, marginBottom: 12 },
-    sectionNo: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-    sectionNoText: { fontSize: 12, fontWeight: '800', fontFamily: 'Maru' },
-    sectionTitle: { fontSize: 15, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
-    sectionSub: { fontSize: 11, color: HC.faint, fontWeight: '600', fontFamily: 'Maru' },
+    sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 6, marginBottom: 10 },
+    sectionNo: { width: 22, height: 22, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    sectionNoText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    sectionTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#635A50', letterSpacing: 1.2 },
+    sectionSub: { fontSize: 12, color: '#7E7568', fontWeight: '400', fontFamily: 'Mona', letterSpacing: 1.2 },
 
     greetRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-    greetAvatar: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#ECE4FF', alignItems: 'center', justifyContent: 'center' },
-    greetTitle: { fontSize: 20, fontWeight: '800', fontFamily: 'Pretendard-SemiBold', color: HC.text, lineHeight: 27, letterSpacing: -0.4 },
-    greetQuote: { fontSize: 13, color: HC.sub, lineHeight: 21, marginTop: 8 },
-    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: '#FFF6E9', borderRadius: 13, paddingHorizontal: 12, paddingVertical: 9 },
-    vehicleDisc: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-    vehicleName: { flex: 1, fontSize: 13, fontFamily: 'Maru', color: '#C77E1A' },
+    topMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, marginBottom: 14 },
+    topMetaDate: { fontSize: 12, fontFamily: 'Mona', color: '#635A50', letterSpacing: 0.7 },
+    topMetaLv: { fontSize: 12, fontFamily: 'Mona', color: '#FBF6EA', backgroundColor: '#2B2520', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.7 },
+    greetAvatar: { width: 62, height: 62, borderRadius: 26, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    greetTitle: { fontSize: 24, fontWeight: '400', fontFamily: 'Mona', color: HC.text, lineHeight: 32, letterSpacing: -0.6 },
+    greetQuote: { fontSize: 12, color: HC.sub, lineHeight: 18, marginTop: 6 },
+    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: '#FFF0DA', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 9 },
+    vehicleDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+    vehicleName: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
     lvBadge: { backgroundColor: '#FF3048', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-    lvText: { fontSize: 11, fontFamily: 'Maru', color: '#fff' },
-    adviceBox: { marginTop: 14, backgroundColor: '#fff', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#F2E6F0' },
-    adviceLabel: { fontSize: 12, fontWeight: '800', fontFamily: 'Maru', color: '#C94AA3' },
-    adviceText: { fontSize: 13, color: '#5A4D78', lineHeight: 21, marginTop: 5 },
-    moreText: { marginTop: 12, textAlign: 'center', fontSize: 12, fontWeight: '700', fontFamily: 'Maru', color: HC.faint },
+    lvText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    adviceBox: { marginTop: 14, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 20, padding: 14, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.74)' },
+    adviceLabel: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#D33D67' },
+    adviceText: { fontSize: 12, color: '#635A50', lineHeight: 18, marginTop: 5 },
+    moreText: { marginTop: 12, textAlign: 'center', fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.faint },
 
-    mini: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 20, padding: 16 },
+    mini: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16 },
     miniHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    miniDisc: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-    miniTitle: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
+    miniDisc: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+    miniTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text },
     miniBody: { fontSize: 12, color: HC.sub, lineHeight: 18, marginTop: 8 },
 
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     badge: { borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, alignSelf: 'flex-start' },
-    badgeText: { fontSize: 10, fontWeight: '700', fontFamily: 'Maru' },
-    dday: { fontSize: 14, fontWeight: '800', fontFamily: 'Maru' },
-    goalTitle: { fontSize: 19, fontWeight: '800', fontFamily: 'Pretendard-Bold', color: HC.text, marginTop: 12, marginBottom: 5, letterSpacing: -0.3 },
+    badgeText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    dday: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
+    goalTitle: { fontSize: 24, fontWeight: '400', fontFamily: 'Mona', color: HC.text, marginTop: 12, marginBottom: 5, letterSpacing: -0.3 },
     goalDate: { fontSize: 12, color: HC.faint },
     prgRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 12 },
-    prgLabel: { fontSize: 12, color: HC.sub, fontWeight: '700', fontFamily: 'Maru' },
-    prgPct: { fontSize: 17, fontWeight: '800', fontFamily: 'Maru' },
+    prgLabel: { fontSize: 12, color: HC.sub, fontWeight: '400', fontFamily: 'Mona' },
+    prgPct: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
     road: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-    roadTrack: { flex: 1, height: 4, borderRadius: 2, backgroundColor: '#E8DFF0', overflow: 'hidden' },
-    roadFill: { height: 4, borderRadius: 2 },
-    stat3: { flexDirection: 'row', marginTop: 14, borderTopWidth: 1, borderTopColor: '#F0E8F2', paddingTop: 12 },
+    raceHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+    racePctRow: { flexDirection: 'row', alignItems: 'baseline', gap: 1 },
+    racePct: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520', letterSpacing: -1 },
+    racePctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568' },
+    raceMeta: { fontSize: 12, fontFamily: 'Mona', color: '#736A5F', letterSpacing: 0.6, marginTop: 11 },
+    roadTrack: { flex: 1, height: 4, borderRadius: 6, backgroundColor: '#EFE6D3', overflow: 'hidden' },
+    roadFill: { height: 4, borderRadius: 6 },
+    stat3: { flexDirection: 'row', marginTop: 14, borderTopWidth: 1.5, borderTopColor: '#F5EDDD', paddingTop: 12 },
     statItem: { flex: 1, alignItems: 'center' },
-    statDivider: { borderRightWidth: 1, borderRightColor: '#F0E8F2' },
-    statValue: { fontSize: 14, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
-    statLabel: { fontSize: 10, color: HC.faint, marginTop: 2 },
+    statDivider: { borderRightWidth: 1.5, borderRightColor: '#F5EDDD' },
+    statValue: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text },
+    statLabel: { fontSize: 12, color: HC.faint, marginTop: 2 },
 
     pager: { alignItems: 'center', marginTop: 8 },
-    pagerText: { fontSize: 11, color: HC.faint, fontWeight: '700', fontFamily: 'Maru' },
-    addGoalText: { marginTop: 10, textAlign: 'center', fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.red },
-    archiveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: HC.cardBorder, borderRadius: 14, paddingVertical: 12 },
-    archiveText: { fontSize: 13, fontFamily: 'Maru', color: HC.sub },
-    addBtn: { marginTop: 16, backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1, borderColor: '#FFC0D0' },
-    addBtnText: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.red },
+    pagerText: { fontSize: 12, color: HC.faint, fontWeight: '400', fontFamily: 'Mona' },
+    addGoalText: { marginTop: 10, textAlign: 'center', fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.red },
+    archiveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 18, paddingVertical: 12 },
+    archiveText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
+    addBtn: { marginTop: 16, backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1.5, borderColor: '#FFD3D9' },
+    addBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.red },
 
-    scoreBig: { fontSize: 40, fontWeight: '800', fontFamily: 'Pretendard-Bold', color: HC.purple, marginTop: 2 },
-    scoreGr: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.purple, marginTop: 4 },
-    scoreReview: { fontSize: 13, color: '#5A4D78', lineHeight: 20, marginTop: 8 },
-    scoreAvatar: { width: 64, height: 64, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
+    scoreBig: { fontSize: 36, fontWeight: '400', fontFamily: 'Mona', color: HC.purple, marginTop: 2 },
+    scoreGr: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.purple, marginTop: 4 },
+    scoreReview: { fontSize: 12, color: '#635A50', lineHeight: 18, marginTop: 8 },
+    scoreAvatar: { width: 64, height: 64, borderRadius: 20, backgroundColor: 'rgba(255, 255, 255, 0.24)', alignItems: 'center', justifyContent: 'center' },
 
     kvRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 6 },
-    kvK: { fontSize: 13, color: HC.sub, fontWeight: '600', fontFamily: 'Maru' },
-    kvV: { fontSize: 13, fontWeight: '800', fontFamily: 'Maru', color: HC.text },
-    kvUp: { fontSize: 11, fontWeight: '700', fontFamily: 'Maru', color: '#27C36A' },
-    srcTabs: { flexDirection: 'row', gap: 6, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 14, padding: 5, marginBottom: 12 },
-    srcTab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 10 },
+    kvK: { fontSize: 12, color: HC.sub, fontWeight: '400', fontFamily: 'Mona' },
+    kvV: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text },
+    kvUp: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#27C36A' },
+    srcTabs: { flexDirection: 'row', gap: 6, backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 18, padding: 5, marginBottom: 12 },
+    srcTab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 8 },
     srcTabOn: { backgroundColor: '#fff' },
-    srcTabText: { fontSize: 13, fontFamily: 'Maru', color: HC.faint },
+    srcTabText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
     srcTabTextOn: { color: HC.red },
     catBar: { gap: 8, paddingBottom: 12, paddingRight: 8 },
-    catFilterChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: HC.cardBorder },
-    catFilterChipOn: { backgroundColor: '#FFE3EC', borderColor: '#FFC0D0' },
-    catFilterText: { fontSize: 12.5, fontFamily: 'Maru', color: HC.sub },
-    catFilterTextOn: { color: HC.red, fontFamily: 'Maru' },
-    goalCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F1EBFF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, maxWidth: 130 },
-    goalCatBadgeText: { fontSize: 10.5, fontFamily: 'Maru', color: HC.purple },
-    distMeta: { fontSize: 11, fontFamily: 'Maru', color: HC.purple, marginLeft: 6 },
-    distTrack: { height: 7, borderRadius: 999, backgroundColor: '#F0E8F6', overflow: 'hidden', marginTop: 5 },
-    distFill: { height: '100%', borderRadius: 999, backgroundColor: '#9B7AE8' },
+    catFilterChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: HC.cardBorder },
+    catFilterChipOn: { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' },
+    catFilterText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub },
+    catFilterTextOn: { color: HC.red, fontFamily: 'Mona' },
+    goalCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, maxWidth: 130 },
+    goalCatBadgeText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
+    distMeta: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, marginLeft: 6 },
+    distTrack: { height: 7, borderRadius: 999, backgroundColor: '#F5EDDD', overflow: 'hidden', marginTop: 5 },
+    distFill: { height: '100%', borderRadius: 999, backgroundColor: '#5B8DEF' },
 });

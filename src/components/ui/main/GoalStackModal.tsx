@@ -23,12 +23,12 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const OVERLAP = 40;
 
 const STACK_COLORS = [
-    { bg: '#7DC67E', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
+    { bg: '#27C36A', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
     { bg: '#F5E97A', text: '#4A3800', sub: 'rgba(74,56,0,0.60)'    },
-    { bg: '#6DC0E8', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
-    { bg: '#C49FE8', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
-    { bg: '#F9A76C', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
-    { bg: '#74D7C8', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
+    { bg: '#5B8DEF', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
+    { bg: '#A9C6EC', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
+    { bg: '#F39B28', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
+    { bg: '#6FD79A', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
 ];
 
 interface GoalStackModalProps {
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingHorizontal: Spacing.xl,
         paddingVertical: Spacing.lg,
-        borderBottomWidth: 1,
+        borderBottomWidth: 1.5,
     },
     scrollContent: {
         paddingTop: Spacing.xl,
@@ -296,36 +296,36 @@ const styles = StyleSheet.create({
     badge: {
         paddingHorizontal: Spacing.sm,
         paddingVertical: 2,
-        borderRadius: 6,
+        borderRadius: 8,
     },
     badgeText: {
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     pct: {
-        fontSize: 13,
-        fontWeight: '800',
+        fontSize: 12,
+        fontWeight: '400',
     },
     title: {
-        fontSize: 17,
-        fontWeight: '800',
-        lineHeight: 23,
+        fontSize: 12,
+        fontWeight: '400',
+        lineHeight: 18,
         marginBottom: 4,
     },
     desc: {
         fontSize: 12,
-        lineHeight: 17,
+        lineHeight: 18,
         marginBottom: 8,
     },
     track: {
         height: 4,
-        borderRadius: 2,
+        borderRadius: 6,
         overflow: 'hidden',
         marginBottom: 8,
     },
     fill: {
         height: 4,
-        borderRadius: 2,
+        borderRadius: 6,
     },
     bottomRow: {
         flexDirection: 'row',
@@ -333,8 +333,8 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     dday: {
-        fontSize: 11,
-        fontWeight: '700',
+        fontSize: 12,
+        fontWeight: '400',
     },
     hint: {
         textAlign: 'center',

@@ -11,6 +11,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { Spacing } from '@/constants/theme';
 import PixelIcon from '@components/pixel/PixelIcon';
 import QuickCheckInSheet from '@/components/common/QuickCheckInSheet';
+import GlassView from '@components/common/GlassView';
 
 interface BottomNavProps {
     currentTab: 'home' | 'crew' | 'checkin' | 'ai' | 'profile' | 'dashboard';
@@ -24,30 +25,32 @@ const TABS = [
     { key: 'profile', label: '프로필', icon: 'profile', onPress: () => router.replace('/profile/ProfileScreen') },
 ] as const;
 
+
 export default function MainBottomNav({ currentTab }: BottomNavProps) {
     const { theme } = useTheme();
     const C = theme.colors;
+    const ACCENT = C.primary;
+    const MUTED = C.text400;
     const [quickCheckInVisible, setQuickCheckInVisible] = useState(false);
 
     return (
         <>
             <View style={styles.wrapper}>
-                <View style={[styles.container, theme.shadows.modal]}>
+                <GlassView intensity={22} style={[styles.container, { backgroundColor: C.bg300, borderColor: C.border100 }, theme.shadows.modal]}>
                     {TABS.map((tab) => {
                         const isActive = currentTab === tab.key;
                         const isCenter = 'isCenterAction' in tab && tab.isCenterAction;
 
                         if (isCenter) {
                             return (
-                                <View key={tab.key} style={styles.centerWrapper}>
+                                <View key={tab.key} style={styles.centerSlot}>
                                     <TouchableOpacity
-                                        style={[styles.centerBtn, { backgroundColor: C.primary }, theme.shadows.redStrong]}
+                                        style={[styles.centerBtn, { backgroundColor: C.primary, shadowColor: C.primary }]}
                                         onPress={() => setQuickCheckInVisible(true)}
                                         activeOpacity={0.85}
                                     >
-                                        <PixelIcon name="flag" size={26} tint="#ffffff" />
+                                        <PixelIcon name="flagTall" size={21} tint="#FFFFFF" />
                                     </TouchableOpacity>
-                                    <Text style={[styles.centerLabel, { color: C.text400 }]}>{tab.label}</Text>
                                 </View>
                             );
                         }
@@ -59,17 +62,14 @@ export default function MainBottomNav({ currentTab }: BottomNavProps) {
                                 onPress={'onPress' in tab ? tab.onPress : undefined}
                                 activeOpacity={0.7}
                             >
-                                {isActive && <View style={[styles.activeBg, { backgroundColor: C.primaryGlow }]} />}
-                                <View style={!isActive && styles.iconInactive}>
-                                    <PixelIcon name={tab.icon} size={24} />
-                                </View>
-                                <Text style={[styles.label, { color: isActive ? C.primary : C.text400 }, isActive && styles.labelActive]}>
+                                <PixelIcon name={tab.icon} size={24} tint={isActive ? ACCENT : MUTED} />
+                                <Text style={[styles.label, { color: isActive ? ACCENT : MUTED }]}>
                                     {tab.label}
                                 </Text>
                             </TouchableOpacity>
                         );
                     })}
-                </View>
+                </GlassView>
             </View>
 
             <QuickCheckInSheet
@@ -89,57 +89,39 @@ const styles = StyleSheet.create({
     },
     container: {
         flexDirection: 'row',
-        borderRadius: 28,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.95)',
-        backgroundColor: 'rgba(255,255,255,0.92)',
-        paddingVertical: 10,
-        paddingHorizontal: 8,
         alignItems: 'center',
+        borderRadius: 26,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.70)',
+        backgroundColor: 'rgba(255, 254, 250, 0.13)',
+        paddingVertical: 8,
+        paddingHorizontal: 6,
     },
     tab: {
         flex: 1,
+        height: 50,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 8,
-        gap: 4,
-        borderRadius: 16,
-        overflow: 'hidden',
+        gap: 5,
     },
-    activeBg: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        borderRadius: 16,
-    },
-    iconInactive: { opacity: 0.45 },
     label: {
-        fontSize: 10,
-        fontFamily: 'Maru',
+        fontSize: 12,
+        fontFamily: 'Mona',
     },
-    labelActive: {
-        fontFamily: 'Maru',
-    },
-    centerWrapper: {
-        flex: 1,
+    centerSlot: {
+        width: 56,
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: -28,
     },
     centerBtn: {
-        width: 56,
-        height: 56,
-        borderRadius: 28,
+        width: 48,
+        height: 48,
+        borderRadius: 24,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: 2,
-        borderWidth: 3,
-        borderColor: '#ffffff',
-    },
-    centerLabel: {
-        fontSize: 10,
-        fontFamily: 'Maru',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.4,
+        shadowRadius: 18,
+        elevation: 6,
     },
 });
