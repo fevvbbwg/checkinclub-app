@@ -1,0 +1,337 @@
+<title>Race Log Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
+<style>
+  :root {
+    --cream:  #F9F2E4;
+    --ink:    #191511;
+    --ink-2:  #524C47;
+    --muted:  #58514B;
+    --faint:  #8B8177;
+    --accent: #FF3048;
+    --blue:   #5B8DEF;
+    --groove: rgba(112, 96, 82, 0.15);
+    --line:   rgba(120, 104, 78, 0.16);
+    --glass:  rgba(255, 254, 250, 0.30);
+    --edge:   rgba(255, 255, 255, 0.82);
+
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(122% 94% at 0% -8%,   rgba(255, 137, 127, 0.42), transparent 58%),
+      radial-gradient(92% 72% at 106% 58%,  rgba(255, 167, 164, 0.22), transparent 56%),
+      radial-gradient(132% 104% at 0% 102%, rgba(174, 213, 251, 0.72), transparent 64%),
+      radial-gradient(118% 92% at 86% 6%,   rgba(247, 237, 218, 0.90), transparent 62%),
+      radial-gradient(132% 104% at 38% 68%, rgba(251, 243, 228, 0.92), transparent 64%),
+      radial-gradient(120% 90% at 78% 110%, rgba(238, 223, 204, 0.55), transparent 56%),
+      var(--cream);
+    background-attachment: fixed;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; padding: 44px 20px 80px; display: flex; flex-direction: column; gap: 44px; }
+
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--accent); margin: 0; }
+  h1 { font-family: var(--mono); font-weight: 500; font-size: 30px; letter-spacing: -0.02em; margin: 6px 0 0; text-wrap: balance; }
+  .lede { margin: 10px 0 0; max-width: 58ch; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+
+  /* --- one option ------------------------------------------------------- */
+  .opt { display: flex; flex-direction: column; gap: 16px; }
+  .opt-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .tag {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+    color: var(--accent); border: 1.5px solid rgba(255, 48, 72, 0.28);
+    border-radius: 999px; padding: 3px 10px;
+  }
+  .opt h2 { font-family: var(--mono); font-weight: 500; font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  .opt p.why { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); max-width: 62ch; }
+
+  .frame {
+    background: var(--glass);
+    border: 1.5px solid var(--edge);
+    border-radius: 26px;
+    box-shadow: 0 10px 32px rgba(84, 63, 40, 0.13), inset 0 1.5px 0 rgba(255,255,255,0.98), inset 0 -1px 0 rgba(255,255,255,0.3);
+    padding: 20px 18px;
+    overflow-x: auto;
+  }
+  .frame > .inner { min-width: 340px; }
+
+  .sect-label {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em;
+    color: var(--muted); margin: 0 0 12px;
+  }
+
+  /* --- A: lap chart ----------------------------------------------------- */
+  .lane { display: flex; flex-direction: column; gap: 9px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .lane:first-of-type { border-top: 0; padding-top: 2px; }
+  .lane-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .lane-name { font-size: 13px; }
+  .lane-lap { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cells { display: flex; align-items: stretch; gap: 2px; height: 22px; }
+  .cells .wk { width: 5px; flex: none; }
+  .cell { flex: 1; min-width: 5px; border-radius: 2px; background: var(--groove); }
+  .cell.on { background: var(--accent); }
+  .cell.today { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .lane-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+  .streak { color: var(--accent); }
+
+  /* --- B: year heatmap -------------------------------------------------- */
+  .hm-wrap { display: flex; gap: 8px; }
+  .hm-days { display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; font-family: var(--mono); font-size: 10px; color: var(--faint); padding-top: 16px; }
+  .hm-days span { line-height: 12px; }
+  .hm-main { display: flex; flex-direction: column; gap: 4px; }
+  .hm-months { display: flex; font-family: var(--mono); font-size: 10px; color: var(--faint); height: 12px; }
+  .hm-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); gap: 3px; }
+  .hm-grid i { width: 12px; height: 12px; border-radius: 2px; display: block; }
+  .lv0 { background: var(--groove); }
+  .lv1 { background: rgba(255, 48, 72, 0.30); }
+  .lv2 { background: rgba(255, 48, 72, 0.55); }
+  .lv3 { background: rgba(255, 48, 72, 0.78); }
+  .lv4 { background: var(--accent); }
+  .legend { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--faint); margin-top: 12px; }
+  .legend i { width: 12px; height: 12px; border-radius: 2px; }
+
+  .dow { display: flex; gap: 10px; margin-top: 18px; align-items: flex-end; }
+  .dow > div { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .dow .bar { width: 100%; flex: none; background: var(--accent); border-radius: 3px 3px 0 0; }
+  .dow .bar.low { background: rgba(255, 48, 72, 0.35); }
+  .dow span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .dow b { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+  /* --- C: filmstrip ----------------------------------------------------- */
+  .strip { position: relative; padding: 18px 0 6px; }
+  .strip::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    height: 2px; background: repeating-linear-gradient(90deg, var(--groove) 0 10px, transparent 10px 16px);
+  }
+  .frames { position: relative; display: flex; gap: 10px; }
+  .cellf {
+    width: 96px; flex: none; background: rgba(255, 254, 250, 0.62);
+    border: 1.5px solid var(--edge); border-radius: 14px; padding: 8px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .cellf .shot {
+    height: 62px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    background: var(--groove);
+  }
+  .cellf .shot svg { display: block; shape-rendering: crispEdges; }
+  .cellf .d { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cellf.miss { opacity: 0.5; }
+  .cellf.miss .shot { background: transparent; border: 1.5px dashed rgba(146, 118, 96, 0.4); }
+
+  .foot { font-size: 13px; line-height: 1.75; color: var(--ink-2); margin: 0; max-width: 62ch; }
+  .foot code { font-family: var(--mono); font-size: 12px; background: rgba(255,255,255,0.5); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="eyebrow">CHECKINCLUB · 기록 화면</p>
+    <h1>기록을 어떻게 보여줄까</h1>
+    <p class="lede">
+      지금 기록 화면은 목록입니다. 서버는 이미 날짜별 달성률(<code>GoalHeatmapResponse.days[]</code>)을
+      주고 있는데 화면이 그걸 안 씁니다. 같은 데이터로 그릴 수 있는 세 가지입니다.
+    </p>
+  </header>
+
+  <section class="opt">
+    <div class="opt-head">
+      <span class="tag">A</span>
+      <h2>랩 차트</h2>
+    </div>
+    <p class="why">
+      목표 하나가 레인 하나, 하루가 한 칸. 채운 칸은 달린 날, 홈은 쉰 날, 테두리만 있는 칸이 오늘.
+      일주일마다 간격을 벌려서 주 단위가 눈에 잡히고, <strong>연속 기록이 끊기지 않은 빨간 구간</strong>으로 바로 읽힙니다.
+      여러 목표를 세로로 쌓으면 어느 레이스가 처지는지 한눈에 비교됩니다.
+    </p>
+    <div class="frame"><div class="inner">
+      <p class="sect-label">지난 5주</p>
+      <div id="lanes"></div>
+    </div></div>
+  </section>
+
+  <section class="opt">
+    <div class="opt-head">
+      <span class="tag">B</span>
+      <h2>1년 히트맵</h2>
+    </div>
+    <p class="why">
+      52주 &times; 7일. 밀도가 높아서 계절 단위 흐름이 보입니다 — 여름에 무너졌다가 9월에 살아났다는 식.
+      아래 요일별 성공률을 붙이면 <strong>어느 요일에 자꾸 놓치는지</strong>가 드러나서, AI 코스 재설계의 근거가 됩니다.
+      다만 가로가 넓어야 해서 모바일에선 스크롤이 붙습니다.
+    </p>
+    <div class="frame"><div class="inner">
+      <p class="sect-label">2026 · 체크인 288일</p>
+      <div class="hm-wrap">
+        <div class="hm-days"><span></span><span>월</span><span></span><span>수</span><span></span><span>금</span><span></span></div>
+        <div class="hm-main">
+          <div class="hm-months" id="hmMonths"></div>
+          <div class="hm-grid" id="hmGrid"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span>적게</span>
+        <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>
+        <span>많이</span>
+      </div>
+      <p class="sect-label" style="margin-top:22px">요일별 성공률</p>
+      <div class="dow" id="dow"></div>
+    </div></div>
+  </section>
+
+  <section class="opt">
+    <div class="opt-head">
+      <span class="tag">C</span>
+      <h2>필름 스트립</h2>
+    </div>
+    <p class="why">
+      사진 인증한 날을 필름처럼 늘어놓고, 트랙 선이 그 사이를 지나갑니다. 누르면 그날의 메모와 AI 피드백이 열립니다.
+      숫자를 읽는 화면이 아니라 <strong>지나온 걸 구경하는 화면</strong>이 되고, 스펙이 웹 버전에 적어둔 "기록을 감상하기"에 가장 가깝습니다.
+      사진 인증이 없는 목표에서는 빈 프레임만 남는 게 약점입니다.
+    </p>
+    <div class="frame"><div class="inner">
+      <p class="sect-label">매일 영어 회화 15분 · 9월</p>
+      <div class="strip"><div class="frames" id="strip"></div></div>
+    </div></div>
+  </section>
+
+  <p class="foot">
+    셋 다 <code>days[].completionRate</code> 하나로 그려집니다. 새 API는 필요 없습니다.
+    A는 이미 만든 <code>SegmentProgress</code>와 같은 언어라 부품을 재활용하고, B는 넓은 화면이 필요해서
+    <code>design_newver.md</code> §7의 웹 <code>WebRecord</code> 자리가 더 맞습니다.
+  </p>
+</div>
+
+<script>
+(function () {
+  // 재현 가능한 난수 — 새로고침해도 같은 그림
+  var seed = 20260906;
+  function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+
+  /* ---------------- A: 랩 차트 ---------------- */
+  var LANES = [
+    { name: '매일 영어 회화 15분', days: 35, rate: 0.80, dday: 'D-6' },
+    { name: '아침 7시 기상',       days: 35, rate: 0.46, dday: 'D-18' },
+    { name: '주 3회 러닝',         days: 35, rate: 0.63, dday: 'D-24' }
+  ];
+  var lanesEl = document.getElementById('lanes');
+  LANES.forEach(function (g) {
+    var hit = [];
+    for (var i = 0; i < g.days; i++) hit.push(rnd() < g.rate);
+    hit[g.days - 1] = false; // 오늘은 아직
+
+    var streak = 0;
+    for (var j = g.days - 2; j >= 0 && hit[j]; j--) streak++;
+    var done = hit.filter(Boolean).length;
+
+    var lane = document.createElement('div');
+    lane.className = 'lane';
+
+    var head = document.createElement('div');
+    head.className = 'lane-head';
+    head.innerHTML = '<span class="lane-name"></span><span class="lane-lap">LAP ' + done + ' / ' + g.days + '</span>';
+    head.firstChild.textContent = g.name;
+    lane.appendChild(head);
+
+    var cells = document.createElement('div');
+    cells.className = 'cells';
+    for (var k = 0; k < g.days; k++) {
+      if (k > 0 && k % 7 === 0) {
+        var wk = document.createElement('span');
+        wk.className = 'wk';
+        cells.appendChild(wk);
+      }
+      var c = document.createElement('span');
+      c.className = 'cell' + (k === g.days - 1 ? ' today' : (hit[k] ? ' on' : ''));
+      cells.appendChild(c);
+    }
+    lane.appendChild(cells);
+
+    var meta = document.createElement('div');
+    meta.className = 'lane-meta';
+    meta.innerHTML = g.dday + ' · ' + Math.round(done / g.days * 100) + '% · ' +
+      (streak > 0 ? '<span class="streak">' + streak + '일 연속</span>' : '연속 끊김');
+    lane.appendChild(meta);
+
+    lanesEl.appendChild(lane);
+  });
+
+  /* ---------------- B: 1년 히트맵 ---------------- */
+  var grid = document.getElementById('hmGrid');
+  var months = document.getElementById('hmMonths');
+  var MON = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  var dowHit = [0,0,0,0,0,0,0], dowTot = [0,0,0,0,0,0,0];
+
+  for (var w = 0; w < 52; w++) {
+    // 여름에 처지고 가을에 회복하는 시즌성
+    var m = Math.floor(w / 4.34);
+    var season = (m >= 5 && m <= 7) ? 0.34 : (m >= 8 ? 0.82 : 0.62);
+    for (var d = 0; d < 7; d++) {
+      var weekendPenalty = (d === 5 || d === 6) ? 0.55 : 1;
+      var v = rnd() < season * weekendPenalty ? Math.ceil(rnd() * 4) : 0;
+      var i = document.createElement('i');
+      i.className = 'lv' + v;
+      grid.appendChild(i);
+      dowTot[d]++;
+      if (v > 0) dowHit[d]++;
+    }
+  }
+  for (var mi = 0; mi < 12; mi++) {
+    var lab = document.createElement('span');
+    lab.textContent = MON[mi];
+    lab.style.width = (52 / 12 * 15) + 'px';
+    months.appendChild(lab);
+  }
+
+  var DOW = ['월','화','수','목','금','토','일'];
+  var dowEl = document.getElementById('dow');
+  for (var di = 0; di < 7; di++) {
+    var pct = Math.round(dowHit[di] / dowTot[di] * 100);
+    var col = document.createElement('div');
+    var bar = document.createElement('div');
+    bar.className = 'bar' + (pct < 50 ? ' low' : '');
+    bar.style.height = (18 + pct * 0.62) + 'px';
+    var b = document.createElement('b'); b.textContent = pct + '%';
+    var s = document.createElement('span'); s.textContent = DOW[di];
+    col.appendChild(b); col.appendChild(bar); col.appendChild(s);
+    dowEl.appendChild(col);
+  }
+
+  /* ---------------- C: 필름 스트립 ---------------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function cameraGlyph(color) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', 30); svg.setAttribute('height', 23);
+    svg.setAttribute('viewBox', '0 0 12 9');
+    [[3,0,4,1],[0,1,12,8]].forEach(function (r) {
+      var el = document.createElementNS(NS, 'rect');
+      el.setAttribute('x', r[0]); el.setAttribute('y', r[1]);
+      el.setAttribute('width', r[2]); el.setAttribute('height', r[3]);
+      el.setAttribute('fill', color);
+      svg.appendChild(el);
+    });
+    return svg;
+  }
+
+  var strip = document.getElementById('strip');
+  var DATES = ['09.01','09.02','09.03','09.04','09.05','09.06','09.07','09.08'];
+  var MISSED = { 3: true, 6: true };
+  DATES.forEach(function (dt, i) {
+    var f = document.createElement('div');
+    f.className = 'cellf' + (MISSED[i] ? ' miss' : '');
+    var shot = document.createElement('div');
+    shot.className = 'shot';
+    shot.appendChild(cameraGlyph(MISSED[i] ? 'rgba(146,118,96,0.45)' : '#FF3048'));
+    var d = document.createElement('div');
+    d.className = 'd';
+    d.textContent = dt + (MISSED[i] ? ' · 미완료' : ' · 인증');
+    f.appendChild(shot); f.appendChild(d);
+    strip.appendChild(f);
+  });
+})();
+</script>

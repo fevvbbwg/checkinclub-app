@@ -1,0 +1,400 @@
+<title>Pixel City Scene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
+<style>
+  :root {
+    --cream:   #F9F2E4;
+    --ivory:   #FBF3E4;
+    --sand:    #EEDFCC;
+    --ink:     #191511;
+    --ink-2:   #524C47;
+    --muted:   #58514B;
+    --accent:  #FF3048;
+    --blue:    #AED5FB;
+    --line:    rgba(120, 104, 78, 0.16);
+
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(122% 94% at 0% -8%,   rgba(255, 137, 127, 0.42), transparent 58%),
+      radial-gradient(92% 72% at 106% 58%,  rgba(255, 167, 164, 0.22), transparent 56%),
+      radial-gradient(132% 104% at 0% 102%, rgba(174, 213, 251, 0.72), transparent 64%),
+      radial-gradient(118% 92% at 86% 6%,   rgba(247, 237, 218, 0.90), transparent 62%),
+      radial-gradient(132% 104% at 38% 68%, rgba(251, 243, 228, 0.92), transparent 64%),
+      radial-gradient(120% 90% at 78% 110%, rgba(238, 223, 204, 0.55), transparent 56%),
+      var(--cream);
+    background-attachment: fixed;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 20px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 30px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 6px 0 0;
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: 10px 0 0;
+    max-width: 56ch;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+
+  /* --- the stage: the app's glass recipe -------------------------------- */
+  .stage {
+    background: rgba(255, 254, 250, 0.30);
+    border: 1.5px solid rgba(255, 255, 255, 0.82);
+    border-radius: 26px;
+    box-shadow:
+      0 10px 32px rgba(84, 63, 40, 0.14),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.30);
+    padding: 26px 22px;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  #scene { position: relative; flex: none; }
+  #scene svg { display: block; shape-rendering: crispEdges; }
+  #scene .layer { position: absolute; }
+
+  /* --- motion, one wrapper per transform -------------------------------- */
+  .bobL   { animation: bob-l 520ms linear infinite; }
+  .tiltL  { animation: tilt-l 720ms ease-in-out infinite alternate; }
+  .bobC   { animation: bob-c 1040ms ease-in-out infinite; }
+  .bobR   { animation: bob-r 500ms linear infinite 140ms; }
+  .tiltR  { animation: tilt-r 640ms ease-in-out infinite alternate; }
+  .pulseB { animation: pulse-b 1200ms ease-in-out infinite alternate; }
+  .spark  { animation: spark 1800ms ease-in-out infinite alternate; }
+
+  @keyframes bob-l { 0% { transform: translateY(0); } 50% { transform: translateY(calc(var(--c) * -7)); } 100% { transform: translateY(0); } }
+  @keyframes bob-r { 0% { transform: translateY(0); } 50% { transform: translateY(calc(var(--c) * -7)); } 100% { transform: translateY(0); } }
+  @keyframes bob-c { 0% { transform: translateY(0); } 50% { transform: translateY(calc(var(--c) * -5)); } 100% { transform: translateY(0); } }
+  @keyframes tilt-l { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  @keyframes tilt-r { from { transform: rotate(4deg); }  to { transform: rotate(-4deg); } }
+  @keyframes pulse-b { from { transform: scale(0.99); } to { transform: scale(1.05); } }
+  @keyframes spark {
+    from { opacity: 0.2; transform: scale(0.6); }
+    to   { opacity: 0.9; transform: scale(1.2); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bobL, .tiltL, .bobC, .bobR, .tiltR, .pulseB, .spark { animation: none; }
+    .spark { opacity: 0.7; }
+  }
+
+  /* --- controls --------------------------------------------------------- */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .controls label { letter-spacing: 0.08em; }
+  .controls input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .controls output {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    min-width: 5ch;
+    text-align: right;
+  }
+  .controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* --- spec strip ------------------------------------------------------- */
+  .spec {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .spec div {
+    padding: 14px 2px;
+    border-bottom: 1px solid var(--line);
+  }
+  .spec dt {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 0 0 5px;
+  }
+  .spec dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    margin: 0;
+    max-width: 60ch;
+  }
+  .note code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+  }
+</style>
+
+<div class="page">
+  <header>
+    <p class="eyebrow">CHECKINCLUB</p>
+    <h1>픽셀 도시 씬</h1>
+    <p class="lede">
+      로그인 화면에 쓰던 배경 일러스트를 브라우저에서 그대로 돌립니다.
+      캐릭터 셋과 자동차가 각자 다른 주기로 움직이고, 반짝임이 엇박으로 깜빡입니다.
+      100&times;50 격자 위에 1칸=1렉트로 찍고, 셀 크기만 폭에 맞춰 늘립니다.
+    </p>
+  </header>
+
+  <div class="stage">
+    <div id="scene"></div>
+  </div>
+
+  <div class="controls">
+    <label for="w">WIDTH</label>
+    <input id="w" type="range" min="200" max="640" step="20" value="360">
+    <output id="wv">360px</output>
+  </div>
+
+  <dl class="spec">
+    <div><dt>격자</dt><dd>100 &times; 50</dd></div>
+    <div><dt>셀 크기</dt><dd id="cellv">3.6px</dd></div>
+    <div><dt>렉트 수</dt><dd id="rectv">—</dd></div>
+    <div><dt>움직이는 그룹</dt><dd>4 + 반짝임 7</dd></div>
+  </dl>
+
+  <p class="note">
+    RN 버전은 <code>docs/design/snippets/LoginHeroPixelScene.tsx</code>에 있습니다.
+    스프라이트 데이터와 배치 좌표는 이 파일과 동일하고, 모션만
+    reanimated <code>withRepeat</code> 대신 CSS <code>@keyframes</code>로 옮겼습니다.
+  </p>
+</div>
+
+<script>
+(function () {
+  var PAL = {
+    w: '#FFFFFF', o: '#4A4239', e: '#3A342D', m: '#E0466E', B: '#FF9DBA',
+    p: '#FF85AC', h: '#FFFFFF', r: '#FF4D7D', d: '#D8355F', b: '#CDEBF5',
+    y: '#FFF0C0', k: '#2B2520', P: '#4A4239', G: '#FFC23C', D: '#E0A020',
+    q: '#5B8DEF', Q: '#3D6FD1', R: '#FF3B5C', v: '#FFFFFF'
+  };
+
+  var HEAD  = ['.oooooooo.', 'owwwwwwwwo', 'BwkkwwkkwB', 'owwwwwwwwo', 'owBwmmwBwo', 'owwwwwwwwo', '.oooooooo.'];
+  var HAT   = ['....QQ....', '...QQQQ...', '..QQQQQQ..', '.QQQQQQQQ.', 'QQQQQQQQQQ'];
+  var LBODY = ['..qqqqqqqq.h', '.qqqqqqqqqp.', '.qqqqqqqqqq.', '.qqqqqqqqqq.', '..qq....qq..', '..q......q..'];
+  var CBODY = ['h..........h', '.p........p.', '..pppppppp..', '..pbbbbbbp..', '..pppppppp..'];
+  var RBODY = ['h..pppppp..h', '.p.pppppp.p.', '..pppppppp..', '..pp....pp..', '..p......p..'];
+  var CAR   = ['....bbbbbbbbbbbb....', '...rbbbbbbbbbbbbr...', '..rrrrrrrrrrrrrrrr..', '.rrrrrrrrrrrrrrrrrr.', 'ryrrrrrrhhhhrrrrrryr', 'rrrrrrrrhhhhrrrrrrrr', 'drrrrrrrrrrrrrrrrrrd', '.dddddddddddddddddd.', '..kkk........kkk....', '..kk..........kk....'];
+  var TROPHY = ['.G....G.', '.GGGGGG.', '.GGGGGG.', '..GGGG..', '...GG...', '..DDDD..'];
+  var CHECK  = ['......v', '....vv.', '...vv..', 'v.vv...', 'vvv....', '.v.....'];
+
+  function stamp(out, map, ox, oy) {
+    for (var y = 0; y < map.length; y++) {
+      var row = map[y];
+      for (var x = 0; x < row.length; x++) {
+        var ch = row[x];
+        if (ch === '.' || ch === ' ') continue;
+        out.push({ x: ox + x, y: oy + y, w: 1, h: 1, f: PAL[ch] || '#000' });
+      }
+    }
+  }
+
+  var CITY = [
+    [2, 13, 22, '#E3D8C2'], [16, 9, 30, '#E3D8C2'], [26, 14, 18, '#D2C5AA'], [42, 9, 28, '#E3D8C2'],
+    [52, 12, 14, '#E3D8C2'], [65, 9, 30, '#E3D8C2'], [75, 13, 20, '#D2C5AA'], [89, 9, 26, '#E3D8C2']
+  ];
+  var WIN = '#C0B7A4', BASE = 42;
+
+  function buildCity() {
+    var out = [];
+    for (var i = 0; i < CITY.length; i++) {
+      var x = CITY[i][0], w = CITY[i][1], top = CITY[i][2], col = CITY[i][3];
+      out.push({ x: x, y: top, w: w, h: BASE - top, f: col });
+      for (var wy = top + 2; wy < BASE - 1; wy += 3) {
+        for (var wx = x + 1; wx < x + w - 1; wx += 2) {
+          if ((wx + wy) % 7 === 0) continue;
+          out.push({ x: wx, y: wy, w: 1, h: 1.4, f: WIN });
+        }
+      }
+    }
+    out.push({ x: 0, y: BASE, w: 100, h: 3, f: '#E3D8C2' });
+    return out;
+  }
+
+  function buildLeft()   { var o = []; stamp(o, HAT, 1, 0); stamp(o, HEAD, 1, 4); stamp(o, LBODY, 0, 11); return o; }
+  function buildCenter() { var o = []; stamp(o, HEAD, 5, 0); stamp(o, CBODY, 4, 7); stamp(o, CAR, 0, 15); return o; }
+  function buildRight() {
+    var o = [];
+    stamp(o, TROPHY, 5, 0);
+    o.push({ x: 13, y: 4, w: 1.4, h: 22, f: PAL.P });
+    var pen = [10, 10, 9, 7, 5, 3];
+    for (var i = 0; i < pen.length; i++) o.push({ x: 13 - pen[i], y: 6 + i, w: pen[i], h: 1, f: PAL.R });
+    o.push({ x: 7, y: 8, w: 2, h: 2, f: '#FFFFFF' });
+    stamp(o, HEAD, 1, 12);
+    stamp(o, RBODY, 0, 19);
+    return o;
+  }
+  function buildBubble() {
+    var o = [];
+    o.push({ x: 0, y: 0, w: 9, h: 7, f: PAL.G });
+    o.push({ x: 1, y: 7, w: 2, h: 2, f: PAL.G });
+    stamp(o, CHECK, 1, 1);
+    return o;
+  }
+
+  var SPARKS = [
+    [20, 11, '#7FB0F0', 0], [34, 7, '#FFD34D', 200], [58, 8, '#7FB0F0', 400],
+    [66, 12, '#FF8AA3', 150], [31, 30, '#FFD34D', 500], [9, 16, '#7FB0F0', 300], [97, 30, '#7FB0F0', 100]
+  ];
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var totalRects = 0;
+
+  function pixels(rects, gw, gh, cell) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', gw * cell);
+    svg.setAttribute('height', gh * cell);
+    svg.setAttribute('viewBox', '0 0 ' + gw + ' ' + gh);
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      var el = document.createElementNS(NS, 'rect');
+      el.setAttribute('x', r.x);
+      el.setAttribute('y', r.y);
+      el.setAttribute('width', r.w + 0.05);
+      el.setAttribute('height', r.h + 0.05);
+      el.setAttribute('fill', r.f);
+      svg.appendChild(el);
+    }
+    totalRects += rects.length;
+    return svg;
+  }
+
+  function layer(px, py, cell) {
+    var d = document.createElement('div');
+    d.className = 'layer';
+    d.style.left = (px * cell) + 'px';
+    d.style.top = (py * cell) + 'px';
+    return d;
+  }
+
+  function render(width) {
+    var cell = width / 100;
+    var gh = 50;
+    var host = document.getElementById('scene');
+    totalRects = 0;
+    host.innerHTML = '';
+    host.style.setProperty('--c', cell + 'px');
+    host.style.width = width + 'px';
+    host.style.height = (gh * cell) + 'px';
+
+    var city = layer(0, 0, cell);
+    city.appendChild(pixels(buildCity(), 100, gh, cell));
+    host.appendChild(city);
+
+    for (var i = 0; i < SPARKS.length; i++) {
+      var s = SPARKS[i];
+      var sp = layer(s[0], s[1], cell);
+      sp.classList.add('spark');
+      sp.style.animationDelay = s[3] + 'ms';
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', 3 * cell);
+      svg.setAttribute('height', 3 * cell);
+      svg.setAttribute('viewBox', '0 0 3 3');
+      var pts = [[1, 0], [0, 1], [2, 1], [1, 2]];
+      for (var j = 0; j < pts.length; j++) {
+        var r = document.createElementNS(NS, 'rect');
+        r.setAttribute('x', pts[j][0]);
+        r.setAttribute('y', pts[j][1]);
+        r.setAttribute('width', 1.05);
+        r.setAttribute('height', 1.05);
+        r.setAttribute('fill', s[2]);
+        svg.appendChild(r);
+      }
+      sp.appendChild(svg);
+      host.appendChild(sp);
+    }
+
+    // 왼쪽 친구 — 점프 + 좌우 기울임 (transform 두 개라 래퍼를 겹칩니다)
+    var l = layer(6, 18, cell);
+    l.classList.add('bobL');
+    var lin = document.createElement('div');
+    lin.className = 'tiltL';
+    lin.appendChild(pixels(buildLeft(), 12, 18, cell));
+    l.appendChild(lin);
+    host.appendChild(l);
+
+    // 체크 말풍선 — 크기 펄스
+    var b = layer(20, 15, cell);
+    b.classList.add('pulseB');
+    b.appendChild(pixels(buildBubble(), 11, 9, cell));
+    host.appendChild(b);
+
+    // 가운데 친구 + 자동차 — 느린 부유
+    var c = layer(39, 14, cell);
+    c.classList.add('bobC');
+    c.appendChild(pixels(buildCenter(), 20, 26, cell));
+    host.appendChild(c);
+
+    // 오른쪽 친구 — 점프 + 반대 방향 기울임
+    var rg = layer(72, 11, cell);
+    rg.classList.add('bobR');
+    var rin = document.createElement('div');
+    rin.className = 'tiltR';
+    rin.appendChild(pixels(buildRight(), 18, 31, cell));
+    rg.appendChild(rin);
+    host.appendChild(rg);
+
+    document.getElementById('cellv').textContent = cell.toFixed(2) + 'px';
+    document.getElementById('rectv').textContent = totalRects.toLocaleString();
+  }
+
+  var slider = document.getElementById('w');
+  var out = document.getElementById('wv');
+  slider.addEventListener('input', function () {
+    out.textContent = slider.value + 'px';
+    render(Number(slider.value));
+  });
+
+  render(Number(slider.value));
+})();
+</script>
