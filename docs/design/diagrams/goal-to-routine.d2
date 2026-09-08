@@ -1,0 +1,142 @@
+# CheckInClub — 사용자가 적은 목표가 매일의 루틴이 되기까지
+#
+# 코드 근거
+#   화면  src/components/ui/goal/CreateGoalView.tsx + steps/
+#   로직  src/hooks/goal/useCreateGoal.ts
+#   통신  src/services/goalService.ts · ActionService.ts
+#
+# 색은 브랜드 레드(#FF3048) + 웜 아이보리 배경으로 맞춘다.
+
+vars: {
+  d2-config: {
+    theme-id: 4
+    layout-engine: elk
+    pad: 40
+    theme-overrides: {
+      B1: "#FF3048"
+      B2: "#FF6B7C"
+      B3: "#FF9AA6"
+      B4: "#FFC2CA"
+      B5: "#FFE0E4"
+      B6: "#FFF0F2"
+      N1: "#24211C"
+      N2: "#3A342D"
+      N3: "#5A5248"
+      N4: "#8C8276"
+      N5: "#C7BCAB"
+      N6: "#EFE7D8"
+      N7: "#F9F2E4"
+    }
+  }
+}
+
+direction: down
+
+classes: {
+  step: {
+    style: {
+      fill: white
+      stroke: "#E3D8C2"
+      stroke-width: 2
+      border-radius: 10
+      shadow: true
+      font-color: "#24211C"
+    }
+  }
+  ai: {
+    style: {
+      fill: "#FFF0F2"
+      stroke: "#FF3048"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#24211C"
+    }
+  }
+  result: {
+    style: {
+      fill: "#FF3048"
+      stroke: "#FF3048"
+      stroke-width: 2
+      border-radius: 10
+      font-color: white
+      bold: true
+    }
+  }
+  side: {
+    style: {
+      fill: "#F9F2E4"
+      stroke: "#C7BCAB"
+      stroke-width: 2
+      stroke-dash: 4
+      border-radius: 10
+      font-color: "#5A5248"
+    }
+  }
+  lane: {
+    style: {
+      fill: "#FDF8EC"
+      stroke: "#E3D8C2"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#8C8276"
+    }
+  }
+}
+
+user: 사용자 {
+  shape: person
+  style.fill: "#FFE0E4"
+  style.stroke: "#FF3048"
+  style.stroke-width: 2
+  style.font-color: "#24211C"
+}
+
+A: "STEP 1 — 모호한 목표를 구체적인 목표로" {
+  class: lane
+
+  a1: "① 목표 입력\n제목 · 시작일 · 마감일 · 카테고리 · 자유 메모" { class: step }
+  a2: "② AI 검증\n원칙 체크 + 점수 산출" { class: ai }
+  a3: "③ 구체화안 제시\n지표 · 단위 · 목표치 · 기간" { class: ai }
+
+  a1 -> a2: "POST /goals/validate" { style.animated: true }
+  a2 -> a3: "refinedGoal" { style.animated: true }
+}
+
+B: "STEP 2 — 나에게 맞는 조건 모으기" {
+  class: lane
+
+  b1: "④ 기본 설문 6문항\n생활 · 가능 시간 · 취약 시간 · 경험 · 과거 시도 · 동기" { class: step }
+  b2: "⑤ AI 추가 질문\n목표와 설문을 보고 부족한 것을 되묻는다" { class: ai }
+  b3: "⑥ 목표 생성\n설문 6개 + 누적 맥락을 함께 저장" { class: step }
+
+  b1 -> b2: "POST /users/context/survey/additional" { style.animated: true }
+  b2 -> b3: "답변을 합쳐 userContext" { style.animated: true }
+}
+
+C: "STEP 3 — 매일 할 루틴으로 쪼개기" {
+  class: lane
+
+  c1: "⑦ 루틴 코스 후보 생성\n테마가 다른 여러 세트를 한 번에 제안" { class: ai }
+  c2: "⑧ 코스 선택\n세트 하나를 고른다" { class: step }
+  c3: "확정 — 오늘의 할 일로 등장" { class: result }
+
+  again: "다시 추천\n같은 맥락으로 재생성" { class: side }
+  own: "직접 만들기\nAI 는 종류 · 인증 방식만 분류" { class: side }
+
+  c1 -> c2: "select-candidates/:groupId" { style.animated: true }
+  c2 -> c3: "확정" { style.animated: true }
+
+  c1 -> again: "마음에 안 들면"
+  again -> c1: "generate-candidates 재호출" { style.stroke-dash: 4 }
+  c1 -> own: "직접 짜고 싶으면"
+  own -> c3: "actions/custom" { style.stroke-dash: 4 }
+}
+
+user -> A.a1: "목표를 적는다"
+A.a3 -> B.b1: "구체화된 제목으로 교체"
+B.b3 -> C.c1: "goalId + userContext"
+C.c3 -> user: "매일의 체크인으로 돌아온다" {
+  style.stroke: "#FF3048"
+  style.stroke-width: 3
+  style.animated: true
+}
