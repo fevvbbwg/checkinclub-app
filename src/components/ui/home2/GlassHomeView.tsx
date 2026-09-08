@@ -95,7 +95,7 @@ export default function GlassHomeView({ dashboard }: { dashboard: DashboardRespo
                                         <Text style={styles.pctUnit}>%</Text>
                                     </View>
                                 </View>
-                                <SegmentProgress percent={pct} />
+                                <SegmentProgress percent={pct} racer />
                                 <Text style={styles.raceMeta}>
                                     {dday} · LAP {lap.done} / {lap.total} · {lap.total > 0 && lap.done === lap.total ? '오늘 완료' : '오늘 미완료'}
                                 </Text>

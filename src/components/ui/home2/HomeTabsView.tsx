@@ -348,7 +348,7 @@ function GoalCard({
                 </View>
             </View>
 
-            <SegmentProgress percent={pct} color={meta.fg} style={{ marginTop: 11 }} />
+            <SegmentProgress percent={pct} color={meta.fg} racer style={{ marginTop: 11 }} />
 
             <Text style={styles.raceMeta}>
                 {dday} \u00B7 LAP {checkin.done} / {checkin.total} \u00B7 {streak > 0 ? `${streak}일 연속` : '오늘 미완료'}
@@ -867,7 +867,7 @@ export default function HomeTabsView(props: any) {
                         <View style={styles.brand}>
                             <PixelIcon name="flag" size={22} tint={HC.red} />
                             <Text style={styles.brandText}>
-                                CheckIn<Text style={{ color: HC.red }}>Club</Text>
+                                <Text style={{ color: HC.red }}>CheckIn</Text>Club
                             </Text>
                         </View>
                         <TouchableOpacity

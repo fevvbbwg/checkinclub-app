@@ -1,5 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withRepeat,
+    withSequence,
+    withTiming,
+} from 'react-native-reanimated';
 import PixelIcon from '@components/pixel/PixelIcon';
 
 interface Props {
@@ -9,6 +17,32 @@ interface Props {
 
 export default function GoalProgressCar({ rate, label = '목표 도달률' }: Props) {
     const pct = Math.min(Math.max(Math.round(rate ?? 0), 0), 100);
+
+    // 0 에서 목표치까지 달려간다
+    const run = useSharedValue(0);
+    // 달리는 동안 차가 살짝 들썩인다
+    const bob = useSharedValue(0);
+
+    useEffect(() => {
+        run.value = withTiming(pct, { duration: 1000, easing: Easing.out(Easing.cubic) });
+    }, [pct, run]);
+
+    useEffect(() => {
+        bob.value = withRepeat(
+            withSequence(
+                withTiming(-1.5, { duration: 380, easing: Easing.inOut(Easing.quad) }),
+                withTiming(0, { duration: 380, easing: Easing.inOut(Easing.quad) }),
+            ),
+            -1,
+            false,
+        );
+    }, [bob]);
+
+    const fillStyle = useAnimatedStyle(() => ({ width: `${run.value}%` }));
+    const carStyle = useAnimatedStyle(() => ({
+        left: `${run.value}%`,
+        transform: [{ translateY: bob.value }],
+    }));
 
     return (
         <View style={styles.wrap}>
@@ -22,12 +56,12 @@ export default function GoalProgressCar({ rate, label = '목표 도달률' }: Pr
 
             <View style={styles.track}>
                 <View style={styles.trackBg} />
-                <View style={[styles.fill, { width: `${pct}%` }]} />
-                <View style={[styles.carWrap, { left: `${pct}%` }]}>
-                    <PixelIcon name="car" size={28} />
-                </View>
+                <Animated.View style={[styles.fill, fillStyle]} />
+                <Animated.View style={[styles.carWrap, carStyle]}>
+                    <PixelIcon name="carLv2" size={28} />
+                </Animated.View>
                 <View style={styles.flag}>
-                    <PixelIcon name="flag" size={16} />
+                    <PixelIcon name="flag" size={17} tint="#3A342D" />
                 </View>
             </View>
         </View>
