@@ -1700,7 +1700,7 @@ const styles = StyleSheet.create({
     pendingChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
     achieveChip: { backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
     achieveChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
-    heroTitle: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520', marginBottom: 13, lineHeight: 18 },
+    heroTitle: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520', marginBottom: 13, lineHeight: 31 },
     coachRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 15 },
     coachDisc: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
     coachBubble: { flex: 1, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#F5EDDD', borderRadius: 18, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
