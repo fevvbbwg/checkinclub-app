@@ -59,9 +59,13 @@ export default function Bar({
     }, [racer, bob]);
 
     const fill = useAnimatedStyle(() => ({ width: `${run.value}%` }));
+    // 0% 에서 왼쪽으로, 100% 에서 오른쪽으로 삐져나가지 않게 진행도만큼 되민다
     const car = useAnimatedStyle(() => ({
         left: `${run.value}%`,
-        transform: [{ translateY: bob.value }],
+        transform: [
+            { translateX: -CAR * (run.value / 100) },
+            { translateY: bob.value },
+        ],
     }));
 
     const bar = (
@@ -89,6 +93,6 @@ export default function Bar({
 const styles = StyleSheet.create({
     track: { width: '100%', overflow: 'hidden', borderRadius: R.full },
     barSlot: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-    car: { position: 'absolute', marginLeft: -CAR / 2 },
+    car: { position: 'absolute' },
     flag: { position: 'absolute', right: -1 },
 });
