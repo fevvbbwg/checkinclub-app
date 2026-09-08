@@ -18,13 +18,13 @@ export const createStyles = (colors: AppColors) =>
         card: {
             backgroundColor: colors.bg300,
             borderRadius: Radius.xxl,
-            borderWidth: 1.5,
+            borderWidth: 1,
             borderColor: colors.border100,
             padding: Layout.cardPadding,
-            shadowColor: '#9A78AF',
+            shadowColor: '#13285F',
             shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: 0.14,
-            shadowRadius: 18,
+            shadowOpacity: 0.08,
+            shadowRadius: 16,
             elevation: 3,
         },
         cardRed: {
@@ -33,10 +33,10 @@ export const createStyles = (colors: AppColors) =>
             borderWidth: 1.5,
             borderColor: colors.primaryBorder,
             padding: Layout.cardPadding,
-            shadowColor: '#9A78AF',
+            shadowColor: '#13285F',
             shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: 0.14,
-            shadowRadius: 18,
+            shadowOpacity: 0.08,
+            shadowRadius: 16,
             elevation: 3,
         },
 
@@ -64,8 +64,8 @@ export const createStyles = (colors: AppColors) =>
 
         btnPrimary: {
             backgroundColor: colors.primary,
-            borderRadius: 26,
-            height: 52,
+            borderRadius: 18,
+            height: 54,
             justifyContent: 'center' as const,
             alignItems: 'center' as const,
         },

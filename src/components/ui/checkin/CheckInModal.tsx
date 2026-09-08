@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import CarSpinner from '@components/common/CarSpinner';
+import React, { useEffect, useState } from 'react';
 import {
     Image,
     KeyboardAvoidingView,
@@ -10,13 +9,16 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    TouchableWithoutFeedback,
     View,
 } from 'react-native';
-import { TodayTask } from '../../../types/goal';
-import { useTheme } from '@/context/ThemeContext';
-import GlassView from '@components/common/GlassView';
+
+import NavyHeader from '@components/v3/NavyHeader';
+import Card from '@components/v3/Card';
+import PillButton from '@components/v3/PillButton';
+import { Ionicons } from '@expo/vector-icons';
 import PixelIcon from '@components/pixel/PixelIcon';
+import { TodayTask } from '../../../types/goal';
+import { R, Type, V3 } from '@/constants/v3';
 
 interface CheckInModalProps {
     visible: boolean;
@@ -32,12 +34,24 @@ interface CheckInModalProps {
     onClose: () => void;
 }
 
-const INK = '#191511';
-const INK2 = '#524C47';
-const MUTED = '#58514B';
-const MUTED_B = '#645C56';
-const RED = '#FF3048';
+const MAX_NOTE = 200;
 
+function Radio({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+    return (
+        <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={onPress}
+            style={[styles.radio, on && styles.radioOn]}
+        >
+            <View style={[styles.ring, on && styles.ringOn]}>
+                {on && <Ionicons name="checkmark" size={15} color={V3.onNavy} />}
+            </View>
+            <Text style={[styles.radioText, on && styles.radioTextOn]}>{label}</Text>
+        </TouchableOpacity>
+    );
+}
+
+/** 오늘의 체크인 — design v3 02번 화면. 전체 화면 모달로 뜬다. */
 export default function CheckInModal({
     visible,
     action,
@@ -51,10 +65,11 @@ export default function CheckInModal({
     onSubmit,
     onClose,
 }: CheckInModalProps) {
-    const { theme } = useTheme();
-    const C = theme.colors;
+    const [completed, setCompleted] = useState(true);
 
-    useEffect(() => {}, [visible]);
+    useEffect(() => {
+        if (visible) setCompleted(true);
+    }, [visible]);
 
     if (!action) return null;
 
@@ -65,7 +80,6 @@ export default function CheckInModal({
         method === 'NUMERIC_PHOTO';
     const needsPhoto = ['PHOTO_ONLY', 'PHOTO_TEXT', 'NUMERIC_PHOTO'].includes(method as string);
     const needsText = ['TEXT_ONLY', 'PHOTO_TEXT'].includes(method as string);
-    const autoVerified = needsPhoto || needsText;
 
     const numericOk = !needsNumeric || (!!valueReported.trim() && !isNaN(Number(valueReported)));
     const photoOk = !needsPhoto || !!photo;
@@ -73,53 +87,59 @@ export default function CheckInModal({
     const canSubmit = numericOk && photoOk && textOk && !loading;
 
     return (
-        <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-            <View style={styles.container}>
-                <TouchableWithoutFeedback onPress={onClose}>
-                    <View style={[styles.overlay, { backgroundColor: C.overlay }]} />
-                </TouchableWithoutFeedback>
-
+        <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
+            <View style={styles.root}>
                 <KeyboardAvoidingView
+                    style={styles.flex}
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                    style={styles.keyboardView}
                 >
-                    <GlassView intensity={20} style={styles.sheet}>
-                        <ScrollView
-                            showsVerticalScrollIndicator={false}
-                            keyboardShouldPersistTaps="handled"
-                            contentContainerStyle={{ paddingBottom: 4 }}
-                        >
-                            <View style={styles.metaRow}>
-                                <Text style={styles.metaLabel}>CHECK IN</Text>
-                                <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                                    <Text style={styles.metaClose}>닫기</Text>
-                                </TouchableOpacity>
-                            </View>
+                    <ScrollView
+                        style={styles.flex}
+                        contentContainerStyle={styles.scroll}
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
+                    >
+                        <NavyHeader
+                            title="오늘의 체크인"
+                            subtitle="작은 실천이, 더 좋은 하루를 만들어요."
+                            showBack
+                            showBell={false}
+                            onBack={onClose}
+                        />
 
-                            <Text style={styles.title}>오늘의 랩을 기록할까요?</Text>
-
-                            <View style={styles.chipRow}>
-                                <View style={styles.chip}>
-                                    <View style={styles.chipDot} />
-                                    <Text style={styles.chipText} numberOfLines={1}>{action.title}</Text>
+                        <View style={styles.body}>
+                            {/* 대상 액션 */}
+                            <Card>
+                                <View style={styles.taskRow}>
+                                    <View style={styles.thumb}>
+                                        <PixelIcon name="catExercise" size={34} />
+                                    </View>
+                                    <View style={styles.flex}>
+                                        <Text style={styles.taskTitle} numberOfLines={1}>{action.title}</Text>
+                                        {!!(action.goalTitle || action.description) && (
+                                            <Text style={styles.taskMeta} numberOfLines={1}>
+                                                {action.goalTitle || action.description}
+                                            </Text>
+                                        )}
+                                    </View>
                                 </View>
-                                {!!action.goalTitle && (
-                                    <Text style={styles.chipMeta} numberOfLines={1}>{action.goalTitle}</Text>
-                                )}
-                            </View>
+                            </Card>
 
-                            <GlassView intensity={17} style={styles.panel}>
-                                {needsNumeric && (
+                            <Card style={styles.formCard}>
+                                <Text style={styles.sectionTitle}>오늘은 어떻게 실천했나요?</Text>
+                                <View style={styles.radioRow}>
+                                    <Radio on={completed} label="완료했어요" onPress={() => setCompleted(true)} />
+                                    <Radio on={!completed} label="아직이에요" onPress={() => setCompleted(false)} />
+                                </View>
+
+                                {needsNumeric && completed && (
                                     <>
-                                        <View style={styles.sectionHead}>
-                                            <PixelIcon name="chart" size={12} tint={MUTED} />
-                                            <Text style={styles.sectionLabel}>측정값 입력</Text>
-                                        </View>
+                                        <Text style={styles.sectionTitle}>측정값을 입력해 주세요</Text>
                                         <View style={styles.field}>
                                             <TextInput
                                                 style={styles.fieldInput}
                                                 placeholder="예: 72.5"
-                                                placeholderTextColor="#8B8177"
+                                                placeholderTextColor={V3.ink4}
                                                 value={valueReported}
                                                 onChangeText={setValueReported}
                                                 keyboardType="decimal-pad"
@@ -129,91 +149,65 @@ export default function CheckInModal({
                                     </>
                                 )}
 
-                                {needsPhoto && (
-                                    <>
-                                        <View style={styles.sectionHead}>
-                                            <PixelIcon name="camera" size={12} tint={MUTED} />
-                                            <Text style={styles.sectionLabel}>사진 인증</Text>
-                                        </View>
-                                        <TouchableOpacity
-                                            style={styles.photoBox}
-                                            onPress={onPhotoPress}
-                                            disabled={loading}
-                                            activeOpacity={0.85}
-                                        >
-                                            {photo ? (
-                                                <>
-                                                    <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
-                                                    <View style={styles.photoOverlay}>
-                                                        <Text style={styles.photoOverlayText}>탭해서 변경</Text>
-                                                    </View>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <PixelIcon name="cameraWide" size={40} tint={RED} />
-                                                    <Text style={styles.photoHint}>탭해서 촬영하거나 앨범에서 선택</Text>
-                                                </>
-                                            )}
-                                        </TouchableOpacity>
-                                    </>
-                                )}
-
                                 <View style={styles.sectionHead}>
-                                    <PixelIcon name="note" size={12} tint={MUTED} />
-                                    <Text style={styles.sectionLabel}>메모{needsText ? '' : ' (선택)'}</Text>
+                                    <Text style={styles.sectionTitle}>한마디 남겨주세요</Text>
+                                    <Text style={styles.optional}>{needsText ? '(필수)' : '(선택)'}</Text>
                                 </View>
                                 <View style={styles.memoBox}>
                                     <TextInput
                                         style={styles.memoInput}
-                                        placeholder="오늘 한 문장, 어떻게 말했나요?"
-                                        placeholderTextColor="#8B8177"
+                                        placeholder="오늘 실천을 한 문장으로 남겨보세요."
+                                        placeholderTextColor={V3.ink4}
                                         value={note}
                                         onChangeText={setNote}
                                         multiline
-                                        maxLength={200}
+                                        maxLength={MAX_NOTE}
                                         editable={!loading}
                                     />
+                                    <Text style={styles.counter}>{note.length}/{MAX_NOTE}</Text>
                                 </View>
-                            </GlassView>
 
-                            <GlassView intensity={14} style={styles.aiCard}>
-                                <PixelIcon name="aiBuddy" size={28} />
-                                <View style={{ flex: 1, gap: 3 }}>
-                                    <Text style={styles.aiLabel}>AI 검증</Text>
-                                    <Text style={styles.aiText}>
-                                        {autoVerified ? '사진과 메모로 자동 확인해요' : '탭 한 번으로 완료 처리돼요'}
-                                    </Text>
+                                <View style={styles.sectionHead}>
+                                    <Text style={styles.sectionTitle}>오늘의 사진</Text>
+                                    <Text style={styles.optional}>{needsPhoto ? '(필수)' : '(선택)'}</Text>
                                 </View>
-                                <View style={[styles.toggle, !autoVerified && styles.toggleOff]}>
-                                    <View style={styles.knob} />
-                                </View>
-                            </GlassView>
-
-                        </ScrollView>
-
-                        <View style={styles.footer}>
-                            <TouchableOpacity
-                                style={styles.skipBtn}
-                                onPress={onClose}
-                                disabled={loading}
-                                activeOpacity={0.85}
-                            >
-                                <Text style={styles.skipText}>건너뛰기</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.submitBtn, !canSubmit && styles.submitBtnOff]}
-                                onPress={onSubmit}
-                                disabled={!canSubmit}
-                                activeOpacity={0.9}
-                            >
-                                {loading ? (
-                                    <CarSpinner size="small" label="" labelColor="#fff" />
-                                ) : (
-                                    <Text style={styles.submitText}>기록하기</Text>
-                                )}
-                            </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={styles.photoBox}
+                                    onPress={onPhotoPress}
+                                    disabled={loading}
+                                    activeOpacity={0.85}
+                                >
+                                    {photo ? (
+                                        <>
+                                            <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
+                                            <View style={styles.photoOverlay}>
+                                                <Text style={styles.photoOverlayText}>탭해서 변경</Text>
+                                            </View>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <View style={styles.plus}>
+                                                <PixelIcon name="plus" size={20} tint={V3.onNavy} />
+                                            </View>
+                                            <Text style={styles.photoHint}>사진을 추가해 보세요</Text>
+                                            <Text style={styles.photoSub}>{needsPhoto ? '(필수)' : '(선택)'}</Text>
+                                        </>
+                                    )}
+                                </TouchableOpacity>
+                            </Card>
                         </View>
-                    </GlassView>
+                    </ScrollView>
+
+                    <View style={styles.footer}>
+                        <PillButton
+                            label={completed ? '체크인 완료' : '다음에 할게요'}
+                            icon={completed ? 'flag' : null}
+                            variant={completed ? 'red' : 'ghost'}
+                            loading={loading}
+                            disabled={completed && !canSubmit}
+                            onPress={completed ? onSubmit : onClose}
+                        />
+                    </View>
                 </KeyboardAvoidingView>
             </View>
         </Modal>
@@ -221,107 +215,79 @@ export default function CheckInModal({
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, justifyContent: 'flex-end' },
-    overlay: { ...StyleSheet.absoluteFillObject },
-    keyboardView: { justifyContent: 'flex-end' },
+    root: { flex: 1, backgroundColor: V3.bg },
+    flex: { flex: 1 },
+    scroll: { paddingBottom: 20 },
+    body: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
 
-    sheet: {
-        maxHeight: '92%',
-        borderTopLeftRadius: 30,
-        borderTopRightRadius: 30,
-        paddingHorizontal: 18,
-        paddingTop: 22,
-        paddingBottom: 28,
-        backgroundColor: 'rgba(255, 254, 250, 0.23)',
-        borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.82)',
+    taskRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    thumb: {
+        width: 52, height: 52, borderRadius: R.md,
+        backgroundColor: V3.cardAlt, borderWidth: 1, borderColor: V3.line,
+        alignItems: 'center', justifyContent: 'center',
     },
+    taskTitle: { ...Type.bodyB, color: V3.ink },
+    taskMeta: { ...Type.small, color: V3.ink3, marginTop: 3 },
 
-    metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 },
-    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 0.72 },
-    metaClose: { fontSize: 12, fontFamily: 'Mona', color: '#69625B', letterSpacing: 0.72 },
+    formCard: { gap: 10 },
+    sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 6 },
+    sectionTitle: { ...Type.bodyB, color: V3.ink },
+    optional: { ...Type.small, color: V3.ink4 },
 
-    title: { fontSize: 24, fontFamily: 'Mona', color: INK, lineHeight: 30, marginTop: 20, paddingHorizontal: 4 },
-
-    chipRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, paddingHorizontal: 4 },
-    chip: {
-        flexDirection: 'row', alignItems: 'center', gap: 7,
-        paddingVertical: 6, paddingHorizontal: 11, borderRadius: 14,
-        backgroundColor: 'rgba(255, 254, 250, 0.21)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)',
-        flexShrink: 1,
+    radioRow: { flexDirection: 'row', gap: 10, marginTop: 2 },
+    radio: {
+        flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10,
+        height: 56, paddingHorizontal: 14,
+        borderRadius: R.md, borderWidth: 1.5, borderColor: V3.line, backgroundColor: V3.card,
     },
-    chipDot: { width: 7, height: 7, borderRadius: 2, backgroundColor: RED },
-    chipText: { fontSize: 12, fontFamily: 'Mona', color: INK, flexShrink: 1 },
-    chipMeta: { fontSize: 12, fontFamily: 'Mona', color: MUTED_B, flexShrink: 1 },
-
-    panel: {
-        marginTop: 18, borderRadius: 26, padding: 18, gap: 14,
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)',
+    radioOn: { borderColor: V3.red, backgroundColor: V3.redSoft },
+    ring: {
+        width: 24, height: 24, borderRadius: 12,
+        borderWidth: 1.5, borderColor: V3.ink4,
+        alignItems: 'center', justifyContent: 'center',
     },
-    sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    sectionLabel: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 0.96 },
+    ringOn: { backgroundColor: V3.red, borderColor: V3.red },
+    radioText: { ...Type.bodyM, color: V3.ink3 },
+    radioTextOn: { ...Type.bodyB, color: V3.red },
 
     field: {
-        borderRadius: 16, paddingVertical: 13, paddingHorizontal: 14,
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.73)',
+        borderRadius: R.md, paddingVertical: 14, paddingHorizontal: 14,
+        backgroundColor: V3.cardAlt, borderWidth: 1, borderColor: V3.line,
     },
-    fieldInput: { fontSize: 12, fontFamily: 'Mona', color: INK, padding: 0 },
+    fieldInput: { ...Type.body, color: V3.ink, padding: 0 },
+
+    memoBox: {
+        borderRadius: R.md, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8,
+        minHeight: 108, backgroundColor: V3.cardAlt, borderWidth: 1, borderColor: V3.line,
+    },
+    memoInput: { ...Type.body, color: V3.ink, padding: 0, flex: 1, minHeight: 62 },
+    counter: { ...Type.small, color: V3.ink4, alignSelf: 'flex-end' },
 
     photoBox: {
-        height: 168, borderRadius: 18,
-        borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(146, 118, 96, 0.45)',
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        alignItems: 'center', justifyContent: 'center', gap: 11,
+        height: 168, borderRadius: R.md,
+        borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C7D1E4',
+        backgroundColor: V3.cardAlt,
+        alignItems: 'center', justifyContent: 'center', gap: 8,
         overflow: 'hidden',
+    },
+    plus: {
+        width: 44, height: 44, borderRadius: 22, backgroundColor: V3.navy500,
+        alignItems: 'center', justifyContent: 'center',
     },
     photo: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
     photoOverlay: {
         position: 'absolute', left: 0, right: 0, bottom: 0,
         paddingVertical: 8, alignItems: 'center',
-        backgroundColor: 'rgba(25, 21, 17, 0.45)',
+        backgroundColor: 'rgba(16, 27, 54, 0.55)',
     },
-    photoOverlayText: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA' },
-    photoHint: { fontSize: 12, fontFamily: 'Mona', color: '#5A534C' },
+    photoOverlayText: { ...Type.smallM, color: V3.onNavy },
+    photoHint: { ...Type.bodyM, color: V3.ink2 },
+    photoSub: { ...Type.small, color: V3.ink4 },
 
-    memoBox: {
-        borderRadius: 16, paddingVertical: 13, paddingHorizontal: 14, minHeight: 62,
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.73)',
+    footer: {
+        paddingHorizontal: 16, paddingTop: 12,
+        paddingBottom: Platform.OS === 'ios' ? 30 : 16,
+        backgroundColor: V3.bg,
+        borderTopWidth: 1, borderTopColor: V3.line,
     },
-    memoInput: { fontSize: 12, fontFamily: 'Mona', color: INK, lineHeight: 18, padding: 0, minHeight: 36 },
-
-    aiCard: {
-        flexDirection: 'row', alignItems: 'center', gap: 12,
-        marginTop: 12, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 15,
-        backgroundColor: 'rgba(255, 254, 250, 0.14)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.74)',
-    },
-    aiLabel: { fontSize: 12, fontFamily: 'Mona', color: RED, letterSpacing: 0.72 },
-    aiText: { fontSize: 12, fontFamily: 'Mona', color: '#4A443E' },
-    toggle: {
-        width: 40, height: 24, borderRadius: 12, backgroundColor: RED,
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', padding: 2,
-    },
-    toggleOff: { backgroundColor: 'rgba(112, 96, 82, 0.28)', justifyContent: 'flex-start' },
-    knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
-
-    footer: { flexDirection: 'row', gap: 10, marginTop: 20 },
-    skipBtn: {
-        width: 96, height: 54, borderRadius: 27,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)',
-    },
-    skipText: { fontSize: 12, fontFamily: 'Mona', color: '#4A443E', letterSpacing: 0.6 },
-    submitBtn: {
-        flex: 1, height: 54, borderRadius: 27,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: RED,
-        shadowColor: RED, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.34, shadowRadius: 24, elevation: 6,
-    },
-    submitBtnOff: { backgroundColor: 'rgba(255, 48, 72, 0.35)', shadowOpacity: 0 },
-    submitText: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', letterSpacing: 0.72 },
 });

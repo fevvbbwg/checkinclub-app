@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useMain } from '@hooks/main/useMain';
-import HomeTabsView from '@components/ui/home2/HomeTabsView';
+import HomeV3View from '@components/ui/home3/HomeV3View';
 import { StyleSheet, View } from "react-native";
 import MainBottomNav from "@components/common/MainButtonNav";
 import AppLoadingScreen from '@components/common/AppLoadingScreen';
@@ -50,7 +50,7 @@ export default function MainScreen() {
 
     return (
         <View style={{ flex: 1 }}>
-            <HomeTabsView {...mainLogic} />
+            <HomeV3View {...mainLogic} />
             <MainBottomNav currentTab="home" />
         </View>
     );
