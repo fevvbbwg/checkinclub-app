@@ -8,10 +8,17 @@ import {
     ChatMessageDto,
 } from '@/types/aiChat';
 
+// 서버로 보낼 때 붙이는 지시문. 저장된 기록을 다시 불러오면 이 줄까지
+// 말풍선에 그대로 보여서, 화면에 올리기 전에 떼어낸다.
+const LANGUAGE_HINT = '반드시 한국어로만 답변해줘.';
+
+const stripLanguageHint = (text: string) =>
+    text.replace(new RegExp(`\\s*${LANGUAGE_HINT}\\s*$`), '').trimEnd();
+
 const mapMessageDtoToChatMessage = (message: ChatMessageDto): ChatMessage => ({
     id: String(message.id),
     role: String(message.role).toLowerCase() === 'ai' ? 'ai' : 'user',
-    content: message.content,
+    content: stripLanguageHint(message.content ?? ''),
     quickReplies: message.quickReplies ?? [],
 });
 
@@ -82,7 +89,7 @@ export const useAIChatting = () => {
         scrollToBottom();
 
         try {
-            const finalMessage = `${trimmed}\n\n반드시 한국어로만 답변해줘.`;
+            const finalMessage = `${trimmed}\n\n${LANGUAGE_HINT}`;
 
             const data: AIChatResponse = await aiChatService.sendMessage(sessionId, finalMessage);
             console.log('Ai 채팅 응답 ! -> ', data);
