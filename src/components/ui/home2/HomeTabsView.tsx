@@ -31,12 +31,12 @@ import { useTheme } from '@/context/ThemeContext';
 const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 
 const HC = {
-    red: '#FF3048',
-    pink: '#FF3048',
-    purple: '#5B8DEF',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    pink: '#E8192C',
+    purple: '#2B4FA8',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255, 255, 255, 0.80)',
     glass: 'rgba(255, 255, 255, 0.20)',
@@ -47,7 +47,7 @@ const CARD_W = Math.min(SCREEN_W, 420) - 32;
 const MINI_W = Math.round(CARD_W * 0.66);
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.16,
     shadowRadius: 18,
@@ -55,9 +55,9 @@ const softShadow = {
 };
 
 const TYPE_COLOR: Record<string, { fg: string; bg: string }> = {
-    TYPE_A: { fg: '#3E6FC4', bg: '#E2ECFF' },
-    TYPE_B: { fg: '#E08A1E', bg: '#FFF0DA' },
-    TYPE_C: { fg: '#3D6FD1', bg: '#EFE6D3' },
+    TYPE_A: { fg: '#1E3F94', bg: '#E8EEFB' },
+    TYPE_B: { fg: '#E08A1E', bg: '#E8EEFB' },
+    TYPE_C: { fg: '#1E3F94', bg: '#E8EEFB' },
     TYPE_D: { fg: '#D33D67', bg: '#FFECEF' },
 };
 
@@ -154,9 +154,9 @@ function GreetingPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
 
     const miniCards = [
         { icon: 'star', discBg: '#FFECEF', title: '오늘의 명언', body: author ? `${quote}\n— ${author}` : quote },
-        { icon: 'timer', discBg: '#FFF0DA', title: '오늘의 미션', body: '오늘 목표 하나를 확인하고 체크인을 시작해보세요.' },
+        { icon: 'timer', discBg: '#E8EEFB', title: '오늘의 미션', body: '오늘 목표 하나를 확인하고 체크인을 시작해보세요.' },
         { icon: 'fire', discBg: '#FFECEF', title: '동기부여 한마디', body: '지금의 노력이 미래의 나를 바꿔요!' },
-        { icon: 'bgm', discBg: '#EFE6D3', title: '집중 BGM', body: '집중력을 높이는 플레이리스트' },
+        { icon: 'bgm', discBg: '#E8EEFB', title: '집중 BGM', body: '집중력을 높이는 플레이리스트' },
     ];
 
     return (
@@ -492,13 +492,13 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
     const lineOf = (arr: number[], max: number) =>
         arr.map((c, i) => `${(padX + i * stepX).toFixed(0)},${(botY - (c / max) * (botY - topY)).toFixed(0)}`).join(' ');
 
-    const delColor = (n: number) => (n > 0 ? '#27C36A' : n < 0 ? '#E0466E' : HC.faint);
+    const delColor = (n: number) => (n > 0 ? '#1E3F94' : n < 0 ? '#E0466E' : HC.faint);
     const delStr = (n: number, suf = '') => (n > 0 ? `▲ ${n}${suf}` : n < 0 ? `▼ ${Math.abs(n)}${suf}` : '– 0');
     const maxGoal = Math.max(1, ...(stats?.goalDist ?? []).map((g) => g.count));
 
     return (
         <View>
-            <SectionHeader no="3" color={HC.purple} bg="#EFE6D3" title="AI 분석" sub="활동 리뷰·인사이트" />
+            <SectionHeader no="3" color={HC.purple} bg="#E8EEFB" title="AI 분석" sub="활동 리뷰·인사이트" />
 
             <GlassView style={[styles.card, softShadow, { backgroundColor: 'rgba(255, 255, 255, 0.29)' }]}>
                 <View style={styles.rowBetween}>
@@ -530,7 +530,7 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
                 <HScroll>
                     <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <GlassView style={[styles.miniDisc, { backgroundColor: '#EFE6D3' }]}><PixelIcon name="chart" size={18} /></GlassView>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#E8EEFB' }]}><PixelIcon name="chart" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>주간 요약</Text>
                         </View>
                         <KV k="체크인 횟수" v={`${stats?.weekTotal ?? 0}회`} />
@@ -541,7 +541,7 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
 
                     <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <GlassView style={[styles.miniDisc, { backgroundColor: '#DCF6EA' }]}><PixelIcon name="fire" size={18} /></GlassView>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#E8EEFB' }]}><PixelIcon name="fire" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>전주 대비</Text>
                         </View>
                         <View style={styles.kvRow}>
@@ -559,7 +559,7 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
 
                     <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <GlassView style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="target" size={18} /></GlassView>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#E8EEFB' }]}><PixelIcon name="target" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>목표별 분포</Text>
                         </View>
                         {(stats?.goalDist ?? []).length === 0 ? (
@@ -588,10 +588,10 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
                             <Text style={styles.miniTitle}>활동 추이 (7일)</Text>
                         </View>
                         <Svg width={W} height={84} style={{ marginTop: 8 }}>
-                            <Polyline points={lineOf(stats?.counts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#FF3048" strokeWidth={2.5} />
-                            <Polyline points={lineOf(stats?.successCounts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#5B8DEF" strokeWidth={2.5} />
+                            <Polyline points={lineOf(stats?.counts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#E8192C" strokeWidth={2.5} />
+                            <Polyline points={lineOf(stats?.successCounts ?? [], stats?.maxC ?? 1)} fill="none" stroke="#2B4FA8" strokeWidth={2.5} />
                             {(stats?.dayLabels ?? []).map((d, i) => (
-                                <SvgText key={i} x={padX + i * stepX - 3} y={80} fontSize={9} fill={isDark ? '#9B9182' : '#7E7568'}>{d}</SvgText>
+                                <SvgText key={i} x={padX + i * stepX - 3} y={80} fontSize={9} fill={isDark ? '#9B9182' : '#9AA5BD'}>{d}</SvgText>
                             ))}
                         </Svg>
                         <Text style={[styles.miniBody, { marginTop: 2 }]}>전체(분홍) · 성공(보라)</Text>
@@ -599,7 +599,7 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
 
                     <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <GlassView style={[styles.miniDisc, { backgroundColor: '#E2ECFF' }]}><PixelIcon name="aiBuddy" size={20} /></GlassView>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#E8EEFB' }]}><PixelIcon name="aiBuddy" size={20} /></GlassView>
                             <Text style={styles.miniTitle}>AI 인사이트</Text>
                         </View>
                         {reviewBusy ? (
@@ -618,7 +618,7 @@ function AnalysisPanel({ dashboard }: { dashboard: DashboardResponse | null }) {
 
                     <GlassView style={[styles.mini, softShadow]}>
                         <View style={styles.miniHead}>
-                            <GlassView style={[styles.miniDisc, { backgroundColor: '#FFF0DA' }]}><PixelIcon name="bulb" size={18} /></GlassView>
+                            <GlassView style={[styles.miniDisc, { backgroundColor: '#E8EEFB' }]}><PixelIcon name="bulb" size={18} /></GlassView>
                             <Text style={styles.miniTitle}>개선 제안</Text>
                         </View>
                         <Text style={styles.miniBody}>
@@ -677,15 +677,15 @@ function ActivityPanel() {
     }, []);
 
     const eventMeta = (type: string) =>
-        type === 'CREW_CREATED' ? { icon: 'people', bg: '#E2ECFF' }
-            : type === 'COURSE_DESIGNED' ? { icon: 'bolt', bg: '#FFF0DA' }
-                : { icon: 'flag', bg: '#E2ECFF' };
+        type === 'CREW_CREATED' ? { icon: 'people', bg: '#E8EEFB' }
+            : type === 'COURSE_DESIGNED' ? { icon: 'bolt', bg: '#E8EEFB' }
+                : { icon: 'flag', bg: '#E8EEFB' };
 
     const myRecent = useMemo(() => {
         const checkins = feed.map((it) => ({
             key: `c${it.checkInId}`,
             icon: DONE_ST.includes(it.status) ? 'check' : 'bolt',
-            bg: DONE_ST.includes(it.status) ? '#DCF6EA' : '#FFECEF',
+            bg: DONE_ST.includes(it.status) ? '#E8EEFB' : '#FFECEF',
             title: it.actionTitle,
             meta: `${it.goalTitle ? `${it.goalTitle} · ` : ''}${fmtDate(it.checkinDate)}`,
             dist: it.distanceEarned > 0 ? it.distanceEarned : 0,
@@ -710,7 +710,7 @@ function ActivityPanel() {
 
     return (
         <View>
-            <SectionHeader no="4" color="#27C36A" bg="#DCF6EA" title="내 활동" sub="활동 내역 · 크루 소식 · 카드뉴스" />
+            <SectionHeader no="4" color="#1E3F94" bg="#E8EEFB" title="내 활동" sub="활동 내역 · 크루 소식 · 카드뉴스" />
 
             {busy ? (
                 <GlassView style={[styles.card, softShadow, { alignItems: 'center', paddingVertical: 30 }]}>
@@ -754,7 +754,7 @@ function ActivityPanel() {
                                         <View style={styles.crewActHead}>
                                             <View style={styles.crewActAvatar}><PixelIcon name="profile" size={15} /></View>
                                             <Text style={styles.crewActName} numberOfLines={1}>{c.nickname || c.username || '멤버'}</Text>
-                                            <View style={[styles.crewActStatus, { backgroundColor: done ? '#DCF6EA' : '#FFECEF' }]}>
+                                            <View style={[styles.crewActStatus, { backgroundColor: done ? '#E8EEFB' : '#FFECEF' }]}>
                                                 <PixelIcon name={done ? 'check' : 'bolt'} size={10} />
                                             </View>
                                         </View>
@@ -781,8 +781,8 @@ function ActivityPanel() {
                                     {img ? <Image source={{ uri: img }} style={styles.newsImg} resizeMode="cover" /> : null}
                                     <View style={styles.newsBody}>
                                         <View style={styles.rowBetween}>
-                                            <View style={[styles.newsBadge, { backgroundColor: done ? '#DCF6EA' : '#FFECEF' }]}>
-                                                <Text style={[styles.newsBadgeText, { color: done ? '#27905E' : '#FF3048' }]}>{done ? '완료' : '미완'}</Text>
+                                            <View style={[styles.newsBadge, { backgroundColor: done ? '#E8EEFB' : '#FFECEF' }]}>
+                                                <Text style={[styles.newsBadgeText, { color: done ? '#1E3F94' : '#E8192C' }]}>{done ? '완료' : '미완'}</Text>
                                             </View>
                                             <Text style={styles.newsDate}>{fmtDate(it.checkinDate)}</Text>
                                         </View>
@@ -853,7 +853,7 @@ export default function HomeTabsView(props: any) {
     const { dashboard, loading, loadDashboard, moveToCreateGoal } = props;
     const [tab, setTab] = useState(0);
     const { isDark, toggleTheme } = useTheme();
-    const quickTint = isDark ? '#C4BAAA' : '#58514B';
+    const quickTint = isDark ? '#C4BAAA' : '#3D4A68';
 
     return (
         <View style={{ flex: 1 }}>
@@ -924,12 +924,12 @@ const styles = StyleSheet.create({
     scroll: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 150 },
     quickRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14, paddingHorizontal: 4 },
     brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
-    brandText: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.6 },
+    brandText: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -0.6 },
     quickBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.74)', alignItems: 'center', justifyContent: 'center' },
     moreDivider: { height: 1, backgroundColor: 'rgba(120, 104, 78, 0.14)', marginTop: 30, marginBottom: 20, marginHorizontal: 6 },
     reportGap: { height: 22 },
-    reportLabel: { fontSize: 12, fontFamily: 'Mona', color: '#FF3048', letterSpacing: 0.72 },
-    reportText: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520', lineHeight: 18 },
+    reportLabel: { fontSize: 12, fontFamily: 'Mona', color: '#E8192C', letterSpacing: 0.72 },
+    reportText: { fontSize: 12, fontFamily: 'Mona', color: '#183472', lineHeight: 18 },
 
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
     logoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -947,7 +947,7 @@ const styles = StyleSheet.create({
 
     actBlockTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 12 },
     actRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 9 },
-    actRowBorder: { borderBottomWidth: 1.5, borderBottomColor: '#F5EDDD' },
+    actRowBorder: { borderBottomWidth: 1.5, borderBottomColor: '#EFF3FB' },
     actDot: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
     actTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     actMeta: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, marginTop: 1 },
@@ -956,10 +956,10 @@ const styles = StyleSheet.create({
 
     crewActCard: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 14 },
     crewActHead: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
-    crewActAvatar: { width: 26, height: 26, borderRadius: 8, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    crewActAvatar: { width: 26, height: 26, borderRadius: 8, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     crewActName: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
     crewActStatus: { width: 22, height: 22, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-    crewActAction: { fontSize: 12.5, fontFamily: 'Mona', color: '#2B2520', lineHeight: 18, minHeight: 36 },
+    crewActAction: { fontSize: 12.5, fontFamily: 'Mona', color: '#183472', lineHeight: 18, minHeight: 36 },
     crewActDate: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 8 },
 
     newsCard: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, overflow: 'hidden', marginBottom: 12 },
@@ -970,15 +970,15 @@ const styles = StyleSheet.create({
     newsDate: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
     newsTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 10 },
     newsGoal: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 2 },
-    newsNote: { fontSize: 12, fontFamily: 'Mona', color: '#635A50', lineHeight: 18, marginTop: 8 },
+    newsNote: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', lineHeight: 18, marginTop: 8 },
     newsAi: { flexDirection: 'row', gap: 7, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, padding: 11, marginTop: 10 },
-    newsAiText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#635A50', lineHeight: 18 },
+    newsAiText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#6B7897', lineHeight: 18 },
     newsDist: { fontSize: 12, fontFamily: 'Mona', color: HC.red, marginTop: 10 },
 
     banner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 22, borderWidth: 1.5, borderColor: HC.cardBorder, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 18, minHeight: 84 },
     bannerAvatar: { width: 48, height: 48, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
     bannerTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text },
-    bannerDesc: { fontSize: 12, color: '#736A5F', marginTop: 3, lineHeight: 18 },
+    bannerDesc: { fontSize: 12, color: '#6B7897', marginTop: 3, lineHeight: 18 },
     bannerDots: { position: 'absolute', bottom: 8, left: 16, flexDirection: 'row', gap: 5 },
     dot: { width: 6, height: 6, borderRadius: 6, backgroundColor: 'rgba(150,110,160,0.3)' },
     dotOn: { width: 14, backgroundColor: HC.red },
@@ -990,24 +990,24 @@ const styles = StyleSheet.create({
     sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 6, marginBottom: 10 },
     sectionNo: { width: 22, height: 22, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
     sectionNoText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
-    sectionTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#635A50', letterSpacing: 1.2 },
-    sectionSub: { fontSize: 12, color: '#7E7568', fontWeight: '400', fontFamily: 'Mona', letterSpacing: 1.2 },
+    sectionTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#6B7897', letterSpacing: 1.2 },
+    sectionSub: { fontSize: 12, color: '#9AA5BD', fontWeight: '400', fontFamily: 'Mona', letterSpacing: 1.2 },
 
     greetRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
     topMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, marginBottom: 14 },
-    topMetaDate: { fontSize: 12, fontFamily: 'Mona', color: '#635A50', letterSpacing: 0.7 },
-    topMetaLv: { fontSize: 12, fontFamily: 'Mona', color: '#FBF6EA', backgroundColor: '#2B2520', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.7 },
-    greetAvatar: { width: 62, height: 62, borderRadius: 26, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    topMetaDate: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.7 },
+    topMetaLv: { fontSize: 12, fontFamily: 'Mona', color: '#FBF6EA', backgroundColor: '#183472', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.7 },
+    greetAvatar: { width: 62, height: 62, borderRadius: 26, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     greetTitle: { fontSize: 24, fontWeight: '400', fontFamily: 'Mona', color: HC.text, lineHeight: 32, letterSpacing: -0.6 },
     greetQuote: { fontSize: 12, color: HC.sub, lineHeight: 18, marginTop: 6 },
-    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: '#FFF0DA', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 9 },
+    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: '#E8EEFB', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 9 },
     vehicleDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
     vehicleName: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
-    lvBadge: { backgroundColor: '#FF3048', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+    lvBadge: { backgroundColor: '#E8192C', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
     lvText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
     adviceBox: { marginTop: 14, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 20, padding: 14, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.74)' },
     adviceLabel: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#D33D67' },
-    adviceText: { fontSize: 12, color: '#635A50', lineHeight: 18, marginTop: 5 },
+    adviceText: { fontSize: 12, color: '#6B7897', lineHeight: 18, marginTop: 5 },
     moreText: { marginTop: 12, textAlign: 'center', fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.faint },
 
     mini: { width: MINI_W, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16 },
@@ -1028,14 +1028,14 @@ const styles = StyleSheet.create({
     road: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
     raceHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
     racePctRow: { flexDirection: 'row', alignItems: 'baseline', gap: 1 },
-    racePct: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520', letterSpacing: -1 },
-    racePctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568' },
-    raceMeta: { fontSize: 12, fontFamily: 'Mona', color: '#736A5F', letterSpacing: 0.6, marginTop: 11 },
-    roadTrack: { flex: 1, height: 4, borderRadius: 6, backgroundColor: '#EFE6D3', overflow: 'hidden' },
+    racePct: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -1 },
+    racePctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
+    raceMeta: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.6, marginTop: 11 },
+    roadTrack: { flex: 1, height: 4, borderRadius: 6, backgroundColor: '#E8EEFB', overflow: 'hidden' },
     roadFill: { height: 4, borderRadius: 6 },
-    stat3: { flexDirection: 'row', marginTop: 14, borderTopWidth: 1.5, borderTopColor: '#F5EDDD', paddingTop: 12 },
+    stat3: { flexDirection: 'row', marginTop: 14, borderTopWidth: 1.5, borderTopColor: '#EFF3FB', paddingTop: 12 },
     statItem: { flex: 1, alignItems: 'center' },
-    statDivider: { borderRightWidth: 1.5, borderRightColor: '#F5EDDD' },
+    statDivider: { borderRightWidth: 1.5, borderRightColor: '#EFF3FB' },
     statValue: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text },
     statLabel: { fontSize: 12, color: HC.faint, marginTop: 2 },
 
@@ -1044,18 +1044,18 @@ const styles = StyleSheet.create({
     addGoalText: { marginTop: 10, textAlign: 'center', fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.red },
     archiveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 18, paddingVertical: 12 },
     archiveText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
-    addBtn: { marginTop: 16, backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1.5, borderColor: '#FFD3D9' },
+    addBtn: { marginTop: 16, backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1.5, borderColor: '#C7D5F1' },
     addBtnText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.red },
 
     scoreBig: { fontSize: 36, fontWeight: '400', fontFamily: 'Mona', color: HC.purple, marginTop: 2 },
     scoreGr: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.purple, marginTop: 4 },
-    scoreReview: { fontSize: 12, color: '#635A50', lineHeight: 18, marginTop: 8 },
+    scoreReview: { fontSize: 12, color: '#6B7897', lineHeight: 18, marginTop: 8 },
     scoreAvatar: { width: 64, height: 64, borderRadius: 20, backgroundColor: 'rgba(255, 255, 255, 0.24)', alignItems: 'center', justifyContent: 'center' },
 
     kvRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 6 },
     kvK: { fontSize: 12, color: HC.sub, fontWeight: '400', fontFamily: 'Mona' },
     kvV: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: HC.text },
-    kvUp: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#27C36A' },
+    kvUp: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona', color: '#1E3F94' },
     srcTabs: { flexDirection: 'row', gap: 6, backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 18, padding: 5, marginBottom: 12 },
     srcTab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 8 },
     srcTabOn: { backgroundColor: '#fff' },
@@ -1063,12 +1063,12 @@ const styles = StyleSheet.create({
     srcTabTextOn: { color: HC.red },
     catBar: { gap: 8, paddingBottom: 12, paddingRight: 8 },
     catFilterChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: HC.cardBorder },
-    catFilterChipOn: { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' },
+    catFilterChipOn: { backgroundColor: '#FFECEF', borderColor: '#C7D5F1' },
     catFilterText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub },
     catFilterTextOn: { color: HC.red, fontFamily: 'Mona' },
-    goalCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, maxWidth: 130 },
+    goalCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, maxWidth: 130 },
     goalCatBadgeText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
     distMeta: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, marginLeft: 6 },
-    distTrack: { height: 7, borderRadius: 999, backgroundColor: '#F5EDDD', overflow: 'hidden', marginTop: 5 },
-    distFill: { height: '100%', borderRadius: 999, backgroundColor: '#5B8DEF' },
+    distTrack: { height: 7, borderRadius: 999, backgroundColor: '#EFF3FB', overflow: 'hidden', marginTop: 5 },
+    distFill: { height: '100%', borderRadius: 999, backgroundColor: '#2B4FA8' },
 });

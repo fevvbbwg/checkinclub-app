@@ -71,7 +71,7 @@ export default function CheckInHistoryView({
                         activeOpacity={0.7}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                        <Ionicons name="chevron-back" size={20} color="#58514B" />
+                        <Ionicons name="chevron-back" size={20} color="#3D4A68" />
                     </TouchableOpacity>
                     <Text style={[styles.title, { color: C.text200 }]}>CHECK-IN HISTORY</Text>
                     <View style={styles.backBtn} />
@@ -176,9 +176,9 @@ const styles = StyleSheet.create({
         borderRadius: 12,
     },
     tabOn: { backgroundColor: 'rgba(255, 254, 250, 0.66)' },
-    tabText: { fontSize: 12, fontFamily: 'Mona', color: '#69625B' },
+    tabText: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897' },
     tabLabelTight: { letterSpacing: -0.3 },
-    tabTextOn: { color: '#2E2823' },
+    tabTextOn: { color: '#183472' },
     emptyBox: {
         flex: 1,
         alignItems: 'center',

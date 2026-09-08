@@ -37,7 +37,7 @@ interface AuthScaffoldProps {
     children: React.ReactNode;
 }
 
-const HC = { red: '#FF3048', text: '#2B2520', sub: '#736A5F', faint: '#7E7568' };
+const HC = { red: '#E8192C', text: '#183472', sub: '#6B7897', faint: '#9AA5BD' };
 
 function Deco({ icon, size, position, delay = 0, duration = 1700 }: { icon: string; size: number; position: ViewStyle; delay?: number; duration?: number }) {
     const v = useSharedValue(0);
@@ -107,7 +107,7 @@ function CharacterHero({ character, discColor, title, subtitle }: { character: s
 
 export default function AuthScaffold({
     character = 'car',
-    discColor = '#EFE6D3',
+    discColor = '#E8EEFB',
     title,
     subtitle,
     showBack,

@@ -116,20 +116,20 @@ export default function DetailCrewView(props: CrewViewProps) {
         const bannerConfig: Record<string, { icon: any; color: string; bg: string; message: string }> = {
             RECRUITING: {
                 icon: 'megaphone-outline',
-                color: '#3E6FC4',
-                bg: '#E2ECFF',
+                color: '#1E3F94',
+                bg: '#E8EEFB',
                 message: '모집 기간 중입니다. 레이스 코스를 미리 확인해두세요!',
             },
             WAITING_TO_START: {
                 icon: 'time-outline',
                 color: '#E08A1E',
-                bg: '#FFF0DA',
+                bg: '#E8EEFB',
                 message: '레이스 시작을 기다리는 중입니다. 준비하고 대기해주세요!',
             },
             COMPLETED: {
                 icon: 'trophy-outline',
-                color: '#7E7568',
-                bg: '#F5EDDD',
+                color: '#9AA5BD',
+                bg: '#EFF3FB',
                 message: '레이스가 종료되었습니다.',
             },
         };
@@ -312,10 +312,10 @@ const styles = StyleSheet.create({
     tabItemText: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#7E7568',
+        color: '#9AA5BD',
     },
     tabItemTextOn: {
-        color: '#FF3048',
+        color: '#E8192C',
         fontFamily: 'Mona',
     },
     stickyBar: {

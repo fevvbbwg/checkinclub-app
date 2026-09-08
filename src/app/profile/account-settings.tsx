@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     },
     verifyText: {
         fontSize: 12,
-        color: '#27C36A',
+        color: '#1E3F94',
         fontWeight: '400'
     },
     infoBox: {

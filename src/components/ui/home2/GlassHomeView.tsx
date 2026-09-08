@@ -6,12 +6,12 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import SegmentProgress from '@components/ui/progress/SegmentProgress';
 import type { DashboardResponse } from '@/types/goal';
 
-const INK = '#191511';
-const INK2 = '#524C47';
-const MUTED = '#58514B';
-const MUTED_B = '#645C56';
-const DIM = '#6E6862';
-const RED = '#FF3048';
+const INK = '#183472';
+const INK2 = '#3D4A68';
+const MUTED = '#3D4A68';
+const MUTED_B = '#6B7897';
+const DIM = '#6B7897';
+const RED = '#E8192C';
 
 const WDAY = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255, 254, 250, 0.14)',
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.82)',
         flexDirection: 'row', gap: 14, alignItems: 'flex-start',
-        shadowColor: '#6E5F45', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 32, elevation: 3,
+        shadowColor: '#13285F', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 32, elevation: 3,
     },
     heroText: { flex: 1, gap: 6 },
     heroTitle: { fontSize: 24, fontFamily: 'Mona', color: INK, letterSpacing: -0.6, lineHeight: 32 },
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 22, paddingHorizontal: 6 },
     sectionSolo: { marginTop: 22, paddingHorizontal: 6 },
     sectionLabel: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 1.2 },
-    sectionCount: { fontSize: 12, fontFamily: 'Mona', color: '#69625B', letterSpacing: 1.2 },
+    sectionCount: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 1.2 },
 
     raceList: { gap: 10, marginTop: 10 },
     race: {
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     raceTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: INK },
     pctRow: { flexDirection: 'row', alignItems: 'baseline', gap: 1 },
     pct: { fontSize: 24, fontFamily: 'Mona', color: INK, letterSpacing: -0.96 },
-    pctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#69625B' },
+    pctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897' },
     raceMeta: { fontSize: 12, fontFamily: 'Mona', color: MUTED_B, letterSpacing: 0.6 },
 
     tasks: {

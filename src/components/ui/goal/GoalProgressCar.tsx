@@ -61,7 +61,7 @@ export default function GoalProgressCar({ rate, label = '목표 도달률' }: Pr
                     <PixelIcon name="carLv2" size={28} />
                 </Animated.View>
                 <View style={styles.flag}>
-                    <PixelIcon name="flag" size={17} tint="#3A342D" />
+                    <PixelIcon name="flag" size={17} tint="#3D4A68" />
                 </View>
             </View>
         </View>
@@ -71,12 +71,12 @@ export default function GoalProgressCar({ rate, label = '목표 도달률' }: Pr
 const styles = StyleSheet.create({
     wrap: { marginTop: 4 },
     headRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 7 },
-    label: { fontSize: 12, color: '#7E7568', fontFamily: 'Mona' },
-    pct: { fontSize: 24, color: '#FF3048', fontFamily: 'Mona', lineHeight: 18 },
+    label: { fontSize: 12, color: '#9AA5BD', fontFamily: 'Mona' },
+    pct: { fontSize: 24, color: '#E8192C', fontFamily: 'Mona', lineHeight: 18 },
     pctUnit: { fontSize: 12, fontFamily: 'Mona' },
     track: { height: 34, justifyContent: 'center' },
-    trackBg: { position: 'absolute', left: 0, right: 0, top: 20, height: 9, borderRadius: 999, backgroundColor: '#F5EDDD' },
-    fill: { position: 'absolute', left: 0, top: 20, height: 9, borderRadius: 999, backgroundColor: '#FF3048' },
+    trackBg: { position: 'absolute', left: 0, right: 0, top: 20, height: 9, borderRadius: 999, backgroundColor: '#EFF3FB' },
+    fill: { position: 'absolute', left: 0, top: 20, height: 9, borderRadius: 999, backgroundColor: '#E8192C' },
     carWrap: { position: 'absolute', top: 4, marginLeft: -14 },
     flag: { position: 'absolute', right: -2, top: 9 },
 });

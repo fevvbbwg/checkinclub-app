@@ -12,19 +12,19 @@ interface GoalHeatmapProps {
 const HC = {
     card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
-    text: '#2B2520',
-    sub: '#7E7568',
-    faint: '#B0A897',
-    today: '#FF3048',
-    sel: '#3D6FD1',
-    futureBorder: '#E3D8C2',
+    text: '#183472',
+    sub: '#9AA5BD',
+    faint: '#9AA5BD',
+    today: '#E8192C',
+    sel: '#1E3F94',
+    futureBorder: '#D6E0F6',
 };
 
 const LEVEL_COLOR: Record<HeatmapLevel, string> = {
-    NONE: '#F5EDDD',
-    LOW: '#FFD3D9',
+    NONE: '#EFF3FB',
+    LOW: '#C7D5F1',
     MID: '#FF9DBA',
-    HIGH: '#FF3048',
+    HIGH: '#E8192C',
     FUTURE: '#FBF6EA',
 };
 

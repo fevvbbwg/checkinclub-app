@@ -33,7 +33,7 @@ export default function ActionDetailScreen() {
         return (
             <SafeAreaView style={styles.container}>
                 <View style={styles.loadingBox}>
-                    <ActivityIndicator size="large" color="#FF3048" />
+                    <ActivityIndicator size="large" color="#E8192C" />
                     <Text style={styles.loadingText}>코스 불러오는 중...</Text>
                 </View>
             </SafeAreaView>
@@ -215,45 +215,45 @@ export default function ActionDetailScreen() {
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: 'rgba(255, 255, 255, 0.24)' },
     loadingBox: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    loadingText: { color: '#7E7568', marginTop: 12 },
+    loadingText: { color: '#9AA5BD', marginTop: 12 },
     content: { padding: 20, paddingBottom: 50 },
     header: {
         flexDirection: 'row', justifyContent: 'space-between',
         alignItems: 'center', marginBottom: 20,
     },
-    backBtn: { color: '#FF3048', fontSize: 12 },
-    headerTitle: { color: '#2B2520', fontSize: 12, fontWeight: '400' },
+    backBtn: { color: '#E8192C', fontSize: 12 },
+    headerTitle: { color: '#183472', fontSize: 12, fontWeight: '400' },
     infoCard: {
         backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 18,
         padding: 20, marginBottom: 16,
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)',
         ...Platform.select({
-            ios: { shadowColor: '#FF3048', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8 },
+            ios: { shadowColor: '#E8192C', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8 },
             android: { elevation: 4 },
         }),
     },
-    goalLabel: { color: '#7E7568', fontSize: 12, marginBottom: 6 },
+    goalLabel: { color: '#9AA5BD', fontSize: 12, marginBottom: 6 },
     actionTitle: {
-        color: '#2B2520', fontSize: 24,
+        color: '#183472', fontSize: 24,
         fontWeight: '400', marginBottom: 8,
     },
-    description: { color: '#736A5F', fontSize: 12, lineHeight: 18, marginBottom: 14 },
+    description: { color: '#6B7897', fontSize: 12, lineHeight: 18, marginBottom: 14 },
     tagRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 14 },
     tag: {
         paddingHorizontal: 10, paddingVertical: 4,
         backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 8,
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)',
     },
-    tagDone: { borderColor: '#27C36A', backgroundColor: '#E7F9EF' },
-    tagPending: { borderColor: '#FF3048', backgroundColor: '#FFECEF' },
-    tagText: { color: '#736A5F', fontSize: 12 },
-    tagTextDone: { color: '#27C36A' },
-    tagTextPending: { color: '#FF3048' },
+    tagDone: { borderColor: '#1E3F94', backgroundColor: '#E8EEFB' },
+    tagPending: { borderColor: '#E8192C', backgroundColor: '#FFECEF' },
+    tagText: { color: '#6B7897', fontSize: 12 },
+    tagTextDone: { color: '#1E3F94' },
+    tagTextPending: { color: '#E8192C' },
     verifyBox: {
         backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 8,
         padding: 12, borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)',
     },
-    verifyLabel: { color: '#7E7568', fontSize: 12, marginBottom: 4 },
+    verifyLabel: { color: '#9AA5BD', fontSize: 12, marginBottom: 4 },
     verifyText: { color: '#A9C6EC', fontSize: 12 },
     statsCard: {
         backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 18,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)',
     },
     sectionTitle: {
-        color: '#2B2520', fontSize: 12,
+        color: '#183472', fontSize: 12,
         fontWeight: '400', marginBottom: 16,
     },
     statsRow: {
@@ -271,37 +271,37 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     statItem: { alignItems: 'center' },
-    statValue: { color: '#FF3048', fontSize: 24, fontWeight: '400' },
-    statLabel: { color: '#7E7568', fontSize: 12, marginTop: 4 },
-    statDivider: { width: 1, height: 40, backgroundColor: '#E3D8C2' },
+    statValue: { color: '#E8192C', fontSize: 24, fontWeight: '400' },
+    statLabel: { color: '#9AA5BD', fontSize: 12, marginTop: 4 },
+    statDivider: { width: 1, height: 40, backgroundColor: '#D6E0F6' },
     gaugeBase: {
-        height: 8, backgroundColor: '#E3D8C2',
+        height: 8, backgroundColor: '#D6E0F6',
         borderRadius: 6, overflow: 'hidden',
     },
-    gaugeFill: { height: '100%', backgroundColor: '#FF3048', borderRadius: 6 },
+    gaugeFill: { height: '100%', backgroundColor: '#E8192C', borderRadius: 6 },
     checkInBtn: {
-        backgroundColor: '#FF3048', borderRadius: 8,
+        backgroundColor: '#E8192C', borderRadius: 8,
         padding: 16, alignItems: 'center', marginBottom: 24,
         ...Platform.select({
-            ios: { shadowColor: '#FF3048', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 10 },
+            ios: { shadowColor: '#E8192C', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 10 },
             android: { elevation: 5 },
         }),
     },
     checkInBtnText: { color: '#fff', fontSize: 12, fontWeight: '400' },
     doneBox: {
-        backgroundColor: '#E7F9EF', borderRadius: 8,
+        backgroundColor: '#E8EEFB', borderRadius: 8,
         padding: 16, alignItems: 'center',
-        borderWidth: 1.5, borderColor: '#27C36A', marginBottom: 24,
+        borderWidth: 1.5, borderColor: '#1E3F94', marginBottom: 24,
     },
-    doneText: { color: '#27C36A', fontSize: 12, fontWeight: '400' },
-    doneSubText: { color: '#27C36A', fontSize: 12, marginTop: 4 },
+    doneText: { color: '#1E3F94', fontSize: 12, fontWeight: '400' },
+    doneSubText: { color: '#1E3F94', fontSize: 12, marginTop: 4 },
     emptyHistory: {
         backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 18,
         padding: 24, alignItems: 'center',
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)',
     },
-    emptyHistoryText: { color: '#736A5F', fontSize: 12 },
-    emptyHistorySubText: { color: '#7E7568', fontSize: 12, marginTop: 6 },
+    emptyHistoryText: { color: '#6B7897', fontSize: 12 },
+    emptyHistorySubText: { color: '#9AA5BD', fontSize: 12, marginTop: 6 },
     historyCard: {
         backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 18,
         padding: 16, marginBottom: 12,
@@ -311,13 +311,13 @@ const styles = StyleSheet.create({
         flexDirection: 'row', justifyContent: 'space-between',
         alignItems: 'center', marginBottom: 10,
     },
-    historyDate: { color: '#2B2520', fontSize: 12, fontWeight: '400' },
+    historyDate: { color: '#183472', fontSize: 12, fontWeight: '400' },
     historyBadge: {
         backgroundColor: '#1A2A0A', borderRadius: 8,
         paddingHorizontal: 8, paddingVertical: 3,
-        borderWidth: 1.5, borderColor: '#27C36A',
+        borderWidth: 1.5, borderColor: '#1E3F94',
     },
-    historyBadgeText: { color: '#27C36A', fontSize: 12, fontWeight: '400' },
+    historyBadgeText: { color: '#1E3F94', fontSize: 12, fontWeight: '400' },
     proofImage: {
         width: '100%', height: 180,
         borderRadius: 8, marginBottom: 10,
@@ -326,11 +326,11 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 8,
         padding: 10, marginBottom: 8,
     },
-    noteText: { color: '#736A5F', fontSize: 12 },
+    noteText: { color: '#6B7897', fontSize: 12 },
     aiFeedbackBox: {
         backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 8,
-        padding: 10, borderLeftWidth: 2, borderLeftColor: '#FF3048',
+        padding: 10, borderLeftWidth: 2, borderLeftColor: '#E8192C',
     },
-    aiFeedbackLabel: { color: '#7E7568', fontSize: 12, marginBottom: 4 },
-    aiFeedbackText: { color: '#2B2520', fontSize: 12, lineHeight: 18 },
+    aiFeedbackLabel: { color: '#9AA5BD', fontSize: 12, marginBottom: 4 },
+    aiFeedbackText: { color: '#183472', fontSize: 12, lineHeight: 18 },
 });

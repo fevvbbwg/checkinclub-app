@@ -9,7 +9,7 @@ import { NOTI_FILTERS, notiCategory } from '@components/ui/notification/notiMeta
 import notificationService from '@services/notificationService';
 import { AppNotification, NotiCategory } from '@/types/notification';
 
-const HC = { text: '#2B2520', sub: '#736A5F', faint: '#7E7568', primary: '#FF3048' };
+const HC = { text: '#183472', sub: '#6B7897', faint: '#9AA5BD', primary: '#E8192C' };
 
 export default function NotificationArchiveScreen() {
     const [items, setItems] = useState<AppNotification[]>([]);
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     filterScroll: { maxHeight: 50 },
     filterRow: { paddingHorizontal: 16, paddingVertical: 8, gap: 7 },
     chip: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-    chipOn: { backgroundColor: '#FF3048' },
+    chipOn: { backgroundColor: '#E8192C' },
     chipText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint },
     chipTextOn: { color: '#fff', fontFamily: 'Mona' },
 

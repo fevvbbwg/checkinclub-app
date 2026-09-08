@@ -10,10 +10,10 @@ import { SegmentMask } from '@components/ui/progress/SegmentProgress';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1', green: '#27C36A',
+    text: '#183472', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94', green: '#1E3F94',
     card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
 };
-const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
+const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
 function fmt(s?: string) {
     if (!s) return '';
@@ -118,7 +118,7 @@ export default function RaceRecordsScreen() {
                                 const done = g.status === 'COMPLETED' || (g.checkInRate ?? 0) >= 100;
                                 return (
                                     <TouchableOpacity key={g.goalId} style={[styles.pastRow, softShadow]} onPress={() => open(g.goalId)} activeOpacity={0.85}>
-                                        <View style={[styles.pastDisc, { backgroundColor: done ? '#DCF6EA' : '#F5EDDD' }]}>
+                                        <View style={[styles.pastDisc, { backgroundColor: done ? '#E8EEFB' : '#EFF3FB' }]}>
                                             <PixelIcon name={done ? 'trophy' : 'flag'} size={16} />
                                         </View>
                                         <View style={{ flex: 1 }}>
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
     headerTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    coachDisc: { width: 80, height: 80, borderRadius: 22, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    coachDisc: { width: 80, height: 80, borderRadius: 22, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120 },
 
     summary: { flexDirection: 'row', alignItems: 'center', backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, paddingVertical: 16, marginBottom: 20 },
@@ -161,19 +161,19 @@ const styles = StyleSheet.create({
     summaryIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
     summaryNum: { fontSize: 24, fontFamily: 'Mona' },
     summaryLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 2 },
-    summaryDivider: { width: 1, height: 38, backgroundColor: '#F5EDDD' },
+    summaryDivider: { width: 1, height: 38, backgroundColor: '#EFF3FB' },
 
     section: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginBottom: 10, marginLeft: 2 },
 
     card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    catBadge: { backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: 140 },
+    catBadge: { backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: 140 },
     catText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
     dday: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
     goalTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 8, lineHeight: 18 },
     goalDate: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 4 },
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-    barTrack: { flex: 1, height: 7, borderRadius: 999, backgroundColor: '#F5EDDD', overflow: 'hidden' },
+    barTrack: { flex: 1, height: 7, borderRadius: 999, backgroundColor: '#EFF3FB', overflow: 'hidden' },
     barFill: { height: 7, borderRadius: 999, backgroundColor: HC.red },
     barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.red, width: 38, textAlign: 'right' },
 

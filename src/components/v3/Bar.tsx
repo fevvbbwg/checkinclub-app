@@ -25,7 +25,7 @@ const CAR_FOOT = Math.round(CAR * 0.28);
 export default function Bar({
     percent,
     height = 10,
-    color = V3.red,
+    color,
     track = V3.bgDeep,
     racer = false,
     style,
@@ -37,6 +37,8 @@ export default function Bar({
     racer?: boolean;
     style?: ViewStyle;
 }) {
+    // 자동차가 달리는 바만 레드. 그냥 상태를 보여주는 바는 네이비.
+    const fillColor = color ?? (racer ? V3.red : V3.navy700);
     const clamped = Math.max(0, Math.min(100, percent || 0));
     const run = useSharedValue(0);
     const bob = useSharedValue(0);
@@ -70,7 +72,7 @@ export default function Bar({
 
     const bar = (
         <View style={[styles.track, { height, backgroundColor: track, borderRadius: height / 2 }]}>
-            <Animated.View style={[{ height, backgroundColor: color, borderRadius: height / 2 }, fill]} />
+            <Animated.View style={[{ height, backgroundColor: fillColor, borderRadius: height / 2 }, fill]} />
         </View>
     );
 

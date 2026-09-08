@@ -40,14 +40,14 @@ const SLIDES: Slide[] = [
         tag: 'AI 감독관',
         title: '크루를 찾고 계신가요?',
         message: '목표가 비슷한 크루원들과 함께하면 달성률이 2배 올라가요!',
-        accentColor: '#5B8DEF',
+        accentColor: '#2B4FA8',
     },
     {
         emotion: 'happy',
         tag: '초대코드',
         title: '친구 크루에 바로 참여!',
         message: '초대코드가 있다면 아래 입력창에 넣어 바로 합류하세요.',
-        accentColor: '#27C36A',
+        accentColor: '#1E3F94',
     },
     {
         emotion: 'overjoyed',
@@ -61,7 +61,7 @@ const SLIDES: Slide[] = [
         tag: '감독관 경고',
         title: '혼자 하면 저 삐칩니다',
         message: '미루다간 제가 화낼 수도 있어요. 지금 바로 크루를 찾아봐요!',
-        accentColor: '#FF3048',
+        accentColor: '#E8192C',
     },
 ];
 

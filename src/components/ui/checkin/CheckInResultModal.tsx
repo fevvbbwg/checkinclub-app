@@ -27,8 +27,8 @@ interface Props {
 }
 
 const CONFETTI = [
-    { x: 30, c: '#6FD79A', d: 0 }, { x: 80, c: '#7FB0F0', d: 120 }, { x: 130, c: '#FFD34D', d: 240 },
-    { x: 175, c: '#7FB0F0', d: 80 }, { x: 220, c: '#FF8AA3', d: 320 }, { x: 55, c: '#FFA95C', d: 200 },
+    { x: 30, c: '#6FD79A', d: 0 }, { x: 80, c: '#2B4FA8', d: 120 }, { x: 130, c: '#FFD34D', d: 240 },
+    { x: 175, c: '#2B4FA8', d: 80 }, { x: 220, c: '#FF8AA3', d: 320 }, { x: 55, c: '#FFA95C', d: 200 },
     { x: 200, c: '#6FD79A', d: 160 }, { x: 105, c: '#FF8AA3', d: 360 },
 ];
 
@@ -142,19 +142,19 @@ const styles = StyleSheet.create({
     confetti: { position: 'absolute', top: 0, width: 8, height: 8, borderRadius: 6 },
 
     card: { width: '100%', maxWidth: 340, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 26, padding: 22, paddingTop: 44, alignItems: 'center' },
-    charDisc: { position: 'absolute', top: -34, width: 80, height: 80, borderRadius: 22, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    charDisc: { position: 'absolute', top: -34, width: 80, height: 80, borderRadius: 22, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
 
-    badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#DCF6EA', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, marginTop: 8 },
-    badgeText: { fontSize: 12.5, fontFamily: 'Mona', color: '#27905E', letterSpacing: 0.5 },
-    title: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520', marginTop: 10 },
-    sub: { fontSize: 12, fontFamily: 'Mona', color: '#736A5F', marginTop: 4 },
+    badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, marginTop: 8 },
+    badgeText: { fontSize: 12.5, fontFamily: 'Mona', color: '#1E3F94', letterSpacing: 0.5 },
+    title: { fontSize: 24, fontFamily: 'Mona', color: '#183472', marginTop: 10 },
+    sub: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', marginTop: 4 },
 
     statRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
     statChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9 },
-    statValue: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520' },
-    statLabel: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568' },
+    statValue: { fontSize: 12, fontFamily: 'Mona', color: '#183472' },
+    statLabel: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
 
-    upgradeBox: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFF0DA', borderWidth: 1.5, borderColor: '#FFD9A6', borderRadius: 20, padding: 13, marginTop: 14 },
+    upgradeBox: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#E8EEFB', borderWidth: 1.5, borderColor: '#FFD9A6', borderRadius: 20, padding: 13, marginTop: 14 },
     upgradeDisc: { width: 38, height: 38, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
     upgradeLabel: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
     upgradeName: { fontSize: 12, fontFamily: 'Mona', color: '#9A7B3A', marginTop: 1 },
@@ -162,9 +162,9 @@ const styles = StyleSheet.create({
     aiBox: { width: '100%', backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 20, padding: 14, marginTop: 18 },
     aiHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
     aiDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-    aiLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D6FD1' },
-    aiText: { fontSize: 12, fontFamily: 'Mona', color: '#635A50', lineHeight: 18 },
+    aiLabel: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
+    aiText: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', lineHeight: 18 },
 
-    btn: { width: '100%', backgroundColor: '#FF3048', borderRadius: 18, paddingVertical: 15, alignItems: 'center', marginTop: 18 },
+    btn: { width: '100%', backgroundColor: '#E8192C', borderRadius: 18, paddingVertical: 15, alignItems: 'center', marginTop: 18 },
     btnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
 });

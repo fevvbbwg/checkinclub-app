@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     statDivider: {
         width: 1,
         height: 28,
-        backgroundColor: '#E3D8C2',
+        backgroundColor: '#D6E0F6',
     },
     profileButtonRow: {
         flexDirection: 'row',

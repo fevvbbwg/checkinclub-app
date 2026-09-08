@@ -6,17 +6,17 @@ import GlassView from '@components/common/GlassView';
 import { useTheme } from '@/context/ThemeContext';
 
 const HC = {
-    red: '#FF3048',
-    purple: '#3D6FD1',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    purple: '#1E3F94',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.13,
     shadowRadius: 16,
@@ -105,7 +105,7 @@ export default function CrewAnalysisTab2(props: any) {
                         return <Circle key={i} cx={x} cy={y} r={3} fill={HC.red} />;
                     })}
                     {trend.days.map((d, i) => (
-                        <SvgText key={d.key} x={Math.round(i * (CHART_W / 6))} y={CHART_H + 16} fontSize={10} fill={isDark ? '#9B9182' : '#7E7568'} textAnchor="middle">{d.label}</SvgText>
+                        <SvgText key={d.key} x={Math.round(i * (CHART_W / 6))} y={CHART_H + 16} fontSize={10} fill={isDark ? '#9B9182' : '#9AA5BD'} textAnchor="middle">{d.label}</SvgText>
                     ))}
                 </Svg>
             </GlassView>
@@ -147,7 +147,7 @@ function Metric({ value, label }: { value: string; label: string }) {
 }
 
 function PodiumCol({ entry, place }: { entry: any; place: number }) {
-    const colors: Record<number, string> = { 1: '#FFCB52', 2: '#D2C5AA', 3: '#E0A878' };
+    const colors: Record<number, string> = { 1: '#FFCB52', 2: '#C7D5F1', 3: '#E0A878' };
     const name = entry.name ?? entry.nickname ?? '?';
     return (
         <View style={styles.podCol}>
@@ -176,16 +176,16 @@ const styles = StyleSheet.create({
     podCol: { flex: 1, alignItems: 'center', gap: 4 },
     podMedal: { width: 20, height: 20, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
     podMedalText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
-    podAvatar: { width: 46, height: 46, borderRadius: 22, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    podAvatar: { width: 46, height: 46, borderRadius: 22, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     podAvatarTop: { width: 56, height: 56, borderRadius: 26, backgroundColor: '#FFECEF' },
     podInitial: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
     podName: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 2 },
     podScore: { fontSize: 12, color: HC.red, fontFamily: 'Mona' },
 
-    rankRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1.5, borderTopColor: '#F5EDDD' },
-    rankRowMe: { backgroundColor: '#FFF3F4', borderRadius: 18, paddingHorizontal: 10, marginHorizontal: -4 },
+    rankRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1.5, borderTopColor: '#EFF3FB' },
+    rankRowMe: { backgroundColor: '#F5F7FC', borderRadius: 18, paddingHorizontal: 10, marginHorizontal: -4 },
     rankNum: { width: 22, textAlign: 'center', fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-    rankAvatar: { width: 34, height: 34, borderRadius: 20, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    rankAvatar: { width: 34, height: 34, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     rankInitial: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
     rankName: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text },
     rankScore: { fontSize: 12, fontFamily: 'Mona', color: HC.red },

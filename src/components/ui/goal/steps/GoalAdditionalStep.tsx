@@ -7,10 +7,10 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1',
-    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#E3D8C2',
+    text: '#183472', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#D6E0F6',
 };
-const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
+const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
 function Pill({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
     return (
@@ -127,17 +127,17 @@ const styles = StyleSheet.create({
 
     section: { marginBottom: 22 },
     qHead: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 11 },
-    qDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    qDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     qText: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
     pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
-    pillOn: { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' },
+    pillOn: { backgroundColor: '#FFECEF', borderColor: '#C7D5F1' },
     pillText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
     pillTextOn: { color: HC.red, fontFamily: 'Mona' },
     input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 12, color: HC.text, fontFamily: 'Mona' },
 
     primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 20, paddingVertical: 15, marginTop: 4 },
-    primaryBtnOff: { backgroundColor: '#C0B7A4' },
+    primaryBtnOff: { backgroundColor: '#9AA5BD' },
     btnRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     primaryBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
     skipBtn: { alignItems: 'center', marginTop: 14 },

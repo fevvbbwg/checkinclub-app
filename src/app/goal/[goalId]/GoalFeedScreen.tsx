@@ -483,7 +483,7 @@ export default function GoalFeedScreen() {
                 >
                     <View style={styles.heroChipRow}>
                         <View style={styles.periodChip}>
-                            <Ionicons name="calendar-outline" size={12} color="#3D6FD1" />
+                            <Ionicons name="calendar-outline" size={12} color="#1E3F94" />
                             <Text style={styles.periodChipText}>
                                 {formatDate(data.startDate)} → {formatDate(data.targetDate)}
                             </Text>
@@ -526,17 +526,17 @@ export default function GoalFeedScreen() {
 
                     <View style={styles.heroStatRow}>
                         <GlassView style={styles.heroStatChip}>
-                            <Ionicons name="flame" size={13} color="#FF3048" />
+                            <Ionicons name="flame" size={13} color="#E8192C" />
                             <Text style={styles.heroStatValue}>{data.currentStreak}일</Text>
                             <Text style={styles.heroStatLabel}>연속</Text>
                         </GlassView>
                         <GlassView style={styles.heroStatChip}>
-                            <Ionicons name="checkmark-done" size={13} color="#27C36A" />
+                            <Ionicons name="checkmark-done" size={13} color="#1E3F94" />
                             <Text style={styles.heroStatValue}>{Math.round(data.checkInRate ?? 0)}%</Text>
                             <Text style={styles.heroStatLabel}>체크인율</Text>
                         </GlassView>
                         <GlassView style={styles.heroStatChip}>
-                            <Ionicons name="images-outline" size={13} color="#3D6FD1" />
+                            <Ionicons name="images-outline" size={13} color="#1E3F94" />
                             <Text style={styles.heroStatValue}>{data.totalFeedCount}개</Text>
                             <Text style={styles.heroStatLabel}>게시글</Text>
                         </GlassView>
@@ -548,7 +548,7 @@ export default function GoalFeedScreen() {
                             <Text style={styles.todayBtnText}>오늘 체크인 하기</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={handleGoToAiRedesign} style={styles.aiBtn} activeOpacity={0.85}>
-                            <Ionicons name="sparkles-outline" size={16} color="#3D6FD1" />
+                            <Ionicons name="sparkles-outline" size={16} color="#1E3F94" />
                         </TouchableOpacity>
                     </View>
 
@@ -558,17 +558,17 @@ export default function GoalFeedScreen() {
                             onPress={() => router.push({ pathname: '/crew/DetailCrewScreen', params: { id: String(data.crewId) } })}
                             activeOpacity={0.85}
                         >
-                            <Ionicons name="people" size={15} color="#3D6FD1" />
+                            <Ionicons name="people" size={15} color="#1E3F94" />
                             <Text style={styles.crewLinkText} numberOfLines={1}>
                                 {data.crewName ? `'${data.crewName}' 크루 보러가기` : '크루 보러가기'}
                             </Text>
-                            <Ionicons name="chevron-forward" size={15} color="#3D6FD1" />
+                            <Ionicons name="chevron-forward" size={15} color="#1E3F94" />
                         </TouchableOpacity>
                     ) : null}
 
                     {goalStatus === 'ACTIVE' ? (
                         <TouchableOpacity style={styles.completeBtn} onPress={handleCompleteGoal} activeOpacity={0.85}>
-                            <Ionicons name="flag" size={15} color="#27C36A" />
+                            <Ionicons name="flag" size={15} color="#1E3F94" />
                             <Text style={styles.completeBtnText}>목표 미리 완주하기</Text>
                         </TouchableOpacity>
                     ) : null}
@@ -1692,32 +1692,32 @@ const styles = StyleSheet.create({
         flexGrow: 1,
     },
     heroChipRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
-    periodChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    periodChipText: { fontSize: 12, fontFamily: 'Mona', color: '#3D6FD1' },
+    periodChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    periodChipText: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
     ddayChip: { backgroundColor: '#FFECEF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    ddayChipText: { fontSize: 12, fontFamily: 'Mona', color: '#FF3048' },
-    pendingChip: { backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    ddayChipText: { fontSize: 12, fontFamily: 'Mona', color: '#E8192C' },
+    pendingChip: { backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
     pendingChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
-    achieveChip: { backgroundColor: '#FFF0DA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    achieveChip: { backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
     achieveChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
-    heroTitle: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520', marginBottom: 13, lineHeight: 31 },
+    heroTitle: { fontSize: 24, fontFamily: 'Mona', color: '#183472', marginBottom: 13, lineHeight: 31 },
     coachRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 15 },
-    coachDisc: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
-    coachBubble: { flex: 1, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#F5EDDD', borderRadius: 18, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
-    coachName: { fontSize: 12, fontFamily: 'Mona', color: '#3D6FD1' },
-    coachMsg: { fontSize: 12.5, fontFamily: 'Mona', color: '#635A50', lineHeight: 18, marginTop: 2 },
+    coachDisc: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
+    coachBubble: { flex: 1, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#EFF3FB', borderRadius: 18, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
+    coachName: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
+    coachMsg: { fontSize: 12.5, fontFamily: 'Mona', color: '#6B7897', lineHeight: 18, marginTop: 2 },
     heroStatRow: { flexDirection: 'row', gap: 9, marginTop: 15 },
     heroStatChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 10 },
-    heroStatValue: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520' },
-    heroStatLabel: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568' },
+    heroStatValue: { fontSize: 12, fontFamily: 'Mona', color: '#183472' },
+    heroStatLabel: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
     heroActionRow: { flexDirection: 'row', gap: 9, marginTop: 11 },
-    todayBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#FF3048', borderRadius: 18, paddingVertical: 13 },
+    todayBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#E8192C', borderRadius: 18, paddingVertical: 13 },
     todayBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
-    crewLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F5EDDD', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
-    crewLinkText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#3D6FD1' },
-    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#E3F8EC', borderWidth: 1.5, borderColor: '#BCEBCF', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
-    completeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#27905E' },
-    aiBtn: { width: 50, borderRadius: 18, backgroundColor: '#F5EDDD', alignItems: 'center', justifyContent: 'center' },
+    crewLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF3FB', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
+    crewLinkText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
+    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#E8EEFB', borderWidth: 1.5, borderColor: '#BCEBCF', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+    completeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
+    aiBtn: { width: 50, borderRadius: 18, backgroundColor: '#EFF3FB', alignItems: 'center', justifyContent: 'center' },
     detailTabBar: {
         flexDirection: 'row',
         gap: 5,
@@ -1738,10 +1738,10 @@ const styles = StyleSheet.create({
     detailTabText: {
         fontSize: 12.5,
         fontFamily: 'Mona',
-        color: '#7E7568',
+        color: '#9AA5BD',
     },
     detailTabTextOn: {
-        color: '#FF3048',
+        color: '#E8192C',
         fontFamily: 'Mona',
     },
     heroCard: {

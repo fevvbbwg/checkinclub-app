@@ -16,9 +16,9 @@ import GlassView from '@components/common/GlassView';
 const { width: SW } = Dimensions.get('window');
 
 const PAL: Record<string, string> = {
-    k: '#4A4239', w: '#FFFFFF', B: '#FF9DBA', p: '#FF3048', a: '#FF3048',
-    e: '#3A342D', m: '#E0466E', h: '#FFFFFF', r: '#E0466E', g: '#6FD79A',
-    c: '#3A342D', P: '#4A4239', G: '#FFC23C',
+    k: '#3D4A68', w: '#FFFFFF', B: '#FF9DBA', p: '#E8192C', a: '#E8192C',
+    e: '#3D4A68', m: '#E0466E', h: '#FFFFFF', r: '#E0466E', g: '#6FD79A',
+    c: '#3D4A68', P: '#3D4A68', G: '#FFC23C',
 };
 
 const BASE = [
@@ -89,9 +89,9 @@ function FinishFlag({ size }: { size: number }) {
 
 const CONFETTI = [
     { x: 0.18, c: '#6FD79A', delay: 0 },
-    { x: 0.34, c: '#7FB0F0', delay: 400 },
+    { x: 0.34, c: '#2B4FA8', delay: 400 },
     { x: 0.52, c: '#FFD34D', delay: 200 },
-    { x: 0.68, c: '#7FB0F0', delay: 600 },
+    { x: 0.68, c: '#2B4FA8', delay: 600 },
     { x: 0.82, c: '#FF8AA3', delay: 100 },
 ];
 
@@ -164,7 +164,7 @@ export default function AppLoadingScreen() {
             <GradientBackground />
 
             <View style={styles.wordmark}>
-                <Text style={styles.wmText}><Text style={{ color: '#FF3048' }}>CheckIn</Text>Club</Text>
+                <Text style={styles.wmText}><Text style={{ color: '#E8192C' }}>CheckIn</Text>Club</Text>
             </View>
 
             <View style={styles.stage}>
@@ -176,7 +176,7 @@ export default function AppLoadingScreen() {
 
                 <View style={styles.runnerWrap}>
                     <Animated.View style={[styles.speedLines, slStyle]}>
-                        <View style={[styles.sl, { width: 40, backgroundColor: '#FF3048AA' }]} />
+                        <View style={[styles.sl, { width: 40, backgroundColor: '#E8192CAA' }]} />
                         <View style={[styles.sl, { width: 26, backgroundColor: '#FF884F88', marginLeft: 8 }]} />
                         <View style={[styles.sl, { width: 16, backgroundColor: '#7E54C988', marginLeft: 16 }]} />
                     </Animated.View>
@@ -216,27 +216,27 @@ export default function AppLoadingScreen() {
 const styles = StyleSheet.create({
     root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     wordmark: { position: 'absolute', top: '18%' },
-    wmText: { fontSize: 24, fontFamily: 'Mona', color: '#2B2520' },
+    wmText: { fontSize: 24, fontFamily: 'Mona', color: '#183472' },
 
     stage: { width: SW, height: 200, justifyContent: 'flex-end', alignItems: 'center' },
     flag: { position: 'absolute', right: SW * 0.16, bottom: 44 },
     runnerWrap: { position: 'absolute', left: SW * 0.32, bottom: 38, alignItems: 'center', justifyContent: 'flex-end' },
     speedLines: { position: 'absolute', right: '100%', bottom: 26, gap: 6, alignItems: 'flex-end' },
     sl: { height: 4, borderRadius: 6 },
-    dust: { position: 'absolute', bottom: 2, left: -6, width: 22, height: 8, borderRadius: 6, backgroundColor: '#E3D8C2' },
+    dust: { position: 'absolute', bottom: 2, left: -6, width: 22, height: 8, borderRadius: 6, backgroundColor: '#D6E0F6' },
 
     road: { position: 'absolute', bottom: 30, left: 0, right: 0, height: 6, justifyContent: 'center', overflow: 'hidden' },
     dashClip: { overflow: 'hidden', height: 5 },
     dashRow: { flexDirection: 'row', alignItems: 'center' },
-    dash: { width: 26, height: 4, borderRadius: 6, marginHorizontal: 9, backgroundColor: '#D2C5AA' },
+    dash: { width: 26, height: 4, borderRadius: 6, marginHorizontal: 9, backgroundColor: '#C7D5F1' },
 
     confetti: { position: 'absolute', top: 4, width: 7, height: 7, borderRadius: 6 },
 
     loadingRow: { flexDirection: 'row', alignItems: 'center', marginTop: 30, gap: 6 },
-    loadingText: { fontFamily: 'Mona', fontSize: 12, color: '#635A50', marginRight: 2 },
-    dot: { width: 7, height: 7, borderRadius: 6.5, backgroundColor: '#FF3048' },
+    loadingText: { fontFamily: 'Mona', fontSize: 12, color: '#6B7897', marginRight: 2 },
+    dot: { width: 7, height: 7, borderRadius: 6.5, backgroundColor: '#E8192C' },
 
     progTrack: { width: SW * 0.56, height: 8, borderRadius: 999, backgroundColor: 'rgba(255, 255, 255, 0.24)', marginTop: 22, overflow: 'hidden' },
-    progFill: { height: '100%', borderRadius: 999, backgroundColor: '#FF3048' },
-    subText: { fontSize: 12, fontFamily: 'Mona', color: '#7E7568', marginTop: 14 },
+    progFill: { height: '100%', borderRadius: 999, backgroundColor: '#E8192C' },
+    subText: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD', marginTop: 14 },
 });

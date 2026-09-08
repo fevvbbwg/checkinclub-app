@@ -18,16 +18,16 @@ import { SegmentMask } from '@components/ui/progress/SegmentProgress';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    red: '#FF3048',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.13,
     shadowRadius: 16,
@@ -35,14 +35,14 @@ const softShadow = {
 };
 
 const TYPE_COLOR: Record<string, { fg: string; bg: string }> = {
-    TYPE_A: { fg: '#3E6FC4', bg: '#E2ECFF' },
-    TYPE_B: { fg: '#27905E', bg: '#DCF6EA' },
-    TYPE_C: { fg: '#3D6FD1', bg: '#EFE6D3' },
+    TYPE_A: { fg: '#1E3F94', bg: '#E8EEFB' },
+    TYPE_B: { fg: '#1E3F94', bg: '#E8EEFB' },
+    TYPE_C: { fg: '#1E3F94', bg: '#E8EEFB' },
     TYPE_D: { fg: '#D33D67', bg: '#FFECEF' },
 };
 
 function rateMeta(rate: number) {
-    if (rate >= 100) return { text: '완주', color: '#27C36A' };
+    if (rate >= 100) return { text: '완주', color: '#1E3F94' };
     if (rate >= 50) return { text: '부분 달성', color: '#F39B28' };
     return { text: '미완주', color: HC.faint };
 }
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
 
     card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
     cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-    disc: { width: 46, height: 46, borderRadius: 18, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
+    disc: { width: 46, height: 46, borderRadius: 18, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
     badgeText: { fontSize: 12, fontFamily: 'Mona' },
     cardTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 5 },
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
 
     dateText: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 12 },
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-    barTrack: { flex: 1, height: 6, borderRadius: 6, backgroundColor: '#F5EDDD', overflow: 'hidden' },
+    barTrack: { flex: 1, height: 6, borderRadius: 6, backgroundColor: '#EFF3FB', overflow: 'hidden' },
     barFill: { height: 6, borderRadius: 6 },
     barPct: { fontSize: 12, fontFamily: 'Mona', width: 40, textAlign: 'right' },
 

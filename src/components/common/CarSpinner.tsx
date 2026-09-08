@@ -9,7 +9,7 @@ interface CarSpinnerProps {
 }
 
 
-export default function CarSpinner({ size = 'large', label, labelColor = '#B0A897' }: CarSpinnerProps) {
+export default function CarSpinner({ size = 'large', label, labelColor = '#9AA5BD' }: CarSpinnerProps) {
     if (size === 'small') {
         return (
             <View style={styles.smallWrap}>

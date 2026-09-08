@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     dotOff: { backgroundColor: V3.ink4 },
     rowTitle: { ...Type.bodyB, color: V3.ink },
     rowMeta: { ...Type.small, color: V3.ink3, marginTop: 2 },
-    dist: { ...Type.pixel, color: V3.red },
+    dist: { ...Type.pixel, color: V3.navy700 },
 
     hScroll: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
     crewCard: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
         width: 26, height: 26, borderRadius: 13, backgroundColor: '#E8EEFB',
         borderWidth: 1, borderColor: '#D6E0F6', alignItems: 'center', justifyContent: 'center',
     },
-    crewName: { flex: 1, ...Type.bodyB, color: V3.ink },
+    crewName: { flex: 1, ...Type.bodyB, color: V3.navy800 },
     crewAction: { ...Type.body, color: V3.ink2 },
     crewMeta: { ...Type.small, color: V3.ink4 },
 });

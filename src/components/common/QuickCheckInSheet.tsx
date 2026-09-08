@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#E8EEFB', borderWidth: 1, borderColor: '#D6E0F6',
         alignItems: 'center', justifyContent: 'center',
     },
-    groupName: { ...Type.bodyB, color: V3.ink },
+    groupName: { ...Type.bodyB, color: V3.navy800 },
     chipRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 },
     chip: {
         paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6,
@@ -567,7 +567,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5, borderColor: V3.ink4,
         alignItems: 'center', justifyContent: 'center',
     },
-    boxOn: { backgroundColor: V3.red, borderColor: V3.red },
+    boxOn: { backgroundColor: V3.navy700, borderColor: V3.navy700 },
     taskTitle: { ...Type.bodyM, color: V3.ink },
     taskDone: { color: V3.ink4, textDecorationLine: 'line-through' },
     taskMeta: { ...Type.small, color: V3.ink4, marginTop: 2 },

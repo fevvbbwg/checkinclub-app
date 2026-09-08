@@ -10,8 +10,8 @@ import { Radius, Spacing } from '@/constants/theme';
 
 const WEEK_DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MEMBER_COLORS = [
-    '#FF3048', '#5B8DEF', '#27C36A', '#F39B28',
-    '#3D6FD1', '#5B8DEF', '#FF3048', '#27C36A',
+    '#E8192C', '#2B4FA8', '#1E3F94', '#F39B28',
+    '#1E3F94', '#2B4FA8', '#E8192C', '#1E3F94',
 ];
 
 export interface FeedItem {
@@ -246,7 +246,7 @@ export default function CrewCalendarModal({ visible, feeds, members, getFullImag
                                 <View key={d} style={styles.dayHeader}>
                                     <Text style={[
                                         styles.dayHeaderText,
-                                        { color: i === 0 ? '#FF3048' : i === 6 ? '#5B8DEF' : C.text400 },
+                                        { color: i === 0 ? '#E8192C' : i === 6 ? '#2B4FA8' : C.text400 },
                                     ]}>
                                         {d}
                                     </Text>
@@ -277,7 +277,7 @@ export default function CrewCalendarModal({ visible, feeds, members, getFullImag
                                             <Text style={[
                                                 styles.dayNum,
                                                 {
-                                                    color: di === 0 ? '#FF3048' : di === 6 ? '#5B8DEF' : C.text200,
+                                                    color: di === 0 ? '#E8192C' : di === 6 ? '#2B4FA8' : C.text200,
                                                 },
                                                 (todayMark || isSelected) && { color: C.primary, fontWeight: '400' },
                                             ]}>

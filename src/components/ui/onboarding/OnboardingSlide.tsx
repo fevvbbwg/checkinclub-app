@@ -76,14 +76,14 @@ export default function OnboardingSlide({
             <Animated.View style={[styles.content, animatedStyle]}>
                 <GlassView intensity={20} style={styles.artCard}>
                     <View style={styles.artRow}>
-                        <PixelIcon name="car" size={140} tint="#FF3048" />
-                        <PixelIcon name="flag" size={52} tint="#191511" />
+                        <PixelIcon name="car" size={140} tint="#E8192C" />
+                        <PixelIcon name="flag" size={52} tint="#183472" />
                     </View>
                     <View style={styles.segRow}>
                         {Array.from({ length: 10 }).map((_, i) => (
                             <View
                                 key={i}
-                                style={[styles.seg, { backgroundColor: i < 6 ? '#FF3048' : 'rgba(112, 96, 82, 0.2)' }]}
+                                style={[styles.seg, { backgroundColor: i < 6 ? '#E8192C' : 'rgba(112, 96, 82, 0.2)' }]}
                             />
                         ))}
                     </View>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255, 254, 250, 0.13)',
         borderWidth: 1.5,
         borderColor: 'rgba(255, 255, 255, 0.82)',
-        shadowColor: '#6E5F45',
+        shadowColor: '#13285F',
         shadowOffset: { width: 0, height: 14 },
         shadowOpacity: 0.16,
         shadowRadius: 40,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     eyebrow: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#FF3048',
+        color: '#E8192C',
         letterSpacing: 1.2,
         marginBottom: 14,
     },

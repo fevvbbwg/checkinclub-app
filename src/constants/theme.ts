@@ -67,7 +67,7 @@ export const ColorsLight: AppColors = {
     dangerBg: '#FFECEE',
     dangerBorder: 'rgba(232, 25, 44, 0.24)',
     gaugeTrack: '#E4E9F5',
-    gaugeFill: '#E8192C',
+    gaugeFill: '#1E3F94',
     overlay: 'rgba(16, 27, 54, 0.44)',
     overlayLight: 'rgba(16, 27, 54, 0.18)',
 };
@@ -104,7 +104,7 @@ export const ColorsDark: AppColors = {
     dangerBg: 'rgba(255, 61, 80, 0.14)',
     dangerBorder: 'rgba(255, 61, 80, 0.30)',
     gaugeTrack: '#232C46',
-    gaugeFill: '#FF3D50',
+    gaugeFill: '#8FAEEE',
     overlay: 'rgba(4, 8, 18, 0.62)',
     overlayLight: 'rgba(4, 8, 18, 0.32)',
 };

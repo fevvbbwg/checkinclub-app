@@ -5,17 +5,17 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    red: '#FF3048',
-    purple: '#3D6FD1',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    purple: '#1E3F94',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.12,
     shadowRadius: 16,
@@ -125,13 +125,13 @@ export default function CrewFeedTab2(props: any) {
 }
 
 const styles = StyleSheet.create({
-    prompt: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF3F4', borderWidth: 1.5, borderColor: '#FFE0E4', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+    prompt: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F5F7FC', borderWidth: 1.5, borderColor: '#D6E0F6', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
     promptText: { fontSize: 12, fontFamily: 'Mona', color: '#D33D67' },
 
     card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     avatar: { width: 40, height: 40, borderRadius: 22 },
-    avatarFallback: { width: 40, height: 40, borderRadius: 22, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    avatarFallback: { width: 40, height: 40, borderRadius: 22, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     avatarInitial: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
     name: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     nameSub: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
@@ -139,12 +139,12 @@ const styles = StyleSheet.create({
 
     actionChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, marginTop: 12 },
     actionText: { fontSize: 12, fontFamily: 'Mona', color: '#D33D67' },
-    note: { fontSize: 12, color: '#2B2520', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
+    note: { fontSize: 12, color: '#183472', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
     proof: { width: '100%', height: 180, borderRadius: 18, marginTop: 12 },
-    aiBox: { flexDirection: 'row', gap: 8, backgroundColor: '#F5EDDD', borderRadius: 18, padding: 12, marginTop: 12 },
+    aiBox: { flexDirection: 'row', gap: 8, backgroundColor: '#EFF3FB', borderRadius: 18, padding: 12, marginTop: 12 },
     aiText: { flex: 1, fontSize: 12, color: HC.purple, lineHeight: 18, fontFamily: 'Mona' },
 
-    footer: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14, borderTopWidth: 1.5, borderTopColor: '#F5EDDD', paddingTop: 12 },
+    footer: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14, borderTopWidth: 1.5, borderTopColor: '#EFF3FB', paddingTop: 12 },
     fBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     fCount: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
     reactionRow: { flexDirection: 'row', gap: 6, marginLeft: 'auto' },

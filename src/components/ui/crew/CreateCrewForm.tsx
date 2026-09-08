@@ -165,11 +165,11 @@ export default function CreateCrewForm(props: any) {
                                 <View style={[styles.smartPanel, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
                                     <View style={styles.smartScoreRow}>
                                         <Text style={[styles.smartLabel, { color: C.text400 }]}>SMART 점수</Text>
-                                        <Text style={[styles.smartScore, { color: (smart.valid ?? smart.isValid) ? '#27C36A' : C.primary }]}>{smart.score ?? 0}점</Text>
+                                        <Text style={[styles.smartScore, { color: (smart.valid ?? smart.isValid) ? '#1E3F94' : C.primary }]}>{smart.score ?? 0}점</Text>
                                     </View>
                                     {(smart.principleChecks ?? []).map((c: any) => (
                                         <View key={c.key} style={styles.smartCheckRow}>
-                                            <Ionicons name={c.passed ? 'checkmark-circle' : 'close-circle'} size={14} color={c.passed ? '#27C36A' : '#E0466E'} />
+                                            <Ionicons name={c.passed ? 'checkmark-circle' : 'close-circle'} size={14} color={c.passed ? '#1E3F94' : '#E0466E'} />
                                             <Text style={[styles.smartCheckText, { color: C.text300 }]}>{c.label} · {c.reason}</Text>
                                         </View>
                                     ))}

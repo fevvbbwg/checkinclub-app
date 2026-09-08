@@ -57,7 +57,7 @@ export default function OnboardingScreen() {
         <Animated.View style={[styles.container, screenStyle]}>
             <GradientBackground strong />
             <StatusBar
-                barStyle={colors.bg200 === '#2B2520' ? 'light-content' : 'dark-content'}
+                barStyle={colors.bg200 === '#183472' ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.bg200}
             />
             <View style={styles.inner}>

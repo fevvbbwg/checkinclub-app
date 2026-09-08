@@ -17,11 +17,12 @@ import { SegmentMask } from '../progress/SegmentProgress';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    red: '#FF3048',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
-    purple: '#3D6FD1',
+    red: '#E8192C',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
+    purple: '#1E3F94',
+    navy: '#1E3F94',
     card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
@@ -29,13 +30,13 @@ const HC = {
 const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 
 const STATUS: Record<string, { label: string; color: string; bg: string; icon: string }> = {
-    RECRUITING: { label: '모집중', color: '#27905E', bg: '#DCF6EA', icon: 'plus' },
-    IN_PROGRESS: { label: '활동중', color: '#FF3048', bg: '#FFECEF', icon: 'play' },
-    COMPLETED: { label: '종료', color: '#7E7568', bg: '#F5EDDD', icon: 'check' },
+    RECRUITING: { label: '모집중', color: '#1E3F94', bg: '#E8EEFB', icon: 'plus' },
+    IN_PROGRESS: { label: '활동중', color: '#1E3F94', bg: '#E8EEFB', icon: 'play' },
+    COMPLETED: { label: '종료', color: '#9AA5BD', bg: '#EFF3FB', icon: 'check' },
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.14,
     shadowRadius: 18,
@@ -85,10 +86,10 @@ function BannerCarousel({ onCreate, onExplore }: { onCreate: () => void; onExplo
                         <Text style={styles.bannerCtaText}>{isCreate ? '크루 만들기' : '둘러보기'}</Text>
                     </View>
                 </View>
-                <View style={styles.bannerIcon}><PixelIcon name={b.icon} size={38} tint="#FF3048" /></View>
+                <View style={styles.bannerIcon}><PixelIcon name={b.icon} size={38} tint="#E8192C" /></View>
                 <View style={styles.bannerDots}>
                     {BANNERS.map((_, i) => (
-                        <View key={i} style={[styles.dot, i === idx && { backgroundColor: '#FF3048', width: 16 }]} />
+                        <View key={i} style={[styles.dot, i === idx && { backgroundColor: '#1E3F94', width: 16 }]} />
                     ))}
                 </View>
             </Animated.View>
@@ -107,7 +108,7 @@ function ActivityPreview({ items }: { items: any[] }) {
                     return (
                         <View key={i} style={[styles.actCard, softShadow]}>
                             <View style={styles.actTop}>
-                                <View style={[styles.actDisc, { backgroundColor: done ? '#DCF6EA' : '#FFECEF' }]}>
+                                <View style={[styles.actDisc, { backgroundColor: done ? '#E8EEFB' : '#FFECEF' }]}>
                                     <PixelIcon name={done ? 'check' : 'fire'} size={13} />
                                 </View>
                                 <Text style={styles.actName} numberOfLines={1}>{a?.nickname || a?.username || '레이서'}</Text>
@@ -338,16 +339,16 @@ const styles = StyleSheet.create({
     scroll: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 150 },
 
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
-    bigTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.84 },
+    bigTitle: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -0.84 },
     bigSub: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 4 },
     createBtn: { alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 17, paddingHorizontal: 14, height: 34, shadowColor: HC.red, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 4 },
     createText: { fontSize: 12, fontFamily: 'Mona', color: '#fff', letterSpacing: 0.6 },
 
     banner: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: 26, paddingVertical: 20, paddingHorizontal: 18, paddingBottom: 28, marginBottom: 4, overflow: 'hidden', minHeight: 132, backgroundColor: 'rgba(255, 254, 250, 0.13)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)' },
-    bannerEyebrow: { fontSize: 12, fontFamily: 'Mona', color: '#FF3048', letterSpacing: 0.96 },
-    bannerTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.6 },
-    bannerSub: { fontSize: 12, fontFamily: 'Mona', color: '#57514A', lineHeight: 18 },
-    bannerCta: { alignSelf: 'flex-start', borderRadius: 17, paddingHorizontal: 14, height: 34, justifyContent: 'center', marginTop: 5, backgroundColor: '#FF3048' },
+    bannerEyebrow: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94', letterSpacing: 0.96 },
+    bannerTitle: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -0.6 },
+    bannerSub: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', lineHeight: 18 },
+    bannerCta: { alignSelf: 'flex-start', borderRadius: 17, paddingHorizontal: 14, height: 34, justifyContent: 'center', marginTop: 5, backgroundColor: '#E8192C' },
     bannerCtaText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
     bannerIcon: { flexShrink: 0 },
     bannerDots: { position: 'absolute', bottom: 12, left: 18, flexDirection: 'row', gap: 5 },
@@ -357,13 +358,13 @@ const styles = StyleSheet.create({
     tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 34, borderRadius: 12 },
     tabOn: { backgroundColor: 'rgba(255, 254, 250, 0.66)' },
     tabText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-    tabTextOn: { color: '#2E2823' },
+    tabTextOn: { color: '#183472' },
 
     search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingHorizontal: 14, height: 48, marginBottom: 12 },
     searchInput: { flex: 1, fontSize: 12, color: HC.text, fontFamily: 'Mona', padding: 0 },
 
     inviteCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingLeft: 12, paddingRight: 8, height: 52, marginBottom: 14 },
-    inviteDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    inviteDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     inviteInput: { flex: 1, fontSize: 12, color: HC.text, fontFamily: 'Mona', padding: 0 },
     inviteBtn: { backgroundColor: HC.red, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 9 },
     inviteBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
     chipText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
     chipTextOn: { color: '#fff' },
 
-    sectionLabel: { fontSize: 12, fontFamily: 'Mona', color: '#58514B', letterSpacing: 1.2, marginTop: 22, marginBottom: 10, marginLeft: 6 },
+    sectionLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 1.2, marginTop: 22, marginBottom: 10, marginLeft: 6 },
 
     actCard: { width: 196, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 13 },
     actTop: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
@@ -386,9 +387,9 @@ const styles = StyleSheet.create({
     actDate: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, marginLeft: 6 },
 
     card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
-    cardFeatured: { backgroundColor: 'rgba(255,255,255,0.24)', borderColor: '#FFE0E4' },
+    cardFeatured: { backgroundColor: 'rgba(255,255,255,0.24)', borderColor: '#D6E0F6' },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    crewDisc: { width: 44, height: 44, borderRadius: 18, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    crewDisc: { width: 44, height: 44, borderRadius: 18, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     crewDiscLg: { width: 54, height: 54, borderRadius: 20 },
     crewName: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     crewNameLg: { fontSize: 12 },
@@ -402,13 +403,13 @@ const styles = StyleSheet.create({
 
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
     barTrack: { flex: 1, height: 11, borderRadius: 6, padding: 3, backgroundColor: 'rgba(112, 96, 82, 0.15)', overflow: 'hidden' },
-    barFill: { height: 5, backgroundColor: HC.red },
-    barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.red, width: 36, textAlign: 'right' },
+    barFill: { height: 5, backgroundColor: HC.navy },
+    barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.navy, width: 36, textAlign: 'right' },
 
     cardFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
     footLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
-    actionBtn: { borderWidth: 1.5, borderColor: '#FFD3D9', backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
-    actionText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    actionBtn: { borderWidth: 1.5, borderColor: '#C7D5F1', backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
+    actionText: { fontSize: 12, fontFamily: 'Mona', color: HC.navy },
 
     empty: { alignItems: 'center', paddingVertical: 32 },
     emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12 },
