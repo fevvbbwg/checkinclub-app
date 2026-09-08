@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
 
     rationale: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 10, lineHeight: 18 },
 
-    applyBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: HC.purple, borderRadius: 18, paddingVertical: 11, marginTop: 13 },
+    applyBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: HC.red, borderRadius: 18, paddingVertical: 11, marginTop: 13 },
     applyText: { color: '#fff', fontSize: 12.5, fontFamily: 'Mona' },
 
     noteBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF0DA', borderRadius: 18, padding: 12, marginBottom: 14 },
