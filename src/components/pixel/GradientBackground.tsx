@@ -15,8 +15,8 @@ interface GradientBackgroundProps {
  */
 const MESH_LIGHT = {
     base: V3.bg,
-    bloomA: '#DCE6FA',
-    bloomB: '#E9EDF7',
+    bloomA: '#D4E0F7',
+    bloomB: '#E2E8F5',
     tint: '#F7D9DC',
 };
 

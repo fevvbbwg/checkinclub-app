@@ -235,7 +235,7 @@ export default function HomeV3View(props: any) {
             <Screen
                 refreshing={loading}
                 onRefresh={props.loadDashboard}
-                backdrop={<PageBackdrop scene="create" opacity={0.075} bottomInset={128} />}
+                backdrop={<PageBackdrop scene="create" opacity={0.11} bottomInset={128} />}
                 header={
                     <NavyHeader
                         eyebrow={todayLabel()}

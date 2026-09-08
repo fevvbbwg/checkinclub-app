@@ -19,8 +19,8 @@ export const V3 = {
     redSoft: '#FFECEE',
 
     // 서피스
-    bg: '#EFF2F9',
-    bgDeep: '#E4E9F5',
+    bg: '#E7ECF8',
+    bgDeep: '#D8E0F0',
     card: '#FFFFFF',
     cardAlt: '#F5F7FC',
     line: '#E5EAF3',
@@ -40,12 +40,12 @@ export const V3 = {
 /** 유리. 카드는 얇은 흰 유리, 네비 · 말풍선은 더 채운다. */
 export const V3Glass = {
     card: {
-        fill: 'rgba(255, 255, 255, 0.50)',
-        border: 'rgba(255, 255, 255, 0.92)',
+        fill: 'rgba(255, 255, 255, 0.34)',
+        border: 'rgba(255, 255, 255, 0.88)',
         intensity: 26,
     },
     light: {
-        fill: 'rgba(255, 255, 255, 0.70)',
+        fill: 'rgba(255, 255, 255, 0.56)',
         border: 'rgba(255, 255, 255, 0.90)',
         intensity: 24,
     },

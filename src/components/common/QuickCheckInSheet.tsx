@@ -84,9 +84,9 @@ const CREW_ACCENT = [V3.red, V3.navy700, V3.navy500, V3.warn, V3.ok, V3.red];
 const INDIVIDUAL_ACCENT = V3.ink3;
 
 const SOFT_SHADOW = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.16,
+    shadowOpacity: 0.10,
     shadowRadius: 16,
     elevation: 4,
 };
@@ -328,7 +328,8 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
     };
 
     const backdropColor = 'rgba(16, 27, 54, 0.44)';
-    const cardBg = 'rgba(255, 255, 255, 0.97)';
+    // 시트 안 카드도 유리 톤으로 — 시트 자체가 반투명이라 뒤 화면이 은은히 비친다
+    const cardBg = 'rgba(255, 255, 255, 0.62)';
     const headerBtnBorder = V3.line;
     const headerBtnBg = 'rgba(255,255,255,0.72)';
     const progressTrackBg = '#F5EDDD';
