@@ -7,8 +7,10 @@ export const useCheckInCalendar = () => {
     const [items, setItems] = useState<CheckInFeedItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedDate, setSelectedDate] = useState<string>(() => {
-        const today = new Date();
-        return today.toISOString().split('T')[0];
+        // toISOString 은 UTC 라 KST 오전에는 어제가 잡힌다. 로컬 기준으로 만든다.
+        const d = new Date();
+        const p2 = (n: number) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
     });
 
     const loadHistory = useCallback(async () => {

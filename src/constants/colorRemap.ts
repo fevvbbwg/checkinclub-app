@@ -9,6 +9,20 @@ export function setDarkPalette(next: boolean) {
 }
 
 const TEXT_MAP: Record<string, string> = {
+    // --- design v3 ---
+    '#101B36': '#EEF2FB',
+    '#3D4A68': '#C2CBDF',
+    '#6B7897': '#94A0BC',
+    '#9AA5BD': '#66718C',
+    '#1E3F94': '#8FAEEE',
+    '#2B4FA8': '#8FAEEE',
+    '#12295C': '#B3C6EE',
+    '#E8192C': '#FF3D50',
+    '#C10F20': '#FF6B79',
+    '#18A65B': '#3ED47E',
+    '#E5860B': '#F5A93D',
+    '#127A46': '#3ED47E',
+    '#B36A04': '#F5A93D',
     '#191511': '#F4EEE2',
     '#2B2520': '#F4EEE2',
     '#3A332C': '#E7DFD1',
@@ -49,8 +63,23 @@ const TEXT_MAP: Record<string, string> = {
 };
 
 const SURFACE_MAP: Record<string, string> = {
-    '#FFFFFF': '#2E2820',
-    '#FFF': '#2E2820',
+    // --- design v3 ---
+    '#EFF2F9': '#0E1424',
+    '#E4E9F5': '#141C30',
+    '#F5F7FC': '#212A42',
+    '#E5EAF3': '#2A3350',
+    '#D5DDEC': '#38436A',
+    '#1E3F94': '#152A55',
+    '#183472': '#101F41',
+    '#12295C': '#0C1A38',
+    '#E8192C': '#FF3D50',
+    '#C10F20': '#C10F20',
+    '#FFECEE': 'rgba(255, 61, 80, 0.16)',
+    '#E8EEFB': 'rgba(123, 165, 242, 0.16)',
+    '#E6F7EE': 'rgba(62, 212, 126, 0.16)',
+    '#E3F6EC': 'rgba(62, 212, 126, 0.16)',
+    '#FFFFFF': '#1A2136',
+    '#FFF': '#1A2136',
     '#FAF6EC': '#2A241D',
     '#F9F2E4': '#2A241D',
     '#F7F1E4': '#2A241D',

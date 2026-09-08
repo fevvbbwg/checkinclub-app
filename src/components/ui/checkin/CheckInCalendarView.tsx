@@ -1,22 +1,12 @@
-import React, { useRef, useState } from 'react';
-import {
-    ActivityIndicator,
-    Image,
-    RefreshControl,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import React, { useMemo } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import { Ionicons } from '@expo/vector-icons';
+
+import Card from '@components/v3/Card';
 import PixelIcon from '@components/pixel/PixelIcon';
-import GlassView from '@components/common/GlassView';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Radius, Spacing } from '@/constants/theme';
+import CarSpinner from '@components/common/CarSpinner';
+import { R, Type, V3 } from '@/constants/v3';
 import { CheckInFeedItem } from '@/types/goal';
 import { resolveImageUrl } from '@/utils/image';
 
@@ -29,9 +19,6 @@ LocaleConfig.locales['ko'] = {
 };
 LocaleConfig.defaultLocale = 'ko';
 
-const CURRENT_YEAR = new Date().getFullYear();
-const YEARS = Array.from({ length: CURRENT_YEAR - 2022 }, (_, i) => 2023 + i);
-
 interface Props {
     loading: boolean;
     loadHistory: () => void;
@@ -39,444 +26,213 @@ interface Props {
     selectedDate: string;
     setSelectedDate: (date: string) => void;
     selectedItems: CheckInFeedItem[];
+    itemsByDate?: Record<string, CheckInFeedItem[]>;
 }
 
-function formatTime(time?: string) {
-    if (!time) return '';
-    const [h, m] = time.split(':').map(Number);
-    const ampm = h < 12 ? 'AM' : 'PM';
-    const hour = h % 12 || 12;
-    return `${hour}:${String(m).padStart(2, '0')} ${ampm}`;
+const WDAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+function ymd(d: Date) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function formatSelectedDate(dateStr: string) {
-    const d = new Date(dateStr);
-    const days = ['일', '월', '화', '수', '목', '금', '토'];
-    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+function dateLabel(s: string) {
+    const d = new Date(s);
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WDAY[d.getDay()]})`;
 }
 
-export function TimelineItem({ item, isLast }: { item: CheckInFeedItem; isLast: boolean }) {
-    const { theme } = useTheme();
-    const C = theme.colors;
-    const [expanded, setExpanded] = useState(false);
+/** 이번 주(일요일 시작) 체크인한 날 수 */
+function weekCount(dates: Set<string>) {
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(now.getDate() - now.getDay());
+    let n = 0;
+    for (let i = 0; i < 7; i += 1) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        if (dates.has(ymd(d))) n += 1;
+    }
+    return n;
+}
 
-    const isCompleted = item.status === 'COMPLETED';
-    const isMissed = item.status === 'MISSED';
-    const dotColor = isCompleted ? C.success : isMissed ? C.warning : C.primary;
-    const hasExtra = !!item.proofImageUrl || !!item.aiFeedback || !!item.note;
-    const imageUrl = resolveImageUrl(item.proofImageUrl);
+/** 오늘(또는 어제)부터 거슬러 이어진 연속 일수 */
+function streakCount(dates: Set<string>) {
+    const cursor = new Date();
+    if (!dates.has(ymd(cursor))) cursor.setDate(cursor.getDate() - 1);
+    let n = 0;
+    while (dates.has(ymd(cursor))) {
+        n += 1;
+        cursor.setDate(cursor.getDate() - 1);
+    }
+    return n;
+}
+
+const CAL_THEME = {
+    calendarBackground: 'transparent',
+    textSectionTitleColor: V3.ink3,
+    monthTextColor: V3.ink,
+    arrowColor: V3.ink2,
+    dayTextColor: V3.ink,
+    textDisabledColor: V3.ink4,
+    todayTextColor: V3.red,
+    selectedDayBackgroundColor: V3.red,
+    selectedDayTextColor: '#FFFFFF',
+    dotColor: V3.red,
+    selectedDotColor: '#FFFFFF',
+    textMonthFontFamily: 'Pretendard-Bold',
+    textDayFontFamily: 'Mona',
+    textDayHeaderFontFamily: 'Mona',
+    textMonthFontSize: 18,
+    textDayFontSize: 12,
+    textDayHeaderFontSize: 12,
+} as const;
+
+function RecordRow({ item, last, onPress }: { item: CheckInFeedItem; last: boolean; onPress?: () => void }) {
+    const ok = item.status === 'COMPLETED';
+    const missed = item.status === 'MISSED';
+    const image = resolveImageUrl(item.proofImageUrl);
 
     return (
-        <View style={timelineStyles.row}>
-            <View style={timelineStyles.leftCol}>
-                <View style={[timelineStyles.dot, { backgroundColor: dotColor, borderColor: dotColor + '55' }]}>
-                    {isCompleted && <Ionicons name="checkmark" size={10} color="#fff" />}
-                    {isMissed && <Ionicons name="close" size={10} color="#fff" />}
-                </View>
-                {!isLast && <View style={[timelineStyles.line, { backgroundColor: C.border200 }]} />}
+        <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={onPress}
+            style={[styles.recRow, !last && styles.recDivider]}
+        >
+            <View style={[styles.recDot, missed && styles.recDotMissed, !ok && !missed && styles.recDotPending]}>
+                <Ionicons name={ok ? 'checkmark' : missed ? 'close' : 'ellipse'} size={13} color="#FFFFFF" />
             </View>
 
-            <TouchableOpacity
-                style={[timelineStyles.card, { backgroundColor: C.bg300, borderColor: C.border100 }, theme.shadows.card]}
-                onPress={() => hasExtra && setExpanded(v => !v)}
-                activeOpacity={hasExtra ? 0.85 : 1}
-            >
-                <View style={timelineStyles.cardHeader}>
-                    <View style={{ flex: 1 }}>
-                        <Text style={[timelineStyles.cardTitle, { color: C.text100 }]} numberOfLines={1}>
-                            {item.actionTitle}
-                        </Text>
-                        {!!item.goalTitle && (
-                            <Text style={[timelineStyles.cardGoal, { color: C.text400 }]} numberOfLines={1}>
-                                {item.goalTitle}
-                            </Text>
-                        )}
-                    </View>
-                    <View style={timelineStyles.cardRight}>
-                        <Text style={[timelineStyles.cardTime, { color: C.text300 }]}>
-                            {formatTime(item.checkinTime)}
-                        </Text>
-                        {hasExtra && (
-                            <Ionicons
-                                name={expanded ? 'chevron-up' : 'chevron-down'}
-                                size={13}
-                                color={C.text400}
-                                style={{ marginTop: 4 }}
-                            />
-                        )}
-                    </View>
-                </View>
+            <View style={styles.flex}>
+                <Text style={styles.recDate}>{dateLabel(item.checkinDate)}</Text>
+                <Text style={styles.recTitle} numberOfLines={1}>{item.actionTitle}</Text>
+                {!!item.note && <Text style={styles.recNote} numberOfLines={1}>{item.note}</Text>}
+            </View>
 
-                <View style={timelineStyles.badgeRow}>
-                    <View style={[timelineStyles.statusBadge, {
-                        backgroundColor: isCompleted ? C.successBg : isMissed ? C.warningBg : C.primaryGlow,
-                        borderColor: isCompleted ? C.successBorder : isMissed ? C.warningBorder : C.primaryBorder,
-                    }]}>
-                        <Text style={[timelineStyles.statusText, {
-                            color: isCompleted ? C.success : isMissed ? C.warning : C.primary,
-                        }]}>
-                            {isCompleted ? '완료' : isMissed ? '미달성' : item.status}
-                        </Text>
-                    </View>
-                    {item.actionKind === 'MEASUREMENT' && item.valueReported != null && (
-                        <View style={[timelineStyles.measureBadge, { backgroundColor: C.warningBg, borderColor: C.warningBorder }]}>
-                            <Ionicons name="bar-chart-outline" size={10} color={C.warning} />
-                            <Text style={[timelineStyles.badgeText, { color: C.warning }]}>
-                                {item.valueReported}
-                            </Text>
-                        </View>
-                    )}
-                    {!!item.proofImageUrl && (
-                        <View style={[timelineStyles.measureBadge, { backgroundColor: C.infoBg, borderColor: C.infoBorder }]}>
-                            <Ionicons name="image-outline" size={10} color={C.info} />
-                            <Text style={[timelineStyles.badgeText, { color: C.info }]}>사진</Text>
-                        </View>
-                    )}
-                    {!!item.aiFeedback && (
-                        <View style={[timelineStyles.measureBadge, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}>
-                            <Ionicons name="sparkles-outline" size={10} color={C.primary} />
-                            <Text style={[timelineStyles.badgeText, { color: C.primary }]}>AI</Text>
-                        </View>
-                    )}
-                </View>
-
-                {expanded && (
-                    <View style={[timelineStyles.expandedSection, { borderTopColor: C.border100 }]}>
-                        {!!item.note && (
-                            <Text style={[timelineStyles.noteText, { color: C.text300 }]}>
-                                {item.note}
-                            </Text>
-                        )}
-                        {!!imageUrl && (
-                            <Image
-                                source={{ uri: imageUrl }}
-                                style={[timelineStyles.proofImage, { borderColor: C.border100 }]}
-                                resizeMode="cover"
-                            />
-                        )}
-                        {!!item.aiFeedback && (
-                            <View style={[timelineStyles.aiFeedbackBox, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}>
-                                <View style={timelineStyles.aiFeedbackHeader}>
-                                    <Ionicons name="sparkles-outline" size={12} color={C.primary} />
-                                    <Text style={[timelineStyles.aiFeedbackLabel, { color: C.primary }]}>AI 피드백</Text>
-                                </View>
-                                <Text style={[timelineStyles.aiFeedbackText, { color: C.text200 }]}>
-                                    {item.aiFeedback}
-                                </Text>
-                            </View>
-                        )}
-                    </View>
-                )}
-            </TouchableOpacity>
-        </View>
+            {image ? <Image source={{ uri: image }} style={styles.recThumb} /> : null}
+            <Ionicons name="chevron-forward" size={16} color={V3.ink4} />
+        </TouchableOpacity>
     );
 }
 
+/** 나의 기록 — design v3 03번 화면 본문. */
 export default function CheckInCalendarView({
     loading,
-    loadHistory,
     markedDates,
     selectedDate,
     setSelectedDate,
     selectedItems,
+    itemsByDate = {},
 }: Props) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
+    const dates = useMemo(() => new Set(Object.keys(itemsByDate)), [itemsByDate]);
+    const week = useMemo(() => weekCount(dates), [dates]);
+    const streak = useMemo(() => streakCount(dates), [dates]);
 
-    const [currentMonth, setCurrentMonth] = useState(() => selectedDate.slice(0, 7) + '-01');
-    const yearScrollRef = useRef<ScrollView>(null);
+    const recent = useMemo(() => {
+        const all = Object.values(itemsByDate).flat();
+        return all
+            .sort((a, b) => `${b.checkinDate}${b.checkinTime ?? ''}`.localeCompare(`${a.checkinDate}${a.checkinTime ?? ''}`))
+            .slice(0, 5);
+    }, [itemsByDate]);
 
-    const currentYear = new Date(currentMonth).getFullYear();
-    const currentMonthNum = new Date(currentMonth).getMonth() + 1;
-    const monthPrefix = currentMonth.slice(0, 7);
-    const checkedDays = Object.keys(markedDates ?? {}).filter((d) => d.startsWith(monthPrefix)).length;
+    const list = selectedItems.length > 0 ? selectedItems : recent;
+    const listLabel = selectedItems.length > 0 ? `${dateLabel(selectedDate)} 기록` : '최근 기록';
 
-    function jumpToYear(year: number) {
-        const newMonth = `${year}-${String(currentMonthNum).padStart(2, '0')}-01`;
-        setCurrentMonth(newMonth);
-    }
+    const coachLine =
+        streak >= 3
+            ? `${streak}일 연속 멋져요!\n지금처럼 꾸준히 해봐요. 😊`
+            : week > 0
+                ? `이번 주 ${week}번 체크인했어요.\n한 번만 더 채워볼까요?`
+                : '아직 이번 주 기록이 없어요.\n오늘 하나만 시작해 봐요!';
 
-    function handleMonthChange(month: { dateString: string }) {
-        setCurrentMonth(month.dateString.slice(0, 7) + '-01');
+    if (loading && dates.size === 0) {
+        return (
+            <View style={styles.loading}>
+                <CarSpinner size="large" label="기록을 불러오는 중..." labelColor={V3.ink3} />
+            </View>
+        );
     }
 
     return (
-        <SafeAreaView style={[S.screen, { flex: 1 }]}>
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-                refreshControl={
-                    <RefreshControl refreshing={loading} onRefresh={loadHistory} tintColor={C.primary} />
-                }
-            >
-                <View style={calStyles.metaRow}>
-                    <Text style={calStyles.metaLabel}>RECORD</Text>
-                    <ScrollView
-                        ref={yearScrollRef}
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={calStyles.yearBarContent}
-                    >
-                        {YEARS.map(year => {
-                            const isSelected = year === currentYear;
-                            return (
-                                <TouchableOpacity key={year} onPress={() => jumpToYear(year)} activeOpacity={0.7}>
-                                    <Text style={[calStyles.yearText, isSelected && calStyles.yearTextOn]}>{year}</Text>
-                                </TouchableOpacity>
-                            );
-                        })}
-                    </ScrollView>
-                </View>
+        <View style={styles.wrap}>
+            <Card padding={8}>
+                <Calendar
+                    current={selectedDate}
+                    markedDates={markedDates}
+                    onDayPress={(day: any) => setSelectedDate(day.dateString)}
+                    theme={CAL_THEME as any}
+                    hideExtraDays
+                    enableSwipeMonths
+                />
+            </Card>
 
-                <View style={calStyles.monthRow}>
-                    <Text style={calStyles.monthTitle}>{currentMonthNum}월</Text>
-                    <PixelIcon name="cal" size={12} tint="#5C554E" />
-                    <Text style={calStyles.monthMeta}>{checkedDays} DAYS CHECKED</Text>
-                </View>
+            <View style={styles.statRow}>
+                <Card style={styles.stat}>
+                    <Text style={styles.statLabel}>이번 주</Text>
+                    <Text style={styles.statNum}>{week}회</Text>
+                </Card>
+                <Card style={styles.stat}>
+                    <Text style={styles.statLabel}>연속</Text>
+                    <Text style={styles.statNum}>{streak}일</Text>
+                </Card>
+            </View>
 
-                <GlassView intensity={18} style={calStyles.calCard}>
-                    <Calendar
-                        key={currentMonth}
-                        current={currentMonth}
-                        onDayPress={(day: any) => setSelectedDate(day.dateString)}
-                        onMonthChange={handleMonthChange}
-                        markedDates={markedDates}
-                        enableSwipeMonths
-                        hideExtraDays
-                        renderHeader={() => <View />}
-                        hideArrows
-                        dayComponent={({ date, state }: any) => {
-                            const key = date?.dateString ?? '';
-                            const marked = !!markedDates?.[key];
-                            const selected = key === selectedDate;
-                            return (
-                                <TouchableOpacity
-                                    activeOpacity={0.8}
-                                    onPress={() => setSelectedDate(key)}
-                                    style={[
-                                        calStyles.dayCell,
-                                        marked && calStyles.dayCellMarked,
-                                        selected && calStyles.dayCellOn,
-                                    ]}
-                                >
-                                    <Text style={[
-                                        calStyles.dayText,
-                                        state === 'disabled' && calStyles.dayTextDim,
-                                        selected && calStyles.dayTextOn,
-                                    ]}>
-                                        {date?.day}
-                                    </Text>
-                                    <View style={[
-                                        calStyles.dayDot,
-                                        marked && calStyles.dayDotOn,
-                                        selected && calStyles.dayDotSel,
-                                    ]} />
-                                </TouchableOpacity>
-                            );
-                        }}
-                        theme={{
-                            backgroundColor: 'transparent',
-                            calendarBackground: 'transparent',
-                            textSectionTitleColor: '#7A6F66',
-                            textDayHeaderFontFamily: 'Mona',
-                            textDayHeaderFontWeight: '400',
-                            textDayHeaderFontSize: 12,
-                        }}
-                        style={calStyles.calendar}
-                    />
-                </GlassView>
-
-                <View style={calStyles.sectionHeader}>
-                    <Text style={calStyles.dateLabel}>{formatSelectedDate(selectedDate)}</Text>
-                    <Text style={calStyles.countText}>
-                        {selectedItems.length > 0 ? `${selectedItems.length}건` : '없음'}
-                    </Text>
-                </View>
-
-                <View style={{ paddingHorizontal: 18, paddingTop: 11, paddingBottom: 120 }}>
-                    {loading && selectedItems.length === 0 ? (
-                        <View style={[S.loadingBox, { marginTop: Spacing.xl }]}>
-                            <ActivityIndicator size="small" color={C.primary} />
-                        </View>
-                    ) : selectedItems.length === 0 ? (
-                        <View style={[S.emptyBox, { marginTop: Spacing.xl }]}>
-                            <Ionicons name="calendar-outline" size={36} color={C.text400} />
-                            <Text style={[S.emptyText, { marginTop: Spacing.md }]}>이 날은 체크인 기록이 없어요</Text>
-                        </View>
-                    ) : (
-                        selectedItems.map((item, idx) => (
-                            <TimelineItem
-                                key={item.checkInId}
-                                item={item}
-                                isLast={idx === selectedItems.length - 1}
-                            />
-                        ))
+            <Card padding={0}>
+                <View style={styles.listHead}>
+                    <Text style={styles.listTitle}>{listLabel}</Text>
+                    {selectedItems.length > 0 && (
+                        <TouchableOpacity onPress={() => setSelectedDate('')} activeOpacity={0.7}>
+                            <Text style={styles.listMore}>전체 보기</Text>
+                        </TouchableOpacity>
                     )}
                 </View>
-            </ScrollView>
-        </SafeAreaView>
+
+                {list.length === 0 ? (
+                    <Text style={styles.empty}>아직 기록이 없어요. 오늘 첫 체크인을 남겨보세요.</Text>
+                ) : (
+                    list.map((item, i) => (
+                        <RecordRow key={item.checkInId} item={item} last={i === list.length - 1} />
+                    ))
+                )}
+            </Card>
+
+            <Card style={styles.coach}>
+                <PixelIcon name="aiBuddy" size={38} />
+                <Text style={styles.coachText}>{coachLine}</Text>
+            </Card>
+        </View>
     );
 }
 
-const timelineStyles = StyleSheet.create({
-    row: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        marginBottom: Spacing.sm,
-    },
-    leftCol: {
-        alignItems: 'center',
-        width: 28,
-        marginRight: Spacing.md,
-        paddingTop: 14,
-    },
-    dot: {
-        width: 22,
-        height: 22,
-        borderRadius: 18,
-        borderWidth: 2,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    line: {
-        width: 2,
-        flex: 1,
-        minHeight: 24,
-        marginTop: 4,
-        borderRadius: 1,
-    },
-    card: {
-        flex: 1,
-        borderWidth: 1.5,
-        borderRadius: Radius.lg,
-        padding: Spacing.md,
-        marginBottom: Spacing.sm,
-    },
-    cardHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        marginBottom: Spacing.xs,
-    },
-    cardRight: {
-        alignItems: 'flex-end',
-        marginLeft: Spacing.sm,
-    },
-    cardTitle: {
-        fontSize: 12,
-        fontWeight: '400',
-        marginBottom: 2,
-    },
-    cardGoal: {
-        fontSize: 12,
-    },
-    cardTime: {
-        fontSize: 12,
-        fontWeight: '400',
-    },
-    badgeRow: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 6,
-        marginTop: 4,
-    },
-    statusBadge: {
-        borderWidth: 1.5,
-        borderRadius: 6,
-        paddingHorizontal: 7,
-        paddingVertical: 2,
-    },
-    statusText: {
-        fontSize: 12,
-        fontWeight: '400',
-    },
-    measureBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: 6,
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        gap: 3,
-    },
-    badgeText: {
-        fontSize: 12,
-        fontWeight: '400',
-    },
-    expandedSection: {
-        marginTop: Spacing.md,
-        paddingTop: Spacing.md,
-        borderTopWidth: 1.5,
-        gap: Spacing.sm,
-    },
-    noteText: {
-        fontSize: 12,
-        lineHeight: 18,
-    },
-    proofImage: {
-        width: '100%',
-        height: 180,
-        borderRadius: Radius.md,
-        borderWidth: 1.5,
-    },
-    aiFeedbackBox: {
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        padding: Spacing.md,
-    },
-    aiFeedbackHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        marginBottom: 6,
-    },
-    aiFeedbackLabel: {
-        fontSize: 12,
-        fontWeight: '400',
-    },
-    aiFeedbackText: {
-        fontSize: 12,
-        lineHeight: 18,
-    },
-});
+const styles = StyleSheet.create({
+    wrap: { paddingHorizontal: 16, paddingTop: 16, gap: 12, paddingBottom: 132 },
+    flex: { flex: 1 },
+    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 60 },
 
-const calStyles = StyleSheet.create({
-    metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingTop: 6 },
-    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#58514B', letterSpacing: 0.72 },
-    yearBarContent: { gap: 10, paddingLeft: 12, alignItems: 'center' },
-    yearText: { fontSize: 12, fontFamily: 'Mona', color: '#8B8177', letterSpacing: 0.72 },
-    yearTextOn: { color: '#191511' },
+    statRow: { flexDirection: 'row', gap: 12 },
+    stat: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 16 },
+    statLabel: { ...Type.bodyB, color: V3.ink },
+    statNum: { ...Type.num, color: V3.red },
 
-    monthRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, paddingHorizontal: 22 },
-    monthTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.72 },
-    monthMeta: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E', letterSpacing: 0.6 },
-
-    calCard: {
-        marginTop: 16, marginHorizontal: 18, borderRadius: 26,
-        backgroundColor: 'rgba(255, 254, 250, 0.19)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.82)',
-        paddingVertical: 12, paddingHorizontal: 8,
-        shadowColor: '#6E5F45', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.13, shadowRadius: 30, elevation: 3,
+    listHead: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10,
     },
-    calendar: { backgroundColor: 'transparent' },
+    listTitle: { ...Type.h, color: V3.ink },
+    listMore: { ...Type.small, color: V3.ink3 },
+    empty: { ...Type.body, color: V3.ink3, paddingHorizontal: 16, paddingBottom: 18 },
 
-    dayCell: { width: 40, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center', gap: 3 },
-    dayCellMarked: { backgroundColor: 'rgba(255, 48, 72, 0.10)' },
-    dayCellOn: { backgroundColor: '#FF3048' },
-    dayText: { fontSize: 12, fontFamily: 'Mona', color: '#2B2520' },
-    dayTextDim: { color: '#B0A897' },
-    dayTextOn: { color: '#FFFFFF' },
-    dayDot: { width: 5, height: 5, borderRadius: 2, backgroundColor: 'transparent' },
-    dayDotOn: { backgroundColor: '#FF3048' },
-    dayDotSel: { backgroundColor: '#FFFFFF' },
-
-    sectionHeader: {
-        flexDirection: 'row',
-        alignItems: 'baseline',
-        gap: 9,
-        marginTop: 22,
-        paddingHorizontal: 24,
+    recRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 13 },
+    recDivider: { borderBottomWidth: 1, borderBottomColor: V3.line },
+    recDot: {
+        width: 26, height: 26, borderRadius: 13, backgroundColor: V3.red,
+        alignItems: 'center', justifyContent: 'center',
     },
-    dateLabel: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.48 },
-    countText: { fontSize: 12, fontFamily: 'Mona', color: '#645C56' },
+    recDotMissed: { backgroundColor: V3.ink4 },
+    recDotPending: { backgroundColor: V3.navy500 },
+    recDate: { ...Type.small, color: V3.ink3 },
+    recTitle: { ...Type.bodyB, color: V3.ink, marginTop: 2 },
+    recNote: { ...Type.small, color: V3.ink3, marginTop: 2 },
+    recThumb: { width: 38, height: 38, borderRadius: R.sm, backgroundColor: V3.cardAlt },
+
+    coach: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#E8EEFB' },
+    coachText: { flex: 1, ...Type.bodyM, color: V3.navy800 },
 });
