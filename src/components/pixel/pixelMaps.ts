@@ -35,10 +35,33 @@ export const ICONS: Record<string, PixelMap> = {
     chick: ['..yyy..', '.yyyyy.', 'yyyyyyy', 'ykyyyky', 'yyyoyyy', '.yyyyy.', '.o...o.'],
     check: ['.......c', '.....cc.', '....cc..', 'c..cc...', 'cc.cc...', '.ccc....', '..c.....'],
     target: ['..ddddd..', '.d#####d.', 'd#wwwww#d', 'd#wdddw#d', 'd#wd#dw#d', 'd#wdddw#d', 'd#wwwww#d', '.d#####d.', '..ddddd..'],
-    coach: ['..kwkw..', '..wkwk..', '.########.', '#wwwwwwww#', '#wkkwwkkw#', '#wwwwwwww#', '#wBwqqwBw#', '#wwwwwwww#', '.########.', '..#....#..'],
+    coach: ['...kwkw...', '...wkwk...', '.########.', '#wwwwwwww#', '#wkkwwkkw#', '#wwwwwwww#', '#wBwqqwBw#', '#wwwwwwww#', '.########.', '..#....#..'],
     comment: ['.######.', '#pppppp#', '#pwpwpw#', '#pppppp#', '#pppppp#', '########', '..##....', '.#......'],
     gift: ['.y#..#y.', '..####..', '#dddddd#', '#hhddhh#', '#hhddhh#', '#hhddhh#', '#hhddhh#', '.######.'],
     mega: ['......#.', '.....##.', '..####o#', '.#ooooo#', '#yooooo#', '.#ooooo#', '..####o#', '.....##.'],
     alarmbell: ['..y..y..', '...##...', '..####..', '.#yyyy#.', '#yyyyyy#', '#yyyyyy#', '########', '...##...'],
     sprout: ['....c...', '.c..c..c', '.cc.c.cc', '..ccccc.', '....c...', '...ggg..', '...ggg..', '..#####.'],
+    // ── 차량 레벨 — 차량 진화 시스템용 ──────────────────────
+    carLv1: ['..#####....', '.#sssss#...', '#swwwwws#..', '#sswkkwss#.', '#ssssssss#.', '.#######...', '.#k#..#k#..', '..kk..kk...'],
+    carLv2: ['...#####...', '..#rrrrr#..', '.#rwwwwwr#.', '#rrwkkwBrr#', '#rrwwwwwrr#', '#rrrrrrrrr#', '.#k#...#k#.', '..kk...kk..'],
+    carLv3: ['....#####....', '...#rrrrr#...', '.##rwwwwwr##.', '#rrrwkkwBrrr#', '#rrrrrrrrrrr#', '#yyyyyyyyyyy#', '.#k#.....#k#.', '..kk.....kk..'],
+    carLv4: ['.....#####...', '....#rrrrr#..', 'o.##rwwwwwr##', 'oo#rrrwkkwBrr', 'ooo#rrrrrrrrr', 'oo#ddddddddd#', 'o..#k#....#k#', '....kk....kk.'],
+
+    // ── 목표 카테고리 ──────────────────────────────────────
+    catStudy: ['.qqqq.qqqq.', 'q#wwwqwww#q', 'qw###q###wq', 'qwwwwqwwwwq', 'qw###q###wq', 'qwwwwqwwwwq', 'qw###q###wq', '.qqqqqqqqq.'],
+    catExercise: ['..........', 'kk......kk', 'kkk....kkk', 'kkkrrrrkkk', 'kkkrrrrkkk', 'kkk....kkk', 'kk......kk', '..........'],
+    catHobby: ['..sssss..', '.sssssss.', 'ssrsssyss', 'sssssssss', 'sgsss.qss', '.sssssss.', '..sssss..'],
+    catMoney: ['..yyyyy..', '.yy###yy.', 'yy#yyy#yy', 'y#yyyyy#y', 'yy#yyy#yy', '.yy###yy.', '..yyyyy..'],
+    catEtc: ['..........', '..........', 'kk..kk..kk', 'kk..kk..kk', '..........', '..........'],
+
+    // ── 레이스 상태 ────────────────────────────────────────
+    raceStart: ['#ggggg..', '#ggggg..', '#ggg....', '#.......', '#.......', '#.......', '#.......', 'kkk.....'],
+    raceFinish: ['#kwkwk..', '#wkwkw..', '#kwkwk..', '#.......', '#.......', '#.......', '#.......', 'kkk.....'],
+    raceDone: ['..ccccc..', '.ccccccc.', 'cccccccwc', 'ccccccwcc', 'ccwccwccc', 'cccwwcccc', 'ccccccccc', '.ccccccc.', '..ccccc..'],
+    raceTodo: ['..#####..', '.#.....#.', '#.......#', '#.......#', '#.......#', '#.......#', '.#.....#.', '..#####..'],
+
+    // ── 크루 상태 — 색만이 아니라 모양으로도 구분한다 ───────
+    crewOpen: ['..rr....pp....', '.rkrr..pkpp...', '.rrrr..pppp...', '..rr....pp....', '.rrrr..pppp...', 'rrrrrrpppppp..', 'rrrrrrpppppp.c', '.rrrrr.pppp.cc'],
+    crewFull: ['..rr....pp....', '.rkrr..pkpp...', '.rrrr..pppp...', '..rr....pp....', '.rrrr..pppp...', 'rrrrrrpppppp..', 'rrrrrrpppppp.o', '.rrrrr.pppp.oo'],
+    crewRacing: ['..rr....pp....', '.rkrr..pkpp...', '.rrrr..pppp...', '..rr....pp....', '.rrrr..pppp...', 'rrrrrrpppppp..', 'rrrrrrpppppp.h', '.rrrrr.pppp.hh'],
 };

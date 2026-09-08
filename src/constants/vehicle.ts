@@ -13,16 +13,16 @@ export const VEHICLE_LEVELS: VehicleLevelData[] = [
     { level: 10, name: "F1 머신", requiredExp: 8000 },
 ];
 
-// 이미지 파일 의존성 제거: Placeholder URL을 사용하여 즉시 테스트 가능하게 구성
-export const VEHICLE_ASSETS: Record<number, string> = {
-    1: "https://via.placeholder.com/240x160?text=Lv1",
-    2: "https://via.placeholder.com/240x160?text=Lv2",
-    3: "https://via.placeholder.com/240x160?text=Lv3",
-    4: "https://via.placeholder.com/240x160?text=Lv4",
-    5: "https://via.placeholder.com/240x160?text=Lv5",
-    6: "https://via.placeholder.com/240x160?text=Lv6",
-    7: "https://via.placeholder.com/240x160?text=Lv7",
-    8: "https://via.placeholder.com/240x160?text=Lv8",
-    9: "https://via.placeholder.com/240x160?text=Lv9",
-    10: "https://via.placeholder.com/240x160?text=MAX",
+// 레벨별 차량 아이콘 — pixelMaps.ts 의 도트맵 이름.
+// 10단계를 네 등급으로 묶는다. <PixelIcon name={vehicleIcon(level)} /> 로 쓴다.
+export const VEHICLE_ICONS: Record<number, string> = {
+    1: 'carLv1', 2: 'carLv1',                 // 낡은 카트 · 클래식 카트
+    3: 'carLv2', 4: 'carLv2', 5: 'carLv2',    // 스쿠터 · 해치백 · 세단
+    6: 'carLv3', 7: 'carLv3', 8: 'carLv3',    // 쿠페 · SUV · 스포츠카
+    9: 'carLv4', 10: 'carLv4',                // 하이퍼카 · F1
 };
+
+export function vehicleIcon(level?: number | null): string {
+    if (!level) return 'carLv1';
+    return VEHICLE_ICONS[Math.min(Math.max(level, 1), 10)] ?? 'carLv1';
+}

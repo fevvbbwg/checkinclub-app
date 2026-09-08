@@ -1,6 +1,9 @@
 import React from 'react';
-import { Modal, View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
-import { VEHICLE_ASSETS } from '../../../constants/vehicle';
+import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import GlassView from '@components/common/GlassView';
+import PixelIcon from '@components/pixel/PixelIcon';
+import { vehicleIcon } from '../../../constants/vehicle';
+import { useTheme } from '@/context/ThemeContext';
 
 interface Props {
     visible: boolean;
@@ -10,33 +13,59 @@ interface Props {
 }
 
 export default function LevelUpModal({ visible, level, vehicleName, onClose }: Props) {
+    const { theme } = useTheme();
+    const C = theme.colors;
+
     return (
         <Modal visible={visible} transparent animationType="slide">
-            <View style={styles.overlay}>
-                <View style={styles.card}>
-                    <Text style={styles.title}>🎉 피트 스탑 완료! 차량 진화 🎉</Text>
-                    {level && (
-                        <Image source={{ uri: VEHICLE_ASSETS[level] }} style={styles.image} resizeMode="contain" />
-                    )}
-                    <Text style={styles.description}>
-                        멋집니다! 차량이 <Text style={styles.highlight}>{vehicleName}</Text>(으)로 업그레이드되었습니다.
+            <View style={[styles.overlay, { backgroundColor: C.overlay }]}>
+                <GlassView intensity={24} style={[styles.card, { borderColor: C.border100 }]}>
+                    <View style={styles.titleRow}>
+                        <PixelIcon name="star" size={18} />
+                        <Text style={[styles.title, { color: C.primary }]}>
+                            피트 스탑 완료! 차량 진화
+                        </Text>
+                        <PixelIcon name="star" size={18} />
+                    </View>
+
+                    <View style={styles.vehicle}>
+                        <PixelIcon name={vehicleIcon(level)} size={132} />
+                    </View>
+
+                    <Text style={[styles.description, { color: C.text200 }]}>
+                        멋집니다! 차량이{' '}
+                        <Text style={[styles.highlight, { color: C.primary }]}>{vehicleName}</Text>
+                        (으)로 업그레이드되었습니다.
                     </Text>
-                    <TouchableOpacity style={styles.button} onPress={onClose}>
+
+                    <TouchableOpacity
+                        style={[styles.button, { backgroundColor: C.primary }]}
+                        onPress={onClose}
+                        activeOpacity={0.88}
+                    >
                         <Text style={styles.buttonText}>레이스 계속하기</Text>
                     </TouchableOpacity>
-                </View>
+                </GlassView>
             </View>
         </Modal>
     );
 }
 
 const styles = StyleSheet.create({
-    overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center' },
-    card: { width: '85%', backgroundColor: '#fff', borderRadius: 20, padding: 24, alignItems: 'center' },
-    title: { fontSize: 24, fontWeight: '400', marginBottom: 16, color: '#FF3048' },
-    image: { width: 180, height: 120, marginBottom: 16 },
+    overlay: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+    card: {
+        width: '85%',
+        borderRadius: 22,
+        borderWidth: 1.5,
+        paddingVertical: 26,
+        paddingHorizontal: 24,
+        alignItems: 'center',
+    },
+    titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 18 },
+    title: { fontSize: 24, fontWeight: '400', fontFamily: 'Mona' },
+    vehicle: { marginBottom: 18 },
     description: { fontSize: 12, textAlign: 'center', lineHeight: 18, marginBottom: 24 },
-    highlight: { fontWeight: '400', color: '#5B8DEF', fontSize: 12 },
-    button: { backgroundColor: '#333', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 8 },
-    buttonText: { color: '#fff', fontSize: 12, fontWeight: '400' }
+    highlight: { fontWeight: '400', fontSize: 12 },
+    button: { paddingVertical: 14, paddingHorizontal: 32, borderRadius: 999 },
+    buttonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '400' },
 });
