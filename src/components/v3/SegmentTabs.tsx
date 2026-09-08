@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import GlassView from '@components/common/GlassView';
 import { R, Type, V3, V3Glass, V3Shadow } from '@/constants/v3';
 
 const PAD = 4;
@@ -35,7 +34,7 @@ export default function SegmentTabs({
     const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
     return (
-        <GlassView intensity={V3Glass.card.intensity} style={[styles.wrap, style] as any} onLayout={onLayout}>
+        <View style={[styles.wrap, style]} onLayout={onLayout}>
             {seg > 0 && (
                 <Animated.View
                     pointerEvents="none"
@@ -55,7 +54,7 @@ export default function SegmentTabs({
                     </TouchableOpacity>
                 );
             })}
-        </GlassView>
+        </View>
     );
 }
 
