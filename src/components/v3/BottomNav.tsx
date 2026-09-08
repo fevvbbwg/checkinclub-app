@@ -67,7 +67,7 @@ export default function BottomNav({ currentTab }: { currentTab: NavTab }) {
 }
 
 const styles = StyleSheet.create({
-    wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+    wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingTop: 30, zIndex: 30 },
     bar: {
         flexDirection: 'row',
         alignItems: 'center',

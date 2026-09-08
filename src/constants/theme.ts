@@ -114,12 +114,11 @@ export const Spacing = {
 } as const;
 
 export const Typography = {
-    // 큰 제목만 고딕
-    h1: { fontSize: 30, lineHeight: 40, fontWeight: '400' as const, letterSpacing: -0.8, fontFamily: 'Pretendard-Bold' },
-    h2: { fontSize: 22, lineHeight: 30, fontWeight: '400' as const, letterSpacing: -0.5, fontFamily: 'Pretendard-Bold' },
-    // 그 아래는 전부 픽셀 (docs/design/design_v3.md 4장)
-    h3: { fontSize: 24, lineHeight: 32, fontWeight: '400' as const, letterSpacing: -0.4, fontFamily: 'Mona' },
-    h4: { fontSize: 24, lineHeight: 32, fontWeight: '400' as const, letterSpacing: -0.4, fontFamily: 'Mona' },
+    // 전부 픽셀 (docs/design/design_v3.md 4장)
+    h1: { fontSize: 24, lineHeight: 32, fontWeight: '400' as const, letterSpacing: -1, fontFamily: 'Mona' },
+    h2: { fontSize: 18, lineHeight: 26, fontWeight: '400' as const, letterSpacing: -0.4, fontFamily: 'Mona' },
+    h3: { fontSize: 18, lineHeight: 26, fontWeight: '400' as const, letterSpacing: -0.4, fontFamily: 'Mona' },
+    h4: { fontSize: 18, lineHeight: 26, fontWeight: '400' as const, letterSpacing: -0.4, fontFamily: 'Mona' },
     h5: { fontSize: 12, lineHeight: 18, fontWeight: '400' as const, fontFamily: 'Mona' },
     h6: { fontSize: 12, lineHeight: 18, fontWeight: '400' as const, fontFamily: 'Mona' },
     body: { fontSize: 12, fontWeight: '400' as const, lineHeight: 18, fontFamily: 'Mona' },

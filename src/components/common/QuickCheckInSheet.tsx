@@ -34,7 +34,8 @@ import crewService from '@/services/CrewService';
 import CheckInModal from '@/components/ui/checkin/CheckInModal';
 import CheckInResultModal from '@/components/ui/checkin/CheckInResultModal';
 import PixelIcon from '@components/pixel/PixelIcon';
-import GradientBackground from '@components/pixel/GradientBackground';
+import GlassView from '@components/common/GlassView';
+import { R, Type, V3, V3Glass } from '@/constants/v3';
 
 
 interface GoalGroup {
@@ -79,8 +80,8 @@ const FOLDER_CENTER_OFFSET = Math.max(0, (CARD_AREA_H - FOLDER_TOTAL) / 2);
 const TASK_CENTER_OFFSET = Math.max(0, (CARD_AREA_H - TASK_H) / 2);
 
 
-const CREW_ACCENT = ['#FF3048', '#3D6FD1', '#5B8DEF', '#F39B28', '#27C36A', '#FF3048'];
-const INDIVIDUAL_ACCENT = '#7E7568';
+const CREW_ACCENT = [V3.red, V3.navy700, V3.navy500, V3.warn, V3.ok, V3.red];
+const INDIVIDUAL_ACCENT = V3.ink3;
 
 const SOFT_SHADOW = {
     shadowColor: '#9A78AF',
@@ -326,9 +327,9 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
         }
     };
 
-    const backdropColor = 'rgba(43, 25, 60, 0.35)';
+    const backdropColor = 'rgba(16, 27, 54, 0.44)';
     const cardBg = 'rgba(255, 255, 255, 0.97)';
-    const headerBtnBorder = 'rgba(255,255,255,0.9)';
+    const headerBtnBorder = V3.line;
     const headerBtnBg = 'rgba(255,255,255,0.72)';
     const progressTrackBg = '#F5EDDD';
 
@@ -342,8 +343,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                         onPress={onClose}
                     />
 
-                    <View style={styles.sheet}>
-                        <GradientBackground />
+                    <GlassView intensity={V3Glass.light.intensity} style={styles.sheet}>
                         <View style={styles.handle} />
                         <View style={styles.header}>
                         {viewState === 'tasks' ? (
@@ -355,7 +355,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                                 <Ionicons name="chevron-back" size={17} color={C.text200} />
                             </TouchableOpacity>
                         ) : (
-                            <View style={[styles.headerBtn, { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' }]}>
+                            <View style={[styles.headerBtn, { backgroundColor: V3.redSoft, borderColor: V3.red }]}>
                                 <PixelIcon name="bolt" size={16} />
                             </View>
                         )}
@@ -439,7 +439,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                             )}
                         </Animated.View>
                         </View>
-                    </View>
+                    </GlassView>
                 </View>
             </Modal>
 
@@ -473,7 +473,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
 }
 
 
-const PERSONAL_ACCENT = ['#3D6FD1', '#FF3048', '#5B8DEF', '#27C36A', '#FF3048', '#F39B28'];
+const PERSONAL_ACCENT = [V3.navy700, V3.red, V3.navy500, V3.ok, V3.red, V3.warn];
 
 function FolderCard({
     crew, paletteIndex, cardIndex, scrollY, cardBg, progressTrackBg, onPress,
@@ -812,12 +812,15 @@ const styles = StyleSheet.create({
         paddingHorizontal: H_PAD,
         paddingBottom: BOTTOM_PAD,
         overflow: 'hidden',
+        backgroundColor: V3Glass.light.fill,
+        borderTopWidth: 1,
+        borderColor: V3Glass.light.border,
     },
     handle: {
         width: 40,
         height: 5,
         borderRadius: 6,
-        backgroundColor: '#E3D8C2',
+        backgroundColor: V3.line,
         alignSelf: 'center',
         marginTop: 10,
         marginBottom: 6,
@@ -836,18 +839,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    headerTitle: {
-        fontSize: 12,
-        fontWeight: '400',
-        letterSpacing: -0.2,
-        fontFamily: 'Mona',
-    },
-    headerSub: {
-        fontSize: 12,
-        fontWeight: '400',
-        marginTop: 2,
-        fontFamily: 'Mona',
-    },
+    headerTitle: { ...Type.h },
+    headerSub: { ...Type.small, marginTop: 2 },
 
     cardArea: { flex: 1 },
 
@@ -869,8 +862,8 @@ const styles = StyleSheet.create({
     },
     folderBody: {
         height: FOLDER_BODY_H,
-        borderRadius: 22,
-        borderWidth: 1.5,
+        borderRadius: R.card,
+        borderWidth: 1,
         overflow: 'hidden',
     },
     folderTopLine: { height: 2, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
@@ -884,7 +877,7 @@ const styles = StyleSheet.create({
     folderIconBox: { width: 46, height: 46, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
     folderNameBlock: { flex: 1 },
     folderNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-    folderName: { fontSize: 12, fontWeight: '400', letterSpacing: -0.3, fontFamily: 'Mona' },
+    folderName: { ...Type.bodyB },
     folderMeta: { fontSize: 12, fontWeight: '400', marginTop: 3, fontFamily: 'Mona' },
     personalBadge: {
         borderWidth: 1.5,
@@ -900,7 +893,7 @@ const styles = StyleSheet.create({
         gap: 1,
         paddingBottom: 2,
     },
-    folderStatBig: { fontSize: 24, fontWeight: '400', lineHeight: 32, fontFamily: 'Mona' },
+    folderStatBig: { ...Type.num },
     folderStatSmall: { fontSize: 12, fontWeight: '400', paddingBottom: 2, alignSelf: 'flex-end', fontFamily: 'Mona' },
 
     goalList: { gap: 7 },
@@ -919,8 +912,8 @@ const styles = StyleSheet.create({
     progressCta: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
 
     taskCard: {
-        borderRadius: 22,
-        borderWidth: 1.5,
+        borderRadius: R.card,
+        borderWidth: 1,
         flexDirection: 'row',
         overflow: 'hidden',
     },
@@ -934,7 +927,7 @@ const styles = StyleSheet.create({
     taskTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     taskGoalLabel: { fontSize: 12, fontWeight: '400', letterSpacing: 0.3, flex: 1, marginRight: 8, fontFamily: 'Mona' },
     taskCounter: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
-    taskTitle: { fontSize: 12, fontWeight: '400', lineHeight: 18, letterSpacing: -0.3, fontFamily: 'Mona' },
+    taskTitle: { ...Type.bodyB },
     taskDescription: { fontSize: 12, lineHeight: 18, marginTop: 4, fontFamily: 'Mona' },
     taskRationale: {
         flexDirection: 'row',
@@ -958,21 +951,21 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center', gap: 5,
         borderWidth: 1.5, borderRadius: Radius.md,
         paddingHorizontal: 12, paddingVertical: 7,
-        borderColor: 'rgba(39,195,106,0.35)',
-        backgroundColor: 'rgba(39,195,106,0.1)',
+        borderColor: 'rgba(24, 166, 91, 0.32)',
+        backgroundColor: 'rgba(24, 166, 91, 0.10)',
     },
-    doneChipText: { fontSize: 12, fontWeight: '400', color: '#27C36A', fontFamily: 'Mona' },
+    doneChipText: { ...Type.pixel, color: V3.ok },
     checkInBtn: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
         borderRadius: Radius.md, paddingHorizontal: 16, paddingVertical: 9,
     },
-    checkInBtnText: { fontSize: 12, fontWeight: '400', color: '#fff', fontFamily: 'Mona' },
+    checkInBtnText: { ...Type.btn, color: V3.onNavy },
 
     allDoneBanner: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
         borderWidth: 1.5, borderRadius: Radius.lg, paddingVertical: 8, marginBottom: 10,
-        borderColor: 'rgba(39,195,106,0.3)',
-        backgroundColor: 'rgba(39,195,106,0.08)',
+        borderColor: 'rgba(24, 166, 91, 0.30)',
+        backgroundColor: 'rgba(24, 166, 91, 0.08)',
     },
-    allDoneText: { fontSize: 12, fontWeight: '400', color: '#27C36A', fontFamily: 'Mona' },
+    allDoneText: { ...Type.pixel, color: V3.ok },
 });

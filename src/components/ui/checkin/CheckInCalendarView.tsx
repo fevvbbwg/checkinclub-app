@@ -78,10 +78,10 @@ const CAL_THEME = {
     selectedDayTextColor: '#FFFFFF',
     dotColor: V3.red,
     selectedDotColor: '#FFFFFF',
-    textMonthFontFamily: 'Pretendard-Bold',
+    textMonthFontFamily: 'Mona',
     textDayFontFamily: 'Mona',
     textDayHeaderFontFamily: 'Mona',
-    textMonthFontSize: 18,
+    textMonthFontSize: 12,
     textDayFontSize: 12,
     textDayHeaderFontSize: 12,
 } as const;
@@ -167,7 +167,7 @@ export default function CheckInCalendarView({
             <View style={styles.statRow}>
                 <Card style={styles.stat}>
                     <Text style={styles.statLabel}>이번 주</Text>
-                    <Text style={styles.statNum}>{week}회</Text>
+                    <Text style={[styles.statNum, styles.statNumNavy]}>{week}회</Text>
                 </Card>
                 <Card style={styles.stat}>
                     <Text style={styles.statLabel}>연속</Text>
@@ -209,14 +209,15 @@ const styles = StyleSheet.create({
 
     statRow: { flexDirection: 'row', gap: 12 },
     stat: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 16 },
-    statLabel: { ...Type.bodyB, color: V3.ink },
+    statLabel: { ...Type.bodyB, color: V3.navy700 },
     statNum: { ...Type.num, color: V3.red },
+    statNumNavy: { color: V3.navy700 },
 
     listHead: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
         paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10,
     },
-    listTitle: { ...Type.h, color: V3.ink },
+    listTitle: { ...Type.h, color: V3.navy800 },
     listMore: { ...Type.small, color: V3.ink3 },
     empty: { ...Type.body, color: V3.ink3, paddingHorizontal: 16, paddingBottom: 18 },
 
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
         alignItems: 'center', justifyContent: 'center',
     },
     recDotMissed: { backgroundColor: V3.ink4 },
-    recDotPending: { backgroundColor: V3.navy500 },
+    recDotPending: { backgroundColor: V3.navy700 },
     recDate: { ...Type.small, color: V3.ink3 },
     recTitle: { ...Type.bodyB, color: V3.ink, marginTop: 2 },
     recNote: { ...Type.small, color: V3.ink3, marginTop: 2 },
