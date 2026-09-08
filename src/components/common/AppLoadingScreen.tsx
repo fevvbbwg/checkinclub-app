@@ -164,7 +164,7 @@ export default function AppLoadingScreen() {
             <GradientBackground />
 
             <View style={styles.wordmark}>
-                <Text style={styles.wmText}>CheckIn<Text style={{ color: '#FF3048' }}>Club</Text></Text>
+                <Text style={styles.wmText}><Text style={{ color: '#FF3048' }}>CheckIn</Text>Club</Text>
             </View>
 
             <View style={styles.stage}>
