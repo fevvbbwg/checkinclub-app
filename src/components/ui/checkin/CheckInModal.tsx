@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     taskRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     thumb: {
         width: 52, height: 52, borderRadius: R.md,
-        backgroundColor: V3.cardAlt, borderWidth: 1, borderColor: V3.line,
+        backgroundColor: '#E8EEFB', borderWidth: 1, borderColor: '#D6E0F6',
         alignItems: 'center', justifyContent: 'center',
     },
     taskTitle: { ...Type.bodyB, color: V3.ink },
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
 
     formCard: { gap: 10 },
     sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 6 },
-    sectionTitle: { ...Type.bodyB, color: V3.ink },
+    sectionTitle: { ...Type.bodyB, color: V3.navy800 },
     optional: { ...Type.small, color: V3.ink4 },
 
     radioRow: { flexDirection: 'row', gap: 10, marginTop: 2 },

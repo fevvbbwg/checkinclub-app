@@ -37,10 +37,15 @@ export const V3 = {
     warn: '#E5860B',
 } as const;
 
-/** 유리 — 네비 · 말풍선 · 모달에만. 그 외 카드는 불투명 흰색. */
+/** 유리. 카드는 얇은 흰 유리, 네비 · 말풍선은 더 채운다. */
 export const V3Glass = {
+    card: {
+        fill: 'rgba(255, 255, 255, 0.50)',
+        border: 'rgba(255, 255, 255, 0.92)',
+        intensity: 26,
+    },
     light: {
-        fill: 'rgba(255, 255, 255, 0.82)',
+        fill: 'rgba(255, 255, 255, 0.70)',
         border: 'rgba(255, 255, 255, 0.90)',
         intensity: 24,
     },
@@ -52,29 +57,28 @@ export const V3Glass = {
 } as const;
 
 /**
- * Mona 는 12px 격자 픽셀 폰트라 12 · 24 · 36 에서만 또렷하다.
- * 큰 제목(display · title)만 Pretendard-Bold 로 두고 나머지는 전부 픽셀이다.
+ * 전부 Mona 픽셀 폰트. 12px 격자라 12 · 24 · 36 에서만 또렷하다.
+ * 한글 글리프는 24 이상에서 lineHeight 를 안 주면 위아래가 잘린다.
  */
 export const Type = {
-    // 큰 제목만 고딕 — 시안의 헤드라인 인상을 유지한다
-    display: { fontSize: 30, lineHeight: 40, fontFamily: 'Pretendard-Bold', letterSpacing: -0.8 } as TextStyle,
-    title: { fontSize: 22, lineHeight: 30, fontFamily: 'Pretendard-Bold', letterSpacing: -0.5 } as TextStyle,
+    // 전부 픽셀. 위계는 굵기가 아니라 크기와 색으로 잡는다.
+    display: { fontSize: 24, lineHeight: 32, fontFamily: 'Mona', letterSpacing: -0.6 } as TextStyle,
+    title: { fontSize: 18, lineHeight: 26, fontFamily: 'Mona', letterSpacing: -0.3 } as TextStyle,
+    h: { fontSize: 18, lineHeight: 26, fontFamily: 'Mona', letterSpacing: -0.3 } as TextStyle,
 
-    // 그 아래는 전부 픽셀. 위계는 굵기가 아니라 크기(12 · 24)와 색으로 잡는다.
-    h: { fontSize: 24, lineHeight: 32, fontFamily: 'Mona', letterSpacing: -0.4 } as TextStyle,
     body: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' } as TextStyle,
     bodyM: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' } as TextStyle,
     bodyB: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' } as TextStyle,
     small: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' } as TextStyle,
     smallM: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona' } as TextStyle,
 
-    // 버튼 — 24px 픽셀은 버튼 안에서 너무 커진다
+    // 버튼
     btn: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona', letterSpacing: 0.6 } as TextStyle,
 
     // 라벨 · 숫자
     pixel: { fontSize: 12, lineHeight: 18, fontFamily: 'Mona', letterSpacing: 0.4 } as TextStyle,
-    num: { fontSize: 24, lineHeight: 32, fontFamily: 'Mona' } as TextStyle,
-    numLg: { fontSize: 36, lineHeight: 46, fontFamily: 'Mona' } as TextStyle,
+    num: { fontSize: 18, lineHeight: 26, fontFamily: 'Mona' } as TextStyle,
+    numLg: { fontSize: 24, lineHeight: 32, fontFamily: 'Mona' } as TextStyle,
 } as const;
 
 export const R = {

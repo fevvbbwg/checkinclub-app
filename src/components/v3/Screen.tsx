@@ -12,15 +12,19 @@ export default function Screen({
     refreshing,
     onRefresh,
     contentStyle,
+    backdrop,
 }: {
     header?: React.ReactNode;
     children?: React.ReactNode;
     refreshing?: boolean;
     onRefresh?: () => void;
     contentStyle?: ViewStyle;
+    /** 본문 뒤에 아주 흐릿하게 깔리는 픽셀 워터마크 */
+    backdrop?: React.ReactNode;
 }) {
     return (
         <View style={styles.root}>
+            {backdrop}
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scroll}
