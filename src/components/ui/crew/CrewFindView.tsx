@@ -28,10 +28,10 @@ const HC = {
 
 const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 
-const STATUS: Record<string, { label: string; color: string; bg: string }> = {
-    RECRUITING: { label: '모집중', color: '#27905E', bg: '#DCF6EA' },
-    IN_PROGRESS: { label: '활동중', color: '#FF3048', bg: '#FFECEF' },
-    COMPLETED: { label: '종료', color: '#7E7568', bg: '#F5EDDD' },
+const STATUS: Record<string, { label: string; color: string; bg: string; icon: string }> = {
+    RECRUITING: { label: '모집중', color: '#27905E', bg: '#DCF6EA', icon: 'plus' },
+    IN_PROGRESS: { label: '활동중', color: '#FF3048', bg: '#FFECEF', icon: 'play' },
+    COMPLETED: { label: '종료', color: '#7E7568', bg: '#F5EDDD', icon: 'check' },
 };
 
 const softShadow = {
@@ -152,6 +152,7 @@ function CrewCard({ crew, joined, featured, onPress }: any) {
                     </View>
                 </View>
                 <View style={[styles.statusBadge, { backgroundColor: meta.bg }]}>
+                    <PixelIcon name={meta.icon} size={10} tint={meta.color} />
                     <Text style={[styles.statusText, { color: meta.color }]}>{meta.label}</Text>
                 </View>
             </View>
@@ -393,7 +394,7 @@ const styles = StyleSheet.create({
     crewNameLg: { fontSize: 12 },
     tagRow: { flexDirection: 'row', gap: 6, marginTop: 3 },
     tag: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-    statusBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
     statusText: { fontSize: 12, fontFamily: 'Mona' },
 
     metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },

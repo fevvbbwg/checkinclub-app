@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 
 // ★ 경로 수정: checkin 폴더 내부이므로 ../../ 로 두 번 나가야 constants와 services가 나옵니다.
-import { VEHICLE_LEVELS, VEHICLE_ASSETS } from '../../constants/vehicle';
+import { VEHICLE_LEVELS, vehicleIcon } from '../../constants/vehicle';
 import checkInService from '../../services/checkinService';
 import LevelUpModal from '../../components/ui/checkin/LevelUpModal';
 import SegmentProgress from '@components/ui/progress/SegmentProgress';
 import GlassView from '@components/common/GlassView';
+import PixelIcon from '@components/pixel/PixelIcon';
 
 export default function CheckInScreen() {
     const router = useRouter();
@@ -64,11 +65,9 @@ export default function CheckInScreen() {
 
             <GlassView intensity={20} style={styles.vehicleSection}>
                 {vehicleLevel ? (
-                    <Image
-                        source={{ uri: VEHICLE_ASSETS[vehicleLevel] }}
-                        style={styles.vehicleImage}
-                        resizeMode="contain"
-                    />
+                    <View style={styles.vehicleImage}>
+                        <PixelIcon name={vehicleIcon(vehicleLevel)} size={116} />
+                    </View>
                 ) : null}
                 <Text style={styles.vehicleTitle}>{vehicleName}</Text>
 
@@ -107,7 +106,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.82)',
         shadowColor: '#6E5F45', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 32, elevation: 3,
     },
-    vehicleImage: { width: 240, height: 160 },
+    vehicleImage: { width: 240, height: 160, alignItems: 'center', justifyContent: 'center' },
     vehicleTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.48 },
     expRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', alignSelf: 'stretch' },
     expLabel: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E', letterSpacing: 0.72 },
