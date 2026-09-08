@@ -168,7 +168,7 @@ function IdleMascot({ emotion }: { emotion: CheckinCarEmotion }) {
 
     return (
         <Animated.View style={style}>
-            <IdleMascot emotion={emotion} />
+            <CheckinCarCharacter emotion={emotion} width={58} height={58} />
         </Animated.View>
     );
 }
