@@ -7,10 +7,10 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1',
-    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#E3D8C2',
+    text: '#183472', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#D6E0F6',
 };
-const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
+const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
 interface GoalInputStepProps {
     title: string;
@@ -174,8 +174,8 @@ const styles = StyleSheet.create({
     label: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     optional: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
     catChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 9 },
-    catChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F5EDDD', borderWidth: 1.5, borderColor: 'transparent' },
-    catChipOn: { backgroundColor: '#FFECEF', borderColor: '#FFD3D9' },
+    catChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#EFF3FB', borderWidth: 1.5, borderColor: 'transparent' },
+    catChipOn: { backgroundColor: '#FFECEF', borderColor: '#C7D5F1' },
     catChipText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
     catChipTextOn: { color: HC.red },
     input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 12, color: HC.text, fontFamily: 'Mona' },

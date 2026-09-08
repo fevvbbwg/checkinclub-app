@@ -76,6 +76,8 @@ const SURFACE_MAP: Record<string, string> = {
     '#C10F20': '#C10F20',
     '#FFECEE': 'rgba(255, 61, 80, 0.16)',
     '#E8EEFB': 'rgba(123, 165, 242, 0.16)',
+    '#D6E0F6': 'rgba(123, 165, 242, 0.28)',
+    '#C7D5F1': 'rgba(123, 165, 242, 0.34)',
     '#E6F7EE': 'rgba(62, 212, 126, 0.16)',
     '#E3F6EC': 'rgba(62, 212, 126, 0.16)',
     '#FFFFFF': '#1A2136',

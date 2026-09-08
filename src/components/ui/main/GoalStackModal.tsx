@@ -23,9 +23,9 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const OVERLAP = 40;
 
 const STACK_COLORS = [
-    { bg: '#27C36A', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
+    { bg: '#1E3F94', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
     { bg: '#F5E97A', text: '#4A3800', sub: 'rgba(74,56,0,0.60)'    },
-    { bg: '#5B8DEF', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
+    { bg: '#2B4FA8', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
     { bg: '#A9C6EC', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
     { bg: '#F39B28', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },
     { bg: '#6FD79A', text: '#fff',    sub: 'rgba(255,255,255,0.75)' },

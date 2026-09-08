@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
     },
     googleBtnText: {
-        color: '#3A342D',
+        color: '#3D4A68',
         fontSize: 12,
         fontFamily: 'Mona',
     },

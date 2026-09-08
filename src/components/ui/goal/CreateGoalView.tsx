@@ -11,7 +11,7 @@ import GoalAdditionalStep from './steps/GoalAdditionalStep';
 import GoalResultStep from './steps/GoalResultStep2';
 import GlassView from '@components/common/GlassView';
 
-const HC = { text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1' };
+const HC = { text: '#183472', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94' };
 
 const STEPS = [
     { key: 'input', label: '목표', icon: 'flag' },
@@ -211,10 +211,10 @@ const styles = StyleSheet.create({
     progStepWrap: { flexDirection: 'row', alignItems: 'center', flex: 1 },
     progStep: { alignItems: 'center', width: 52 },
     progDisc: { width: 40, height: 40, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
-    progDiscOn: { backgroundColor: '#FFECEF', borderWidth: 1.5, borderColor: '#FFD3D9' },
-    progDiscDone: { backgroundColor: '#DCF6EA' },
+    progDiscOn: { backgroundColor: '#FFECEF', borderWidth: 1.5, borderColor: '#C7D5F1' },
+    progDiscDone: { backgroundColor: '#E8EEFB' },
     progLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 5 },
     progLabelOn: { color: HC.text, fontFamily: 'Mona' },
     progLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.6)', marginTop: 19, marginHorizontal: -2 },
-    progLineOn: { backgroundColor: '#FFD3D9' },
+    progLineOn: { backgroundColor: '#C7D5F1' },
 });

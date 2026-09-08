@@ -45,8 +45,8 @@ export default function BottomNav({ currentTab }: { currentTab: NavTab }) {
                                 onPress={'go' in tab ? tab.go : undefined}
                                 activeOpacity={0.7}
                             >
-                                <PixelIcon name={tab.icon} size={22} tint={on ? V3.red : V3.ink4} />
-                                <Text style={[styles.label, { color: on ? V3.red : V3.ink4 }]}>{tab.label}</Text>
+                                <PixelIcon name={tab.icon} size={22} tint={on ? V3.navy700 : V3.ink4} />
+                                <Text style={[styles.label, { color: on ? V3.navy700 : V3.ink4 }]}>{tab.label}</Text>
                             </TouchableOpacity>
                         );
                     })}

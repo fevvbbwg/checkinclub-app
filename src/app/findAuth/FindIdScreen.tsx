@@ -47,7 +47,7 @@ export default function FindIdScreen() {
     return (
         <AuthScaffold
             character="profile"
-            discColor="#EFE6D3"
+            discColor="#E8EEFB"
             title="아이디 찾기"
             subtitle={'가입 시 등록한 이름과\n전화번호를 입력해주세요.'}
             showBack
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
         borderColor: 'rgba(255,255,255,0.95)',
         borderRadius: 26,
         padding: 22,
-        shadowColor: '#9A78AF',
+        shadowColor: '#13285F',
         shadowOffset: { width: 0, height: 12 },
         shadowOpacity: 0.16,
         shadowRadius: 22,

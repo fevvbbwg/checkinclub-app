@@ -6,17 +6,17 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    red: '#FF3048',
-    purple: '#3D6FD1',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    purple: '#1E3F94',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.13,
     shadowRadius: 16,
@@ -40,11 +40,11 @@ export default function CrewMyCourseTab(props: any) {
         <View>
             {myActions.length > 0 && (
                 <View style={[styles.todayBar, todayAllDone ? styles.todayBarDone : styles.todayBarPending, softShadow]}>
-                    <View style={[styles.todayIcon, { backgroundColor: todayAllDone ? '#DCF6EA' : '#FFECEF' }]}>
+                    <View style={[styles.todayIcon, { backgroundColor: todayAllDone ? '#E8EEFB' : '#FFECEF' }]}>
                         <PixelIcon name={todayAllDone ? 'check' : 'flag'} size={16} />
                     </View>
                     <View style={{ flex: 1 }}>
-                        <Text style={[styles.todayTitle, { color: todayAllDone ? '#27905E' : HC.red }]}>
+                        <Text style={[styles.todayTitle, { color: todayAllDone ? '#1E3F94' : HC.red }]}>
                             {todayAllDone ? '오늘 체크인 마감 완료!' : '오늘 체크인 진행 중'}
                         </Text>
                         <Text style={styles.todaySub}>
@@ -84,14 +84,14 @@ export default function CrewMyCourseTab(props: any) {
             ) : (
                 myActions.map((a: any, i: number) => (
                     <View key={a.id ?? i} style={[styles.stepCard, softShadow, a.todayDone && styles.stepCardDone]}>
-                        <View style={[styles.stepNo, a.todayDone && { backgroundColor: '#DCF6EA' }]}>
+                        <View style={[styles.stepNo, a.todayDone && { backgroundColor: '#E8EEFB' }]}>
                             {a.todayDone ? <PixelIcon name="check" size={13} /> : <Text style={styles.stepNoText}>{i + 1}</Text>}
                         </View>
                         <View style={{ flex: 1 }}>
                             <View style={styles.stepTitleRow}>
                                 <Text style={styles.stepTitle}>{a.title}</Text>
-                                <View style={[styles.todayTag, { backgroundColor: a.todayDone ? '#DCF6EA' : '#FFF0DA' }]}>
-                                    <Text style={[styles.todayTagText, { color: a.todayDone ? '#27905E' : '#C77E1A' }]}>
+                                <View style={[styles.todayTag, { backgroundColor: a.todayDone ? '#E8EEFB' : '#E8EEFB' }]}>
+                                    <Text style={[styles.todayTagText, { color: a.todayDone ? '#1E3F94' : '#C77E1A' }]}>
                                         {a.todayDone ? '오늘 완료' : '오늘 대기'}
                                     </Text>
                                 </View>
@@ -122,21 +122,21 @@ export default function CrewMyCourseTab(props: any) {
 const styles = StyleSheet.create({
     todayBar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: 20, padding: 14, marginBottom: 12 },
     todayBarDone: { backgroundColor: '#EAF9F1', borderColor: '#BEE9D2' },
-    todayBarPending: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderColor: '#FFE0E4' },
+    todayBarPending: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderColor: '#D6E0F6' },
     todayIcon: { width: 38, height: 38, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
     todayTitle: { fontSize: 12, fontFamily: 'Mona' },
     todaySub: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 2 },
-    doneBadge: { backgroundColor: '#27C36A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    doneBadge: { backgroundColor: '#1E3F94', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
     doneBadgeText: { fontSize: 12.5, fontFamily: 'Mona', color: '#fff', letterSpacing: 0.5 },
     stepCardDone: { borderColor: '#BEE9D2', backgroundColor: '#F4FCF7' },
     stepTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     todayTag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
     todayTagText: { fontSize: 12, fontFamily: 'Mona' },
 
-    designBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#F5EDDD', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 22, padding: 16, marginBottom: 16 },
+    designBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#EFF3FB', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 22, padding: 16, marginBottom: 16 },
     designDisc: { width: 48, height: 48, borderRadius: 18, backgroundColor: 'rgba(255, 255, 255, 0.24)', alignItems: 'center', justifyContent: 'center' },
     designTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
-    designDesc: { fontSize: 12, color: '#7E7568', fontFamily: 'Mona', marginTop: 3 },
+    designDesc: { fontSize: 12, color: '#9AA5BD', fontFamily: 'Mona', marginTop: 3 },
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
     sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     stepTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     stepDesc: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 3, lineHeight: 18 },
     stepMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-    stepChip: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, backgroundColor: '#F5EDDD', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+    stepChip: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, backgroundColor: '#EFF3FB', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
     streakRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     streakText: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
 

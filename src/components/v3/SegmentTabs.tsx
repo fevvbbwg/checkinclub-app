@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: PAD,
         bottom: PAD,
-        backgroundColor: V3.red,
+        backgroundColor: V3.navy700,
         borderRadius: 14,
     },
     tab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' },

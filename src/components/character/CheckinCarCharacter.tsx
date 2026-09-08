@@ -99,7 +99,7 @@ export default function CheckinCarCharacter({
 const styles = StyleSheet.create({
     badge: {
         marginTop: -6,
-        backgroundColor: "#FF3048",
+        backgroundColor: "#E8192C",
         borderWidth: 2,
         borderColor: "#FFFFFF",
         borderRadius: 999,

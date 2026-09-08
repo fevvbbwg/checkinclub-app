@@ -12,7 +12,7 @@ import { Spacing, Radius, RacingTheme } from '@/constants/theme';
 import { CandidateGroup, CandidateAction, GOAL_TYPE_INFO } from '@/types/goal';
 import actionService from '@/services/ActionService';
 
-const ACCENTS = ['#FF3048', '#F39B28', '#F39B28', '#27C36A', '#5B8DEF', '#5B8DEF'];
+const ACCENTS = ['#E8192C', '#F39B28', '#F39B28', '#1E3F94', '#2B4FA8', '#2B4FA8'];
 
 interface GoalResultStepProps {
     goal: any;

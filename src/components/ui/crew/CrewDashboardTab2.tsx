@@ -6,17 +6,17 @@ import GlassView from '@components/common/GlassView';
 import { useTheme } from '@/context/ThemeContext';
 
 const HC = {
-    red: '#FF3048',
-    purple: '#3D6FD1',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    purple: '#1E3F94',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.13,
     shadowRadius: 16,
@@ -33,7 +33,7 @@ function Donut({ percent }: { percent: number }) {
     return (
         <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={size} height={size}>
-                <Circle cx={size / 2} cy={size / 2} r={r} stroke={isDark ? 'rgba(255, 250, 240, 0.12)' : '#F5EDDD'} strokeWidth={stroke} fill="none" />
+                <Circle cx={size / 2} cy={size / 2} r={r} stroke={isDark ? 'rgba(255, 250, 240, 0.12)' : '#EFF3FB'} strokeWidth={stroke} fill="none" />
                 <Circle
                     cx={size / 2}
                     cy={size / 2}
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 18, marginBottom: 14 },
     cardTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 12 },
     statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    charBox: { width: 96, height: 96, borderRadius: 22, backgroundColor: '#E2ECFF', alignItems: 'center', justifyContent: 'center' },
+    charBox: { width: 96, height: 96, borderRadius: 22, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     donutCenter: { position: 'absolute', alignItems: 'center' },
     donutBig: { fontSize: 24, fontFamily: 'Mona', color: HC.text },
     donutSm: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 2 },
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
     sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    designBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F5EDDD', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+    designBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
     designText: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
 
     missionCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 14, marginBottom: 10 },

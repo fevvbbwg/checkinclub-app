@@ -17,10 +17,10 @@ interface TodayTaskSectionProps {
 
 function getStepConfig(order?: number) {
     switch (order) {
-        case 1: return { label: 'Warm-up',    color: '#5B8DEF' };
+        case 1: return { label: 'Warm-up',    color: '#2B4FA8' };
         case 2: return { label: 'Sprint',      color: '#F39B28' };
-        case 3: return { label: 'Checkpoint', color: '#27C36A' };
-        default: return { label: `Step ${order ?? '?'}`, color: '#B0A897' };
+        case 3: return { label: 'Checkpoint', color: '#1E3F94' };
+        default: return { label: `Step ${order ?? '?'}`, color: '#9AA5BD' };
     }
 }
 

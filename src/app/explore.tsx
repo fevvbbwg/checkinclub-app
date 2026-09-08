@@ -24,13 +24,13 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     title: {
-        color: '#2B2520',
+        color: '#183472',
         fontSize: 24,
         fontWeight: '400',
         marginBottom: 8,
     },
     description: {
-        color: '#736A5F',
+        color: '#6B7897',
         fontSize: 12,
     },
 });

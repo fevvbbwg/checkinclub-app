@@ -2,7 +2,7 @@
 export const PAL: Record<string, string> = {
     '#': '#736A5F', w: '#FFFFFF', r: '#FF8AA3', d: '#D33D67', p: '#7FB0F0', q: '#3D6FD1',
     y: '#FFD15C', o: '#FFA95C', g: '#6FD79A', k: '#3A342D', b: '#C58A5C', s: '#D2C5AA',
-    c: '#27C36A', l: '#5B8DEF', h: '#FF3048', B: '#FF9DBA',
+    c: '#27C36A', l: '#5B8DEF', h: '#E8192C', B: '#FF9DBA',
 };
 
 export type PixelMap = string[];

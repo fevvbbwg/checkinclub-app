@@ -13,16 +13,16 @@ import GlassView from '@components/common/GlassView';
 import { useTheme } from '@/context/ThemeContext';
 
 const HC = {
-    red: '#FF3048',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.14,
     shadowRadius: 18,
@@ -41,8 +41,8 @@ function BannerScene() {
             <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
                 <Defs>
                     <LinearGradient id="bannerSky" x1="0" y1="0" x2="0" y2="1">
-                        <Stop offset="0" stopColor={isDark ? '#232A38' : '#E2ECFF'} />
-                        <Stop offset="0.6" stopColor={isDark ? '#262C3A' : '#E9F1FF'} />
+                        <Stop offset="0" stopColor={isDark ? '#232A38' : '#E8EEFB'} />
+                        <Stop offset="0.6" stopColor={isDark ? '#262C3A' : '#E8EEFB'} />
                         <Stop offset="1" stopColor={isDark ? '#22302A' : '#E6F8EE'} />
                     </LinearGradient>
                 </Defs>
@@ -163,14 +163,14 @@ const styles = StyleSheet.create({
 
     infoCard: { marginHorizontal: 16, marginTop: -28, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
     infoHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    crewDisc: { width: 52, height: 52, borderRadius: 20, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center' },
+    crewDisc: { width: 52, height: 52, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     crewName: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     tagRow: { flexDirection: 'row', gap: 6, marginTop: 4 },
     tag: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
 
-    statRow: { flexDirection: 'row', marginTop: 16, borderTopWidth: 1.5, borderTopColor: '#F5EDDD', paddingTop: 14 },
+    statRow: { flexDirection: 'row', marginTop: 16, borderTopWidth: 1.5, borderTopColor: '#EFF3FB', paddingTop: 14 },
     statItem: { flex: 1, alignItems: 'center' },
-    statDivider: { borderLeftWidth: 1.5, borderRightWidth: 1.5, borderColor: '#F5EDDD' },
+    statDivider: { borderLeftWidth: 1.5, borderRightWidth: 1.5, borderColor: '#EFF3FB' },
     statValue: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     statLabel: { fontSize: 12, color: HC.faint, marginTop: 3, fontFamily: 'Mona' },
 
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 10 },
     bodyText: { fontSize: 12, color: HC.sub, lineHeight: 18, fontFamily: 'Mona' },
     ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 9 },
-    ruleText: { flex: 1, fontSize: 12, color: '#2B2520', fontFamily: 'Mona' },
+    ruleText: { flex: 1, fontSize: 12, color: '#183472', fontFamily: 'Mona' },
 
     footer: { position: 'absolute', left: 16, right: 16, bottom: 22, flexDirection: 'row', alignItems: 'center', gap: 10 },
     favBtn: { width: 52, height: 52, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#FFECEF', alignItems: 'center', justifyContent: 'center', ...softShadow },

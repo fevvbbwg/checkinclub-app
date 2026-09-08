@@ -59,10 +59,10 @@ function LikeButton({
                 <Ionicons
                     name={isLikedByMe ? 'heart' : 'heart-outline'}
                     size={18}
-                    color={isLikedByMe ? '#FF3048' : C.text400}
+                    color={isLikedByMe ? '#E8192C' : C.text400}
                 />
             </Animated.View>
-            <Text style={[styles.likeCount, { color: isLikedByMe ? '#FF3048' : C.text400 }]}>
+            <Text style={[styles.likeCount, { color: isLikedByMe ? '#E8192C' : C.text400 }]}>
                 {likeCount > 0 ? likeCount : ''}
             </Text>
         </TouchableOpacity>

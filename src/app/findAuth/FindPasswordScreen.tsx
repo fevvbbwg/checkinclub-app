@@ -50,7 +50,7 @@ export default function FindPasswordScreen() {
     return (
         <AuthScaffold
             character="lock"
-            discColor="#FFF0DA"
+            discColor="#E8EEFB"
             title="비밀번호 재설정"
             subtitle={'아이디와 전화번호 확인 후\n새 비밀번호를 설정해주세요.'}
             showBack
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
         borderColor: 'rgba(255,255,255,0.95)',
         borderRadius: 26,
         padding: 22,
-        shadowColor: '#9A78AF',
+        shadowColor: '#13285F',
         shadowOffset: { width: 0, height: 12 },
         shadowOpacity: 0.16,
         shadowRadius: 22,

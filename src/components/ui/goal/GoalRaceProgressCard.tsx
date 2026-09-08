@@ -73,7 +73,7 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
 
             <GlassView intensity={20} style={styles.heroCard}>
                 <View style={styles.heroTop}>
-                    <PixelIcon name="car" size={112} tint="#FF3048" />
+                    <PixelIcon name="car" size={112} tint="#E8192C" />
                     <View style={styles.heroPctRow}>
                         <Text style={styles.heroPct}>{Math.round(progress)}</Text>
                         <Text style={styles.heroPctUnit}>%</Text>
@@ -86,7 +86,7 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
                             key={i}
                             style={[
                                 styles.seg,
-                                { backgroundColor: i < Math.round((progress / 100) * 30) ? '#FF3048' : 'rgba(112, 96, 82, 0.22)' },
+                                { backgroundColor: i < Math.round((progress / 100) * 30) ? '#E8192C' : 'rgba(112, 96, 82, 0.22)' },
                             ]}
                         />
                     ))}
@@ -103,21 +103,21 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
             <View style={styles.tileRow}>
                 <GlassView intensity={14} style={styles.tile}>
                     <View style={styles.tileHead}>
-                        <PixelIcon name="fire" size={13} tint="#63594F" />
+                        <PixelIcon name="fire" size={13} tint="#6B7897" />
                         <Text style={styles.tileLabel}>STREAK</Text>
                     </View>
                     <Text style={styles.tileValue}>{data.currentStreak}</Text>
                 </GlassView>
                 <GlassView intensity={14} style={styles.tile}>
                     <View style={styles.tileHead}>
-                        <PixelIcon name="check" size={13} tint="#63594F" />
+                        <PixelIcon name="check" size={13} tint="#6B7897" />
                         <Text style={styles.tileLabel}>DONE</Text>
                     </View>
                     <Text style={styles.tileValue}>{data.totalFeedCount}</Text>
                 </GlassView>
                 <GlassView intensity={14} style={styles.tile}>
                     <View style={styles.tileHead}>
-                        <PixelIcon name="chart" size={13} tint="#63594F" />
+                        <PixelIcon name="chart" size={13} tint="#6B7897" />
                         <Text style={styles.tileLabel}>POSTS</Text>
                     </View>
                     <Text style={styles.tileValue}>{(data.feedItems ?? []).length}</Text>
@@ -219,22 +219,22 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
 
 const styles = StyleSheet.create({
     metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#58514B', letterSpacing: 0.72 },
-    ddayPill: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#FF3048', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
+    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
+    ddayPill: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#E8192C', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
     heroCard: {
         marginTop: 20, borderRadius: 28, paddingVertical: 22, paddingHorizontal: 20, gap: 16,
         backgroundColor: 'rgba(255, 254, 250, 0.19)',
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)',
-        shadowColor: '#6E5F45', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 34, elevation: 3,
+        shadowColor: '#13285F', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 34, elevation: 3,
     },
     heroTop: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
     heroPctRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
-    heroPct: { fontSize: 36, fontFamily: 'Mona', color: '#191511' },
-    heroPctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E' },
+    heroPct: { fontSize: 36, fontFamily: 'Mona', color: '#183472' },
+    heroPctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68' },
     segTrack: { flexDirection: 'row', gap: 2, height: 15, padding: 4, borderRadius: 10, backgroundColor: 'rgba(112, 96, 82, 0.15)' },
     seg: { flex: 1, borderRadius: 1 },
     heroFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-    heroFootText: { fontSize: 12, fontFamily: 'Mona', color: '#5C554E', letterSpacing: 0.72 },
+    heroFootText: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
     tileRow: { flexDirection: 'row', gap: 9, marginTop: 20 },
     tile: {
         flex: 1, borderRadius: 18, paddingVertical: 13, paddingHorizontal: 12, gap: 7,
@@ -242,8 +242,8 @@ const styles = StyleSheet.create({
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.76)',
     },
     tileHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    tileLabel: { fontSize: 12, fontFamily: 'Mona', color: '#63594F', letterSpacing: 0.6 },
-    tileValue: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.72 },
+    tileLabel: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.6 },
+    tileValue: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -0.72 },
     card: {
         borderRadius: Radius.xl,
         borderWidth: 1.5,
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
         fontSize: 24,
         fontWeight: '400',
         fontFamily: 'Mona',
-        color: '#191511',
+        color: '#183472',
         marginTop: 24,
         lineHeight: 30,
         letterSpacing: -0.48,

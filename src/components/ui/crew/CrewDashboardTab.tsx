@@ -60,8 +60,8 @@ interface CrewDashboardTabProps {
 }
 
 const MEMBER_COLORS = [
-    '#FF3048', '#5B8DEF', '#27C36A', '#F39B28',
-    '#3D6FD1', '#5B8DEF', '#FF3048', '#27C36A',
+    '#E8192C', '#2B4FA8', '#1E3F94', '#F39B28',
+    '#1E3F94', '#2B4FA8', '#E8192C', '#1E3F94',
 ];
 
 
@@ -201,8 +201,8 @@ function ProximityView({ members, C }: { members: MemberProgressItem[]; C: any }
                         </Text>
                         <View style={{ flex: 1 }} />
                         {diff !== null && (
-                            <View style={[styles.diffBadge, { backgroundColor: isAhead ? '#FF304818' : '#27C36A18', borderColor: isAhead ? '#FF304840' : '#27C36A40' }]}>
-                                <Text style={[styles.diffText, { color: isAhead ? '#FF3048' : '#27C36A' }]}>
+                            <View style={[styles.diffBadge, { backgroundColor: isAhead ? '#E8192C18' : '#1E3F9418', borderColor: isAhead ? '#E8192C40' : '#1E3F9440' }]}>
+                                <Text style={[styles.diffText, { color: isAhead ? '#E8192C' : '#1E3F94' }]}>
                                     {diff > 0 ? `+${diff}%` : `${diff}%`}
                                 </Text>
                             </View>
@@ -245,8 +245,8 @@ function RaceMapCard({ memberProgress, C, shadows }: { memberProgress: MemberPro
 
 
 const KIND_CONFIG = {
-    EXECUTION: { label: '실행형', color: '#FF3048', bg: '#2A0A0A' },
-    MEASUREMENT: { label: '측정형', color: '#5B8DEF', bg: '#0C1929' },
+    EXECUTION: { label: '실행형', color: '#E8192C', bg: '#2A0A0A' },
+    MEASUREMENT: { label: '측정형', color: '#2B4FA8', bg: '#0C1929' },
 };
 
 const RECURRENCE_LABEL: Record<string, string> = {

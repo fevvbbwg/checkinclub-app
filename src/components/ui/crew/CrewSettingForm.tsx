@@ -119,8 +119,8 @@ export default function CrewSettingsForm({
                                         style={{ width: '100%', height: '100%' }} 
                                     />
                                 ) : (
-                                    <View style={{ flex: 1, backgroundColor: '#EFE6D3', justifyContent: 'center', alignItems: 'center' }}>
-                                        <Text style={{ fontSize: 12, color: '#B0A897', fontFamily: 'Mona' }}>{member.name?.slice(0,1)}</Text>
+                                    <View style={{ flex: 1, backgroundColor: '#E8EEFB', justifyContent: 'center', alignItems: 'center' }}>
+                                        <Text style={{ fontSize: 12, color: '#9AA5BD', fontFamily: 'Mona' }}>{member.name?.slice(0,1)}</Text>
                                     </View>
                                 )}
                             </View>
@@ -168,7 +168,7 @@ export default function CrewSettingsForm({
                                         <Text style={styles.copyButtonText}>복사하기</Text>
                                     </TouchableOpacity>
                                     <TouchableOpacity
-                                        style={[styles.copyButton, { backgroundColor: '#635A50' }]}
+                                        style={[styles.copyButton, { backgroundColor: '#6B7897' }]}
                                         onPress={actions.handleShareInviteCode}
                                     >
                                         <Text style={[styles.copyButtonText, { color: '#fff' }]}>공유하기</Text>
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     sectionTitle: { fontSize: 12, fontWeight: '400', marginBottom: 16, color: '#333', fontFamily: 'Mona' },
 
     formRow: { flexDirection: 'row', marginBottom: 12 },
-    imagePicker: { width: 80, height: 80, backgroundColor: '#F5EDDD', justifyContent: 'center', alignItems: 'center', borderRadius: 8, marginRight: 12, borderWidth: 1.5, borderColor: '#DDD', borderStyle: 'dashed' },
+    imagePicker: { width: 80, height: 80, backgroundColor: '#EFF3FB', justifyContent: 'center', alignItems: 'center', borderRadius: 8, marginRight: 12, borderWidth: 1.5, borderColor: '#DDD', borderStyle: 'dashed' },
     imagePickerText: { fontSize: 24, color: '#999', fontFamily: 'Mona' },
     inputColumn: { flex: 1, justifyContent: 'space-between' },
     input: { borderWidth: 1.5, borderColor: '#DDD', borderRadius: 8, padding: 10, backgroundColor: '#FFF', fontSize: 12, fontFamily: 'Mona' },
@@ -213,18 +213,18 @@ const styles = StyleSheet.create({
     switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 15 },
     switchWrapper: { flexDirection: 'row', alignItems: 'center' },
     switchLabel: { marginRight: 10, fontSize: 12, color: '#555', fontWeight: '400', fontFamily: 'Mona' },
-    submitButton: { backgroundColor: '#635A50', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8 },
+    submitButton: { backgroundColor: '#6B7897', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8 },
     submitButtonText: { color: '#FFF', fontWeight: '400', fontSize: 12, fontFamily: 'Mona' },
 
 
     memberSection: { marginBottom: 32, backgroundColor: '#FFF', borderRadius: 18, padding: 20, borderWidth: 1.5, borderColor: '#E0E0E0' },
-    memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1.5, borderBottomColor: '#F5EDDD' },
-    memberAvatar: { width: 36, height: 36, borderRadius: 20, backgroundColor: '#EFE6D3', marginRight: 12 },
+    memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1.5, borderBottomColor: '#EFF3FB' },
+    memberAvatar: { width: 36, height: 36, borderRadius: 20, backgroundColor: '#E8EEFB', marginRight: 12 },
     memberName: { flex: 1, fontSize: 12, fontWeight: '400', color: '#333', fontFamily: 'Mona' },
-    roleBadge: { backgroundColor: '#F5EDDD', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 18, marginRight: 10 },
+    roleBadge: { backgroundColor: '#EFF3FB', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 18, marginRight: 10 },
     roleText: { fontSize: 12, color: '#555', fontWeight: '400', fontFamily: 'Mona' },
     kickButton: { backgroundColor: '#FFECEF', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8 },
-    kickButtonText: { fontSize: 12, color: '#FF3048', fontWeight: '400', fontFamily: 'Mona' },
+    kickButtonText: { fontSize: 12, color: '#E8192C', fontWeight: '400', fontFamily: 'Mona' },
     kickButtonPlaceholder: { width: 45 },
 
     inviteCodeBox: {
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         backgroundColor: '#FBF6EA',
         borderWidth: 1.5,
-        borderColor: '#EFE6D3',
+        borderColor: '#E8EEFB',
     },
     inviteCodeLabel: {
         fontSize: 12,
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     },
     copyButton: {
         alignSelf: 'flex-start',
-        backgroundColor: '#EFE6D3',
+        backgroundColor: '#E8EEFB',
         paddingVertical: 8,
         paddingHorizontal: 12,
         borderRadius: 8,
@@ -263,6 +263,6 @@ const styles = StyleSheet.create({
         fontFamily: 'Mona',
     },
 
-    deleteCrewButton: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1.5, borderColor: '#FFD3D9', borderRadius: 8, backgroundColor: '#FFECEF' },
-    deleteCrewText: { color: '#FF3048', fontWeight: '400', fontSize: 12, fontFamily: 'Mona' }
+    deleteCrewButton: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1.5, borderColor: '#C7D5F1', borderRadius: 8, backgroundColor: '#FFECEF' },
+    deleteCrewText: { color: '#E8192C', fontWeight: '400', fontSize: 12, fontFamily: 'Mona' }
 });

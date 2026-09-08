@@ -207,13 +207,13 @@ export default function FindCrewView(props: any) {
         return `${baseUrl}${path}`;
     };
 
-    const THEME_PALETTE = ['#FF3048', '#27C36A', '#7FB0F0', '#27C36A', '#5B8DEF', '#F39B28', '#FF3048', '#F39B28'];
+    const THEME_PALETTE = ['#E8192C', '#1E3F94', '#2B4FA8', '#1E3F94', '#2B4FA8', '#F39B28', '#E8192C', '#F39B28'];
     const getThemeColor = (key: string) => {
         const idx = key.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % THEME_PALETTE.length;
         return THEME_PALETTE[idx];
     };
 
-    const FALLBACK_BG = ['#2B2520', '#1A2A3A', '#0D2010', '#2B2520', '#102030', '#2A1A00'];
+    const FALLBACK_BG = ['#183472', '#1A2A3A', '#0D2010', '#183472', '#102030', '#2A1A00'];
 
     const renderPhotoCard = (
         crew: any,
@@ -408,7 +408,7 @@ export default function FindCrewView(props: any) {
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingRight: Spacing.md }}>
                         {STATUS_FILTERS.map((sf, idx) => {
                             const active = selectedStatusIndex === idx;
-                            const statusColor = idx === 1 ? C.primary : idx === 2 ? '#FF3048' : idx === 3 ? '#9E9E9E' : C.text300;
+                            const statusColor = idx === 1 ? C.primary : idx === 2 ? '#E8192C' : idx === 3 ? '#9E9E9E' : C.text300;
                             return (
                                 <TouchableOpacity
                                     key={idx}

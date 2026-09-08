@@ -287,7 +287,7 @@ export default function HomeV3View(props: any) {
                             </View>
                             <View style={styles.vehicleRow}>
                                 <PixelIcon name="car" size={44} tint={V3.red} />
-                                <Text style={styles.raceTitle}>{dashboard?.vehicleName ?? '낡은 장난감 카트'}</Text>
+                                <Text style={styles.vehicleName}>{dashboard?.vehicleName ?? '낡은 장난감 카트'}</Text>
                             </View>
                         </Card>
 
@@ -345,6 +345,7 @@ export default function HomeV3View(props: any) {
                         <PillButton
                             label="새 레이스 만들기"
                             icon="plus"
+                            variant="navy"
                             onPress={() => router.push('/goal/create/CreateGoalScreen' as any)}
                         />
                         <TouchableOpacity
@@ -418,7 +419,7 @@ export default function HomeV3View(props: any) {
                         </Card>
 
                         {!!inspiration?.quote && (
-                            <Card>
+                            <Card style={styles.quoteCard}>
                                 <Text style={styles.cardTitle}>오늘의 명언</Text>
                                 <Text style={styles.quote}>{inspiration.quote}</Text>
                                 {!!inspiration.author && <Text style={styles.quoteBy}>— {inspiration.author}</Text>}
@@ -477,6 +478,7 @@ const styles = StyleSheet.create({
     tileUnit: { ...Type.pixel, color: V3.ink3 },
 
     vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 },
+    vehicleName: { ...Type.bodyB, color: V3.navy800 },
 
     linkCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
@@ -501,7 +503,7 @@ const styles = StyleSheet.create({
     taskDone: { color: V3.ink4, textDecorationLine: 'line-through' },
 
     boxOn: {
-        width: 22, height: 22, borderRadius: 7, backgroundColor: V3.red,
+        width: 22, height: 22, borderRadius: 7, backgroundColor: V3.navy700,
         alignItems: 'center', justifyContent: 'center',
     },
     boxOff: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: V3.ink4 },
@@ -515,6 +517,7 @@ const styles = StyleSheet.create({
     },
     coachText: { ...Type.body, color: V3.ink2 },
 
-    quote: { ...Type.body, color: V3.ink2, marginTop: 10 },
+    quoteCard: { backgroundColor: 'rgba(232, 238, 251, 0.72)', borderColor: '#D6E0F6' },
+    quote: { ...Type.body, color: V3.navy800, marginTop: 10 },
     quoteBy: { ...Type.small, color: V3.ink4, marginTop: 8, textAlign: 'right' },
 });

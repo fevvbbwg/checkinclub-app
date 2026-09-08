@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
         borderRadius: 28,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: '#FF3048',
+        shadowColor: '#E8192C',
         shadowOffset: { width: 0, height: 10 },
         shadowOpacity: 0.36,
         shadowRadius: 28,

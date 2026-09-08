@@ -43,9 +43,9 @@ function buildAiBriefing(
         return [
             {
                 icon: 'information-circle-outline',
-                color: '#5B8DEF',
+                color: '#2B4FA8',
                 bg: '#0C192922',
-                border: '#5B8DEF33',
+                border: '#2B4FA833',
                 text: '아직 레이스 데이터가 쌓이는 중이에요. 첫 체크인을 해보세요!',
             },
         ];
@@ -70,23 +70,23 @@ function buildAiBriefing(
     } else if (avg >= 50) {
         lines.push({
             icon: 'trending-up',
-            color: '#27C36A',
+            color: '#1E3F94',
             bg: '#0F241922',
-            border: '#27C36A33',
+            border: '#1E3F9433',
             text: `평균 ${avg}% 완료! 크루 전체가 중반을 넘겼어요. 꾸준히 나아가고 있네요.`,
         });
     } else if (avg >= 20) {
         lines.push({
             icon: 'footsteps-outline',
-            color: '#5B8DEF',
+            color: '#2B4FA8',
             bg: '#0C192922',
-            border: '#5B8DEF33',
+            border: '#2B4FA833',
             text: `크루 평균 ${avg}%. 이제 본격적인 레이스가 시작됐어요!`,
         });
     } else {
         lines.push({
             icon: 'rocket-outline',
-            color: '#7FB0F0',
+            color: '#2B4FA8',
             bg: '#1E1B4B22',
             border: '#A78BFA33',
             text: `크루가 레이스를 준비 중이에요. 오늘 첫 체크인으로 시동을 걸어보세요!`,
@@ -108,9 +108,9 @@ function buildAiBriefing(
         if (myRank === 1) {
             lines.push({
                 icon: 'ribbon-outline',
-                color: '#FF3048',
+                color: '#E8192C',
                 bg: '#2A0A0A22',
-                border: '#FF304833',
+                border: '#E8192C33',
                 text: `나(${me.progress}%)가 1위! 격차를 벌려봐요 🏁`,
             });
         } else {
@@ -118,9 +118,9 @@ function buildAiBriefing(
             const gap = ahead.progress - me.progress;
             lines.push({
                 icon: 'locate-outline',
-                color: '#5B8DEF',
+                color: '#2B4FA8',
                 bg: '#0C192922',
-                border: '#5B8DEF33',
+                border: '#2B4FA833',
                 text: `나는 현재 ${myRank}위(${me.progress}%). ${ahead.name}님과 ${gap}% 차이예요!`,
             });
         }
@@ -138,9 +138,9 @@ function buildAiBriefing(
     if (mvpEntry) {
         lines.push({
             icon: 'star-outline',
-            color: '#27C36A',
+            color: '#1E3F94',
             bg: '#0F241922',
-            border: '#27C36A33',
+            border: '#1E3F9433',
             text: `${mvpEntry[0]}님이 ${mvpEntry[1]}회 체크인으로 최다 활동 중!`,
         });
     }

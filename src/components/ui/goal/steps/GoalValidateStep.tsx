@@ -6,11 +6,11 @@ import { GoalValidationResponse } from '@/types/goal';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#2B2520', sub: '#736A5F', faint: '#7E7568', red: '#FF3048', purple: '#3D6FD1',
-    green: '#27C36A', card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
-    field: '#FBF6EA', fieldBorder: '#E3D8C2',
+    text: '#183472', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94',
+    green: '#1E3F94', card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
+    field: '#FBF6EA', fieldBorder: '#D6E0F6',
 };
-const softShadow = { shadowColor: '#9A78AF', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
+const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
 interface Props {
     validation: GoalValidationResponse;
@@ -119,7 +119,7 @@ export default function GoalValidateStep({ validation, title, setTitle, applyRef
 
 const styles = StyleSheet.create({
     headRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-    coachDisc: { width: 56, height: 56, borderRadius: 20, backgroundColor: '#EFE6D3', alignItems: 'center', justifyContent: 'center' },
+    coachDisc: { width: 56, height: 56, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     headTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
     headSub: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 3, lineHeight: 18 },
 
@@ -128,10 +128,10 @@ const styles = StyleSheet.create({
     scoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
     scoreLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
     scoreValue: { fontSize: 12, fontFamily: 'Mona' },
-    scoreTrack: { height: 8, borderRadius: 999, backgroundColor: '#F5EDDD', overflow: 'hidden', marginBottom: 14 },
+    scoreTrack: { height: 8, borderRadius: 999, backgroundColor: '#EFF3FB', overflow: 'hidden', marginBottom: 14 },
     scoreFill: { height: '100%', borderRadius: 999 },
 
-    checkRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7, borderTopWidth: 1.5, borderTopColor: '#F5EDDD' },
+    checkRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7, borderTopWidth: 1.5, borderTopColor: '#EFF3FB' },
     checkLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
     checkReason: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 2, lineHeight: 18 },
 
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, padding: 13, fontSize: 12, fontFamily: 'Mona', color: HC.text, minHeight: 52, textAlignVertical: 'top' },
 
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 },
-    chip: { backgroundColor: '#EFE6D3', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+    chip: { backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
     chipText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
 
     rationale: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 10, lineHeight: 18 },
@@ -148,11 +148,11 @@ const styles = StyleSheet.create({
     applyBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: HC.red, borderRadius: 18, paddingVertical: 11, marginTop: 13 },
     applyText: { color: '#fff', fontSize: 12.5, fontFamily: 'Mona' },
 
-    noteBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF0DA', borderRadius: 18, padding: 12, marginBottom: 14 },
+    noteBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#E8EEFB', borderRadius: 18, padding: 12, marginBottom: 14 },
     noteText: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: '#9A7B3A', lineHeight: 18 },
 
     btnRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
-    backBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 18, backgroundColor: '#F5EDDD' },
+    backBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 18, backgroundColor: '#EFF3FB' },
     backText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
     nextBtn: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 14, borderRadius: 18, backgroundColor: HC.red },
     nextText: { fontSize: 12.5, fontFamily: 'Mona', color: '#fff' },

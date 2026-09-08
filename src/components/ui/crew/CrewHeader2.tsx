@@ -22,17 +22,17 @@ interface CrewHeaderProps {
 }
 
 const HC = {
-    red: '#FF3048',
-    purple: '#3D6FD1',
-    text: '#2B2520',
-    sub: '#736A5F',
-    faint: '#7E7568',
+    red: '#E8192C',
+    purple: '#1E3F94',
+    text: '#183472',
+    sub: '#6B7897',
+    faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
     cardBorder: 'rgba(255,255,255,0.95)',
 };
 
 const softShadow = {
-    shadowColor: '#9A78AF',
+    shadowColor: '#13285F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.13,
     shadowRadius: 16,
@@ -136,20 +136,20 @@ const styles = StyleSheet.create({
 
     card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
     headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    avatar: { width: 54, height: 54, borderRadius: 20, backgroundColor: '#FFF0DA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    avatar: { width: 54, height: 54, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     avatarImg: { width: '100%', height: '100%' },
     title: { fontSize: 12, fontFamily: 'Mona', color: HC.text, letterSpacing: -0.3 },
     desc: { fontSize: 12, color: HC.sub, marginTop: 3, fontFamily: 'Mona' },
 
-    statRow: { flexDirection: 'row', marginTop: 16, borderTopWidth: 1.5, borderTopColor: '#F5EDDD', paddingTop: 14 },
+    statRow: { flexDirection: 'row', marginTop: 16, borderTopWidth: 1.5, borderTopColor: '#EFF3FB', paddingTop: 14 },
     statItem: { flex: 1, alignItems: 'center', gap: 3 },
-    statDivider: { borderLeftWidth: 1.5, borderRightWidth: 1.5, borderColor: '#F5EDDD' },
+    statDivider: { borderLeftWidth: 1.5, borderRightWidth: 1.5, borderColor: '#EFF3FB' },
     statValue: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 2 },
     statLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
 
-    aiBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#F5EDDD', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
+    aiBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#EFF3FB', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
     aiText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.purple },
 
     noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11 },
-    noticeText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#2B2520' },
+    noticeText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#183472' },
 });

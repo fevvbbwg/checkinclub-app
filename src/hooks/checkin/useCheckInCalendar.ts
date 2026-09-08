@@ -45,13 +45,13 @@ export const useCheckInCalendar = () => {
     const markedDates = useMemo(() => {
         const marks: Record<string, any> = {};
         for (const date of Object.keys(itemsByDate)) {
-            marks[date] = { marked: true, dotColor: '#FF3048' };
+            marks[date] = { marked: true, dotColor: '#E8192C' };
         }
         if (selectedDate) {
             marks[selectedDate] = {
                 ...(marks[selectedDate] ?? {}),
                 selected: true,
-                selectedColor: '#FF3048',
+                selectedColor: '#1E3F94',
             };
         }
         return marks;

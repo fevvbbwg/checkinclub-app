@@ -60,7 +60,7 @@ export function RedesignAlertModal({
                     ) : (
                         <>
                             <TouchableOpacity style={styles.btnAccept} onPress={onAccept} activeOpacity={0.85}>
-                                <Ionicons name="sparkles-outline" size={16} color="#0D0D0D" />
+                                <Ionicons name="sparkles-outline" size={16} color="#183472" />
                                 <Text style={styles.btnAcceptText}>AI 재설계 받기</Text>
                             </TouchableOpacity>
 
@@ -157,14 +157,14 @@ const styles = StyleSheet.create({
     btnAcceptText: {
         fontSize: 12,
         fontWeight: '400',
-        color: '#0D0D0D',
+        color: '#183472',
     },
     btnDismiss: {
         paddingVertical: 10,
     },
     btnDismissText: {
         fontSize: 12,
-        color: '#555555',
+        color: '#6B7897',
         fontWeight: '400',
     },
 });

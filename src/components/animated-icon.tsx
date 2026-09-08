@@ -119,14 +119,14 @@ const styles = StyleSheet.create({
   },
   background: {
     borderRadius: 40,
-    experimental_backgroundImage: `linear-gradient(180deg, #5B8DEF, #5B8DEF)`,
+    experimental_backgroundImage: `linear-gradient(180deg, #2B4FA8, #2B4FA8)`,
     width: 128,
     height: 128,
     position: 'absolute',
   },
   backgroundSolidColor: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#5B8DEF',
+    backgroundColor: '#2B4FA8',
     zIndex: 1000,
   },
 });

@@ -14,9 +14,9 @@ import { RaceResultReport } from '@/types/goal';
 import GlassView from '@components/common/GlassView';
 
 const GOLD = '#F39B28';
-const GREEN = '#27C36A';
-const RED = '#FF3048';
-const BLUE = '#5B8DEF';
+const GREEN = '#1E3F94';
+const RED = '#E8192C';
+const BLUE = '#2B4FA8';
 
 interface Props {
     visible: boolean;
@@ -40,7 +40,7 @@ function StatusBadge({ status }: { status: RaceResultReport['status'] }) {
     );
 }
 
-function StatRow({ label, value, color = '#2B2520' }: { label: string; value: string; color?: string }) {
+function StatRow({ label, value, color = '#183472' }: { label: string; value: string; color?: string }) {
     return (
         <View style={styles.statRow}>
             <Text style={styles.statLabel}>{label}</Text>
@@ -80,9 +80,9 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                     {!loading && report && (
                         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
                             <View style={styles.crest}>
-                                <PixelIcon name="flag" size={46} tint="#FF3048" />
+                                <PixelIcon name="flag" size={46} tint="#E8192C" />
                                 <View style={styles.crestRow}>
-                                    <PixelIcon name="trophy" size={20} tint="#191511" />
+                                    <PixelIcon name="trophy" size={20} tint="#183472" />
                                     <Text style={styles.crestTitle}>레이스 완주</Text>
                                 </View>
                                 <Text style={styles.goalTitle} numberOfLines={2}>{report.goalTitle}</Text>
@@ -91,7 +91,7 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
 
                             <GlassView style={styles.rateBox}>
                                 <Text style={styles.rateLabel}>최종 달성률</Text>
-                                <Text style={[styles.rateValue, { color: '#191511' }]}>
+                                <Text style={[styles.rateValue, { color: '#183472' }]}>
                                     {Math.round(report.finalCompletionRate)}%
                                 </Text>
                                 <View style={styles.segTrack}>
@@ -102,7 +102,7 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                                                 styles.seg,
                                                 {
                                                     backgroundColor: i < Math.round((Math.min(report.finalCompletionRate, 100) / 100) * 30)
-                                                        ? '#FF3048'
+                                                        ? '#E8192C'
                                                         : 'rgba(112, 96, 82, 0.22)',
                                                 },
                                             ]}
@@ -126,7 +126,7 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                                 <StatRow label="총 체크인" value={`${report.successfulCheckins} / ${report.totalCheckins}회`} color={BLUE} />
                                 <StatRow label="최장 연속" value={`${report.longestStreak}일`} color={GOLD} />
                                 <StatRow label="참여일" value={`${report.activeDays} / ${report.totalDays}일`} />
-                                <StatRow label="AI 재설계" value={`${report.aiRedesignCount}회`} color="#5B8DEF" />
+                                <StatRow label="AI 재설계" value={`${report.aiRedesignCount}회`} color="#2B4FA8" />
                             </GlassView>
 
                             {report.topFailureReasons.length > 0 && (
@@ -167,10 +167,10 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
 }
 
 const styles = StyleSheet.create({
-    headerClose: { fontSize: 12, fontFamily: 'Mona', color: '#645C56', letterSpacing: 0.72 },
+    headerClose: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.72 },
     crest: { alignItems: 'center', gap: 12, marginBottom: 16 },
     crestRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-    crestTitle: { fontSize: 24, fontFamily: 'Mona', color: '#191511', letterSpacing: -0.48 },
+    crestTitle: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -0.48 },
     segTrack: { flexDirection: 'row', gap: 2, height: 15, padding: 4, borderRadius: 10, backgroundColor: 'rgba(112, 96, 82, 0.15)', alignSelf: 'stretch', marginTop: 10 },
     seg: { flex: 1, borderRadius: 1 },
     overlay: {
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#58514B',
+        color: '#3D4A68',
         letterSpacing: 0.72,
     },
     loadingBox: {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     loadingText: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#645C56',
+        color: '#6B7897',
     },
     body: {
         padding: 20,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     goalTitle: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#524C47',
+        color: '#3D4A68',
         lineHeight: 18,
         textAlign: 'center',
     },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     },
     rateLabel: {
         fontSize: 12,
-        color: '#736A5F',
+        color: '#6B7897',
         fontWeight: '400',
         letterSpacing: 1,
     },
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#58514B',
+        color: '#3D4A68',
         letterSpacing: 0.96,
         marginBottom: 4,
     },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     statLabel: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#63594F',
+        color: '#6B7897',
     },
     statValue: {
         fontSize: 12,
@@ -332,13 +332,13 @@ const styles = StyleSheet.create({
     reasonBulletText: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#FF3048',
+        color: '#E8192C',
     },
     reasonText: {
         flex: 1,
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#3E3833',
+        color: '#3D4A68',
         lineHeight: 18,
     },
     nextCard: {
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     nextText: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#3E3833',
+        color: '#3D4A68',
         lineHeight: 18,
     },
     encourageCard: {
@@ -367,18 +367,18 @@ const styles = StyleSheet.create({
     encourageText: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#645C56',
+        color: '#6B7897',
         lineHeight: 18,
         textAlign: 'center',
     },
     closeBtn: {
-        backgroundColor: '#FF3048',
+        backgroundColor: '#E8192C',
         borderRadius: 27,
         height: 54,
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: 4,
-        shadowColor: '#FF3048',
+        shadowColor: '#E8192C',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.34,
         shadowRadius: 24,

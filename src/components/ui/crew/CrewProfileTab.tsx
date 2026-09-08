@@ -221,7 +221,7 @@ export default function CrewProfileTab({
                                 </View>
                                 {feed.likeCount != null && (
                                     <View style={styles.likeRow}>
-                                        <Ionicons name="heart" size={13} color="#FF3048" />
+                                        <Ionicons name="heart" size={13} color="#E8192C" />
                                         <Text style={[styles.likeCount, { color: C.text400 }]}>{feed.likeCount}</Text>
                                     </View>
                                 )}

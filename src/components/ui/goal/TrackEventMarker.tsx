@@ -13,10 +13,10 @@ import { AIDesignHistoryItem, CheckInFeedItem } from '@/types/goal';
 const GOLD = '#D4A017';
 
 const COMPLETED_STATUSES = ['COMPLETED', 'VERIFIED', 'APPROVED'];
-const COLOR_DONE = '#27C36A';
-const COLOR_MISS = '#FF3048';
+const COLOR_DONE = '#1E3F94';
+const COLOR_MISS = '#E8192C';
 const COLOR_PARTIAL = '#F39B28';
-const COLOR_AI = '#5B8DEF';
+const COLOR_AI = '#2B4FA8';
 
 export type DayMarkerStatus = 'completed' | 'partial' | 'missed';
 
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     },
     aiBadge: {
         alignSelf: 'flex-start',
-        backgroundColor: '#2B2520',
+        backgroundColor: '#183472',
         color: COLOR_AI,
         fontSize: 12,
         fontWeight: '400',

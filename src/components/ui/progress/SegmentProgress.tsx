@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import PixelIcon from '@components/pixel/PixelIcon';
 
-const FLAG_INK = '#3A342D';
+const FLAG_INK = '#3D4A68';
 
 const SEG_W = 7;
 const SEG_GAP = 2;
@@ -26,7 +26,7 @@ interface SegmentProgressProps {
 
 export default function SegmentProgress({
     percent,
-    color = '#FF3048',
+    color = '#E8192C',
     height = 11,
     style,
     racer = false,

@@ -157,7 +157,7 @@ const gaugeStyles = StyleSheet.create({
     },
     labelText: {
         fontSize: 12,
-        color: '#B0A897',
+        color: '#9AA5BD',
         marginTop: 2,
     },
 });

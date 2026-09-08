@@ -35,7 +35,7 @@ export default function AppSettingsScreen() {
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
                 {/* 1. 언어 설정 */}
-                <View style={[styles.sectionCard, { borderColor: '#5B8DEF', borderWidth: 2 }]}>
+                <View style={[styles.sectionCard, { borderColor: '#2B4FA8', borderWidth: 2 }]}>
                     <View style={S.rowCenter}>
                         <Ionicons name="globe-outline" size={20} color={theme.colors.text100} />
                         <Text style={styles.label}> 언어</Text>

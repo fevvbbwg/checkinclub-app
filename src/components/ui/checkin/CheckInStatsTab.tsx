@@ -14,11 +14,11 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import { resolveImageUrl } from '@utils/image';
 import { CheckInFeedItem } from '@/types/goal';
 
-const INK = '#191511';
-const INK_2 = '#524C47';
-const MUTED = '#58514B';
-const FAINT = '#8B8177';
-const ACCENT = '#FF3048';
+const INK = '#183472';
+const INK_2 = '#3D4A68';
+const MUTED = '#3D4A68';
+const FAINT = '#9AA5BD';
+const ACCENT = '#E8192C';
 const GROOVE = 'rgba(112, 96, 82, 0.15)';
 const LINE = 'rgba(120, 104, 78, 0.16)';
 
@@ -496,7 +496,7 @@ export function CheckInFilmTab({ items, goal }: { items: CheckInFeedItem[]; goal
             <View style={styles.track} onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}>
                 <View style={styles.trackLine} pointerEvents="none" />
                 <View style={styles.finish} pointerEvents="none">
-                    <PixelIcon name="flagTall" size={22} tint="#191511" />
+                    <PixelIcon name="flagTall" size={22} tint="#183472" />
                 </View>
                 <Animated.View style={[styles.car, carStyle]}>
                     <PixelIcon name="car" size={CAR_W} tint={ACCENT} />
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
     },
     bubbleHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     bubbleLabel: { fontSize: 12, fontFamily: 'Mona', color: ACCENT, letterSpacing: 0.72 },
-    bubbleText: { fontSize: 12, fontFamily: 'Mona', color: '#3E3833', lineHeight: 18 },
+    bubbleText: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', lineHeight: 18 },
     tail: {
         width: 14,
         height: 14,
@@ -884,7 +884,7 @@ const styles = StyleSheet.create({
         padding: 11,
         paddingBottom: 14,
         gap: 11,
-        shadowColor: '#6E5F45',
+        shadowColor: '#13285F',
         shadowOffset: { width: 0, height: 14 },
         shadowOpacity: 0.20,
         shadowRadius: 26,
@@ -981,7 +981,7 @@ const styles = StyleSheet.create({
     },
     tlAiHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     tlAiLabel: { fontSize: 12, fontFamily: 'Mona', color: ACCENT, letterSpacing: 0.72 },
-    tlAiText: { fontSize: 12, fontFamily: 'Mona', color: '#3E3833', lineHeight: 18 },
+    tlAiText: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', lineHeight: 18 },
 
     monthDivider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, marginBottom: 8, marginLeft: 52 },
     monthDividerText: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 0.72 },

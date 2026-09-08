@@ -35,7 +35,7 @@ export default function PrivacySettingsScreen() {
                 {/* 1. 프로필 공개 범위 */}
                 <View style={styles.sectionCard}>
                     <View style={[S.rowCenter, { marginBottom: 16 }]}>
-                        <Ionicons name="eye-outline" size={20} color="#5B8DEF" />
+                        <Ionicons name="eye-outline" size={20} color="#2B4FA8" />
                         <Text style={styles.sectionTitle}> 프로필 공개 범위</Text>
                     </View>
 
@@ -90,7 +90,7 @@ export default function PrivacySettingsScreen() {
                 {/* 5. 하단 안내문 */}
                 <View style={styles.infoBox}>
                     <View style={S.rowCenter}>
-                        <Ionicons name="shield-half-outline" size={20} color="#635A50" />
+                        <Ionicons name="shield-half-outline" size={20} color="#6B7897" />
                         <Text style={styles.infoBoxTitle}> 개인정보 보호</Text>
                     </View>
                     <Text style={styles.infoBoxText}>
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     downloadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#000', borderRadius: 18, padding: 12 },
     downloadBtnText: { fontSize: 12, fontWeight: '400' },
     footerNote: { fontSize: 12, color: '#666', marginTop: 12, textAlign: 'center' },
-    infoBox: { backgroundColor: '#E3D8C2', borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: '#A9C6EC' },
-    infoBoxTitle: { fontSize: 12, fontWeight: '400', color: '#635A50' },
-    infoBoxText: { fontSize: 12, color: '#635A50', marginTop: 8, lineHeight: 18 }
+    infoBox: { backgroundColor: '#D6E0F6', borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: '#A9C6EC' },
+    infoBoxTitle: { fontSize: 12, fontWeight: '400', color: '#6B7897' },
+    infoBoxText: { fontSize: 12, color: '#6B7897', marginTop: 8, lineHeight: 18 }
 });

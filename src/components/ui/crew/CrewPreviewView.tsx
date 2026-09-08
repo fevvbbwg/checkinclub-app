@@ -25,15 +25,15 @@ interface CrewPreviewViewProps {
 }
 
 const STATUS_MAP: Record<string, { label: string; color: string }> = {
-    RECRUITING:       { label: '모집 중',   color: '#5B8DEF' },
+    RECRUITING:       { label: '모집 중',   color: '#2B4FA8' },
     WAITING_TO_START: { label: '시작 대기', color: '#D4A017' },
-    IN_PROGRESS:      { label: '레이스 중', color: '#FF3048' },
+    IN_PROGRESS:      { label: '레이스 중', color: '#E8192C' },
     COMPLETED:        { label: '완료',      color: '#9E9E9E' },
 };
 
 const THEME_COLORS: Record<string, string> = {
-    '운동': '#FF3048', '독서': '#27C36A', '명상': '#7FB0F0',
-    '건강': '#27C36A', '외국어': '#5B8DEF', '공부': '#F39B28',
+    '운동': '#E8192C', '독서': '#1E3F94', '명상': '#2B4FA8',
+    '건강': '#1E3F94', '외국어': '#2B4FA8', '공부': '#F39B28',
 };
 
 function formatDate(raw?: string) {
@@ -108,7 +108,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
     const schedule = [
         { label: '모집 마감',  date: recruitEnd, color: statusInfo.color },
         { label: '레이스 시작', date: startDate,  color: C.primary },
-        { label: '레이스 종료', date: endDate,    color: '#27C36A' },
+        { label: '레이스 종료', date: endDate,    color: '#1E3F94' },
     ];
 
     return (
@@ -168,7 +168,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
 
                 <View style={[styles.card, styles.statsStrip, { backgroundColor: C.bg100 }]}>
                     <View style={styles.statCell}>
-                        <Text style={[styles.statValue, { color: isFull ? '#FF3048' : C.text100 }]}>
+                        <Text style={[styles.statValue, { color: isFull ? '#E8192C' : C.text100 }]}>
                             {current}
                             <Text style={[styles.statValueSub, { color: C.text400 }]}>/{max}</Text>
                         </Text>
@@ -193,7 +193,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
                 <View style={[styles.card, { backgroundColor: C.bg100 }]}>
                     <View style={styles.rowBetween}>
                         <Text style={[styles.cardLabel, { color: C.text300 }]}>멤버 현황</Text>
-                        <Text style={[styles.cardLabelRight, { color: isFull ? '#FF3048' : C.text400 }]}>
+                        <Text style={[styles.cardLabelRight, { color: isFull ? '#E8192C' : C.text400 }]}>
                             {isFull ? '정원 마감' : `${spotsLeft}자리 남음`}
                         </Text>
                     </View>
@@ -202,7 +202,7 @@ export default function CrewPreviewView({ loading, crewDetail, actions }: CrewPr
                             styles.progressFill,
                             {
                                 width: `${Math.max(Math.round(fillPct * 100), fillPct > 0 ? 2 : 0)}%`,
-                                backgroundColor: fillPct >= 0.9 ? '#FF3048' : C.primary,
+                                backgroundColor: fillPct >= 0.9 ? '#E8192C' : C.primary,
                             }
                         ]} />
                     </View>

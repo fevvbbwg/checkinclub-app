@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         paddingHorizontal: 18,
         justifyContent: 'center',
-        shadowColor: '#FF3048',
+        shadowColor: '#E8192C',
         shadowOffset: { width: 0, height: 4 },
         shadowRadius: 10,
     },
