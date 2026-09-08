@@ -67,7 +67,7 @@ function LogoHero({ subtitle, heroArt }: { subtitle?: string; heroArt?: React.Re
         <Animated.View entering={FadeInUp.duration(600)} style={styles.heroLogo}>
             <Animated.View style={[floatStyle, styles.logoBlock]}>
                 <PixelIcon name="flag" size={52} tint={C.text100} />
-                <Text style={[styles.wordmark, { color: C.text100 }]}>CheckIn<Text style={{ color: C.primary }}>Club</Text></Text>
+                <Text style={[styles.wordmark, { color: C.text100 }]}><Text style={{ color: C.primary }}>CheckIn</Text>Club</Text>
                 {subtitle ? <Text style={[styles.subtitle, { color: C.text300 }]}>{subtitle}</Text> : null}
             </Animated.View>
             {heroArt ? <View style={styles.heroArtWrap}>{heroArt}</View> : null}
@@ -87,7 +87,7 @@ function CharacterHero({ character, discColor, title, subtitle }: { character: s
         <Animated.View entering={FadeInUp.duration(500)} style={styles.hero}>
             <View style={styles.logoRow}>
                 <GlassView style={styles.logoFlag}><PixelIcon name="flag" size={24} tint={C.text100} /></GlassView>
-                <Text style={[styles.logoText, { color: C.text100 }]}>CheckIn<Text style={{ color: C.primary }}>Club</Text></Text>
+                <Text style={[styles.logoText, { color: C.text100 }]}><Text style={{ color: C.primary }}>CheckIn</Text>Club</Text>
             </View>
 
             <View style={styles.charZone}>
