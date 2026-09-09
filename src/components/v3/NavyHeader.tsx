@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from './Logo';
-import { R, Type, V3, V3Layout } from '@/constants/v3';
+import { Gap, R, Type, V3, V3Layout } from '@/constants/v3';
 
 interface NavyHeaderProps {
     /** 로고 줄 위/아래의 작은 라벨 — 날짜, 섹션명 */
@@ -95,7 +95,9 @@ const styles = StyleSheet.create({
     band: {
         backgroundColor: V3.navy700,
         paddingHorizontal: V3Layout.pad,
-        paddingBottom: 18,
+        // 캐릭터·말풍선이 들어오는 홈에서 18 은 밴드 아래에 붙어 보였다.
+        // 12px 격자로 네 칸.
+        paddingBottom: 48,
         borderBottomLeftRadius: R.band,
         borderBottomRightRadius: R.band,
     },
