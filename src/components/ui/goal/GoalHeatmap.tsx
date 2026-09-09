@@ -21,11 +21,11 @@ const HC = {
 };
 
 const LEVEL_COLOR: Record<HeatmapLevel, string> = {
-    NONE: '#EFF3FB',
-    LOW: '#C7D5F1',
-    MID: '#FF9DBA',
+    NONE: '#E4E9F5',
+    LOW: '#F8C9CF',
+    MID: '#F2848F',
     HIGH: '#E8192C',
-    FUTURE: '#FBF6EA',
+    FUTURE: '#EFF3FB',
 };
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];

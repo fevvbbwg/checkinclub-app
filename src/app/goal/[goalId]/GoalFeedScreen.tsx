@@ -25,6 +25,8 @@ import { GoalRaceProgressCard } from '@components/ui/goal/GoalRaceProgressCard';
 import { useGoalAIHistory } from '@hooks/goal/useGoalAIHistory';
 import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
 import PageBackdrop from '@components/pixel/PageBackdrop';
+import NavyHeader from '@components/v3/NavyHeader';
+import SegmentTabs from '@components/v3/SegmentTabs';
 import { resolveImageUrl } from '@utils/image';
 import { useGoalDayTasks } from '@hooks/goal/useGoalDayTasks';
 import CheckInModal from '@components/ui/checkin/CheckInModal';
@@ -452,7 +454,7 @@ export default function GoalFeedScreen() {
             : '천천히도 괜찮아. 오늘 체크인부터 가볍게 시작해보자.');
 
     return (
-        <SafeAreaView style={S.screen}>
+        <View style={styles.screenRoot}>
             <PageBackdrop scene="goal" />
             <ScrollView
                 contentContainerStyle={styles.container}
@@ -469,25 +471,25 @@ export default function GoalFeedScreen() {
                 }
                 showsVerticalScrollIndicator={false}
             >
+                <NavyHeader
+                    showBack
+                    eyebrow={`${formatDate(data.startDate)} ~ ${formatDate(data.targetDate)}`}
+                    title={data.goalTitle}
+                />
+
+                <View style={styles.body}>
                 <View
                     style={[
                         styles.heroCard,
                         {
-                            backgroundColor: C.bg300,
-                            borderColor: goalStatus === 'ACTIVE' ? C.primaryBorder
-                                : goalStatus === 'ACHIEVED' ? 'rgba(245,158,11,0.4)'
-                                : C.border100,
+                            borderColor: goalStatus === 'ACHIEVED'
+                                ? 'rgba(232, 25, 44, 0.35)'
+                                : 'rgba(255, 255, 255, 0.82)',
                         },
                         theme.shadows.card,
                     ]}
                 >
                     <View style={styles.heroChipRow}>
-                        <View style={styles.periodChip}>
-                            <Ionicons name="calendar-outline" size={12} color="#1E3F94" />
-                            <Text style={styles.periodChipText}>
-                                {formatDate(data.startDate)} → {formatDate(data.targetDate)}
-                            </Text>
-                        </View>
                         {goalStatus === 'ACTIVE' && data.daysRemaining > 0 && (
                             <View style={styles.ddayChip}>
                                 <Text style={styles.ddayChipText}>D-{data.daysRemaining}</Text>
@@ -509,8 +511,6 @@ export default function GoalFeedScreen() {
                             </View>
                         )}
                     </View>
-
-                    <Text style={styles.heroTitle}>{data.goalTitle}</Text>
 
                     <View style={styles.coachRow}>
                         <View style={styles.coachDisc}>
@@ -684,21 +684,12 @@ export default function GoalFeedScreen() {
                     </View>
                 )}
 
-                <GlassView style={styles.detailTabBar}>
-                    {([['list', '체크인 목록'], ['feed', '인증 게시물'], ['race', '레이스 히스토리']] as const).map(([key, label]) => {
-                        const on = activeDetailTab === key;
-                        return (
-                            <TouchableOpacity
-                                key={key}
-                                onPress={() => setActiveDetailTab(key)}
-                                style={[styles.detailTab, on && styles.detailTabOn]}
-                                activeOpacity={0.85}
-                            >
-                                <Text style={[styles.detailTabText, on && styles.detailTabTextOn]}>{label}</Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </GlassView>
+                <SegmentTabs
+                    tabs={['체크인 목록', '인증 게시물', '레이스 히스토리']}
+                    active={DETAIL_TABS.indexOf(activeDetailTab)}
+                    onChange={(i) => setActiveDetailTab(DETAIL_TABS[i])}
+                    style={styles.detailTabsGap}
+                />
 
                 {activeDetailTab === 'list' && (
                 <>
@@ -1258,6 +1249,7 @@ export default function GoalFeedScreen() {
                 {activeDetailTab === 'race' && (
                     <GoalRaceProgressCard data={data} heatmap={heatmap} aiHistory={aiHistory} />
                 )}
+            </View>
             </ScrollView>
             <Modal
                 visible={isFeedDetailVisible}
@@ -1680,17 +1672,17 @@ export default function GoalFeedScreen() {
                     loadHeatmap();
                 }}
             />
-        </SafeAreaView>
+        </View>
     );
 }
 
+const DETAIL_TABS = ['list', 'feed', 'race'] as const;
+
 const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.huge,
-        flexGrow: 1,
-    },
+    screenRoot: { flex: 1, backgroundColor: 'transparent' },
+    body: { paddingHorizontal: 16, paddingTop: 14 },
+    detailTabsGap: { marginTop: 16, marginBottom: 16 },
+    container: { paddingBottom: Spacing.huge, flexGrow: 1 },
     heroChipRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
     periodChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
     periodChipText: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
@@ -1715,7 +1707,7 @@ const styles = StyleSheet.create({
     todayBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
     crewLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF3FB', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
     crewLinkText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
-    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#E8EEFB', borderWidth: 1.5, borderColor: '#BCEBCF', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#E8EEFB', borderWidth: 1, borderColor: '#D6E0F6', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
     completeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
     aiBtn: { width: 50, borderRadius: 18, backgroundColor: '#EFF3FB', alignItems: 'center', justifyContent: 'center' },
     detailTabBar: {
@@ -1745,6 +1737,7 @@ const styles = StyleSheet.create({
         fontFamily: 'Mona',
     },
     heroCard: {
+        backgroundColor: 'rgba(255, 255, 255, 0.26)',
         borderRadius: Radius.xl,
         borderWidth: 1.5,
         padding: Spacing.lg,
