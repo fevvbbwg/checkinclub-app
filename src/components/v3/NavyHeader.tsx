@@ -3,9 +3,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Logo from './Logo';
-import { Type, V3, V3Layout } from '@/constants/v3';
+import { R, Type, V3, V3Layout } from '@/constants/v3';
 
 interface NavyHeaderProps {
     /** 로고 줄 위/아래의 작은 라벨 — 날짜, 섹션명 */
@@ -24,7 +23,7 @@ interface NavyHeaderProps {
 }
 
 /**
- * 화면 상단 네이비 밴드. 가로 꽉 차고 아래는 그라디언트로 풀린다.
+ * 화면 상단 네이비 밴드. 가로 꽉 차고 아래 두 모서리만 둥글다.
  * v3 에서 모든 화면이 이 헤더로 시작한다.
  */
 export default function NavyHeader({
@@ -45,7 +44,6 @@ export default function NavyHeader({
         router.canGoBack() ? router.back() : router.replace('/main/MainScreen' as any));
 
     return (
-        <View>
         <View style={[styles.band, { paddingTop: insets.top + 10 }]}>
             <View style={styles.topRow}>
                 <View style={styles.side}>
@@ -90,39 +88,16 @@ export default function NavyHeader({
 
             {children}
         </View>
-
-        {/* 밴드를 자르지 않고 아래로 푼다.
-            모서리를 둥글리면 화면 가장자리에서 뚝 끊기고, 곡선으로 잘라도
-            결국 '선'이 하나 남는다. 알파를 떨어뜨리면 경계 자체가 없어진다.
-            유리 카드의 광택과 같은 문법이다 — 형태가 아니라 빛으로 끝낸다.
-
-            알파만 떨어뜨리면 중간이 회색으로 탁해진다. 진한 네이비가 옅게 깔리면
-            아이스 블루와 섞여 채도를 잃기 때문이다. 내려가면서 색도 같이
-            밝은 네이비로 옮겨야 탁해지지 않고 빛이 풀리는 것처럼 보인다. */}
-        <Svg width="100%" height={FADE} pointerEvents="none">
-            <Defs>
-                <LinearGradient id="ccHeaderFade" x1="0" y1="0" x2="0" y2="1">
-                    <Stop offset="0" stopColor={V3.navy700} stopOpacity="1" />
-                    <Stop offset="0.30" stopColor={V3.navy600} stopOpacity="0.70" />
-                    <Stop offset="0.58" stopColor={V3.navy500} stopOpacity="0.34" />
-                    <Stop offset="0.80" stopColor={V3.navy500} stopOpacity="0.12" />
-                    <Stop offset="1" stopColor={V3.navy500} stopOpacity="0" />
-                </LinearGradient>
-            </Defs>
-            <Rect x="0" y="0" width="100%" height="100%" fill="url(#ccHeaderFade)" />
-        </Svg>
-        </View>
     );
 }
-
-/** 12px 격자로 다섯 칸. 이보다 짧으면 경계가 다시 선으로 보인다 */
-const FADE = 60;
 
 const styles = StyleSheet.create({
     band: {
         backgroundColor: V3.navy700,
         paddingHorizontal: V3Layout.pad,
         paddingBottom: 18,
+        borderBottomLeftRadius: R.band,
+        borderBottomRightRadius: R.band,
     },
     topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     side: { width: 40, justifyContent: 'center' },
