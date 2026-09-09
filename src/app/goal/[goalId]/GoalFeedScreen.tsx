@@ -475,6 +475,7 @@ export default function GoalFeedScreen() {
                     showBack
                     eyebrow={`${formatDate(data.startDate)} ~ ${formatDate(data.targetDate)}`}
                     title={data.goalTitle}
+                    sentence
                 />
 
                 <View style={styles.body}>

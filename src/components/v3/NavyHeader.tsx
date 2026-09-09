@@ -14,6 +14,13 @@ interface NavyHeaderProps {
     subtitle?: string;
     /** 큰 히어로 제목(홈) vs 일반 화면 제목 */
     large?: boolean;
+    /** 제목 줄 수. 기본 2, 문장 제목은 3 */
+    titleLines?: number;
+    /**
+     * 제목이 섹션 이름이 아니라 사용자가 쓴 문장일 때.
+     * 라벨은 크게 키워도 되지만 문장은 키우면 잘린다 — 본문 크기로 둔다.
+     */
+    sentence?: boolean;
     onBack?: () => void;
     showBack?: boolean;
     showBell?: boolean;
@@ -32,6 +39,8 @@ export default function NavyHeader({
     title,
     subtitle,
     large = false,
+    titleLines,
+    sentence = false,
     onBack,
     showBack = false,
     showBell = true,
@@ -77,8 +86,11 @@ export default function NavyHeader({
                     {!!eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}
                     {!!title && (
                         <Text
-                            style={[large ? styles.display : styles.title, !!eyebrow && { marginTop: 6 }]}
-                            numberOfLines={2}
+                            style={[
+                                large ? styles.display : sentence ? styles.sentence : styles.title,
+                                !!eyebrow && { marginTop: 6 },
+                            ]}
+                            numberOfLines={titleLines ?? (sentence ? 3 : 2)}
                         >
                             {title}
                         </Text>
@@ -198,7 +210,9 @@ const styles = StyleSheet.create({
     body: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 14 },
     textCol: { flex: 1 },
     eyebrow: { ...Type.pixel, color: V3.onNavyDim },
-    display: { ...Type.display, color: V3.onNavy },
-    title: { ...Type.title, color: V3.onNavy },
+    display: { ...Type.displayLg, color: V3.onNavy },
+    // 섹션 이름은 24 — 픽셀 폰트가 또렷한 격자 위에 올린다. 18 은 격자 밖이었다
+    title: { ...Type.display, color: V3.onNavy },
+    sentence: { ...Type.title, color: V3.onNavy },
     subtitle: { ...Type.body, color: V3.onNavyDim, marginTop: 6 },
 });

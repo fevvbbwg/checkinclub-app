@@ -65,6 +65,7 @@ export const V3Glass = {
  */
 export const Type = {
     // 전부 픽셀. 위계는 굵기가 아니라 크기와 색으로 잡는다.
+    displayLg: { fontSize: 36, lineHeight: 48, fontFamily: 'Mona', letterSpacing: -0.8 } as TextStyle,
     display: { fontSize: 24, lineHeight: 32, fontFamily: 'Mona', letterSpacing: -0.6 } as TextStyle,
     title: { fontSize: 18, lineHeight: 26, fontFamily: 'Mona', letterSpacing: -0.3 } as TextStyle,
     h: { fontSize: 18, lineHeight: 26, fontFamily: 'Mona', letterSpacing: -0.3 } as TextStyle,
