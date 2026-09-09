@@ -15,6 +15,8 @@ import crewService from '@services/CrewService';
 import { resolveImageUrl } from '@utils/image';
 import { SegmentMask } from '../progress/SegmentProgress';
 import GlassView from '@components/common/GlassView';
+import NavyHeader from '@components/v3/NavyHeader';
+import SegmentTabs from '@components/v3/SegmentTabs';
 
 const HC = {
     red: '#E8192C',
@@ -237,25 +239,25 @@ export default function CrewFindView(props: any) {
     const list = view === 'my' ? myList : view === 'find' ? (allCrews ?? []) : recommend;
 
     return (
-        <SafeAreaView style={{ flex: 1 }}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-                <View style={styles.header}>
-                    <Text style={styles.bigTitle}>크루</Text>
-                    <TouchableOpacity style={styles.createBtn} onPress={handleCreateCrew} activeOpacity={0.85}>
-                        <Text style={styles.createText}>만들기</Text>
-                    </TouchableOpacity>
-                </View>
+        <View style={{ flex: 1 }}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollRoot}>
+                <NavyHeader
+                    title="크루"
+                    subtitle="같이 달리면 더 멀리 갈 수 있어요."
+                    right={
+                        <TouchableOpacity style={styles.createBtn} onPress={handleCreateCrew} activeOpacity={0.85}>
+                            <Text style={styles.createText}>만들기</Text>
+                        </TouchableOpacity>
+                    }
+                />
 
-                <GlassView style={styles.tabs}>
-                    {TABS.map((t) => {
-                        const on = view === t.key;
-                        return (
-                            <TouchableOpacity key={t.key} style={[styles.tab, on && styles.tabOn]} onPress={() => setView(t.key)} activeOpacity={0.85}>
-                                <Text style={[styles.tabText, on && styles.tabTextOn]}>{t.label}</Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </GlassView>
+                <View style={styles.scroll}>
+                <SegmentTabs
+                    tabs={TABS.map((t) => t.label)}
+                    active={TABS.findIndex((t) => t.key === view)}
+                    onChange={(i) => setView(TABS[i].key)}
+                    style={styles.tabsGap}
+                />
 
                 <BannerCarousel onCreate={handleCreateCrew} onExplore={() => setView('find')} />
 
@@ -330,18 +332,21 @@ export default function CrewFindView(props: any) {
                         />
                     ))
                 )}
+                </View>
             </ScrollView>
-        </SafeAreaView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    scroll: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 150 },
+    scrollRoot: { paddingBottom: 150 },
+    scroll: { paddingHorizontal: 16, paddingTop: 14 },
+    tabsGap: { marginBottom: 16 },
 
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
     bigTitle: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', letterSpacing: -0.84 },
     bigSub: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 4 },
-    createBtn: { alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 17, paddingHorizontal: 14, height: 34, shadowColor: HC.red, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 4 },
+    createBtn: { marginBottom: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 17, paddingHorizontal: 14, height: 34, shadowColor: HC.red, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 4 },
     createText: { fontSize: 12, fontFamily: 'Mona', color: '#fff', letterSpacing: 0.6 },
 
     banner: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: 26, paddingVertical: 20, paddingHorizontal: 18, paddingBottom: 28, marginBottom: 4, overflow: 'hidden', minHeight: 132, backgroundColor: 'rgba(255, 254, 250, 0.13)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)' },
