@@ -76,7 +76,10 @@ export default function NavyHeader({
                 <View style={styles.textCol}>
                     {!!eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}
                     {!!title && (
-                        <Text style={[large ? styles.display : styles.title, !!eyebrow && { marginTop: 6 }]}>
+                        <Text
+                            style={[large ? styles.display : styles.title, !!eyebrow && { marginTop: 6 }]}
+                            numberOfLines={2}
+                        >
                             {title}
                         </Text>
                     )}
@@ -126,7 +129,7 @@ const styles = StyleSheet.create({
         borderColor: V3.navy700,
     },
 
-    body: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 14 },
+    body: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 14 },
     textCol: { flex: 1 },
     eyebrow: { ...Type.pixel, color: V3.onNavyDim },
     display: { ...Type.display, color: V3.onNavy },

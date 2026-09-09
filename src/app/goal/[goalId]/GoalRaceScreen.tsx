@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import NavyHeader from '@components/v3/NavyHeader';
+import PillButton from '@components/v3/PillButton';
 import { useGoalFeed } from '@hooks/goal/useGoalFeed';
 import { useGoalHeatmap } from '@hooks/goal/useGoalHeatmap';
 import { useGoalAIHistory } from '@hooks/goal/useGoalAIHistory';
@@ -145,7 +147,7 @@ export default function GoalRaceScreen() {
     }
 
     return (
-        <SafeAreaView style={[styles.screen, { backgroundColor: C.bg100 }]}>
+        <View style={[styles.screen, { backgroundColor: C.bg100 }]}>
             {isReadOnly && (
                 <View style={[styles.readOnlyBanner, { backgroundColor: C.primaryGlow, borderBottomColor: C.primaryBorder }]}>
                     <Ionicons name="eye-outline" size={13} color={C.primary} />
@@ -155,42 +157,49 @@ export default function GoalRaceScreen() {
                 </View>
             )}
 
-            <View style={[styles.header, { borderBottomColor: C.border100 }]}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
-                    <Ionicons name="chevron-back" size={24} color={C.text100} />
-                </TouchableOpacity>
-
-                <View style={styles.headerRight}>
-                    {!isReadOnly && isRaceOver && (
-                        <TouchableOpacity
-                            onPress={() => {
-                                if (!report) loadRaceResult();
-                                setPostmortemVisible(true);
-                            }}
-                            style={[styles.resultBtn, { borderColor: C.primaryBorder, backgroundColor: C.primaryGlow }]}
-                            activeOpacity={0.7}
-                        >
-                            <Ionicons name="trophy-outline" size={14} color={C.primary} />
-                            <Text style={[styles.resultBtnText, { color: C.primary }]}>결과 보기</Text>
-                        </TouchableOpacity>
-                    )}
-                    {!isReadOnly && (
-                        <TouchableOpacity
-                            onPress={() =>
-                                router.push({
-                                    pathname: '/goal/[goalId]/GoalFeedScreen',
-                                    params: { goalId: String(parsedGoalId) },
-                                })
-                            }
-                            style={styles.feedBtn}
-                            activeOpacity={0.7}
-                        >
-                            <Text style={[styles.feedBtnText, { color: C.text400 }]}>피드 보기</Text>
-                            <Ionicons name="chevron-forward" size={14} color={C.text400} />
-                        </TouchableOpacity>
-                    )}
-                </View>
-            </View>
+            <NavyHeader
+                showBack
+                eyebrow={
+                    feedData
+                        ? (feedData.daysRemaining > 0
+                            ? `D-${feedData.daysRemaining}`
+                            : feedData.daysRemaining === 0 ? 'D-DAY' : '레이스 종료')
+                        : undefined
+                }
+                title={feedData?.goalTitle ?? '레이스'}
+                right={
+                    <View style={styles.headerActions}>
+                        {!isReadOnly && isRaceOver && (
+                            <TouchableOpacity
+                                onPress={() => {
+                                    if (!report) loadRaceResult();
+                                    setPostmortemVisible(true);
+                                }}
+                                style={styles.headerBtn}
+                                activeOpacity={0.8}
+                            >
+                                <Ionicons name="trophy-outline" size={13} color="#FFFFFF" />
+                                <Text style={styles.headerBtnText}>결과</Text>
+                            </TouchableOpacity>
+                        )}
+                        {!isReadOnly && (
+                            <TouchableOpacity
+                                onPress={() =>
+                                    router.push({
+                                        pathname: '/goal/[goalId]/GoalFeedScreen',
+                                        params: { goalId: String(parsedGoalId) },
+                                    })
+                                }
+                                style={styles.headerBtn}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.headerBtnText}>피드</Text>
+                                <Ionicons name="chevron-forward" size={13} color="#FFFFFF" />
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                }
+            />
 
             <ScrollView
                 contentContainerStyle={styles.content}
@@ -211,18 +220,18 @@ export default function GoalRaceScreen() {
                         <Text style={[S.emptyText, { marginTop: Spacing.md }]}>목표 데이터를 불러오지 못했어요</Text>
                     </View>
                 )}
+
+                {!isReadOnly && !isRaceOver && (
+                    <PillButton
+                        label="코스 재설계"
+                        icon="bolt"
+                        variant="navy"
+                        onPress={() => setGoalRedesignVisible(true)}
+                        style={styles.redesignBtn}
+                    />
+                )}
             </ScrollView>
 
-            {!isReadOnly && !isRaceOver && (
-                <TouchableOpacity
-                    style={[styles.fab, { backgroundColor: C.primary }, theme.shadows.red]}
-                    onPress={() => setGoalRedesignVisible(true)}
-                    activeOpacity={0.85}
-                >
-                    <Ionicons name="refresh-circle-outline" size={20} color="#fff" />
-                    <Text style={styles.fabText}>코스 재설계</Text>
-                </TouchableOpacity>
-            )}
 
             <RacePostmortemModal
                 visible={postmortemVisible}
@@ -251,7 +260,7 @@ export default function GoalRaceScreen() {
                 onClose={() => setGoalRedesignVisible(false)}
                 onSuccess={onRefresh}
             />
-        </SafeAreaView>
+        </View>
     );
 }
 
@@ -288,7 +297,16 @@ const styles = StyleSheet.create({
     resultBtnText: { fontSize: 12, fontWeight: '400' },
     feedBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     feedBtnText: { fontSize: 12 },
-    content: { padding: 20, paddingBottom: 100 },
+    content: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 60 },
+    headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
+    headerBtn: {
+        flexDirection: 'row', alignItems: 'center', gap: 2,
+        paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999,
+        backgroundColor: 'rgba(255, 255, 255, 0.16)',
+        borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.32)',
+    },
+    headerBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#FFFFFF' },
+    redesignBtn: { marginTop: 16 },
     fab: {
         position: 'absolute',
         bottom: 28,

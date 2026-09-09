@@ -8,20 +8,21 @@ import { useTheme } from '@/context/ThemeContext';
 import { Radius, Spacing } from '@/constants/theme';
 import GlassView from '@components/common/GlassView';
 import PixelIcon from '@components/pixel/PixelIcon';
+import Card from '@components/v3/Card';
+import Bar from '@components/v3/Bar';
+import { R, Type, V3 } from '@/constants/v3';
 
 type WeekDayStatus = 'completed' | 'today' | 'missed' | 'future' | 'none';
-
-const MON3 = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 function fmtRange(start?: string, end?: string) {
     const one = (v?: string) => {
         if (!v) return '';
         const d = new Date(v);
-        return `${MON3[d.getMonth()]} ${d.getDate()}`;
+        return `${d.getMonth() + 1}.${d.getDate()}`;
     };
     const a = one(start);
     const b = one(end);
-    return a && b ? `${a} \u2014 ${b}` : a || b;
+    return a && b ? `${a} ~ ${b}` : a || b;
 }
 
 const getWeekDates = (): string[] => {
@@ -62,112 +63,93 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
         return d.completionRate >= 100 ? 'completed' : 'missed';
     };
 
+    const raceTimeValue =
+        data.status === 'COMPLETED' || (data.checkInRate ?? 0) >= 100
+            ? '완주'
+            : data.daysRemaining > 0
+                ? `${data.daysRemaining}일`
+                : (data.daysRemaining === 0 ? '오늘' : '종료');
+    const raceTimeSub =
+        data.status === 'COMPLETED' || (data.checkInRate ?? 0) >= 100
+            ? '목표 달성'
+            : data.daysRemaining > 0
+                ? '결승까지'
+                : (data.daysRemaining === 0 ? '오늘 마감' : '기간 종료');
+
     return (
-        <View>
-            <View style={styles.metaRow}>
-                <Text style={styles.metaLabel}>RACE {String(data.goalId).padStart(2, '0')}</Text>
-                <Text style={styles.ddayPill}>
-                    {data.daysRemaining > 0 ? `D-${data.daysRemaining}` : data.daysRemaining === 0 ? 'D-DAY' : 'END'}
-                </Text>
-            </View>
-
-            <GlassView intensity={20} style={styles.heroCard}>
-                <View style={styles.heroTop}>
-                    <PixelIcon name="car" size={112} tint="#E8192C" />
-                    <View style={styles.heroPctRow}>
-                        <Text style={styles.heroPct}>{Math.round(progress)}</Text>
-                        <Text style={styles.heroPctUnit}>%</Text>
-                    </View>
+        <View style={styles.root}>
+            {/* 히어로 — 자동차가 트랙 위를 달리고 끝에 체커가 선다 */}
+            <Card>
+                <View style={styles.heroHead}>
+                    <Text style={styles.heroLabel}>레이스 진행률</Text>
+                    <Text style={styles.heroPct}>{Math.round(progress)}%</Text>
                 </View>
 
-                <View style={styles.segTrack}>
-                    {Array.from({ length: 30 }).map((_, i) => (
-                        <View
-                            key={i}
-                            style={[
-                                styles.seg,
-                                { backgroundColor: i < Math.round((progress / 100) * 30) ? '#E8192C' : 'rgba(112, 96, 82, 0.22)' },
-                            ]}
-                        />
-                    ))}
-                </View>
+                <Bar percent={progress} racer style={styles.heroBar} />
 
                 <View style={styles.heroFoot}>
-                    <Text style={styles.heroFootText}>LAP {data.totalFeedCount} / {(data.feedItems ?? []).length || data.totalFeedCount}</Text>
+                    <Text style={styles.heroFootText}>
+                        체크인 {data.totalFeedCount}회 · 구간 {completedSectors}/4
+                    </Text>
                     <Text style={styles.heroFootText}>{fmtRange(data.startDate, data.targetDate)}</Text>
                 </View>
-            </GlassView>
+            </Card>
 
-            <Text style={styles.raceTitle} numberOfLines={2}>{data.goalTitle}</Text>
+            {/* 지표 — 예전엔 영문 라벨 6개가 두 줄로 흩어져 있었고 절반이 같은 숫자였다 */}
+            <View style={styles.tileRow}>
+                <Card style={styles.tile}>
+                    <Text style={styles.tileLabel}>연속</Text>
+                    <View style={styles.tileValueRow}>
+                        <Text style={[styles.tileValue, styles.tileValueRed]}>{data.currentStreak}</Text>
+                        <Text style={styles.tileUnit}>일</Text>
+                    </View>
+                    <Text style={styles.tileSub}>클린 랩</Text>
+                </Card>
+                <Card style={styles.tile}>
+                    <Text style={styles.tileLabel}>완료</Text>
+                    <View style={styles.tileValueRow}>
+                        <Text style={styles.tileValue}>{data.totalFeedCount}</Text>
+                        <Text style={styles.tileUnit}>회</Text>
+                    </View>
+                    <Text style={styles.tileSub}>누적 체크인</Text>
+                </Card>
+            </View>
 
             <View style={styles.tileRow}>
-                <GlassView intensity={14} style={styles.tile}>
-                    <View style={styles.tileHead}>
-                        <PixelIcon name="fire" size={13} tint="#6B7897" />
-                        <Text style={styles.tileLabel}>STREAK</Text>
+                <Card style={styles.tile}>
+                    <Text style={styles.tileLabel}>남은 기간</Text>
+                    <View style={styles.tileValueRow}>
+                        <Text style={styles.tileValue}>{raceTimeValue}</Text>
                     </View>
-                    <Text style={styles.tileValue}>{data.currentStreak}</Text>
-                </GlassView>
-                <GlassView intensity={14} style={styles.tile}>
-                    <View style={styles.tileHead}>
-                        <PixelIcon name="check" size={13} tint="#6B7897" />
-                        <Text style={styles.tileLabel}>DONE</Text>
+                    <Text style={styles.tileSub}>{raceTimeSub}</Text>
+                </Card>
+                <Card style={styles.tile}>
+                    <Text style={styles.tileLabel}>구간</Text>
+                    <View style={styles.tileValueRow}>
+                        <Text style={styles.tileValue}>{completedSectors}</Text>
+                        <Text style={styles.tileUnit}>/ 4</Text>
                     </View>
-                    <Text style={styles.tileValue}>{data.totalFeedCount}</Text>
-                </GlassView>
-                <GlassView intensity={14} style={styles.tile}>
-                    <View style={styles.tileHead}>
-                        <PixelIcon name="chart" size={13} tint="#6B7897" />
-                        <Text style={styles.tileLabel}>POSTS</Text>
-                    </View>
-                    <Text style={styles.tileValue}>{(data.feedItems ?? []).length}</Text>
-                </GlassView>
+                    <Text style={styles.tileSub}>코스 진행</Text>
+                </Card>
             </View>
 
-            <View style={styles.characterRow}>
-                <CheckinCarCharacter emotion={characterEmotion} width={80} height={80} />
-                <View style={[styles.characterSpeech, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
-                    <Text style={[styles.characterSpeechLabel, { color: C.text400 }]}>AI 감독관</Text>
-                    <Text style={[styles.characterSpeechText, { color: C.text300 }]}>
-                        {characterEmotion === 'overjoyed' && '최고야! 이 기세 그대로 달려!'}
-                        {characterEmotion === 'happy'     && '좋은 흐름이야. 계속 유지해봐!'}
-                        {characterEmotion === 'annoyed'   && '조금 더 힘내봐. 아직 괜찮아.'}
-                        {characterEmotion === 'angry'     && '지금 멈추면 안 돼!!'}
-                        {characterEmotion === 'sad'       && '쉬어가도 돼. 다시 시작하면 돼.'}
-                        {characterEmotion === 'instruct'  && '코스를 확인하고 다음 액션을 준비해!'}
-                    </Text>
+            {/* AI 감독관 — 홈의 코치 카드와 같은 톤 */}
+            <Card style={styles.coachCard}>
+                <Text style={styles.coachLabel}>AI 감독관</Text>
+                <View style={styles.coachRow}>
+                    <CheckinCarCharacter emotion={characterEmotion} width={56} height={56} />
+                    <View style={styles.coachBubble}>
+                        <Text style={styles.coachText}>
+                            {characterEmotion === 'overjoyed' && '최고야! 이 기세 그대로 달려!'}
+                            {characterEmotion === 'happy'     && '좋은 흐름이야. 계속 유지해봐!'}
+                            {characterEmotion === 'annoyed'   && '조금 더 힘내봐. 아직 괜찮아.'}
+                            {characterEmotion === 'angry'     && '지금 멈추면 안 돼!!'}
+                            {characterEmotion === 'sad'       && '쉬어가도 돼. 다시 시작하면 돼.'}
+                            {characterEmotion === 'instruct'  && '코스를 확인하고 다음 액션을 준비해!'}
+                        </Text>
+                    </View>
                 </View>
-            </View>
-
-            <View style={styles.statsRow}>
-                <View style={[styles.statCard, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
-                    <Text style={[styles.statLabel, { color: C.text400 }]}>LAP TIME</Text>
-                    <Text style={[styles.statValue, { color: C.primary }]}>{data.currentStreak}일</Text>
-                    <Text style={[styles.statSub, { color: C.text400 }]}>연속 클린</Text>
-                </View>
-                <View style={[styles.statCard, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
-                    <Text style={[styles.statLabel, { color: C.text400 }]}>RACE TIME</Text>
-                    <Text style={[styles.statValue, { color: C.text100 }]}>
-                        {data.status === 'COMPLETED' || (data.checkInRate ?? 0) >= 100
-                            ? '완주!'
-                            : data.daysRemaining > 0
-                                ? `${data.daysRemaining}일`
-                                : (data.daysRemaining === 0 ? 'D-day' : '레이스 종료')}
-                    </Text>
-                    <Text style={[styles.statSub, { color: C.text400 }]}>
-                        {data.status === 'COMPLETED' || (data.checkInRate ?? 0) >= 100
-                            ? '목표 달성'
-                            : data.daysRemaining > 0
-                                ? '결승까지'
-                                : (data.daysRemaining === 0 ? '오늘 마감' : '기간 종료')}
-                    </Text>
-                </View>
-                <View style={[styles.statCard, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
-                    <Text style={[styles.statLabel, { color: C.text400 }]}>SECTOR</Text>
-                    <Text style={[styles.statValue, { color: C.info }]}>{completedSectors}/4</Text>
-                    <Text style={[styles.statSub, { color: C.text400 }]}>구간 완료</Text>
-                </View>
-            </View>
+            </Card>
 
             <View style={[styles.trackWrapper, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
                 <VerticalRaceTrack
@@ -218,32 +200,33 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
 }
 
 const styles = StyleSheet.create({
-    metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
-    ddayPill: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#E8192C', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
-    heroCard: {
-        marginTop: 20, borderRadius: 28, paddingVertical: 22, paddingHorizontal: 20, gap: 16,
-        backgroundColor: 'rgba(255, 254, 250, 0.19)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)',
-        shadowColor: '#13285F', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 34, elevation: 3,
+    root: { gap: 12 },
+
+    heroHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    heroLabel: { ...Type.h, color: V3.navy800 },
+    heroPct: { ...Type.num, color: V3.red },
+    heroBar: { marginTop: 16 },
+    heroFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10 },
+    heroFootText: { ...Type.small, color: V3.ink3 },
+
+    tileRow: { flexDirection: 'row', gap: 12 },
+    tile: { flex: 1, alignItems: 'center', gap: 5, paddingVertical: 16 },
+    tileLabel: { ...Type.bodyB, color: V3.navy700 },
+    tileValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
+    tileValue: { ...Type.num, color: V3.ink },
+    tileValueRed: { color: V3.red },
+    tileUnit: { ...Type.pixel, color: V3.ink3 },
+    tileSub: { ...Type.small, color: V3.ink4 },
+
+    coachCard: { backgroundColor: 'rgba(232, 238, 251, 0.66)', borderColor: '#D6E0F6' },
+    coachLabel: { ...Type.bodyB, color: V3.navy700 },
+    coachRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
+    coachBubble: {
+        flex: 1, backgroundColor: V3.card, borderRadius: R.md,
+        paddingHorizontal: 14, paddingVertical: 12,
     },
-    heroTop: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
-    heroPctRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
-    heroPct: { fontSize: 36, fontFamily: 'Mona', color: '#101B36' },
-    heroPctUnit: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68' },
-    segTrack: { flexDirection: 'row', gap: 2, height: 15, padding: 4, borderRadius: 10, backgroundColor: 'rgba(112, 96, 82, 0.15)' },
-    seg: { flex: 1, borderRadius: 1 },
-    heroFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-    heroFootText: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
-    tileRow: { flexDirection: 'row', gap: 9, marginTop: 20 },
-    tile: {
-        flex: 1, borderRadius: 18, paddingVertical: 13, paddingHorizontal: 12, gap: 7,
-        backgroundColor: 'rgba(255, 254, 250, 0.15)',
-        borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.76)',
-    },
-    tileHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    tileLabel: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.6 },
-    tileValue: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', letterSpacing: -0.72 },
+    coachText: { ...Type.body, color: V3.ink2 },
+
     card: {
         borderRadius: Radius.xl,
         borderWidth: 1.5,
