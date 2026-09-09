@@ -167,39 +167,39 @@ export default function GoalRaceScreen() {
                         : undefined
                 }
                 title={feedData?.goalTitle ?? '레이스'}
-                right={
-                    <View style={styles.headerActions}>
-                        {!isReadOnly && isRaceOver && (
-                            <TouchableOpacity
-                                onPress={() => {
-                                    if (!report) loadRaceResult();
-                                    setPostmortemVisible(true);
-                                }}
-                                style={styles.headerBtn}
-                                activeOpacity={0.8}
-                            >
-                                <Ionicons name="trophy-outline" size={13} color="#FFFFFF" />
-                                <Text style={styles.headerBtnText}>결과</Text>
-                            </TouchableOpacity>
-                        )}
-                        {!isReadOnly && (
-                            <TouchableOpacity
-                                onPress={() =>
-                                    router.push({
-                                        pathname: '/goal/[goalId]/GoalFeedScreen',
-                                        params: { goalId: String(parsedGoalId) },
-                                    })
-                                }
-                                style={styles.headerBtn}
-                                activeOpacity={0.8}
-                            >
-                                <Text style={styles.headerBtnText}>피드</Text>
-                                <Ionicons name="chevron-forward" size={13} color="#FFFFFF" />
-                            </TouchableOpacity>
-                        )}
-                    </View>
-                }
-            />
+                sentence
+            >
+                <View style={styles.headerActions}>
+                    {!isReadOnly && isRaceOver && (
+                        <TouchableOpacity
+                            onPress={() => {
+                                if (!report) loadRaceResult();
+                                setPostmortemVisible(true);
+                            }}
+                            style={styles.headerBtn}
+                            activeOpacity={0.8}
+                        >
+                            <Ionicons name="trophy-outline" size={13} color="#FFFFFF" />
+                            <Text style={styles.headerBtnText}>결과</Text>
+                        </TouchableOpacity>
+                    )}
+                    {!isReadOnly && (
+                        <TouchableOpacity
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/goal/[goalId]/GoalFeedScreen',
+                                    params: { goalId: String(parsedGoalId) },
+                                })
+                            }
+                            style={styles.headerBtn}
+                            activeOpacity={0.8}
+                        >
+                            <Text style={styles.headerBtnText}>피드</Text>
+                            <Ionicons name="chevron-forward" size={13} color="#FFFFFF" />
+                        </TouchableOpacity>
+                    )}
+                </View>
+            </NavyHeader>
 
             <ScrollView
                 contentContainerStyle={styles.content}
@@ -297,7 +297,8 @@ const styles = StyleSheet.create({
     feedBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     feedBtnText: { fontSize: 12 },
     content: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 60 },
-    headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
+    // 제목 오른쪽이 아니라 아래 줄에 둔다 — 제목이 밴드 폭을 다 써야 안 잘린다
+    headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', marginTop: 12 },
     headerBtn: {
         flexDirection: 'row', alignItems: 'center', gap: 2,
         paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999,
