@@ -345,7 +345,6 @@ export default function HomeV3View(props: any) {
                         <PillButton
                             label="새 레이스 만들기"
                             icon="plus"
-                            variant="navy"
                             onPress={() => router.push('/goal/create/CreateGoalScreen' as any)}
                         />
                         <TouchableOpacity
@@ -429,7 +428,6 @@ export default function HomeV3View(props: any) {
                         <PillButton
                             label="AI 코치와 대화하기"
                             icon="robot"
-                            variant="navy"
                             onPress={() => router.push('/aiChat/AIChattingScreen' as any)}
                         />
                     </>

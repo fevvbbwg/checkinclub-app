@@ -996,7 +996,7 @@ const styles = StyleSheet.create({
     greetRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
     topMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, marginBottom: 14 },
     topMetaDate: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.7 },
-    topMetaLv: { fontSize: 12, fontFamily: 'Mona', color: '#FBF6EA', backgroundColor: '#101B36', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.7 },
+    topMetaLv: { fontSize: 12, fontFamily: 'Mona', color: '#F5F7FC', backgroundColor: '#101B36', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.7 },
     greetAvatar: { width: 62, height: 62, borderRadius: 26, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
     greetTitle: { fontSize: 24, fontWeight: '400', fontFamily: 'Mona', color: HC.text, lineHeight: 32, letterSpacing: -0.6 },
     greetQuote: { fontSize: 12, color: HC.sub, lineHeight: 18, marginTop: 6 },

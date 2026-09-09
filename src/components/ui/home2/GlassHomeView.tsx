@@ -136,7 +136,7 @@ export default function GlassHomeView({ dashboard }: { dashboard: DashboardRespo
 const styles = StyleSheet.create({
     metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 },
     stamp: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 0.72 },
-    lv: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: INK, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
+    lv: { fontSize: 12, fontFamily: 'Mona', color: '#FFFFFF', backgroundColor: INK, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
 
     hero: {
         marginTop: 16, borderRadius: 26, paddingVertical: 18, paddingHorizontal: 17,

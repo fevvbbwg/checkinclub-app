@@ -46,7 +46,7 @@ const STATUS_COLOR: Record<DayStatus, string> = {
 };
 const STATUS_BG: Record<DayStatus, string> = {
     completed: '#E8EEFB', partial: '#E8EEFB', missed: '#FFECEF',
-    today: '#FFECEF', future: '#FBF6EA', empty: '#FBF6EA',
+    today: '#FFECEF', future: '#F5F7FC', empty: '#F5F7FC',
 };
 const STATUS_LABEL: Record<DayStatus, string> = {
     completed: '완주', partial: '부분', missed: '미완주',
@@ -280,7 +280,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                         ) : (
                             <View style={[styles.node, {
                                 borderColor: day.isFuture ? RAIL_FUTURE : color,
-                                backgroundColor: day.isFuture ? '#FBF6EA' : STATUS_BG[day.status],
+                                backgroundColor: day.isFuture ? '#F5F7FC' : STATUS_BG[day.status],
                             }]}>
                                 {!day.isFuture && (
                                     <Ionicons name={STATUS_ICON[day.status]} size={11} color={color} />

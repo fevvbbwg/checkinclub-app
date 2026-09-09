@@ -8,7 +8,7 @@ import GlassView from '@components/common/GlassView';
 
 const HC = {
     text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94',
-    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#D6E0F6',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#F5F7FC', fieldBorder: '#D6E0F6',
 };
 const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     qText: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
     pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
-    pillOn: { backgroundColor: '#FFECEF', borderColor: '#C7D5F1' },
+    pillOn: { backgroundColor: '#FFECEE', borderColor: 'rgba(232, 25, 44, 0.35)' },
     pillText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
     pillTextOn: { color: HC.red, fontFamily: 'Mona' },
     input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 12, color: HC.text, fontFamily: 'Mona' },

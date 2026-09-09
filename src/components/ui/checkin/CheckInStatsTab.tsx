@@ -916,7 +916,7 @@ const styles = StyleSheet.create({
     },
     chipOn: { backgroundColor: ACCENT, borderColor: ACCENT },
     chipText: { flexShrink: 1, fontSize: 12, fontFamily: 'Mona', color: MUTED },
-    chipTextOn: { color: '#FCFCFA' },
+    chipTextOn: { color: '#FFFFFF' },
     chipCount: { fontSize: 12, fontFamily: 'Mona', color: FAINT },
     chipCountOn: { color: 'rgba(255, 255, 255, 0.75)' },
 

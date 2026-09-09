@@ -28,7 +28,7 @@ const HC = {
     purple: '#1E3F94',
     card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
-    field: '#FBF6EA',
+    field: '#F5F7FC',
     border: '#EFF3FB',
 };
 
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, marginBottom: 18 },
     metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
     metaAction: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.72 },
-    lvPill: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#101B36', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9, letterSpacing: 0.6, overflow: 'hidden' },
+    lvPill: { fontSize: 12, fontFamily: 'Mona', color: '#FFFFFF', backgroundColor: '#101B36', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9, letterSpacing: 0.6, overflow: 'hidden' },
     statHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     menuCaret: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 120 },

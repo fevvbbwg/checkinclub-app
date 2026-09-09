@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     ctaText: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#FCFCFA',
+        color: '#FFFFFF',
         letterSpacing: 0.96,
     },
     skipButton: {

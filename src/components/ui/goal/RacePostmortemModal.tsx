@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     closeBtnText: {
         fontSize: 12,
         fontFamily: 'Mona',
-        color: '#FCFCFA',
+        color: '#FFFFFF',
         letterSpacing: 0.72,
     },
 });

@@ -548,7 +548,7 @@ export default function GoalFeedScreen() {
                             <Text style={styles.todayBtnText}>오늘 체크인 하기</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={handleGoToAiRedesign} style={styles.aiBtn} activeOpacity={0.85}>
-                            <Ionicons name="sparkles-outline" size={16} color="#1E3F94" />
+                            <Ionicons name="sparkles-outline" size={16} color="#E8192C" />
                         </TouchableOpacity>
                     </View>
 
@@ -568,7 +568,7 @@ export default function GoalFeedScreen() {
 
                     {goalStatus === 'ACTIVE' ? (
                         <TouchableOpacity style={styles.completeBtn} onPress={handleCompleteGoal} activeOpacity={0.85}>
-                            <Ionicons name="flag" size={15} color="#1E3F94" />
+                            <Ionicons name="flag" size={15} color="#E8192C" />
                             <Text style={styles.completeBtnText}>목표 미리 완주하기</Text>
                         </TouchableOpacity>
                     ) : null}
@@ -1707,9 +1707,9 @@ const styles = StyleSheet.create({
     todayBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
     crewLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF3FB', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
     crewLinkText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
-    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#E8EEFB', borderWidth: 1, borderColor: '#D6E0F6', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
-    completeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
-    aiBtn: { width: 50, borderRadius: 18, backgroundColor: '#EFF3FB', alignItems: 'center', justifyContent: 'center' },
+    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#FFECEE', borderWidth: 1, borderColor: 'rgba(232, 25, 44, 0.30)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+    completeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#E8192C' },
+    aiBtn: { width: 50, borderRadius: 18, backgroundColor: '#FFECEE', borderWidth: 1, borderColor: 'rgba(232, 25, 44, 0.28)', alignItems: 'center', justifyContent: 'center' },
     detailTabBar: {
         flexDirection: 'row',
         gap: 5,

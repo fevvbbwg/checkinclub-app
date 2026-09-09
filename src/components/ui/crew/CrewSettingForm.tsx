@@ -190,7 +190,7 @@ export default function CrewSettingsForm({
 
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#FBF6EA' },
+    container: { flex: 1, backgroundColor: '#F5F7FC' },
 
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#FFF', borderBottomWidth: 1.5, borderBottomColor: '#EEE' },
     headerTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
         marginTop: 16,
         padding: 16,
         borderRadius: 8,
-        backgroundColor: '#FBF6EA',
+        backgroundColor: '#F5F7FC',
         borderWidth: 1.5,
         borderColor: '#E8EEFB',
     },

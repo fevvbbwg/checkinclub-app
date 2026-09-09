@@ -225,7 +225,6 @@ export default function GoalRaceScreen() {
                     <PillButton
                         label="코스 재설계"
                         icon="bolt"
-                        variant="navy"
                         onPress={() => setGoalRedesignVisible(true)}
                         style={styles.redesignBtn}
                     />

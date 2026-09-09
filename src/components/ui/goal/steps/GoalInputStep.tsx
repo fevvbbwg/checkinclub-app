@@ -8,7 +8,7 @@ import GlassView from '@components/common/GlassView';
 
 const HC = {
     text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94',
-    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#FBF6EA', fieldBorder: '#D6E0F6',
+    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#F5F7FC', fieldBorder: '#D6E0F6',
 };
 const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
 
@@ -47,10 +47,6 @@ export default function GoalInputStep({
 }: GoalInputStepProps) {
     return (
         <View>
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.8}>
-                <Ionicons name="close" size={20} color={HC.text} />
-            </TouchableOpacity>
-
             <CharacterSpeechBubble
                 emotion="happy"
                 title="어떤 레이스를 달릴까요?"
@@ -175,7 +171,7 @@ const styles = StyleSheet.create({
     optional: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
     catChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 9 },
     catChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#EFF3FB', borderWidth: 1.5, borderColor: 'transparent' },
-    catChipOn: { backgroundColor: '#FFECEF', borderColor: '#C7D5F1' },
+    catChipOn: { backgroundColor: '#FFECEE', borderColor: 'rgba(232, 25, 44, 0.35)' },
     catChipText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
     catChipTextOn: { color: HC.red },
     input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 12, color: HC.text, fontFamily: 'Mona' },
