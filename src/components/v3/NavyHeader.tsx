@@ -89,9 +89,17 @@ export default function NavyHeader({
             </View>
 
             {children}
+
+            {/* 네이비는 그냥 사각형으로 뒤에 깔리고, 본문 바탕이 위로 올라와 덮는다.
+                밴드를 깎는 것과 결과는 비슷해 보여도 층위가 반대다 —
+                이쪽이 '본문이 헤더 위로 올라온다' 로 읽힌다. */}
+            <View style={styles.sheet} />
         </View>
     );
 }
+
+/** 본문 바탕이 밴드를 덮는 높이. 둥근 모서리가 온전히 그려지려면 반경만큼은 필요하다 */
+const SHEET = R.band;
 
 /** 체커 한 칸 = 14px. 12px 격자보다 조금 크게 잡아야 얼룩으로 안 보인다 */
 const CHK = 14;
@@ -155,13 +163,23 @@ const styles = StyleSheet.create({
         backgroundColor: V3.navy700,
         paddingHorizontal: V3Layout.pad,
         // 캐릭터·말풍선이 들어오는 홈에서 18 은 밴드 아래에 붙어 보였다.
-        // 12px 격자로 네 칸.
-        paddingBottom: 48,
-        borderBottomLeftRadius: R.band,
-        borderBottomRightRadius: R.band,
+        // 12px 격자로 네 칸(48) + 본문 바탕이 덮는 만큼(SHEET).
+        paddingBottom: 48 + SHEET,
         overflow: 'hidden',
     },
-    checker: { position: 'absolute', left: 0, bottom: 0 },
+    sheet: {
+        position: 'absolute', left: 0, right: 0, bottom: 0, height: SHEET,
+        backgroundColor: V3.bg,
+        borderTopLeftRadius: R.band,
+        borderTopRightRadius: R.band,
+        // 위로 지는 그림자가 있어야 '얹혀 있다' 로 읽힌다
+        shadowColor: '#0A1836',
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: 0.16,
+        shadowRadius: 10,
+    },
+    // 체커는 본문 바탕에 가리지 않게 그 위로 올린다
+    checker: { position: 'absolute', left: 0, bottom: SHEET },
     topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     side: { width: 40, justifyContent: 'center' },
     sideRight: { alignItems: 'flex-end' },
