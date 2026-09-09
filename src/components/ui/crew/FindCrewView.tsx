@@ -213,7 +213,7 @@ export default function FindCrewView(props: any) {
         return THEME_PALETTE[idx];
     };
 
-    const FALLBACK_BG = ['#183472', '#1A2A3A', '#0D2010', '#183472', '#102030', '#2A1A00'];
+    const FALLBACK_BG = ['#101B36', '#1A2A3A', '#0D2010', '#101B36', '#102030', '#2A1A00'];
 
     const renderPhotoCard = (
         crew: any,

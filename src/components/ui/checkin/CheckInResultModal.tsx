@@ -146,12 +146,12 @@ const styles = StyleSheet.create({
 
     badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, marginTop: 8 },
     badgeText: { fontSize: 12.5, fontFamily: 'Mona', color: '#1E3F94', letterSpacing: 0.5 },
-    title: { fontSize: 24, fontFamily: 'Mona', color: '#183472', marginTop: 10 },
+    title: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', marginTop: 10 },
     sub: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', marginTop: 4 },
 
     statRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
     statChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9 },
-    statValue: { fontSize: 12, fontFamily: 'Mona', color: '#183472' },
+    statValue: { fontSize: 12, fontFamily: 'Mona', color: '#101B36' },
     statLabel: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
 
     upgradeBox: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#E8EEFB', borderWidth: 1.5, borderColor: '#FFD9A6', borderRadius: 20, padding: 13, marginTop: 14 },

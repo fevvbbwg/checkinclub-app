@@ -14,7 +14,7 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import { resolveImageUrl } from '@utils/image';
 import { CheckInFeedItem } from '@/types/goal';
 
-const INK = '#183472';
+const INK = '#101B36';
 const INK_2 = '#3D4A68';
 const MUTED = '#3D4A68';
 const FAINT = '#9AA5BD';
@@ -496,7 +496,7 @@ export function CheckInFilmTab({ items, goal }: { items: CheckInFeedItem[]; goal
             <View style={styles.track} onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}>
                 <View style={styles.trackLine} pointerEvents="none" />
                 <View style={styles.finish} pointerEvents="none">
-                    <PixelIcon name="flagTall" size={22} tint="#183472" />
+                    <PixelIcon name="flagTall" size={22} tint="#101B36" />
                 </View>
                 <Animated.View style={[styles.car, carStyle]}>
                     <PixelIcon name="car" size={CAR_W} tint={ACCENT} />

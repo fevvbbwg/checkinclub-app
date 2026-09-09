@@ -11,7 +11,7 @@ import GoalAdditionalStep from './steps/GoalAdditionalStep';
 import GoalResultStep from './steps/GoalResultStep2';
 import GlassView from '@components/common/GlassView';
 
-const HC = { text: '#183472', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94' };
+const HC = { text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94' };
 
 const STEPS = [
     { key: 'input', label: '목표', icon: 'flag' },

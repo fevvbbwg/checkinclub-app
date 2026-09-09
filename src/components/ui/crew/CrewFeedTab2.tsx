@@ -7,7 +7,7 @@ import GlassView from '@components/common/GlassView';
 const HC = {
     red: '#E8192C',
     purple: '#1E3F94',
-    text: '#183472',
+    text: '#101B36',
     sub: '#6B7897',
     faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
 
     actionChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, marginTop: 12 },
     actionText: { fontSize: 12, fontFamily: 'Mona', color: '#D33D67' },
-    note: { fontSize: 12, color: '#183472', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
+    note: { fontSize: 12, color: '#101B36', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
     proof: { width: '100%', height: 180, borderRadius: 18, marginTop: 12 },
     aiBox: { flexDirection: 'row', gap: 8, backgroundColor: '#EFF3FB', borderRadius: 18, padding: 12, marginTop: 12 },
     aiText: { flex: 1, fontSize: 12, color: HC.purple, lineHeight: 18, fontFamily: 'Mona' },

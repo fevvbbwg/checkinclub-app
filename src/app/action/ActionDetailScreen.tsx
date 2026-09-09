@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
         alignItems: 'center', marginBottom: 20,
     },
     backBtn: { color: '#E8192C', fontSize: 12 },
-    headerTitle: { color: '#183472', fontSize: 12, fontWeight: '400' },
+    headerTitle: { color: '#101B36', fontSize: 12, fontWeight: '400' },
     infoCard: {
         backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 18,
         padding: 20, marginBottom: 16,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     },
     goalLabel: { color: '#9AA5BD', fontSize: 12, marginBottom: 6 },
     actionTitle: {
-        color: '#183472', fontSize: 24,
+        color: '#101B36', fontSize: 24,
         fontWeight: '400', marginBottom: 8,
     },
     description: { color: '#6B7897', fontSize: 12, lineHeight: 18, marginBottom: 14 },
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)',
     },
     sectionTitle: {
-        color: '#183472', fontSize: 12,
+        color: '#101B36', fontSize: 12,
         fontWeight: '400', marginBottom: 16,
     },
     statsRow: {
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row', justifyContent: 'space-between',
         alignItems: 'center', marginBottom: 10,
     },
-    historyDate: { color: '#183472', fontSize: 12, fontWeight: '400' },
+    historyDate: { color: '#101B36', fontSize: 12, fontWeight: '400' },
     historyBadge: {
         backgroundColor: '#1A2A0A', borderRadius: 8,
         paddingHorizontal: 8, paddingVertical: 3,
@@ -332,5 +332,5 @@ const styles = StyleSheet.create({
         padding: 10, borderLeftWidth: 2, borderLeftColor: '#E8192C',
     },
     aiFeedbackLabel: { color: '#9AA5BD', fontSize: 12, marginBottom: 4 },
-    aiFeedbackText: { color: '#183472', fontSize: 12, lineHeight: 18 },
+    aiFeedbackText: { color: '#101B36', fontSize: 12, lineHeight: 18 },
 });

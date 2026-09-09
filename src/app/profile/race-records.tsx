@@ -10,7 +10,7 @@ import { SegmentMask } from '@components/ui/progress/SegmentProgress';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#183472', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94', green: '#1E3F94',
+    text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94', green: '#1E3F94',
     card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
 };
 const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };

@@ -12,7 +12,7 @@ interface GoalHeatmapProps {
 const HC = {
     card: 'rgba(255, 255, 255, 0.24)',
     cardBorder: 'rgba(255,255,255,0.95)',
-    text: '#183472',
+    text: '#101B36',
     sub: '#9AA5BD',
     faint: '#9AA5BD',
     today: '#E8192C',

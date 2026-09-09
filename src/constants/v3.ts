@@ -40,12 +40,12 @@ export const V3 = {
 /** 유리. 카드는 얇은 흰 유리, 네비 · 말풍선은 더 채운다. */
 export const V3Glass = {
     card: {
-        fill: 'rgba(255, 255, 255, 0.34)',
-        border: 'rgba(255, 255, 255, 0.88)',
+        fill: 'rgba(255, 255, 255, 0.26)',
+        border: 'rgba(255, 255, 255, 0.82)',
         intensity: 26,
     },
     light: {
-        fill: 'rgba(255, 255, 255, 0.56)',
+        fill: 'rgba(255, 255, 255, 0.46)',
         border: 'rgba(255, 255, 255, 0.90)',
         intensity: 24,
     },

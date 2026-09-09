@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     archiveBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: Spacing.md, alignSelf: 'flex-start' },
     archiveBtnText: { fontSize: 12, color: GOLD, fontWeight: '400' },
     archiveBadge: { backgroundColor: GOLD, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 },
-    archiveBadgeText: { fontSize: 12, color: '#183472', fontWeight: '400' },
+    archiveBadgeText: { fontSize: 12, color: '#101B36', fontWeight: '400' },
     detailBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
     detailBtnText: { fontSize: 12, fontWeight: '400' },
 });

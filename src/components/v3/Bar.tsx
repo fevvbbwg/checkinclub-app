@@ -37,8 +37,7 @@ export default function Bar({
     racer?: boolean;
     style?: ViewStyle;
 }) {
-    // 자동차가 달리는 바만 레드. 그냥 상태를 보여주는 바는 네이비.
-    const fillColor = color ?? (racer ? V3.red : V3.navy700);
+    const fillColor = color ?? V3.red;
     const clamped = Math.max(0, Math.min(100, percent || 0));
     const run = useSharedValue(0);
     const bob = useSharedValue(0);

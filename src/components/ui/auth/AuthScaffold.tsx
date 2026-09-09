@@ -37,7 +37,7 @@ interface AuthScaffoldProps {
     children: React.ReactNode;
 }
 
-const HC = { red: '#E8192C', text: '#183472', sub: '#6B7897', faint: '#9AA5BD' };
+const HC = { red: '#E8192C', text: '#101B36', sub: '#6B7897', faint: '#9AA5BD' };
 
 function Deco({ icon, size, position, delay = 0, duration = 1700 }: { icon: string; size: number; position: ViewStyle; delay?: number; duration?: number }) {
     const v = useSharedValue(0);

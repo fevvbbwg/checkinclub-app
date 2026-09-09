@@ -16,6 +16,9 @@ import CheckInFilter, { FilterType } from './CheckInFilter';
 import CheckInHistoryItem from './CheckInHistoryItem';
 import CheckInStatsTab, { CheckInFilmTab, CheckInTimelineTab, GoalChips } from './CheckInStatsTab';
 import GlassView from '@components/common/GlassView';
+import NavyHeader from '@components/v3/NavyHeader';
+import SegmentTabs from '@components/v3/SegmentTabs';
+import BottomNav from '@components/v3/BottomNav';
 import { TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 
@@ -51,10 +54,12 @@ export default function CheckInHistoryView({
         );
     }
 
+    const TAB_KEYS = ['log', 'timeline', 'stats', 'film'] as const;
+
     return (
-        <SafeAreaView style={S.screen}>
+        <View style={styles.screen}>
             <ScrollView
-                contentContainerStyle={styles.container}
+                contentContainerStyle={styles.root}
                 refreshControl={
                     <RefreshControl
                         refreshing={loading}
@@ -64,34 +69,18 @@ export default function CheckInHistoryView({
                 }
                 showsVerticalScrollIndicator={false}
             >
-                <View style={styles.topBar}>
-                    <TouchableOpacity
-                        style={styles.backBtn}
-                        onPress={() => (router.canGoBack() ? router.back() : router.replace('/main/MainScreen' as any))}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                        <Ionicons name="chevron-back" size={20} color="#3D4A68" />
-                    </TouchableOpacity>
-                    <Text style={[styles.title, { color: C.text200 }]}>CHECK-IN HISTORY</Text>
-                    <View style={styles.backBtn} />
-                </View>
+                <NavyHeader
+                    title="체크인 히스토리"
+                    subtitle="지금까지 쌓아온 기록을 모아봤어요."
+                    showBack
+                />
 
-                <GlassView intensity={14} style={styles.tabs}>
-                    {([['log', '기록'], ['timeline', '타임라인'], ['stats', '통계'], ['film', '필름']] as const).map(([key, label]) => {
-                        const on = tab === key;
-                        return (
-                            <TouchableOpacity
-                                key={key}
-                                style={[styles.tab, on && styles.tabOn]}
-                                onPress={() => setTab(key)}
-                                activeOpacity={0.85}
-                            >
-                                <Text style={[styles.tabText, on && styles.tabTextOn]}>{label}</Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </GlassView>
+                <View style={styles.body}>
+                <SegmentTabs
+                    tabs={['기록', '타임라인', '통계', '필름']}
+                    active={TAB_KEYS.indexOf(tab)}
+                    onChange={(i) => setTab(TAB_KEYS[i])}
+                />
 
                 {(tab === 'timeline' || tab === 'film') && (
                     <GoalChips items={items} value={goal} onChange={setGoal} />
@@ -124,18 +113,17 @@ export default function CheckInHistoryView({
                 )}
                 </>
                 )}
+                </View>
             </ScrollView>
-        </SafeAreaView>
+            <BottomNav currentTab="dashboard" />
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.huge,
-        flexGrow: 1,
-    },
+    screen: { flex: 1, backgroundColor: 'transparent' },
+    root: { flexGrow: 1, paddingBottom: 132 },
+    body: { paddingHorizontal: 16, paddingTop: 14, gap: 12 },
     topBar: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -178,7 +166,7 @@ const styles = StyleSheet.create({
     tabOn: { backgroundColor: 'rgba(255, 254, 250, 0.66)' },
     tabText: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897' },
     tabLabelTight: { letterSpacing: -0.3 },
-    tabTextOn: { color: '#183472' },
+    tabTextOn: { color: '#101B36' },
     emptyBox: {
         flex: 1,
         alignItems: 'center',

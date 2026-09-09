@@ -85,7 +85,7 @@ export default function SignupForm(props: any) {
                     <Text style={styles.label}>생년월일</Text>
                 </View>
                 <TouchableOpacity style={styles.dateBox} onPress={props.onShowDatePicker} activeOpacity={0.8}>
-                    <Text style={{ color: props.birthDateString ? '#183472' : '#9AA5BD', fontSize: 12, fontFamily: 'Mona' }}>
+                    <Text style={{ color: props.birthDateString ? '#101B36' : '#9AA5BD', fontSize: 12, fontFamily: 'Mona' }}>
                         {props.birthDateString || '날짜를 선택하세요'}
                     </Text>
                     <Ionicons name="calendar-outline" size={18} color={C.text400} />

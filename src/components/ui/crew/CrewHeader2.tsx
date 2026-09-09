@@ -24,7 +24,7 @@ interface CrewHeaderProps {
 const HC = {
     red: '#E8192C',
     purple: '#1E3F94',
-    text: '#183472',
+    text: '#101B36',
     sub: '#6B7897',
     faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
@@ -151,5 +151,5 @@ const styles = StyleSheet.create({
     aiText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.purple },
 
     noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11 },
-    noticeText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#183472' },
+    noticeText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#101B36' },
 });
