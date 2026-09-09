@@ -37,21 +37,24 @@ export const V3 = {
     warn: '#E5860B',
 } as const;
 
-/** 유리. 카드는 얇은 흰 유리, 네비 · 말풍선은 더 채운다. */
+/**
+ * 유리. 형태는 채움이 아니라 광택과 테두리가 잡는다 — 그래서 채움은 최소로.
+ * 카드는 거의 비어 있고, 글씨를 얹는 네비 · 말풍선만 조금 더 채운다.
+ */
 export const V3Glass = {
     card: {
-        fill: 'rgba(255, 255, 255, 0.17)',
-        border: 'rgba(255, 255, 255, 0.90)',
+        fill: 'rgba(255, 255, 255, 0.10)',
+        border: 'rgba(255, 255, 255, 0.94)',
         intensity: 26,
     },
     light: {
-        fill: 'rgba(255, 255, 255, 0.38)',
-        border: 'rgba(255, 255, 255, 0.90)',
-        intensity: 24,
+        fill: 'rgba(255, 255, 255, 0.30)',
+        border: 'rgba(255, 255, 255, 0.94)',
+        intensity: 28,
     },
     onNavy: {
-        fill: 'rgba(255, 255, 255, 0.16)',
-        border: 'rgba(255, 255, 255, 0.32)',
+        fill: 'rgba(255, 255, 255, 0.12)',
+        border: 'rgba(255, 255, 255, 0.34)',
         intensity: 18,
     },
 } as const;
@@ -110,7 +113,7 @@ const shadow = (color: string, opacity: number, radius: number, y: number, eleva
     }) ?? {}) as ViewStyle;
 
 export const V3Shadow = {
-    card: shadow('#13285F', 0.08, 16, 6, 2),
+    card: shadow('#13285F', 0.10, 18, 7, 3),
     cardStrong: shadow('#13285F', 0.12, 24, 10, 5),
     red: shadow(V3.red, 0.34, 18, 8, 6),
     nav: shadow('#13285F', 0.10, 20, -4, 12),
