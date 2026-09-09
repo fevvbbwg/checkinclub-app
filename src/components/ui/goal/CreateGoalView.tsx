@@ -10,6 +10,8 @@ import GoalSurveyStep from './steps/GoalSurveyStep';
 import GoalAdditionalStep from './steps/GoalAdditionalStep';
 import GoalResultStep from './steps/GoalResultStep2';
 import GlassView from '@components/common/GlassView';
+import NavyHeader from '@components/v3/NavyHeader';
+import { Type, V3 } from '@/constants/v3';
 
 const HC = { text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94' };
 
@@ -20,6 +22,8 @@ const STEPS = [
     { key: 'done', label: '코스', icon: 'target' },
 ];
 
+const STEP_TITLES = ['목표 정하기', '나에 대해 알려주기', 'AI 추가 질문', '코스 확인'];
+
 function stepIndex(step: string) {
     if (step === 'survey') return 1;
     if (step === 'additional' || step === 'generating') return 2;
@@ -27,6 +31,7 @@ function stepIndex(step: string) {
     return 0;
 }
 
+/** 네이비 밴드 안에 얹히는 4단계 인디케이터 */
 function StepProgress({ current }: { current: number }) {
     return (
         <View style={styles.progress}>
@@ -36,9 +41,13 @@ function StepProgress({ current }: { current: number }) {
                 return (
                     <View key={s.key} style={styles.progStepWrap}>
                         <View style={styles.progStep}>
-                            <GlassView style={[styles.progDisc, active && styles.progDiscOn, done && styles.progDiscDone]}>
-                                <PixelIcon name={done ? 'check' : s.icon} size={16} />
-                            </GlassView>
+                            <View style={[styles.progDisc, active && styles.progDiscOn, done && styles.progDiscDone]}>
+                                <PixelIcon
+                                    name={done ? 'check' : s.icon}
+                                    size={done ? 13 : 16}
+                                    tint={done ? V3.navy700 : '#FFFFFF'}
+                                />
+                            </View>
                             <Text style={[styles.progLabel, (active || done) && styles.progLabelOn]}>{s.label}</Text>
                         </View>
                         {i < STEPS.length - 1 && <View style={[styles.progLine, done && styles.progLineOn]} />}
@@ -192,29 +201,46 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
         }
     };
 
+    const current = stepIndex(props.step);
+
     return (
-        <SafeAreaView style={styles.screen}>
+        <View style={styles.screen}>
             <PageBackdrop scene="create" />
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-                <StepProgress current={stepIndex(props.step)} />
-                {renderStep()}
+                <NavyHeader
+                    showBack
+                    onBack={() => router.back()}
+                    eyebrow={`${current + 1} / ${STEPS.length} 단계`}
+                    title={STEP_TITLES[current]}
+                    showBell={false}
+                />
+
+                <View style={styles.body}>
+                    {renderStep()}
+                </View>
             </ScrollView>
-        </SafeAreaView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: 'transparent' },
-    content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 140 },
+    content: { paddingBottom: 140 },
+    body: { paddingHorizontal: 16, paddingTop: 16 },
 
-    progress: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 18, paddingHorizontal: 4 },
+    progress: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 20 },
     progStepWrap: { flexDirection: 'row', alignItems: 'center', flex: 1 },
     progStep: { alignItems: 'center', width: 52 },
-    progDisc: { width: 40, height: 40, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
-    progDiscOn: { backgroundColor: '#FFECEF', borderWidth: 1.5, borderColor: '#C7D5F1' },
-    progDiscDone: { backgroundColor: '#E8EEFB' },
-    progLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 5 },
-    progLabelOn: { color: HC.text, fontFamily: 'Mona' },
-    progLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.6)', marginTop: 19, marginHorizontal: -2 },
-    progLineOn: { backgroundColor: '#C7D5F1' },
+    progDisc: {
+        width: 38, height: 38, borderRadius: 14,
+        backgroundColor: 'rgba(255, 255, 255, 0.14)',
+        borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.28)',
+        alignItems: 'center', justifyContent: 'center',
+    },
+    progDiscOn: { backgroundColor: V3.red, borderColor: V3.red },
+    progDiscDone: { backgroundColor: 'rgba(255, 255, 255, 0.92)', borderColor: 'rgba(255, 255, 255, 0.92)' },
+    progLabel: { ...Type.pixel, color: V3.onNavyDim, marginTop: 6 },
+    progLabelOn: { color: V3.onNavy },
+    progLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255, 255, 255, 0.22)', marginTop: 18, marginHorizontal: -2 },
+    progLineOn: { backgroundColor: 'rgba(255, 255, 255, 0.82)' },
 });

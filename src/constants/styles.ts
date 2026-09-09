@@ -75,21 +75,21 @@ export const createStyles = (colors: AppColors) =>
             letterSpacing: 0.5,
         },
         btnSecondary: {
-            backgroundColor: colors.bg400,
+            backgroundColor: colors.primaryGlow,
             borderRadius: Radius.md,
             height: 52,
             justifyContent: 'center' as const,
             alignItems: 'center' as const,
             borderWidth: 1,
-            borderColor: colors.border200,
+            borderColor: colors.primaryBorder,
         },
         btnSecondaryText: {
             ...Typography.h5,
-            color: colors.text300,
+            color: colors.primary,
         },
         btnOutline: {
             borderWidth: 1.5,
-            borderColor: colors.border100,
+            borderColor: colors.primaryBorder,
             borderRadius: Radius.md,
             height: 52,
             justifyContent: 'center' as const,
@@ -97,7 +97,7 @@ export const createStyles = (colors: AppColors) =>
         },
         btnOutlineText: {
             ...Typography.bodyS,
-            color: colors.text400,
+            color: colors.primary,
         },
 
         inputWrapper: {
