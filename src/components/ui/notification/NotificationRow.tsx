@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     tag: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
     tagText: { fontSize: 12, fontFamily: 'Mona' },
     time: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
-    title: { fontSize: 12, fontFamily: 'Mona', color: '#183472' },
+    title: { fontSize: 12, fontFamily: 'Mona', color: '#101B36' },
     body: { fontSize: 12.5, fontFamily: 'Mona', color: '#6B7897', lineHeight: 18, marginTop: 2 },
     unreadDot: { width: 8, height: 8, borderRadius: 6, backgroundColor: '#E8192C', marginTop: 4 },
 });

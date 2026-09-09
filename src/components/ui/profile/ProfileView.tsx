@@ -10,6 +10,7 @@ import {
     ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import NavyHeader from '@components/v3/NavyHeader';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import PixelIcon from '@components/pixel/PixelIcon';
@@ -20,7 +21,7 @@ import { SegmentMask } from '../progress/SegmentProgress';
 import GlassView from '@components/common/GlassView';
 
 const HC = {
-    text: '#183472',
+    text: '#101B36',
     sub: '#6B7897',
     faint: '#9AA5BD',
     primary: '#E8192C',
@@ -116,15 +117,14 @@ export default function ProfileView({
     }
 
     return (
-        <SafeAreaView style={styles.screen} edges={['top']}>
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.screen}>
+            <ScrollView contentContainerStyle={styles.scrollRoot} showsVerticalScrollIndicator={false}>
+                <NavyHeader
+                    title="프로필"
+                    subtitle={profile.nickname ? `${profile.nickname}님의 레이스 기록` : '나의 레이스 기록'}
+                />
 
-                <View style={styles.metaRow}>
-                    <Text style={styles.metaLabel}>PROFILE</Text>
-                    <TouchableOpacity onPress={() => router.push('/profile/settings' as any)} activeOpacity={0.7}>
-                        <Text style={styles.metaAction}>설정</Text>
-                    </TouchableOpacity>
-                </View>
+                <View style={styles.scrollContent}>
 
                 {error && (
                     <GlassView style={[styles.errorCard, SOFT_SHADOW]}>
@@ -265,18 +265,20 @@ export default function ProfileView({
                 <TouchableOpacity style={styles.dangerLink} onPress={handleDeleteAccount} activeOpacity={0.7}>
                     <Text style={styles.dangerLinkText}>회원 탈퇴를 원하시나요?</Text>
                 </TouchableOpacity>
+                </View>
             </ScrollView>
-        </SafeAreaView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: 'transparent' },
-    scrollContent: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 180 },
+    scrollRoot: { paddingBottom: 180 },
+    scrollContent: { paddingHorizontal: 16, paddingTop: 14, gap: 0 },
     metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, marginBottom: 18 },
     metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
     metaAction: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.72 },
-    lvPill: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#183472', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9, letterSpacing: 0.6, overflow: 'hidden' },
+    lvPill: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#101B36', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9, letterSpacing: 0.6, overflow: 'hidden' },
     statHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     menuCaret: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 120 },
@@ -297,7 +299,7 @@ const styles = StyleSheet.create({
     avatarFallback: { flex: 1, backgroundColor: 'rgba(255, 48, 72, 0.10)', alignItems: 'center', justifyContent: 'center' },
     avatarText: { fontSize: 24, fontFamily: 'Mona', color: HC.primary },
     nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    nickname: { fontSize: 24, fontFamily: 'Mona', color: '#183472' },
+    nickname: { fontSize: 24, fontFamily: 'Mona', color: '#101B36' },
     editChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
     editChipText: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
     handle: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897' },
@@ -313,7 +315,7 @@ const styles = StyleSheet.create({
     statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 2 },
     statBox: { width: '48.5%', backgroundColor: 'rgba(255, 254, 250, 0.17)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 20, paddingVertical: 15, paddingHorizontal: 16, marginBottom: 9, gap: 7 },
     statIconBox: { width: 38, height: 38, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-    statValue: { fontSize: 24, fontFamily: 'Mona', color: '#183472' },
+    statValue: { fontSize: 24, fontFamily: 'Mona', color: '#101B36' },
     statLabel: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.6 },
 
     menuList: { backgroundColor: 'rgba(255, 254, 250, 0.15)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.76)', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 3, marginTop: 11, marginBottom: 12 },

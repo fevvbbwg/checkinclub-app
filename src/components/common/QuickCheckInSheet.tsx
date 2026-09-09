@@ -567,7 +567,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5, borderColor: V3.ink4,
         alignItems: 'center', justifyContent: 'center',
     },
-    boxOn: { backgroundColor: V3.navy700, borderColor: V3.navy700 },
+    boxOn: { backgroundColor: V3.red, borderColor: V3.red },
     taskTitle: { ...Type.bodyM, color: V3.ink },
     taskDone: { color: V3.ink4, textDecorationLine: 'line-through' },
     taskMeta: { ...Type.small, color: V3.ink4, marginTop: 2 },

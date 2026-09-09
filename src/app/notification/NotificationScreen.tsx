@@ -10,7 +10,7 @@ import { dayBucket } from '@components/ui/notification/notiMeta';
 import notificationService from '@services/notificationService';
 import { AppNotification } from '@/types/notification';
 
-const HC = { text: '#183472', sub: '#6B7897', faint: '#9AA5BD', primary: '#E8192C', purple: '#1E3F94' };
+const HC = { text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', primary: '#E8192C', purple: '#1E3F94' };
 const BUCKET_ORDER: Array<ReturnType<typeof dayBucket>> = ['오늘', '이전 7일', '지난 알림'];
 
 export default function NotificationScreen() {

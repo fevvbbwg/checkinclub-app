@@ -216,7 +216,7 @@ export default function AppLoadingScreen() {
 const styles = StyleSheet.create({
     root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     wordmark: { position: 'absolute', top: '18%' },
-    wmText: { fontSize: 24, fontFamily: 'Mona', color: '#183472' },
+    wmText: { fontSize: 24, fontFamily: 'Mona', color: '#101B36' },
 
     stage: { width: SW, height: 200, justifyContent: 'flex-end', alignItems: 'center' },
     flag: { position: 'absolute', right: SW * 0.16, bottom: 44 },

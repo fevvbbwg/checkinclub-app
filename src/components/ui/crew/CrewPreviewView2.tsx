@@ -14,7 +14,7 @@ import { useTheme } from '@/context/ThemeContext';
 
 const HC = {
     red: '#E8192C',
-    text: '#183472',
+    text: '#101B36',
     sub: '#6B7897',
     faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 10 },
     bodyText: { fontSize: 12, color: HC.sub, lineHeight: 18, fontFamily: 'Mona' },
     ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 9 },
-    ruleText: { flex: 1, fontSize: 12, color: '#183472', fontFamily: 'Mona' },
+    ruleText: { flex: 1, fontSize: 12, color: '#101B36', fontFamily: 'Mona' },
 
     footer: { position: 'absolute', left: 16, right: 16, bottom: 22, flexDirection: 'row', alignItems: 'center', gap: 10 },
     favBtn: { width: 52, height: 52, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#FFECEF', alignItems: 'center', justifyContent: 'center', ...softShadow },

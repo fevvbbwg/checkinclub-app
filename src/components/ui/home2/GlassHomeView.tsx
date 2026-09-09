@@ -6,7 +6,7 @@ import PixelIcon from '@components/pixel/PixelIcon';
 import SegmentProgress from '@components/ui/progress/SegmentProgress';
 import type { DashboardResponse } from '@/types/goal';
 
-const INK = '#183472';
+const INK = '#101B36';
 const INK2 = '#3D4A68';
 const MUTED = '#3D4A68';
 const MUTED_B = '#6B7897';

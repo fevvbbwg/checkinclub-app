@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, ViewProps, ViewStyle } from 'react-native';
+import Gloss from './Gloss';
 import { R, V3, V3Glass, V3Shadow } from '@/constants/v3';
 
 interface CardProps extends ViewProps {
@@ -36,7 +37,7 @@ export default function Card({ inset, selected, solid, padding = 16, style, chil
             ]}
             {...rest}
         >
-            {!inset && !selected && <View pointerEvents="none" style={styles.sheen} />}
+            {!inset && !selected && <Gloss radius={R.card} />}
             {children}
         </View>
     );
@@ -50,15 +51,6 @@ const styles = StyleSheet.create({
         borderColor: V3Glass.card.border,
         overflow: 'hidden',
         ...V3Shadow.card,
-    },
-    /** 상단 하이라이트가 유리의 두께를 만든다 */
-    sheen: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: 1.5,
-        backgroundColor: 'rgba(255, 255, 255, 0.95)',
     },
     solid: { backgroundColor: V3.card },
     inset: {

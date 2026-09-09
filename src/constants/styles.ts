@@ -40,10 +40,10 @@ export const createStyles = (colors: AppColors) =>
             elevation: 3,
         },
 
-        h1: { ...Typography.h1, color: '#183472' },
-        h2: { ...Typography.h2, color: '#183472' },
-        h3: { ...Typography.h3, color: '#183472' },
-        h4: { ...Typography.h4, color: '#183472' },
+        h1: { ...Typography.h1, color: colors.text100 },
+        h2: { ...Typography.h2, color: colors.text100 },
+        h3: { ...Typography.h3, color: colors.text100 },
+        h4: { ...Typography.h4, color: colors.text100 },
         h5: { ...Typography.h5, color: colors.text200 },
         h6: { ...Typography.h6, color: colors.text200 },
         body: { ...Typography.body, color: colors.text200 },
@@ -51,7 +51,7 @@ export const createStyles = (colors: AppColors) =>
         caption: { ...Typography.caption, color: colors.text300 },
         label: {
             ...Typography.label,
-            color: '#1E3F94',
+            color: colors.text400,
             textTransform: 'uppercase' as const,
         },
         textPrimary: { color: colors.text100 },
@@ -75,21 +75,21 @@ export const createStyles = (colors: AppColors) =>
             letterSpacing: 0.5,
         },
         btnSecondary: {
-            backgroundColor: '#E8EEFB',
+            backgroundColor: colors.bg400,
             borderRadius: Radius.md,
             height: 52,
             justifyContent: 'center' as const,
             alignItems: 'center' as const,
             borderWidth: 1,
-            borderColor: '#D6E0F6',
+            borderColor: colors.border200,
         },
         btnSecondaryText: {
             ...Typography.h5,
-            color: '#1E3F94',
+            color: colors.text300,
         },
         btnOutline: {
             borderWidth: 1.5,
-            borderColor: '#C7D5F1',
+            borderColor: colors.border100,
             borderRadius: Radius.md,
             height: 52,
             justifyContent: 'center' as const,
@@ -97,7 +97,7 @@ export const createStyles = (colors: AppColors) =>
         },
         btnOutlineText: {
             ...Typography.bodyS,
-            color: '#1E3F94',
+            color: colors.text400,
         },
 
         inputWrapper: {
@@ -142,13 +142,13 @@ export const createStyles = (colors: AppColors) =>
             paddingVertical: Spacing.xs,
             borderRadius: Radius.sm,
             borderWidth: 1,
-            borderColor: '#D6E0F6',
-            backgroundColor: '#E8EEFB',
+            borderColor: colors.border100,
+            backgroundColor: colors.bg400,
             alignSelf: 'flex-start' as const,
         },
         badgeText: {
             ...Typography.caption,
-            color: '#1E3F94',
+            color: colors.text300,
         },
 
         badgeRed: {
@@ -223,7 +223,7 @@ export const createStyles = (colors: AppColors) =>
         },
         gaugeFill: {
             height: '100%' as const,
-            backgroundColor: '#1E3F94',
+            backgroundColor: colors.gaugeFill,
             borderRadius: Radius.full,
         },
 
@@ -266,12 +266,12 @@ export const createStyles = (colors: AppColors) =>
             paddingHorizontal: Layout.screenPaddingH,
             paddingVertical: Spacing.lg,
         },
-        headerTitle: { ...Typography.h4, color: '#183472' },
+        headerTitle: { ...Typography.h4, color: colors.text100 },
         backBtn: { ...Typography.bodyS, color: colors.primary },
 
         sectionTitle: {
             ...Typography.h4,
-            color: '#183472',
+            color: colors.text100,
             marginBottom: Spacing.lg,
         },
         sectionContainer: { marginBottom: Spacing.xxxl },

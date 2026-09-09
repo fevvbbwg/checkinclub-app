@@ -8,7 +8,7 @@ import GlassView from '@components/common/GlassView';
 const HC = {
     red: '#E8192C',
     purple: '#1E3F94',
-    text: '#183472',
+    text: '#101B36',
     sub: '#6B7897',
     faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',

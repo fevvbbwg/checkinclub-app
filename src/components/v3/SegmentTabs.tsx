@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Gloss from './Gloss';
 import { R, Type, V3, V3Glass, V3Shadow } from '@/constants/v3';
 
 const PAD = 4;
@@ -35,6 +36,7 @@ export default function SegmentTabs({
 
     return (
         <View style={[styles.wrap, style]} onLayout={onLayout}>
+            <Gloss radius={R.card} />
             {seg > 0 && (
                 <Animated.View
                     pointerEvents="none"
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: PAD,
         bottom: PAD,
-        backgroundColor: V3.navy700,
+        backgroundColor: V3.red,
         borderRadius: 14,
     },
     tab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' },

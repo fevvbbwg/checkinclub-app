@@ -34,7 +34,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
         <View
             style={[
                 styles.card,
-                { backgroundColor: C.bg300, borderColor: C.border100 },
+                { backgroundColor: 'rgba(255, 255, 255, 0.26)', borderColor: 'rgba(255, 255, 255, 0.82)' },
                 theme.shadows.card,
             ]}
         >
@@ -119,7 +119,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
                 <View
                     style={[
                         styles.feedbackBox,
-                        { backgroundColor: C.bg400, borderColor: C.border100 },
+                        { backgroundColor: 'rgba(255, 255, 255, 0.34)', borderColor: 'rgba(255, 255, 255, 0.70)' },
                     ]}
                 >
                     <Text style={[S.caption, { color: C.text300, lineHeight: 18 }]}>
@@ -130,7 +130,7 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
 
             <View style={[S.rowBetween, { marginTop: Spacing.md }]}>
                 <Text
-                    style={[S.caption, { color: C.success, fontWeight: '400' }]}
+                    style={[S.caption, { color: '#1E3F94', fontWeight: '400' }]}
                 >
                     +{item.distanceEarned}km
                 </Text>

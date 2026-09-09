@@ -14,7 +14,7 @@ interface Props {
     onSuccess?: () => void;
 }
 
-const HC = { red: '#E8192C', text: '#183472' };
+const HC = { red: '#E8192C', text: '#101B36' };
 
 export default function GoalRedesignModal({ visible, goalId, goalTitle, onClose, onSuccess }: Props) {
     const [candidates, setCandidates] = useState<CandidateGroup[]>([]);

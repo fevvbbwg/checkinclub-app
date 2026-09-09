@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import PixelIcon from '@components/pixel/PixelIcon';
+import NavyHeader from '@components/v3/NavyHeader';
 import { router } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { createStyles } from '@/constants/styles';
@@ -27,19 +28,21 @@ export default function AIChattingContainer() {
 
     return (
 
-        <SafeAreaView style={S.screen}>
+        <View style={styles.screenRoot}>
 
             <KeyboardAvoidingView
                 style={{ flex: 1 }}
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
-                <View style={styles.header}>
-                    <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
-                        <PixelIcon name="aiBuddy" size={30} />
-                    </TouchableOpacity>
-                    <Text style={styles.headerTitle}>AI 코치</Text>
-                    <Text style={styles.onlinePill}>ONLINE</Text>
-                </View>
+                <NavyHeader
+                    title="AI 코치"
+                    subtitle="오늘의 레이스, 무엇이든 물어보세요."
+                    right={
+                        <View style={styles.headerMascot}>
+                            <PixelIcon name="aiBuddy" size={58} />
+                        </View>
+                    }
+                />
 
                 <ScrollView
                     ref={scrollRef}
@@ -123,7 +126,7 @@ export default function AIChattingContainer() {
                 </View>
 
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        </View>
     );
 }
 
@@ -195,6 +198,8 @@ function MessageBubble({
 }
 
 const styles = StyleSheet.create({
+    screenRoot: { flex: 1, backgroundColor: 'transparent' },
+    headerMascot: { marginLeft: 8, marginBottom: -6 },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -206,7 +211,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 24,
         fontFamily: 'Mona',
-        color: '#183472',
+        color: '#101B36',
     },
     onlinePill: {
         fontSize: 12,
@@ -233,6 +238,7 @@ const styles = StyleSheet.create({
     },
     messageList: {
         padding: Spacing.lg,
+        paddingTop: Spacing.xl,
         paddingBottom: 120,
     },
     aiRow: {

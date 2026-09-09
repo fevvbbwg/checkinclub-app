@@ -77,7 +77,7 @@ export default function OnboardingSlide({
                 <GlassView intensity={20} style={styles.artCard}>
                     <View style={styles.artRow}>
                         <PixelIcon name="car" size={140} tint="#E8192C" />
-                        <PixelIcon name="flag" size={52} tint="#183472" />
+                        <PixelIcon name="flag" size={52} tint="#101B36" />
                     </View>
                     <View style={styles.segRow}>
                         {Array.from({ length: 10 }).map((_, i) => (

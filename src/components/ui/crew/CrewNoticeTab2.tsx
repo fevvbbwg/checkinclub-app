@@ -8,7 +8,7 @@ import GlassView from '@components/common/GlassView';
 const HC = {
     red: '#E8192C',
     purple: '#1E3F94',
-    text: '#183472',
+    text: '#101B36',
     sub: '#6B7897',
     faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     pinBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 },
     pinBadgeText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
     noticeTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    noticeContent: { fontSize: 12, color: '#183472', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
+    noticeContent: { fontSize: 12, color: '#101B36', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
     noticeFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
     noticeMeta: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
     noticeActions: { flexDirection: 'row', gap: 14 },

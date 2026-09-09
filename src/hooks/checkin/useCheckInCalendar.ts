@@ -51,7 +51,7 @@ export const useCheckInCalendar = () => {
             marks[selectedDate] = {
                 ...(marks[selectedDate] ?? {}),
                 selected: true,
-                selectedColor: '#1E3F94',
+                selectedColor: '#E8192C',
             };
         }
         return marks;

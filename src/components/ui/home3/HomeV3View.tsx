@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
     taskDone: { color: V3.ink4, textDecorationLine: 'line-through' },
 
     boxOn: {
-        width: 22, height: 22, borderRadius: 7, backgroundColor: V3.navy700,
+        width: 22, height: 22, borderRadius: 7, backgroundColor: V3.red,
         alignItems: 'center', justifyContent: 'center',
     },
     boxOff: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: V3.ink4 },

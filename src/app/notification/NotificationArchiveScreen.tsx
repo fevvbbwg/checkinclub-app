@@ -9,7 +9,7 @@ import { NOTI_FILTERS, notiCategory } from '@components/ui/notification/notiMeta
 import notificationService from '@services/notificationService';
 import { AppNotification, NotiCategory } from '@/types/notification';
 
-const HC = { text: '#183472', sub: '#6B7897', faint: '#9AA5BD', primary: '#E8192C' };
+const HC = { text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', primary: '#E8192C' };
 
 export default function NotificationArchiveScreen() {
     const [items, setItems] = useState<AppNotification[]>([]);

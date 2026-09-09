@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     container: { flex: 1, paddingHorizontal: 18, paddingTop: 58, paddingBottom: 24, justifyContent: 'center' },
     metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, marginBottom: 18 },
     metaLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
-    metaLv: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#183472', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
+    metaLv: { fontSize: 12, fontFamily: 'Mona', color: '#FCFCFA', backgroundColor: '#101B36', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, letterSpacing: 0.72, overflow: 'hidden' },
     vehicleSection: {
         alignItems: 'center', marginBottom: 20, borderRadius: 28, paddingVertical: 26, paddingHorizontal: 20, gap: 14,
         backgroundColor: 'rgba(255, 254, 250, 0.14)',
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
         shadowColor: '#13285F', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 32, elevation: 3,
     },
     vehicleImage: { width: 240, height: 160, alignItems: 'center', justifyContent: 'center' },
-    vehicleTitle: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -0.48 },
+    vehicleTitle: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', letterSpacing: -0.48 },
     expRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', alignSelf: 'stretch' },
     expLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 0.72 },
     expText: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68' },

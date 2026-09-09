@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     },
     aiBadge: {
         alignSelf: 'flex-start',
-        backgroundColor: '#183472',
+        backgroundColor: '#101B36',
         color: COLOR_AI,
         fontSize: 12,
         fontWeight: '400',

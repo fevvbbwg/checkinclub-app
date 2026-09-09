@@ -40,7 +40,7 @@ function StatusBadge({ status }: { status: RaceResultReport['status'] }) {
     );
 }
 
-function StatRow({ label, value, color = '#183472' }: { label: string; value: string; color?: string }) {
+function StatRow({ label, value, color = '#101B36' }: { label: string; value: string; color?: string }) {
     return (
         <View style={styles.statRow}>
             <Text style={styles.statLabel}>{label}</Text>
@@ -82,7 +82,7 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                             <View style={styles.crest}>
                                 <PixelIcon name="flag" size={46} tint="#E8192C" />
                                 <View style={styles.crestRow}>
-                                    <PixelIcon name="trophy" size={20} tint="#183472" />
+                                    <PixelIcon name="trophy" size={20} tint="#101B36" />
                                     <Text style={styles.crestTitle}>레이스 완주</Text>
                                 </View>
                                 <Text style={styles.goalTitle} numberOfLines={2}>{report.goalTitle}</Text>
@@ -91,7 +91,7 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
 
                             <GlassView style={styles.rateBox}>
                                 <Text style={styles.rateLabel}>최종 달성률</Text>
-                                <Text style={[styles.rateValue, { color: '#183472' }]}>
+                                <Text style={[styles.rateValue, { color: '#101B36' }]}>
                                     {Math.round(report.finalCompletionRate)}%
                                 </Text>
                                 <View style={styles.segTrack}>
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     headerClose: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897', letterSpacing: 0.72 },
     crest: { alignItems: 'center', gap: 12, marginBottom: 16 },
     crestRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-    crestTitle: { fontSize: 24, fontFamily: 'Mona', color: '#183472', letterSpacing: -0.48 },
+    crestTitle: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', letterSpacing: -0.48 },
     segTrack: { flexDirection: 'row', gap: 2, height: 15, padding: 4, borderRadius: 10, backgroundColor: 'rgba(112, 96, 82, 0.15)', alignSelf: 'stretch', marginTop: 10 },
     seg: { flex: 1, borderRadius: 1 },
     overlay: {

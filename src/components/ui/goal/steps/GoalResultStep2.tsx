@@ -8,7 +8,7 @@ import GlassView from '@components/common/GlassView';
 const HC = {
     red: '#E8192C',
     purple: '#1E3F94',
-    text: '#183472',
+    text: '#101B36',
     sub: '#6B7897',
     faint: '#9AA5BD',
     card: 'rgba(255,255,255,0.9)',
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     editHint: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, marginTop: 4, marginBottom: 2, lineHeight: 18 },
     act: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
     actDisc: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-    actTitle: { fontSize: 12, fontFamily: 'Mona', color: '#183472' },
+    actTitle: { fontSize: 12, fontFamily: 'Mona', color: '#101B36' },
     actDesc: { fontSize: 12, color: HC.faint, fontFamily: 'Mona', marginTop: 1 },
     freq: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, backgroundColor: '#EFF3FB', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
 
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
 
     diagSummary: { fontSize: 12, fontFamily: 'Mona', color: HC.text, lineHeight: 18, marginBottom: 12 },
     ins: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
-    insText: { flex: 1, fontSize: 12, color: '#183472', lineHeight: 18, fontFamily: 'Mona' },
+    insText: { flex: 1, fontSize: 12, color: '#101B36', lineHeight: 18, fontFamily: 'Mona' },
     quote: { backgroundColor: '#EFF3FB', borderRadius: 18, padding: 13, fontSize: 12, color: HC.purple, fontFamily: 'Mona', lineHeight: 18, marginTop: 6 },
 
     recall: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF3FB', borderRadius: 18, padding: 11, marginBottom: 14 },

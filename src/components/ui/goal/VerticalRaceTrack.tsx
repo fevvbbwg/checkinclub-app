@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
 const detail = StyleSheet.create({
     card: { backgroundColor: '#fff', borderRadius: 18, padding: 12, marginTop: 8, borderWidth: 1.5, borderColor: '#EFF3FB' },
     headerRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
-    title: { flex: 1, color: '#183472', fontSize: 12, fontFamily: 'Mona' },
+    title: { flex: 1, color: '#101B36', fontSize: 12, fontFamily: 'Mona' },
     distBadge: { backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
     distText: { color: '#E8192C', fontSize: 12, fontFamily: 'Mona' },
     photo: { width: '100%', height: 160, borderRadius: 8, marginBottom: 8 },
@@ -425,7 +425,7 @@ const modal = StyleSheet.create({
     rateText: { color: '#9AA5BD', fontSize: 12, fontFamily: 'Mona' },
     block: { marginBottom: 16 },
     blockTitle: { fontSize: 12, fontFamily: 'Mona', letterSpacing: 0.8, marginBottom: 6 },
-    blockBody: { color: '#183472', fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
+    blockBody: { color: '#101B36', fontSize: 12, lineHeight: 18, fontFamily: 'Mona' },
     closeBtn: { marginTop: 16, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 14, alignItems: 'center' },
-    closeBtnText: { color: '#183472', fontFamily: 'Mona', fontSize: 12 },
+    closeBtnText: { color: '#101B36', fontFamily: 'Mona', fontSize: 12 },
 });
