@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { LayoutChangeEvent, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Spring, V4 } from '@/constants/v4';
@@ -22,26 +22,38 @@ export default function Progress({
 }) {
     const id = React.useMemo(() => `v4bar${seq++}`, []);
     const clamped = Math.max(0, Math.min(100, percent || 0));
+    const [trackW, setTrackW] = useState(0);
     const w = useSharedValue(0);
 
+    // 퍼센트 문자열로 폭을 움직이면 스프링이 제대로 안 먹는다 — 트랙 길이를 재서 픽셀로 움직인다
     useEffect(() => {
-        w.value = withDelay(delay, withSpring(clamped, Spring.gentle));
-    }, [clamped, delay, w]);
+        if (trackW <= 0) return;
+        w.value = withDelay(delay, withSpring((trackW * clamped) / 100, Spring.gentle));
+    }, [clamped, delay, trackW, w]);
 
-    const fill = useAnimatedStyle(() => ({ width: `${Math.max(0, w.value)}%` }));
+    const fill = useAnimatedStyle(() => ({ width: Math.max(0, w.value) }));
+
+    const onLayout = (e: LayoutChangeEvent) => setTrackW(e.nativeEvent.layout.width);
 
     return (
-        <View style={[styles.track, { height, borderRadius: height / 2, backgroundColor: track }, style]}>
+        <View
+            onLayout={onLayout}
+            style={[styles.track, { height, borderRadius: height / 2, backgroundColor: track }, style]}
+        >
+            {/* 그라디언트는 트랙 전체 길이로 깔아 두고, 채움이 그걸 잘라 보여준다.
+                채움 폭에 맞춰 SVG 를 늘이면 처음 폭 0 에서 크기가 굳어 버린다 */}
             <Animated.View style={[styles.fill, { borderRadius: height / 2 }, fill]}>
-                <Svg width="100%" height="100%" preserveAspectRatio="none">
-                    <Defs>
-                        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-                            <Stop offset="0" stopColor={V4.red} />
-                            <Stop offset="1" stopColor={V4.coral} />
-                        </LinearGradient>
-                    </Defs>
-                    <Rect width="100%" height="100%" fill={`url(#${id})`} />
-                </Svg>
+                {trackW > 0 && (
+                    <Svg width={trackW} height={height}>
+                        <Defs>
+                            <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+                                <Stop offset="0" stopColor={V4.red} />
+                                <Stop offset="1" stopColor={V4.coral} />
+                            </LinearGradient>
+                        </Defs>
+                        <Rect width={trackW} height={height} fill={`url(#${id})`} />
+                    </Svg>
+                )}
             </Animated.View>
         </View>
     );
