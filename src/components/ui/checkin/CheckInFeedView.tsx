@@ -1,19 +1,12 @@
 import React from 'react';
-import {
-    ActivityIndicator,
-    RefreshControl,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing } from '@/constants/theme';
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
 import CheckInFilter, { FilterType } from './CheckInFilter';
 import CheckInPostItem from './CheckInPostItem';
+import { T, V4 } from '@/constants/v4';
 
 interface CheckInFeedFormProps {
     items: any[];
@@ -23,85 +16,58 @@ interface CheckInFeedFormProps {
     setFilter: (filter: FilterType) => void;
 }
 
-export default function CheckInFeedView({
-                                            items,
-                                            loading,
-                                            loadFeed,
-                                            filter,
-                                            setFilter,
-                                        }: CheckInFeedFormProps) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
+const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 6) * 60).springify().damping(18).stiffness(170);
 
+export default function CheckInFeedView({
+    items,
+    loading,
+    loadFeed,
+    filter,
+    setFilter,
+}: CheckInFeedFormProps) {
     if (loading && items.length === 0) {
         return (
-            <SafeAreaView style={S.screen}>
-                <View style={S.loadingBox}>
-                    <ActivityIndicator size="large" color={C.primary} />
-                    <Text style={S.loadingText}>체크인 피드를 불러오는 중...</Text>
-                </View>
-            </SafeAreaView>
+            <View style={styles.loading}>
+                <ActivityIndicator color={V4.red} />
+                <Text style={styles.loadingText}>체크인 피드를 불러오는 중...</Text>
+            </View>
         );
     }
 
     return (
-        <SafeAreaView style={S.screen}>
-            <ScrollView
-                contentContainerStyle={styles.container}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={loading}
-                        onRefresh={() => loadFeed(filter)}
-                        tintColor={C.primary}
-                    />
-                }
-                showsVerticalScrollIndicator={false}
-            >
-                <Text style={[styles.title, { color: C.text200 }]}>CHECK-IN FEED</Text>
-                <Text style={[S.bodyS, { color: C.text400, textAlign: 'center', marginBottom: Spacing.xl }]}>
-                    오늘까지 쌓인 인증 기록들이 게시글처럼 모여 있어요
-                </Text>
+        <Screen
+            showBack
+            aura
+            title="CHECK-IN FEED"
+            subtitle="오늘까지 쌓인 인증 기록들이 게시글처럼 모여 있어요"
+            refreshing={loading}
+            onRefresh={() => loadFeed(filter)}
+        >
+            <CheckInFilter filter={filter} onFilterChange={setFilter} />
 
-                <CheckInFilter filter={filter} onFilterChange={setFilter} />
-
-                {items.length === 0 ? (
-                    <View style={S.emptyBox}>
-                        <Ionicons name="images-outline" size={34} color={C.text400} />
-                        <Text style={[S.emptyText, { marginTop: Spacing.md }]}>
-                            아직 올라온 인증 게시글이 없어요
-                        </Text>
-                        <Text style={S.emptySubText}>
-                            체크인을 시작하면 이곳에 게시글처럼 쌓여요
-                        </Text>
-                    </View>
-                ) : (
-                    items.map((item) => (
-                        <CheckInPostItem key={item.checkInId} item={item} />
-                    ))
-                )}
-            </ScrollView>
-        </SafeAreaView>
+            {items.length === 0 ? (
+                <Animated.View entering={rise(0)}>
+                    <Card style={styles.empty}>
+                        <Ionicons name="images-outline" size={30} color={V4.ink4} />
+                        <Text style={styles.emptyText}>아직 올라온 인증 게시글이 없어요</Text>
+                        <Text style={styles.emptySub}>체크인을 시작하면 이곳에 게시글처럼 쌓여요</Text>
+                    </Card>
+                </Animated.View>
+            ) : (
+                items.map((item, i) => (
+                    <Animated.View key={item.checkInId} entering={rise(i)}>
+                        <CheckInPostItem item={item} />
+                    </Animated.View>
+                ))
+            )}
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.huge,
-        flexGrow: 1,
-    },
-    title: {
-        fontSize: 24,
-        fontWeight: '400',
-        alignSelf: 'center',
-        marginBottom: Spacing.sm,
-    },
-    emptyBox: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 60,
-    },
+    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.bg },
+    loadingText: { ...T.small, color: V4.ink3 },
+    empty: { alignItems: 'center', gap: 8, paddingVertical: 36 },
+    emptyText: { ...T.bodyB, color: V4.ink2, marginTop: 4 },
+    emptySub: { ...T.small, color: V4.ink3 },
 });
