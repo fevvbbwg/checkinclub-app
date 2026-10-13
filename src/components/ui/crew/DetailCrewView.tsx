@@ -1,18 +1,13 @@
 import React from 'react';
-import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { TabType } from '@/types/crew';
-import { useTheme } from '@/context/ThemeContext';
-import { Radius, Spacing } from '@/constants/theme';
 import type { ProfileResponse } from '@/types/profile';
+import { resolveImageUrl } from '@utils/image';
+import Screen from '@components/v4/Screen';
+import Press from '@components/v4/Press';
+import { R4, T, V4 } from '@/constants/v4';
 
 import CrewHeader from './CrewHeader2';
 import CrewDashboardTab from './CrewDashboardTab2';
@@ -22,7 +17,6 @@ import CrewAnalysisTab from './CrewAnalysisTab2';
 import CrewProfileTab from './CrewMyCourseTab';
 import CrewNoticeTab from './CrewNoticeTab2';
 import CourseDesignModal from './CourseDesignModal';
-import GlassView from '@components/common/GlassView';
 
 interface CrewViewProps {
     crewId: number;
@@ -84,9 +78,6 @@ export default function DetailCrewView(props: CrewViewProps) {
     } = props;
 
     const isRaceActive = crewStatus === 'IN_PROGRESS';
-    const { theme } = useTheme();
-    const C = theme.colors;
-    const insets = useSafeAreaInsets();
 
     const handleTabChange = (tab: TabType) => {
         setActiveTab(tab);
@@ -103,7 +94,8 @@ export default function DetailCrewView(props: CrewViewProps) {
 
     const getFullImageUrl = (url?: string) => {
         if (!url) return null;
-        if (url.startsWith('http')) return url;
+        // 절대 주소엔 업로드 당시의 랜 IP 가 박혀 있어서 지금 호스트로 갈아끼운다
+        if (url.startsWith('http')) return resolveImageUrl(url);
         const baseUrl = process.env.EXPO_PUBLIC_API_URL || '';
         let path = url.startsWith('/') ? url : `/images/checkins/${url}`;
         path = path.replace(/^\/uploads\//, '/images/');
@@ -113,35 +105,18 @@ export default function DetailCrewView(props: CrewViewProps) {
     const renderStatusBanner = () => {
         if (isRaceActive) return null;
 
-        const bannerConfig: Record<string, { icon: any; color: string; bg: string; message: string }> = {
-            RECRUITING: {
-                icon: 'megaphone-outline',
-                color: '#1E3F94',
-                bg: '#E8EEFB',
-                message: '모집 기간 중입니다. 레이스 코스를 미리 확인해두세요!',
-            },
-            WAITING_TO_START: {
-                icon: 'time-outline',
-                color: '#E08A1E',
-                bg: '#E8EEFB',
-                message: '레이스 시작을 기다리는 중입니다. 준비하고 대기해주세요!',
-            },
-            COMPLETED: {
-                icon: 'trophy-outline',
-                color: '#9AA5BD',
-                bg: '#EFF3FB',
-                message: '레이스가 종료되었습니다.',
-            },
+        const bannerConfig: Record<string, { icon: any; message: string }> = {
+            RECRUITING: { icon: 'megaphone-outline', message: '모집 기간이에요. 레이스 코스를 미리 확인해두세요.' },
+            WAITING_TO_START: { icon: 'time-outline', message: '레이스 시작을 기다리는 중이에요. 준비하고 대기해주세요.' },
+            COMPLETED: { icon: 'trophy-outline', message: '레이스가 끝났어요.' },
         };
 
         const cfg = bannerConfig[crewStatus] ?? bannerConfig['RECRUITING'];
 
         return (
-            <View style={[styles.statusBanner, { backgroundColor: cfg.bg, borderColor: cfg.color + '50' }]}>
-                <Ionicons name={cfg.icon} size={16} color={cfg.color} />
-                <Text style={[styles.statusBannerText, { color: cfg.color }]}>
-                    {cfg.message}
-                </Text>
+            <View style={styles.statusBanner}>
+                <Ionicons name={cfg.icon} size={16} color={V4.ink2} />
+                <Text style={styles.statusBannerText}>{cfg.message}</Text>
             </View>
         );
     };
@@ -205,8 +180,21 @@ export default function DetailCrewView(props: CrewViewProps) {
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: 'transparent' }]} edges={['top']}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
+        <>
+            <Screen
+                showBack
+                showBell
+                title={crewInfo.title}
+                subtitle={crewInfo.description || undefined}
+                aura
+                right={
+                    props.handleGoToSettings ? (
+                        <Press onPress={props.handleGoToSettings} scale={0.88} style={styles.iconBtn} hitSlop={8}>
+                            <Ionicons name="settings-outline" size={20} color={V4.ink} />
+                        </Press>
+                    ) : null
+                }
+            >
                 <CrewHeader
                     crewId={props.crewId}
                     crewInfo={crewInfo}
@@ -217,44 +205,35 @@ export default function DetailCrewView(props: CrewViewProps) {
                     getFullImageUrl={getFullImageUrl}
                 />
 
-                <View style={styles.bodyArea}>
-                    {renderStatusBanner()}
+                {renderStatusBanner()}
 
-                    <GlassView style={styles.tabBar}>
-                        {tabs.map((tab) => {
-                            const isActive = activeTab === tab.key;
-                            return (
-                                <TouchableOpacity
-                                    key={tab.key}
-                                    style={[styles.tabItem, isActive && styles.tabItemOn]}
-                                    onPress={() => handleTabChange(tab.key)}
-                                    activeOpacity={0.8}
-                                >
-                                    <Text style={[styles.tabItemText, isActive && styles.tabItemTextOn]}>
-                                        {tab.label}
-                                    </Text>
-                                </TouchableOpacity>
-                            );
-                        })}
-                    </GlassView>
+                {/* 탭이 여섯 개라 한 줄 세그먼트에 넣으면 글자가 눌린다 — 가로로 흐르는 알약으로 */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.tabScroll}
+                    contentContainerStyle={styles.tabRow}
+                >
+                    {tabs.map((tab) => {
+                        const isActive = activeTab === tab.key;
+                        return (
+                            <Press
+                                key={tab.key}
+                                scale={0.92}
+                                haptic="select"
+                                onPress={() => handleTabChange(tab.key)}
+                                style={[styles.tab, isActive && styles.tabOn]}
+                            >
+                                <Text style={[styles.tabText, isActive && styles.tabTextOn]}>{tab.label}</Text>
+                            </Press>
+                        );
+                    })}
+                </ScrollView>
 
-                    <Animated.View
-                        key={activeTab}
-                        entering={FadeInDown.duration(220).springify()}
-                        exiting={FadeOutUp.duration(160)}
-                        style={{ marginTop: Spacing.lg }}
-                    >
-                        {renderTabContent()}
-                    </Animated.View>
-                </View>
-            </ScrollView>
-
-            <View style={[styles.stickyBar, { backgroundColor: C.bg100, borderColor: C.border100, paddingBottom: insets.bottom || Spacing.lg }]}>
-                <Text style={[styles.stickyBarLabel, { color: C.text400 }]}>연속</Text>
-                <Text style={[styles.stickyBarValue, { color: C.primary }]}>{crewInfo.consecutiveDays}일</Text>
-                <Text style={[styles.stickyBarLabel, { color: C.text400, marginLeft: Spacing.md }]}>멤버</Text>
-                <Text style={[styles.stickyBarValue, { color: C.text200 }]}>{members.length}명</Text>
-            </View>
+                <Animated.View key={activeTab} entering={FadeIn.duration(220)}>
+                    {renderTabContent()}
+                </Animated.View>
+            </Screen>
 
             <CourseDesignModal
                 visible={designModalVisible}
@@ -263,77 +242,28 @@ export default function DetailCrewView(props: CrewViewProps) {
                 onClose={() => setDesignModalVisible(false)}
                 onSuccess={() => { setDesignModalVisible(false); onDesignSuccess(); }}
             />
-        </SafeAreaView>
+        </>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    bodyArea: {
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.lg,
+    iconBtn: {
+        width: 40, height: 40, borderRadius: R4.full,
+        alignItems: 'center', justifyContent: 'center',
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
     },
     statusBanner: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: Spacing.sm,
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.md,
-        marginBottom: Spacing.lg,
+        flexDirection: 'row', alignItems: 'center', gap: 8,
+        backgroundColor: V4.surface, borderRadius: R4.md,
+        paddingHorizontal: 16, paddingVertical: 12,
     },
-    statusBannerText: {
-        fontSize: 12,
-        fontWeight: '400',
-        flex: 1,
-        lineHeight: 18,
-        fontFamily: 'Mona',
-    },
-    tabBar: {
-        flexDirection: 'row',
-        gap: 4,
-        backgroundColor: 'rgba(255,255,255,0.24)',
-        borderRadius: 18,
-        padding: 5,
-        marginBottom: Spacing.md,
-    },
-    tabItem: {
-        flex: 1,
-        alignItems: 'center',
-        paddingVertical: 9,
-        borderRadius: 8,
-    },
-    tabItemOn: {
-        backgroundColor: 'rgba(255, 255, 255, 0.24)',
-    },
-    tabItemText: {
-        fontSize: 12,
-        fontFamily: 'Mona',
-        color: '#9AA5BD',
-    },
-    tabItemTextOn: {
-        color: '#E8192C',
-        fontFamily: 'Mona',
-    },
-    stickyBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.lg,
-        borderTopWidth: 1.5,
-    },
-    stickyBarLabel: {
-        fontSize: 12,
-        fontWeight: '400',
-        marginRight: 4,
-        fontFamily: 'Mona',
-    },
-    stickyBarValue: {
-        fontSize: 12,
-        fontWeight: '400',
-        fontFamily: 'Mona',
-    },
+    statusBannerText: { flex: 1, ...T.small, color: V4.ink2 },
+
+    tabScroll: { marginHorizontal: -20, marginTop: 6 },
+    tabRow: { paddingHorizontal: 20, gap: 8 },
+    tab: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
+    tabOn: { backgroundColor: V4.ink },
+    tabText: { ...T.small, color: V4.ink2 },
+    tabTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
 });
