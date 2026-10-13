@@ -1,23 +1,12 @@
 import React, { useState } from 'react';
-import {
-    Alert,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
+import { Alert } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
 import AuthScaffold from '@components/ui/auth/AuthScaffold';
 import AuthInput from '@components/ui/auth/AuthInput';
-import PressableScale from '@components/ui/auth/PressableScale';
+import Button from '@components/v4/Button';
 import authService from '@services/authService';
-import GlassView from '@components/common/GlassView';
 
 export default function FindIdScreen() {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-
     const [userName, setUserName] = useState('');
     const [phone, setPhone] = useState('');
 
@@ -46,49 +35,29 @@ export default function FindIdScreen() {
 
     return (
         <AuthScaffold
-            character="profile"
-            discColor="#E8EEFB"
             title="아이디 찾기"
             subtitle={'가입 시 등록한 이름과\n전화번호를 입력해주세요.'}
             showBack
         >
-            <GlassView style={styles.card}>
-                <AuthInput
-                    icon="profile"
-                    label="이름"
-                    placeholder="가입 시 등록한 이름"
-                    value={userName}
-                    onChangeText={setUserName}
-                />
+            <AuthInput
+                icon="profile"
+                label="이름"
+                placeholder="가입 시 등록한 이름"
+                value={userName}
+                onChangeText={setUserName}
+            />
 
-                <AuthInput
-                    label="전화번호"
-                    placeholder="- 없이 입력"
-                    keyboardType="phone-pad"
-                    value={phone}
-                    onChangeText={setPhone}
-                    containerStyle={{ marginBottom: 20 }}
-                />
+            <AuthInput
+                icon="phone"
+                label="전화번호"
+                placeholder="- 없이 입력"
+                keyboardType="phone-pad"
+                value={phone}
+                onChangeText={setPhone}
+                containerStyle={{ marginBottom: 20 }}
+            />
 
-                <PressableScale style={[S.btnPrimary, theme.shadows.red]} onPress={handleFindId}>
-                    <Text style={S.btnPrimaryText}>아이디 찾기</Text>
-                </PressableScale>
-            </GlassView>
+            <Button label="아이디 찾기" onPress={handleFindId} />
         </AuthScaffold>
     );
 }
-
-const styles = StyleSheet.create({
-    card: {
-        backgroundColor: 'rgba(255,255,255,0.24)',
-        borderWidth: 1.5,
-        borderColor: 'rgba(255,255,255,0.95)',
-        borderRadius: 26,
-        padding: 22,
-        shadowColor: '#13285F',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.16,
-        shadowRadius: 22,
-        elevation: 4,
-    },
-});
