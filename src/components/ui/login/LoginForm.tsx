@@ -1,22 +1,14 @@
 import React from 'react';
-import {
-    View, Text,
-    TouchableOpacity, StyleSheet,
-} from 'react-native';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing } from '@/constants/theme';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AuthInput from '@components/ui/auth/AuthInput';
-import PressableScale from '@components/ui/auth/PressableScale';
+import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
+import { R4, T, V4 } from '@/constants/v4';
 
 export default function LoginForm(props: any) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-
     return (
-        <View style={styles.container}>
+        <View>
             <AuthInput
                 icon="profile"
                 label="아이디"
@@ -33,110 +25,63 @@ export default function LoginForm(props: any) {
                 secureTextEntry
                 value={props.password}
                 onChangeText={props.setPassword}
-                containerStyle={{ marginBottom: Spacing.xl }}
+                containerStyle={styles.lastInput}
             />
 
-            <PressableScale style={[S.btnPrimary, theme.shadows.red]} onPress={props.handleLogin}>
-                <Text style={S.btnPrimaryText}>로그인</Text>
-            </PressableScale>
+            <Button label="로그인" onPress={props.handleLogin} />
 
             <View style={styles.linkRow}>
-                <TouchableOpacity onPress={props.moveToFindId}>
-                    <Text style={[S.bodyS, { color: C.text400 }]}>아이디 찾기</Text>
-                </TouchableOpacity>
-                <View style={[styles.linkSep, { backgroundColor: C.border200 }]} />
-                <TouchableOpacity onPress={props.moveToFindPassword}>
-                    <Text style={[S.bodyS, { color: C.text400 }]}>비밀번호 찾기</Text>
-                </TouchableOpacity>
-                <View style={[styles.linkSep, { backgroundColor: C.border200 }]} />
-                <TouchableOpacity onPress={props.moveToSignUp}>
-                    <Text style={[S.bodyS, S.textRed, { fontFamily: 'Mona' }]}>회원가입</Text>
-                </TouchableOpacity>
+                <Press scale={0.94} haptic="none" onPress={props.moveToFindId}>
+                    <Text style={styles.link}>아이디 찾기</Text>
+                </Press>
+                <View style={styles.linkSep} />
+                <Press scale={0.94} haptic="none" onPress={props.moveToFindPassword}>
+                    <Text style={styles.link}>비밀번호 찾기</Text>
+                </Press>
+                <View style={styles.linkSep} />
+                <Press scale={0.94} haptic="none" onPress={props.moveToSignUp}>
+                    <Text style={[styles.link, styles.linkRed]}>회원가입</Text>
+                </Press>
             </View>
 
-            <View style={styles.dividerContainer}>
-                <View style={[styles.dividerLine, { backgroundColor: C.border200 }]} />
-                <Text style={[styles.dividerText, { color: C.text400 }]}>또는</Text>
-                <View style={[styles.dividerLine, { backgroundColor: C.border200 }]} />
+            <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>또는</Text>
+                <View style={styles.dividerLine} />
             </View>
 
-            <PressableScale style={[styles.socialBtn, styles.kakaoBtn]} onPress={props.handleKakaoLogin}>
-                <Ionicons name="chatbubble" size={18} color="#3A1D1D" style={styles.socialIcon} />
-                <Text style={[styles.socialLabel, styles.kakaoBtnText]}>카카오로 시작하기</Text>
-            </PressableScale>
+            {/* 소셜 버튼은 각 서비스의 색을 지킨다 — 카카오 노랑은 바꾸면 못 알아본다 */}
+            <Press scale={0.97} onPress={props.handleKakaoLogin} style={[styles.social, styles.kakao]}>
+                <Ionicons name="chatbubble" size={18} color="#191600" style={styles.socialIcon} />
+                <Text style={[styles.socialLabel, { color: '#191600' }]}>카카오로 시작하기</Text>
+            </Press>
 
-            <PressableScale style={[styles.socialBtn, styles.googleBtn, { backgroundColor: C.bg300, borderColor: C.border100 }]} onPress={props.handleGoogleLogin}>
-                <Ionicons name="logo-google" size={18} color={C.text100} style={styles.socialIcon} />
-                <Text style={[styles.socialLabel, { color: C.text100 }]}>Google로 시작하기</Text>
-            </PressableScale>
+            <Press scale={0.97} onPress={props.handleGoogleLogin} style={[styles.social, styles.google]}>
+                <Ionicons name="logo-google" size={18} color={V4.ink} style={styles.socialIcon} />
+                <Text style={styles.socialLabel}>Google로 시작하기</Text>
+            </Press>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        paddingTop: Spacing.sm,
+    lastInput: { marginBottom: 22 },
+
+    linkRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18 },
+    link: { ...T.small, color: V4.ink3, paddingVertical: 4 },
+    linkRed: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    linkSep: { width: 1, height: 11, marginHorizontal: 12, backgroundColor: V4.line },
+
+    divider: { flexDirection: 'row', alignItems: 'center', marginTop: 22, marginBottom: 16 },
+    dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: V4.line },
+    dividerText: { ...T.caption, color: V4.ink4, marginHorizontal: 12 },
+
+    social: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+        height: 54, borderRadius: R4.full, marginBottom: 10,
     },
-    linkRow: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginTop: 18,
-    },
-    linkSep: {
-        width: 1,
-        height: 11,
-        marginHorizontal: 10,
-        backgroundColor: 'rgba(120, 104, 78, 0.22)',
-    },
-    dividerContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: 22,
-        marginBottom: 18,
-    },
-    dividerLine: {
-        flex: 1,
-        height: 1,
-        backgroundColor: 'rgba(120, 104, 78, 0.14)',
-    },
-    dividerText: {
-        marginHorizontal: 12,
-        fontSize: 12,
-        fontFamily: 'Mona',
-        letterSpacing: 0.72,
-    },
-    socialBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: 52,
-        borderRadius: 26,
-        marginBottom: 9,
-    },
-    socialIcon: {
-        position: 'absolute',
-        left: 20,
-    },
-    kakaoBtn: {
-        backgroundColor: '#FEE500',
-    },
-    socialLabel: {
-        fontSize: 12,
-        fontFamily: 'Mona',
-        letterSpacing: 0.6,
-    },
-    kakaoBtnText: {
-        color: '#3A1D1D',
-        fontSize: 12,
-        fontFamily: 'Mona',
-    },
-    googleBtn: {
-        borderWidth: 1.5,
-    },
-    googleBtnText: {
-        color: '#3D4A68',
-        fontSize: 12,
-        fontFamily: 'Mona',
-    },
+    socialIcon: { position: 'absolute', left: 22 },
+    kakao: { backgroundColor: '#FEE500' },
+    google: { backgroundColor: V4.bg, borderWidth: 1, borderColor: V4.line },
+    socialLabel: { ...T.btn, fontSize: 15, color: V4.ink },
 });
