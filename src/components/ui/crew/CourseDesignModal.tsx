@@ -223,9 +223,8 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
 
             <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
                 <Button
-                    label="다음"
-                    icon="flash"
-                    loading={design.loadingAdditional}
+                    label={design.loadingAdditional ? 'AI가 추가 질문 생성 중...' : '다음'}
+                    icon={design.loadingAdditional ? 'sparkles' : 'flash'}
                     disabled={!isComplete || design.loadingAdditional}
                     onPress={design.handleNextToAdditional}
                 />
