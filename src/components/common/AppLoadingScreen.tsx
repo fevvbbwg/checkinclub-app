@@ -9,15 +9,17 @@ import Animated, {
     withSpring,
     withTiming,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import Aura from '@components/v4/Aura';
-import { Ease, R4, S4, Spring, T, V4 } from '@/constants/v4';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
+import { Ease, Spring, T, V4 } from '@/constants/v4';
 
 /**
  * 앱이 열릴 때의 첫 장면 — Arc Search 의 Intro Splash Wink.
- * 빨간 타일이 튀어나와 자리를 잡고, 기다리는 동안 가끔 한쪽으로 찡긋한다.
+ * 내 감독관이 튀어나와 자리를 잡고, 기다리는 동안 가끔 한쪽으로 찡긋한다.
  */
 export default function AppLoadingScreen() {
+    const { supervisor } = useSupervisor();
     const pop = useSharedValue(0);
     const wink = useSharedValue(0);
     const word = useSharedValue(0);
@@ -57,8 +59,8 @@ export default function AppLoadingScreen() {
     return (
         <View style={styles.root}>
             <Aura height={420} />
-            <Animated.View style={[styles.tile, S4.red, tile]}>
-                <Ionicons name="checkmark" size={54} color={V4.onRed} />
+            <Animated.View style={tile}>
+                <Supervisor config={supervisor} size={124} interactive={false} glow={0.8} />
             </Animated.View>
             <Animated.View style={wordStyle}>
                 <Text style={styles.word}>
@@ -71,9 +73,5 @@ export default function AppLoadingScreen() {
 
 const styles = StyleSheet.create({
     root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.bg, gap: 22 },
-    tile: {
-        width: 96, height: 96, borderRadius: R4.card + 6,
-        backgroundColor: V4.red, alignItems: 'center', justifyContent: 'center',
-    },
     word: { ...T.title, color: V4.ink },
 });

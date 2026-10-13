@@ -20,6 +20,8 @@ import Button from '@components/v4/Button';
 import MorphText from '@components/v4/MorphText';
 import StreamText from '@components/v4/StreamText';
 import { haptic } from '@components/v4/Press';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
 import { Ease, R4, S4, Spring, T, V4 } from '@/constants/v4';
 
 interface Props {
@@ -80,6 +82,7 @@ function Spark({ i, color }: { i: number; color: string }) {
 }
 
 function Badge() {
+    const { supervisor } = useSupervisor();
     const s = useSharedValue(0);
     useEffect(() => {
         s.value = withDelay(HOLD, withSequence(withSpring(1.12, Spring.bouncy), withSpring(1, Spring.gentle)));
@@ -93,8 +96,9 @@ function Badge() {
             <Ripple delay={60} />
             <Ripple delay={260} />
             {SPARKS.map((c, i) => <Spark key={i} i={i} color={c} />)}
-            <Animated.View style={[styles.check, S4.red, style]}>
-                <Ionicons name="checkmark" size={46} color={V4.onRed} />
+            {/* 감독관이 체크를 받아 들고 깡충 — 더듬이 끝 체크가 빛난다 */}
+            <Animated.View style={style}>
+                <Supervisor config={supervisor} size={112} mood="cheer" glow={1} interactive={false} />
             </Animated.View>
         </View>
     );
@@ -243,7 +247,7 @@ const styles = StyleSheet.create({
         position: 'absolute', alignSelf: 'center',
         width: SEED, height: SEED, alignItems: 'center', justifyContent: 'center',
     },
-    badgeWrap: { width: CHECK, height: CHECK, alignItems: 'center', justifyContent: 'center' },
+    badgeWrap: { width: 112, height: 100, alignItems: 'center', justifyContent: 'center', marginTop: -14 },
     check: {
         width: CHECK, height: CHECK, borderRadius: CHECK / 2,
         backgroundColor: V4.red, alignItems: 'center', justifyContent: 'center',
