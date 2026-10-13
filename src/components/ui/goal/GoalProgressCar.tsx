@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Bar from '@components/v3/Bar';
-import { Type, V3 } from '@/constants/v3';
+import Progress from '@components/v4/Progress';
+import MorphText from '@components/v4/MorphText';
+import { T, V4 } from '@/constants/v4';
 
 interface Props {
     rate: number;
@@ -9,8 +10,8 @@ interface Props {
 }
 
 /**
- * 목표 도달률. 트랙 · 자동차 · 체커는 v3 Bar 가 그린다.
- * 예전엔 자체 트랙을 그렸는데 자동차와 깃발이 양 끝에서 잘려 나갔다.
+ * 목표 도달률. 예전엔 트랙 위로 픽셀 자동차가 달렸는데,
+ * v4 에서는 빨강에서 산호로 번지는 바 하나로 줄였다 — 숫자가 주인공이다.
  */
 export default function GoalProgressCar({ rate, label = '목표 도달률' }: Props) {
     const pct = Math.min(Math.max(Math.round(rate ?? 0), 0), 100);
@@ -19,16 +20,16 @@ export default function GoalProgressCar({ rate, label = '목표 도달률' }: Pr
         <View style={styles.wrap}>
             <View style={styles.headRow}>
                 <Text style={styles.label}>{label}</Text>
-                <Text style={styles.pct}>{pct}%</Text>
+                <MorphText value={`${pct}%`} style={styles.pct} stagger={30} />
             </View>
-            <Bar percent={pct} racer />
+            <Progress percent={pct} height={8} />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     wrap: { marginTop: 4 },
-    headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
-    label: { ...Type.bodyB, color: V3.navy700 },
-    pct: { ...Type.num, color: V3.red },
+    headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+    label: { ...T.caption, color: V4.ink3 },
+    pct: { ...T.h, color: V4.ink },
 });

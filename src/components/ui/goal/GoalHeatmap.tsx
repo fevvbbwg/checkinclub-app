@@ -1,7 +1,10 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { GoalHeatmapDay, GoalHeatmapResponse, HeatmapLevel } from '../../../types/goal';
-import GlassView from '@components/common/GlassView';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import { T, V4 } from '@/constants/v4';
 
 interface GoalHeatmapProps {
     heatmap: GoalHeatmapResponse | null;
@@ -9,24 +12,15 @@ interface GoalHeatmapProps {
     onSelectDate?: (day: GoalHeatmapDay) => void;
 }
 
-const HC = {
-    card: 'rgba(255, 255, 255, 0.24)',
-    cardBorder: 'rgba(255,255,255,0.95)',
-    text: '#101B36',
-    sub: '#9AA5BD',
-    faint: '#9AA5BD',
-    today: '#E8192C',
-    sel: '#1E3F94',
-    futureBorder: '#D6E0F6',
-};
-
+/** 다섯 단계 빨강. 빈 날은 회색 — 빨강은 '한 날'에만 칠한다 */
 const LEVEL_COLOR: Record<HeatmapLevel, string> = {
-    NONE: '#E4E9F5',
-    LOW: '#F8C9CF',
-    MID: '#F2848F',
-    HIGH: '#E8192C',
-    FUTURE: '#EFF3FB',
+    NONE: V4.surface2,
+    LOW: V4.redTint,
+    MID: '#FF9AA6',
+    HIGH: V4.red,
+    FUTURE: V4.surface,
 };
+const LEGEND = [V4.surface2, V4.redTint, '#FF9AA6', V4.coral, V4.red];
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const CELL = 30;
@@ -54,13 +48,12 @@ export default function GoalHeatmap({ heatmap, selectedDate, onSelectDate }: Goa
     if (!heatmap || heatmap.days.length === 0) return null;
 
     return (
-        <GlassView style={styles.wrapper}>
+        <Card style={styles.wrapper}>
             <View style={styles.headRow}>
-                <View style={styles.titleRow}>
-                    <View style={styles.dot} />
-                    <Text style={styles.title}>체크인 히트맵</Text>
-                </View>
-                <Text style={styles.count}>{heatmap.completedDays} / {heatmap.totalDays}일 완료</Text>
+                <Text style={styles.title}>체크인 히트맵</Text>
+                <Text style={styles.count}>
+                    <Text style={styles.countNow}>{heatmap.completedDays}</Text> / {heatmap.totalDays}일 완료
+                </Text>
             </View>
 
             <View style={styles.labelRow}>
@@ -69,72 +62,71 @@ export default function GoalHeatmap({ heatmap, selectedDate, onSelectDate }: Goa
                 ))}
             </View>
 
+            {/* 주 단위로 한 줄씩 차례로 떠오른다 — 칸마다 애니메이션을 걸면 무겁다 */}
             {weeks.map((week, wi) => (
-                <View key={`w-${wi}`} style={styles.weekRow}>
+                <Animated.View
+                    key={`w-${wi}`}
+                    entering={FadeIn.delay(Math.min(wi, 10) * 40).duration(260)}
+                    style={styles.weekRow}
+                >
                     {week.map((day, di) => {
                         if (!day) return <View key={`e-${di}`} style={styles.cellEmpty} />;
                         const isToday = day.date === todayStr;
                         const isSelected = selectedDate === day.date;
                         return (
-                            <Pressable
+                            <Press
                                 key={day.date}
+                                scale={0.86}
+                                haptic="select"
                                 onPress={() => onSelectDate?.(day)}
                                 style={[
                                     styles.cell,
                                     { backgroundColor: LEVEL_COLOR[day.level] },
                                     day.future && !isToday && styles.cellFuture,
+                                    isToday && styles.cellToday,
                                     isSelected && styles.cellSelected,
-                                    isToday && !isSelected && styles.cellToday,
                                 ]}
                             >
                                 {isToday && (
-                                    <Text style={[styles.todayText, { color: day.level === 'HIGH' ? '#fff' : HC.text }]}>오늘</Text>
+                                    <Text style={[styles.todayText, day.level === 'HIGH' && { color: V4.onRed }]}>오늘</Text>
                                 )}
-                            </Pressable>
+                            </Press>
                         );
                     })}
-                </View>
+                </Animated.View>
             ))}
 
             <View style={styles.legendRow}>
                 <Text style={styles.legendLabel}>적음</Text>
-                {(['NONE', 'LOW', 'MID', 'HIGH'] as HeatmapLevel[]).map((lvl) => (
-                    <View key={lvl} style={[styles.legendCell, { backgroundColor: LEVEL_COLOR[lvl] }]} />
+                {LEGEND.map((c) => (
+                    <View key={c} style={[styles.legendCell, { backgroundColor: c }]} />
                 ))}
                 <Text style={styles.legendLabel}>많음</Text>
             </View>
-        </GlassView>
+        </Card>
     );
 }
 
 const styles = StyleSheet.create({
-    wrapper: {
-        backgroundColor: HC.card,
-        borderWidth: 1.5,
-        borderColor: HC.cardBorder,
-        borderRadius: 22,
-        padding: 15,
-        marginBottom: 12,
-    },
-    headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-    titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    dot: { width: 8, height: 8, borderRadius: 6, backgroundColor: HC.today },
-    title: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    count: { fontSize: 12, color: HC.sub, fontFamily: 'Mona' },
+    wrapper: { marginBottom: 12 },
+    headRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 },
+    title: { ...T.h, color: V4.ink },
+    count: { ...T.small, color: V4.ink3 },
+    countNow: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
 
     labelRow: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
     labelCell: { width: CELL, alignItems: 'center' },
-    labelText: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
+    labelText: { ...T.caption, color: V4.ink3 },
 
     weekRow: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
-    cell: { width: CELL, height: CELL, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+    cell: { width: CELL, height: CELL, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
     cellEmpty: { width: CELL, height: CELL },
-    cellFuture: { borderWidth: 1.5, borderColor: HC.futureBorder },
-    cellSelected: { borderWidth: 2.5, borderColor: HC.sel },
-    cellToday: { borderWidth: 2, borderColor: HC.text },
-    todayText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    cellFuture: { borderWidth: 1, borderColor: V4.line },
+    cellToday: { borderWidth: 2, borderColor: V4.ink },
+    cellSelected: { borderWidth: 2.5, borderColor: V4.red },
+    todayText: { ...T.caption, fontSize: 9, color: V4.ink },
 
-    legendRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 13 },
-    legendLabel: { fontSize: 12, color: HC.sub, fontFamily: 'Mona' },
-    legendCell: { width: 13, height: 13, borderRadius: 6 },
+    legendRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 12 },
+    legendLabel: { ...T.caption, color: V4.ink3 },
+    legendCell: { width: 12, height: 12, borderRadius: 3 },
 });
