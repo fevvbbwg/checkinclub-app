@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import PixelIcon from '@components/pixel/PixelIcon';
 import goalService from '@services/goalService';
 import { GoalResponse } from '@/types/goal';
-import { SegmentMask } from '@components/ui/progress/SegmentProgress';
-import GlassView from '@components/common/GlassView';
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import Progress from '@components/v4/Progress';
+import MorphText from '@components/v4/MorphText';
+import { R4, T, V4 } from '@/constants/v4';
 
-const HC = {
-    text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94', green: '#1E3F94',
-    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
-};
-const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
+const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
 
 function fmt(s?: string) {
     if (!s) return '';
@@ -59,130 +58,144 @@ export default function RaceRecordsScreen() {
         router.push({ pathname: '/goal/[goalId]/GoalRaceScreen', params: { goalId: String(goalId) } });
 
     return (
-        <SafeAreaView style={styles.screen} edges={['top']}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
-                    <Ionicons name="chevron-back" size={22} color={HC.text} />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>내 레이스 현황</Text>
-                <View style={{ width: 38 }} />
-            </View>
-
+        <Screen showBack aura title="내 레이스 현황">
             {loading ? (
                 <View style={styles.center}>
-                    <View style={styles.coachDisc}><PixelIcon name="aiBuddy" size={40} /></View>
-                    <ActivityIndicator color={HC.red} style={{ marginTop: 14 }} />
+                    <ActivityIndicator color={V4.red} />
                 </View>
             ) : (
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-                    <GlassView style={[styles.summary, softShadow]}>
-                        <Summary n={ongoing.length} label="진행 중" color={HC.red} pix="flag" />
-                        <View style={styles.summaryDivider} />
-                        <Summary n={completed.length} label="완료" color={HC.green} pix="trophy" />
-                        <View style={styles.summaryDivider} />
-                        <Summary n={avg} label="평균 달성률" color={HC.purple} pix="chart" suffix="%" />
-                    </GlassView>
+                <>
+                    {/* 진행 중만 빨강 — 지금 달리고 있는 것 */}
+                    <Animated.View entering={rise(0)} style={styles.summary}>
+                        <Summary n={ongoing.length} label="진행 중" hot />
+                        <Summary n={completed.length} label="완료" />
+                        <Summary n={avg} label="평균 달성률" suffix="%" />
+                    </Animated.View>
 
                     <Text style={styles.section}>진행 중인 레이스</Text>
                     {ongoing.length === 0 ? (
-                        <GlassView style={[styles.card, softShadow, styles.empty]}>
-                            <PixelIcon name="flag" size={34} />
-                            <Text style={styles.emptyText}>진행 중인 레이스가 없어요.</Text>
-                        </GlassView>
+                        <Animated.View entering={rise(1)}>
+                            <Card style={styles.empty}>
+                                <Ionicons name="flag-outline" size={28} color={V4.ink4} />
+                                <Text style={styles.emptyText}>진행 중인 레이스가 없어요.</Text>
+                            </Card>
+                        </Animated.View>
                     ) : (
-                        ongoing.map((g) => {
+                        ongoing.map((g, i) => {
                             const pct = Math.max(0, Math.min(100, Math.round(g.completionRate ?? 0)));
                             return (
-                                <TouchableOpacity key={g.goalId} style={[styles.card, softShadow]} onPress={() => open(g.goalId)} activeOpacity={0.9}>
-                                    <View style={styles.rowBetween}>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                                            {g.category ? <View style={styles.catBadge}><Text style={styles.catText} numberOfLines={1}>{g.category}</Text></View> : null}
+                                <Animated.View key={g.goalId} entering={rise(i + 1)}>
+                                    <Card onPress={() => open(g.goalId)}>
+                                        <View style={styles.rowBetween}>
+                                            <Text style={styles.cat} numberOfLines={1}>{g.category || '진행 중'}</Text>
+                                            <View style={styles.chip}>
+                                                <Text style={styles.chipText}>{g.dDayLabel || `D-${g.daysRemaining}`}</Text>
+                                            </View>
                                         </View>
-                                        <Text style={styles.dday}>{g.dDayLabel || `D-${g.daysRemaining}`}</Text>
-                                    </View>
-                                    <Text style={styles.goalTitle} numberOfLines={2}>{g.title}</Text>
-                                    <Text style={styles.goalDate}>{fmt(g.startDate)} ~ {fmt(g.targetDate)}</Text>
-                                    <View style={styles.barRow}>
-                                        <View style={styles.barTrack}><View style={[styles.barFill, { width: `${pct}%` }]} /><SegmentMask /></View>
-                                        <Text style={styles.barPct}>{pct}%</Text>
-                                    </View>
-                                </TouchableOpacity>
+                                        <Text style={styles.goalTitle} numberOfLines={2}>{g.title}</Text>
+                                        <Text style={styles.date}>{fmt(g.startDate)} ~ {fmt(g.targetDate)}</Text>
+                                        <View style={styles.barRow}>
+                                            <Progress percent={pct} height={6} delay={120 + Math.min(i, 8) * 70} style={styles.flex} />
+                                            <Text style={styles.barPct}>{pct}%</Text>
+                                        </View>
+                                    </Card>
+                                </Animated.View>
                             );
                         })
                     )}
 
                     {past.length > 0 && (
                         <>
-                            <Text style={[styles.section, { marginTop: 22 }]}>지난 레이스</Text>
-                            {past.map((g) => {
-                                const done = g.status === 'COMPLETED' || (g.checkInRate ?? 0) >= 100;
-                                return (
-                                    <TouchableOpacity key={g.goalId} style={[styles.pastRow, softShadow]} onPress={() => open(g.goalId)} activeOpacity={0.85}>
-                                        <View style={[styles.pastDisc, { backgroundColor: done ? '#E8EEFB' : '#EFF3FB' }]}>
-                                            <PixelIcon name={done ? 'trophy' : 'flag'} size={16} />
-                                        </View>
-                                        <View style={{ flex: 1 }}>
-                                            <Text style={styles.pastTitle} numberOfLines={1}>{g.title}</Text>
-                                            <Text style={styles.pastMeta}>{fmt(g.targetDate)} · {Math.round(g.completionRate ?? 0)}% 달성</Text>
-                                        </View>
-                                        <Text style={[styles.pastBadge, { color: done ? HC.green : HC.faint }]}>{done ? '완주' : '레이스 종료'}</Text>
-                                    </TouchableOpacity>
-                                );
-                            })}
+                            <Text style={[styles.section, styles.sectionGap]}>지난 레이스</Text>
+                            <Animated.View entering={rise(ongoing.length + 1)}>
+                                <Card padding={0}>
+                                    {past.map((g, i) => {
+                                        const done = g.status === 'COMPLETED' || (g.checkInRate ?? 0) >= 100;
+                                        return (
+                                            <Press
+                                                key={g.goalId}
+                                                scale={0.98}
+                                                onPress={() => open(g.goalId)}
+                                                style={[styles.pastRow, i > 0 && styles.divider]}
+                                            >
+                                                <View style={[styles.pastDot, done && styles.pastDotDone]}>
+                                                    <Ionicons
+                                                        name={done ? 'trophy' : 'flag-outline'}
+                                                        size={15}
+                                                        color={done ? V4.red : V4.ink3}
+                                                    />
+                                                </View>
+                                                <View style={styles.flex}>
+                                                    <Text style={styles.pastTitle} numberOfLines={1}>{g.title}</Text>
+                                                    <Text style={styles.date}>
+                                                        {fmt(g.targetDate)} · {Math.round(g.completionRate ?? 0)}% 달성
+                                                    </Text>
+                                                </View>
+                                                <Text style={[styles.pastBadge, done && styles.pastBadgeDone]}>
+                                                    {done ? '완주' : '레이스 종료'}
+                                                </Text>
+                                            </Press>
+                                        );
+                                    })}
+                                </Card>
+                            </Animated.View>
                         </>
                     )}
-                </ScrollView>
+                </>
             )}
-        </SafeAreaView>
+        </Screen>
     );
 }
 
-function Summary({ n, label, color, pix, suffix }: { n: number; label: string; color: string; pix: string; suffix?: string }) {
+function Summary({ n, label, suffix, hot }: { n: number; label: string; suffix?: string; hot?: boolean }) {
     return (
         <View style={styles.summaryItem}>
-            <GlassView style={[styles.summaryIcon, { backgroundColor: 'rgba(255, 255, 255, 0.24)' }]}><PixelIcon name={pix} size={16} /></GlassView>
-            <Text style={[styles.summaryNum, { color }]}>{n}{suffix ?? ''}</Text>
+            <View style={styles.summaryValue}>
+                <MorphText value={n} style={[styles.summaryNum, hot && { color: V4.red }]} />
+                {!!suffix && <Text style={styles.summaryUnit}>{suffix}</Text>}
+            </View>
             <Text style={styles.summaryLabel}>{label}</Text>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: 'transparent' },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10 },
-    backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-    headerTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    coachDisc: { width: 80, height: 80, borderRadius: 22, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
-    scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120 },
+    flex: { flex: 1 },
+    center: { alignItems: 'center', paddingVertical: 60 },
 
-    summary: { flexDirection: 'row', alignItems: 'center', backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, paddingVertical: 16, marginBottom: 20 },
-    summaryItem: { flex: 1, alignItems: 'center' },
-    summaryIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-    summaryNum: { fontSize: 24, fontFamily: 'Mona' },
-    summaryLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 2 },
-    summaryDivider: { width: 1, height: 38, backgroundColor: '#EFF3FB' },
+    summary: { flexDirection: 'row', gap: 10 },
+    summaryItem: {
+        flex: 1, alignItems: 'center', gap: 2,
+        backgroundColor: V4.surface, borderRadius: R4.md, paddingVertical: 16,
+    },
+    summaryValue: { flexDirection: 'row', alignItems: 'flex-end', gap: 1 },
+    summaryNum: { ...T.num, fontSize: 26, lineHeight: 30, color: V4.ink },
+    summaryUnit: { ...T.small, color: V4.ink3, marginBottom: 3 },
+    summaryLabel: { ...T.caption, color: V4.ink3 },
 
-    section: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginBottom: 10, marginLeft: 2 },
+    section: { ...T.h, color: V4.ink, marginTop: 10 },
+    sectionGap: { marginTop: 18 },
 
-    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
-    rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    catBadge: { backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: 140 },
-    catText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
-    dday: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
-    goalTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 8, lineHeight: 18 },
-    goalDate: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 4 },
-    barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-    barTrack: { flex: 1, height: 7, borderRadius: 999, backgroundColor: '#EFF3FB', overflow: 'hidden' },
-    barFill: { height: 7, borderRadius: 999, backgroundColor: HC.red },
-    barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.red, width: 38, textAlign: 'right' },
+    empty: { alignItems: 'center', gap: 10, paddingVertical: 30 },
+    emptyText: { ...T.body, color: V4.ink3 },
 
-    pastRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 13, marginBottom: 9 },
-    pastDisc: { width: 34, height: 34, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-    pastTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    pastMeta: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 2 },
-    pastBadge: { fontSize: 12, fontFamily: 'Mona' },
+    rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+    cat: { flex: 1, ...T.caption, color: V4.ink3 },
+    chip: { backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
+    chipText: { ...T.caption, color: V4.red },
+    goalTitle: { ...T.h, color: V4.ink, marginTop: 8 },
+    date: { ...T.caption, color: V4.ink3, marginTop: 4 },
+    barRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
+    barPct: { ...T.bodyB, color: V4.ink, minWidth: 40, textAlign: 'right' },
 
-    empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 12 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    pastRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
+    pastDot: {
+        width: 34, height: 34, borderRadius: 17, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    pastDotDone: { backgroundColor: V4.redSoft },
+    pastTitle: { ...T.bodyB, color: V4.ink },
+    pastBadge: { ...T.caption, color: V4.ink3 },
+    pastBadgeDone: { color: V4.red },
 });
