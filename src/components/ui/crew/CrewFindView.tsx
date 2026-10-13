@@ -20,6 +20,7 @@ import Progress from '@components/v4/Progress';
 import Aura from '@components/v4/Aura';
 import { R4, S4, Spring, T, V4 } from '@/constants/v4';
 import Glass from '@components/v4/Glass';
+import Chip from '@components/v4/Chip';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -190,13 +191,6 @@ function CrewCard({ crew, joined, index, onPress }: any) {
     );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-    return (
-        <Press scale={0.92} haptic="select" onPress={onPress} style={[styles.chip, active && styles.chipOn]}>
-            <Text style={[styles.chipText, active && styles.chipTextOn]}>{label}</Text>
-        </Press>
-    );
-}
 
 export default function CrewFindView(props: any) {
     const {
@@ -419,10 +413,6 @@ const styles = StyleSheet.create({
     inviteBtnText: { ...T.caption, color: V4.onRed },
 
     chipRow: { paddingHorizontal: 20, gap: 8 },
-    chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
-    chipOn: { backgroundColor: V4.ink },
-    chipText: { ...T.small, color: V4.ink2 },
-    chipTextOn: { color: V4.bg },
 
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     cover: { width: 48, height: 48, borderRadius: 16, backgroundColor: V4.surface },

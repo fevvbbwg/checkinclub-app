@@ -28,6 +28,7 @@ import StreamText from '@components/v4/StreamText';
 import Sheet from '@components/v4/Sheet';
 import Aura from '@components/v4/Aura';
 import { R4, T, V4 } from '@/constants/v4';
+import Chip from '@components/v4/Chip';
 
 const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
 
@@ -739,17 +740,7 @@ export default function GoalFeedScreen() {
                                 {(['ALL', 'EXECUTION', 'MEASUREMENT'] as const).map((key) => {
                                     const isActive = filter === key;
                                     return (
-                                        <Press
-                                            key={key}
-                                            scale={0.92}
-                                            haptic="select"
-                                            onPress={() => setFilter(key)}
-                                            style={[styles.filterChip, isActive && styles.filterChipOn]}
-                                        >
-                                            <Text style={[styles.filterText, isActive && styles.filterTextOn]}>
-                                                {key === 'ALL' ? '전체' : key === 'EXECUTION' ? '수행형' : '측정형'}
-                                            </Text>
-                                        </Press>
+                                        <Chip key={key} label={key === 'ALL' ? '전체' : key === 'EXECUTION' ? '수행형' : '측정형'} active={isActive} onPress={() => setFilter(key)} />
                                     );
                                 })}
                             </View>
@@ -1260,10 +1251,6 @@ const styles = StyleSheet.create({
     taskBtnText: { ...T.caption, color: V4.onRed },
 
     filterRow: { flexDirection: 'row', gap: 8 },
-    filterChip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
-    filterChipOn: { backgroundColor: V4.ink },
-    filterText: { ...T.small, color: V4.ink2 },
-    filterTextOn: { color: V4.bg },
 
     post: { overflow: 'hidden' },
     postHead: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 },

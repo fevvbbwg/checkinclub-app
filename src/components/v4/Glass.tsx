@@ -41,7 +41,8 @@ export default function Glass({
                 tintColor={tint}
                 isInteractive={interactive}
                 colorScheme="light"
-                style={[shape, styles.clip, style]}
+                // 물든 유리는 바탕에도 같은 색을 깔아 둔다 — 진입 애니메이션 중에 물듦이 빠져도 색이 남는다
+                style={[shape, styles.clip, tint ? { backgroundColor: withAlpha(tint, 0.88) } : null, style]}
             >
                 {children}
             </GlassView>

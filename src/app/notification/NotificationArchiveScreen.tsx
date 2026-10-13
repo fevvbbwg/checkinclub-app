@@ -9,8 +9,8 @@ import notificationService from '@services/notificationService';
 import { AppNotification, NotiCategory } from '@/types/notification';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
-import Press from '@components/v4/Press';
 import { R4, T, V4 } from '@/constants/v4';
+import Chip from '@components/v4/Chip';
 
 export default function NotificationArchiveScreen() {
     const [items, setItems] = useState<AppNotification[]>([]);
@@ -56,15 +56,7 @@ export default function NotificationArchiveScreen() {
                 {NOTI_FILTERS.map((f) => {
                     const on = filter === f.key;
                     return (
-                        <Press
-                            key={f.key}
-                            scale={0.92}
-                            haptic="select"
-                            onPress={() => setFilter(f.key)}
-                            style={[styles.chip, on && styles.chipOn]}
-                        >
-                            <Text style={[styles.chipText, on && styles.chipTextOn]}>{f.label}</Text>
-                        </Press>
+                        <Chip key={f.key} label={f.label} active={on} onPress={() => setFilter(f.key)} />
                     );
                 })}
             </ScrollView>
@@ -92,10 +84,6 @@ export default function NotificationArchiveScreen() {
 const styles = StyleSheet.create({
     filterScroll: { marginHorizontal: -20, marginTop: -6 },
     filterRow: { paddingHorizontal: 20, gap: 8 },
-    chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
-    chipOn: { backgroundColor: V4.ink },
-    chipText: { ...T.small, color: V4.ink2 },
-    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
     center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
     emptyText: { ...T.body, color: V4.ink3 },
 });

@@ -46,16 +46,16 @@ export default function Button({
                 style,
             ]}
         >
-            {hasLiquidGlass ? (
+            {/* 빨강은 면으로 직접 깔고 그 위에 유리를 얹는다 — 유리 물듦만 믿으면
+                진입 애니메이션 중에 색이 빠져 버튼이 사라져 보일 때가 있다 */}
+            {variant === 'primary' && <RedFill />}
+            {hasLiquidGlass && (
                 <Glass
-                    tint={variant === 'primary' ? V4.red : undefined}
-                    clear={variant === 'ghost'}
+                    clear={variant !== 'secondary'}
                     interactive
                     radius={R4.full}
                     style={StyleSheet.absoluteFill}
                 />
-            ) : (
-                variant === 'primary' && <RedFill />
             )}
             {loading ? (
                 <ActivityIndicator color={fg} />
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     secondary: { backgroundColor: V4.surface },
     ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: V4.line },
     // 유리가 바탕을 대신 칠하니 버튼 자체 바탕 · 테두리는 비운다
-    glassHost: { backgroundColor: 'transparent', borderWidth: 0 },
+    glassHost: { borderWidth: 0 },
     off: { opacity: 0.4 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     label: { ...T.btn },
