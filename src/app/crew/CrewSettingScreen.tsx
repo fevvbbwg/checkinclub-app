@@ -9,7 +9,7 @@ export default function CrewSettingsScreen() {
     const settingsLogic = useCrewSettings();
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#F5F7FC' }}>
+        <View style={{ flex: 1 }}>
             <CrewSettingsForm {...settingsLogic} />
         </View>
     );

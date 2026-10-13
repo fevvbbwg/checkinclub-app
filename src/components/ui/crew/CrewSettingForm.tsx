@@ -1,8 +1,13 @@
-import React from 'react';
-import {
-    View, Text, TextInput, TouchableOpacity, Switch,
-    StyleSheet, ScrollView, SafeAreaView, Image
-} from 'react-native';
+import React, { useState } from 'react';
+import { Image, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+import { resolveImageUrl } from '@utils/image';
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface CrewSettingsFormProps {
     formState: {
@@ -29,240 +34,260 @@ interface CrewSettingsFormProps {
     };
 }
 
+const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
+
 export default function CrewSettingsForm({
-                                             formState,
-                                             members,
-                                             inviteState,
-                                             dangerButtonText,
-                                             actions
-                                         }: CrewSettingsFormProps) {
+    formState,
+    members,
+    inviteState,
+    dangerButtonText,
+    actions,
+}: CrewSettingsFormProps) {
     const {
         crewName, setCrewName,
         crewCategory, setCrewCategory,
         crewDescription, setCrewDescription,
-        isPublic, setIsPublic
+        isPublic, setIsPublic,
     } = formState;
+    const [focus, setFocus] = useState<string | null>(null);
 
     const getFullImageUrl = (url?: string) => {
         if (!url) return null;
-        if (url.startsWith('http')) return url;
+        // 절대 주소엔 업로드 당시의 랜 IP 가 박혀 있어서 지금 호스트로 갈아끼운다
+        if (url.startsWith('http')) return resolveImageUrl(url);
         const baseUrl = process.env.EXPO_PUBLIC_API_URL || '';
         let path = url.startsWith('/') ? url : `/images/checkins/${url}`;
         path = path.replace(/^\/uploads\//, '/images/');
         return `${baseUrl}${path}`;
     };
 
+    const field = (key: string, extra?: object) => [styles.field, extra, focus === key && styles.fieldFocus];
+    const focusProps = (key: string) => ({ onFocus: () => setFocus(key), onBlur: () => setFocus(null) });
+
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={actions.handleGoBack} style={styles.backBtn}>
-                    <Text style={styles.backBtnText}>{'< 뒤로'}</Text>
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>CheckInClub 설정</Text>
-                <View style={styles.headerRightSpace} />
-            </View>
+        <Screen showBack onBack={actions.handleGoBack} title="크루 설정" subtitle="정보 · 멤버 · 초대를 관리해요.">
+            {/* 크루 정보 */}
+            <Animated.View entering={rise(0)}>
+                <Card style={styles.card}>
+                    <Text style={styles.section}>크루 정보</Text>
 
-            <ScrollView contentContainerStyle={styles.scrollContent}>
-
-                <View style={styles.card}>
-                    <Text style={styles.sectionTitle}>크루 정보수정</Text>
-
-                    <View style={styles.formRow}>
-                        <TouchableOpacity style={styles.imagePicker}>
-                            <Text style={styles.imagePickerText}>+</Text>
-                        </TouchableOpacity>
-
-                        <View style={styles.inputColumn}>
-                            <TextInput
-                                style={styles.input}
-                                value={crewName}
-                                onChangeText={setCrewName}
-                                placeholder="크루 이름"
-                            />
-                            <TextInput
-                                style={styles.input}
-                                value={crewCategory}
-                                onChangeText={setCrewCategory}
-                                placeholder="크루 카테고리"
-                            />
+                    <View style={styles.infoRow}>
+                        <Press scale={0.95} style={styles.coverPick}>
+                            <Ionicons name="camera" size={22} color={V4.red} />
+                        </Press>
+                        <View style={styles.infoCol}>
+                            <View style={field('name')}>
+                                <TextInput
+                                    style={styles.input}
+                                    value={crewName}
+                                    onChangeText={setCrewName}
+                                    placeholder="크루 이름"
+                                    placeholderTextColor={V4.ink4}
+                                    {...focusProps('name')}
+                                />
+                            </View>
+                            <View style={field('cat')}>
+                                <TextInput
+                                    style={styles.input}
+                                    value={crewCategory}
+                                    onChangeText={setCrewCategory}
+                                    placeholder="크루 카테고리"
+                                    placeholderTextColor={V4.ink4}
+                                    {...focusProps('cat')}
+                                />
+                            </View>
                         </View>
                     </View>
 
-                    <TextInput
-                        style={[styles.input, styles.textArea]}
-                        value={crewDescription}
-                        onChangeText={setCrewDescription}
-                        multiline
-                        placeholder="크루 설명"
-                    />
+                    <View style={field('desc', styles.memo)}>
+                        <TextInput
+                            style={[styles.input, styles.memoInput]}
+                            value={crewDescription}
+                            onChangeText={setCrewDescription}
+                            multiline
+                            placeholder="크루 설명"
+                            placeholderTextColor={V4.ink4}
+                            {...focusProps('desc')}
+                        />
+                    </View>
 
                     <View style={styles.switchRow}>
-                        <View style={styles.switchWrapper}>
-                            <Text style={styles.switchLabel}>공개 활성화</Text>
-                            <Switch value={isPublic} onValueChange={setIsPublic} />
+                        <View style={styles.flex}>
+                            <Text style={styles.switchLabel}>공개 크루</Text>
+                            <Text style={styles.switchSub}>둘러보기에 노출되고 누구나 볼 수 있어요</Text>
                         </View>
-                        <TouchableOpacity style={styles.submitButton} onPress={actions.handleUpdateCrewInfo}>
-                            <Text style={styles.submitButtonText}>정보 수정하기</Text>
-                        </TouchableOpacity>
+                        <Switch
+                            value={isPublic}
+                            onValueChange={setIsPublic}
+                            trackColor={{ false: V4.surface2, true: V4.red }}
+                            ios_backgroundColor={V4.surface2}
+                        />
                     </View>
-                </View>
 
-                <View style={styles.memberSection}>
-                    <Text style={styles.sectionTitle}>멤버 관리 ({members.length}명)</Text>
+                    <Button label="정보 수정하기" icon="checkmark" onPress={actions.handleUpdateCrewInfo} />
+                </Card>
+            </Animated.View>
 
-                    {members.map(member => (
-                        <View key={member.id} style={styles.memberRow}>
-                            <View style={[styles.memberAvatar, { overflow: 'hidden' }]}>
-                                {member.profileImageUrl ? (
-                                    <Image 
-                                        source={{ uri: getFullImageUrl(member.profileImageUrl) || undefined }} 
-                                        style={{ width: '100%', height: '100%' }} 
-                                    />
+            {/* 멤버 */}
+            <Animated.View entering={rise(1)}>
+                <Card padding={0}>
+                    <View style={styles.sectionRow}>
+                        <Text style={styles.section}>멤버 관리</Text>
+                        <Text style={styles.count}>{members.length}명</Text>
+                    </View>
+
+                    {members.map((member, i) => {
+                        const uri = member.profileImageUrl ? getFullImageUrl(member.profileImageUrl) : null;
+                        const leader = member.role === '리더';
+                        return (
+                            <Animated.View
+                                key={member.id}
+                                entering={rise(i)}
+                                style={[styles.memberRow, i > 0 && styles.divider]}
+                            >
+                                {uri ? (
+                                    <Image source={{ uri }} style={styles.avatar} />
                                 ) : (
-                                    <View style={{ flex: 1, backgroundColor: '#E8EEFB', justifyContent: 'center', alignItems: 'center' }}>
-                                        <Text style={{ fontSize: 12, color: '#9AA5BD', fontFamily: 'Mona' }}>{member.name?.slice(0,1)}</Text>
+                                    <View style={[styles.avatar, styles.avatarEmpty]}>
+                                        <Text style={styles.avatarText}>{member.name?.slice(0, 1)}</Text>
                                     </View>
                                 )}
-                            </View>
-                            <Text style={styles.memberName}>{member.name}</Text>
-                            <View style={styles.roleBadge}>
-                                <Text style={styles.roleText}>{member.role}</Text>
-                            </View>
-
-                            {member.role !== '리더' && !member.isMe ? (
-                                <TouchableOpacity
-                                    style={styles.kickButton}
-                                    onPress={() => actions.handleKickMember(member.id, member.name)}
-                                >
-                                    <Text style={styles.kickButtonText}>강퇴</Text>
-                                </TouchableOpacity>
-                            ) : (
-                                <View style={styles.kickButtonPlaceholder} />
-                            )}
-                        </View>
-                    ))}
-
-                    <View style={styles.card}>
-                        <Text style={styles.sectionTitle}>멤버 초대</Text>
-
-                        <TouchableOpacity
-                            style={styles.submitButton}
-                            onPress={actions.handleCreateInviteCode}
-                            disabled={inviteState.inviteLoading}
-                        >
-                            <Text style={styles.submitButtonText}>
-                                {inviteState.inviteLoading ? '초대코드 생성 중...' : '초대코드 생성'}
-                            </Text>
-                        </TouchableOpacity>
-
-                        {inviteState.inviteCode ? (
-                            <View style={styles.inviteCodeBox}>
-                                <Text style={styles.inviteCodeLabel}>생성된 초대코드</Text>
-                                <Text style={styles.inviteCodeText}>{inviteState.inviteCode}</Text>
-
-                                <View style={{ flexDirection: 'row', gap: 8 }}>
-                                    <TouchableOpacity
-                                        style={styles.copyButton}
-                                        onPress={actions.handleCopyInviteCode}
-                                    >
-                                        <Text style={styles.copyButtonText}>복사하기</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
-                                        style={[styles.copyButton, { backgroundColor: '#6B7897' }]}
-                                        onPress={actions.handleShareInviteCode}
-                                    >
-                                        <Text style={[styles.copyButtonText, { color: '#fff' }]}>공유하기</Text>
-                                    </TouchableOpacity>
+                                <Text style={styles.memberName} numberOfLines={1}>{member.name}</Text>
+                                <View style={[styles.role, leader && styles.roleLeader]}>
+                                    <Text style={[styles.roleText, leader && styles.roleTextLeader]}>{member.role}</Text>
                                 </View>
+
+                                {!leader && !member.isMe ? (
+                                    <Press
+                                        scale={0.92}
+                                        style={styles.kick}
+                                        onPress={() => actions.handleKickMember(member.id, member.name)}
+                                    >
+                                        <Text style={styles.kickText}>강퇴</Text>
+                                    </Press>
+                                ) : (
+                                    <View style={styles.kickSlot} />
+                                )}
+                            </Animated.View>
+                        );
+                    })}
+                </Card>
+            </Animated.View>
+
+            {/* 초대 */}
+            <Animated.View entering={rise(2)}>
+                <Card style={styles.card}>
+                    <Text style={styles.section}>멤버 초대</Text>
+
+                    <Button
+                        label={inviteState.inviteLoading ? '초대코드 생성 중...' : '초대코드 생성'}
+                        icon="key-outline"
+                        variant="secondary"
+                        onPress={actions.handleCreateInviteCode}
+                        loading={inviteState.inviteLoading}
+                        disabled={inviteState.inviteLoading}
+                    />
+
+                    {inviteState.inviteCode ? (
+                        <Animated.View entering={FadeIn.duration(240)} style={styles.codeBox}>
+                            <Text style={styles.codeLabel}>생성된 초대코드</Text>
+                            <Text style={styles.code} selectable>{inviteState.inviteCode}</Text>
+                            <View style={styles.codeActions}>
+                                <Press scale={0.94} style={styles.codeBtn} onPress={actions.handleCopyInviteCode}>
+                                    <Ionicons name="copy-outline" size={15} color={V4.ink} />
+                                    <Text style={styles.codeBtnText}>복사하기</Text>
+                                </Press>
+                                <Press
+                                    scale={0.94}
+                                    haptic="medium"
+                                    style={[styles.codeBtn, styles.codeBtnRed]}
+                                    onPress={actions.handleShareInviteCode}
+                                >
+                                    <Ionicons name="share-outline" size={15} color={V4.onRed} />
+                                    <Text style={[styles.codeBtnText, styles.codeBtnTextRed]}>공유하기</Text>
+                                </Press>
                             </View>
-                        ) : null}
-                    </View>
-                </View>
+                        </Animated.View>
+                    ) : null}
+                </Card>
+            </Animated.View>
 
-                <TouchableOpacity style={styles.deleteCrewButton} onPress={actions.handleDeleteCrew}>
-                    <Text style={styles.deleteCrewText}>{dangerButtonText}</Text>
-                </TouchableOpacity>
-
-            </ScrollView>
-        </SafeAreaView>
+            {/* 나가기 · 삭제는 빨간 면이 아니라 빨간 글자 — 실수로 누르기 쉬운 자리에 주목을 몰지 않는다 */}
+            <Animated.View entering={rise(3)}>
+                <Press scale={0.97} haptic="medium" style={styles.danger} onPress={actions.handleDeleteCrew}>
+                    <Ionicons name="exit-outline" size={18} color={V4.red} />
+                    <Text style={styles.dangerText}>{dangerButtonText}</Text>
+                </Press>
+            </Animated.View>
+        </Screen>
     );
 }
 
-
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#F5F7FC' },
+    flex: { flex: 1 },
+    card: { gap: 14 },
 
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#FFF', borderBottomWidth: 1.5, borderBottomColor: '#EEE' },
-    headerTitle: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
-    backBtn: { padding: 5 },
-    backBtnText: { fontSize: 12, color: '#333', fontFamily: 'Mona' },
-    headerRightSpace: { width: 50 },
-
-    scrollContent: { padding: 16, paddingBottom: 40 },
-
-    card: { backgroundColor: '#FFF', borderRadius: 18, padding: 20, marginBottom: 24, borderWidth: 1.5, borderColor: '#E0E0E0' },
-    sectionTitle: { fontSize: 12, fontWeight: '400', marginBottom: 16, color: '#333', fontFamily: 'Mona' },
-
-    formRow: { flexDirection: 'row', marginBottom: 12 },
-    imagePicker: { width: 80, height: 80, backgroundColor: '#EFF3FB', justifyContent: 'center', alignItems: 'center', borderRadius: 8, marginRight: 12, borderWidth: 1.5, borderColor: '#DDD', borderStyle: 'dashed' },
-    imagePickerText: { fontSize: 24, color: '#999', fontFamily: 'Mona' },
-    inputColumn: { flex: 1, justifyContent: 'space-between' },
-    input: { borderWidth: 1.5, borderColor: '#DDD', borderRadius: 8, padding: 10, backgroundColor: '#FFF', fontSize: 12, fontFamily: 'Mona' },
-    textArea: { height: 80, textAlignVertical: 'top', marginTop: 10 },
-
-    switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 15 },
-    switchWrapper: { flexDirection: 'row', alignItems: 'center' },
-    switchLabel: { marginRight: 10, fontSize: 12, color: '#555', fontWeight: '400', fontFamily: 'Mona' },
-    submitButton: { backgroundColor: '#6B7897', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8 },
-    submitButtonText: { color: '#FFF', fontWeight: '400', fontSize: 12, fontFamily: 'Mona' },
-
-
-    memberSection: { marginBottom: 32, backgroundColor: '#FFF', borderRadius: 18, padding: 20, borderWidth: 1.5, borderColor: '#E0E0E0' },
-    memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1.5, borderBottomColor: '#EFF3FB' },
-    memberAvatar: { width: 36, height: 36, borderRadius: 20, backgroundColor: '#E8EEFB', marginRight: 12 },
-    memberName: { flex: 1, fontSize: 12, fontWeight: '400', color: '#333', fontFamily: 'Mona' },
-    roleBadge: { backgroundColor: '#EFF3FB', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 18, marginRight: 10 },
-    roleText: { fontSize: 12, color: '#555', fontWeight: '400', fontFamily: 'Mona' },
-    kickButton: { backgroundColor: '#FFECEF', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8 },
-    kickButtonText: { fontSize: 12, color: '#E8192C', fontWeight: '400', fontFamily: 'Mona' },
-    kickButtonPlaceholder: { width: 45 },
-
-    inviteCodeBox: {
-        marginTop: 16,
-        padding: 16,
-        borderRadius: 8,
-        backgroundColor: '#F5F7FC',
-        borderWidth: 1.5,
-        borderColor: '#E8EEFB',
+    section: { ...T.h, color: V4.ink },
+    sectionRow: {
+        flexDirection: 'row', alignItems: 'baseline', gap: 6,
+        paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6,
     },
-    inviteCodeLabel: {
-        fontSize: 12,
-        color: '#666',
-        marginBottom: 8,
-        fontFamily: 'Mona',
-    },
-    inviteCodeText: {
-        fontSize: 24,
-        fontWeight: '400',
-        color: '#333',
-        letterSpacing: 1,
-        marginBottom: 12,
-        fontFamily: 'Mona',
-    },
-    copyButton: {
-        alignSelf: 'flex-start',
-        backgroundColor: '#E8EEFB',
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: 8,
-    },
-    copyButtonText: {
-        fontSize: 12,
-        fontWeight: '400',
-        color: '#333',
-        fontFamily: 'Mona',
-    },
+    count: { ...T.bodyB, color: V4.ink3 },
 
-    deleteCrewButton: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1.5, borderColor: '#C7D5F1', borderRadius: 8, backgroundColor: '#FFECEF' },
-    deleteCrewText: { color: '#E8192C', fontWeight: '400', fontSize: 12, fontFamily: 'Mona' }
+    infoRow: { flexDirection: 'row', gap: 12 },
+    coverPick: {
+        width: 96, borderRadius: R4.md, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    infoCol: { flex: 1, gap: 10 },
+
+    field: {
+        borderRadius: R4.md, backgroundColor: V4.surface,
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 14, paddingVertical: 12,
+    },
+    // 입력 중인 칸만 테두리가 생긴다 — 회색 면에서 흰 면으로 떠오르듯
+    fieldFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    input: { ...T.body, color: V4.ink, padding: 0 },
+    memo: { minHeight: 100 },
+    memoInput: { minHeight: 72, textAlignVertical: 'top' },
+
+    switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    switchLabel: { ...T.bodyB, color: V4.ink },
+    switchSub: { ...T.small, color: V4.ink3, marginTop: 1 },
+
+    memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: V4.surface },
+    avatarEmpty: { alignItems: 'center', justifyContent: 'center' },
+    avatarText: { ...T.bodyB, color: V4.ink2 },
+    memberName: { flex: 1, ...T.bodyB, color: V4.ink },
+    role: { backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
+    roleLeader: { backgroundColor: V4.redSoft },
+    roleText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    roleTextLeader: { color: V4.red },
+    kick: {
+        borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 7,
+        borderWidth: 1, borderColor: V4.line,
+    },
+    kickText: { ...T.caption, color: V4.red },
+    kickSlot: { width: 52 },
+
+    codeBox: { backgroundColor: V4.surface, borderRadius: R4.md, padding: 16, gap: 6 },
+    codeLabel: { ...T.caption, color: V4.ink3 },
+    code: { ...T.num, letterSpacing: 2, color: V4.ink },
+    codeActions: { flexDirection: 'row', gap: 8, marginTop: 6 },
+    codeBtn: {
+        flexDirection: 'row', alignItems: 'center', gap: 5,
+        backgroundColor: V4.bg, borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 9,
+    },
+    codeBtnRed: { backgroundColor: V4.red },
+    codeBtnText: { ...T.caption, color: V4.ink },
+    codeBtnTextRed: { color: V4.onRed },
+
+    danger: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+        height: 52, borderRadius: R4.full, borderWidth: 1, borderColor: V4.line,
+    },
+    dangerText: { ...T.btn, fontSize: 15, color: V4.red },
 });

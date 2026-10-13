@@ -1,29 +1,99 @@
 import React, { useEffect, useState } from 'react';
 import {
-    View, Text, StyleSheet, SafeAreaView, TouchableOpacity,
-    TextInput, ScrollView, Platform, Image
+    ActivityIndicator,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from 'react-native';
-import crewService, { TrackThemeOption } from '@/services/CrewService';
-import goalService from '@services/goalService';
-import CarSpinner from '@components/common/CarSpinner';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing, Radius } from '@/constants/theme';
+import crewService, { TrackThemeOption } from '@/services/CrewService';
+import goalService from '@services/goalService';
+import Aura from '@components/v4/Aura';
+import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
+import Progress from '@components/v4/Progress';
+import MorphText from '@components/v4/MorphText';
+import { L4, R4, T, V4 } from '@/constants/v4';
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
 
 function formatDisplayDate(date: Date | null) {
     if (!date) return '날짜를 선택하세요';
     return date.toLocaleDateString('ko-KR');
 }
 
+function Need({ required }: { required: boolean }) {
+    return (
+        <View style={[styles.need, required && styles.needOn]}>
+            <Text style={[styles.needText, required && styles.needTextOn]}>{required ? '필수' : '선택'}</Text>
+        </View>
+    );
+}
+
+function Label({ text, required }: { text: string; required: boolean }) {
+    return (
+        <View style={styles.labelRow}>
+            <Text style={styles.label}>{text}</Text>
+            <Need required={required} />
+        </View>
+    );
+}
+
+/** 선택 칩. 고르면 연한 빨강으로 바뀌고 체크가 튀어나온다 */
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+    return (
+        <Press scale={0.92} haptic="select" onPress={onPress} style={[styles.chip, active && styles.chipOn]}>
+            {active && (
+                <Animated.View entering={ZoomIn.springify().damping(12).stiffness(260)}>
+                    <Ionicons name="checkmark" size={14} color={V4.red} />
+                </Animated.View>
+            )}
+            <Text style={[styles.chipText, active && styles.chipTextOn]}>{label}</Text>
+        </Press>
+    );
+}
+
+function DateRow({
+    label,
+    value,
+    onPress,
+    icon,
+}: {
+    label: string;
+    value: Date | null;
+    onPress: () => void;
+    icon: IconName;
+}) {
+    return (
+        <Press scale={0.98} onPress={onPress} style={styles.dateRow}>
+            <View style={styles.dateIcon}>
+                <Ionicons name={icon} size={18} color={V4.red} />
+            </View>
+            <View style={styles.flex}>
+                <Text style={styles.dateLabel}>{label}</Text>
+                <Text style={[styles.dateValue, !value && styles.dateEmpty]}>{formatDisplayDate(value)}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={V4.ink4} />
+        </Press>
+    );
+}
+
 export default function CreateCrewForm(props: any) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
+    const insets = useSafeAreaInsets();
 
     const [trackThemes, setTrackThemes] = useState<TrackThemeOption[]>([]);
     const [loadingThemes, setLoadingThemes] = useState(true);
+    const [focus, setFocus] = useState<string | null>(null);
 
     useEffect(() => {
         crewService.getTrackThemes()
@@ -55,482 +125,482 @@ export default function CreateCrewForm(props: any) {
     const [showStart, setShowStart] = useState(false);
     const [showEnd, setShowEnd] = useState(false);
 
-    const progressWidth = `${(props.currentStep / 3) * 100}%` as any;
+    const pct = Math.round((props.currentStep / 3) * 100);
+    const smartOk = smart ? (smart.valid ?? smart.isValid) : false;
 
-    const DatePickerRow = ({
-        label,
-        value,
-        onPress,
-        icon,
-    }: {
-        label: string;
-        value: Date | null;
-        onPress: () => void;
-        icon: any;
-    }) => (
-        <TouchableOpacity
-            style={[S.input, styles.dateRow, { borderColor: C.border100 }]}
-            onPress={onPress}
-            activeOpacity={0.8}
-        >
-            <Ionicons name={icon} size={16} color={C.text400} />
-            <View style={{ marginLeft: Spacing.sm, flex: 1 }}>
-                <Text style={[styles.dateLabel, { color: C.text400 }]}>{label}</Text>
-                <Text style={[styles.dateValue, { color: value ? C.text100 : C.text500 }]}>
-                    {formatDisplayDate(value)}
-                </Text>
-            </View>
-        </TouchableOpacity>
-    );
+    const field = (key: string, extra?: object) => [styles.field, extra, focus === key && styles.fieldFocus];
+    const focusProps = (key: string) => ({ onFocus: () => setFocus(key), onBlur: () => setFocus(null) });
 
     return (
-        <SafeAreaView style={S.screen}>
-            <View style={[S.rowBetween, styles.header]}>
-                <TouchableOpacity onPress={props.handlePrevStep} style={styles.headerBtn}>
-                    <Ionicons name="chevron-back" size={24} color={C.text300} />
-                </TouchableOpacity>
-                <Text style={S.h4}>새로운 크루 만들기</Text>
-                <View style={styles.headerBtn} />
-            </View>
+        <View style={styles.root}>
+            <Aura height={insets.top + 300} />
 
-            <View style={[S.rowBetween, styles.progressRow]}>
-                <Text style={[styles.stepText, { color: C.text400 }]}>STEP {props.currentStep} / 3</Text>
-                <Text style={[styles.stepText, { color: C.primary, fontWeight: '400' }]}>
-                    {Math.round((props.currentStep / 3) * 100)}%
-                </Text>
-            </View>
-            <View style={[styles.progressBase, { backgroundColor: C.bg500 }]}>
-                <View style={[styles.progressFill, { width: progressWidth, backgroundColor: C.primary }]} />
-            </View>
+            <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
+                    <Press onPress={props.handlePrevStep} scale={0.88} style={styles.iconBtn} hitSlop={8}>
+                        <Ionicons name="chevron-back" size={22} color={V4.ink} />
+                    </Press>
+                    <Text style={styles.barTitle}>새 크루 만들기</Text>
+                    <View style={styles.iconSlot} />
+                </View>
 
-            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                {/* 단계 표시 — 숫자는 바뀐 글자만 굴러 들어오고, 바는 스프링으로 차오른다 */}
+                <View style={styles.stepRow}>
+                    <Text style={styles.stepText}>STEP {props.currentStep} / 3</Text>
+                    <MorphText value={`${pct}%`} style={styles.stepPct} stagger={30} />
+                </View>
+                <View style={styles.stepBar}>
+                    <Progress percent={pct} height={6} />
+                </View>
 
-                {props.currentStep === 1 && (
-                    <View>
-                        <Text style={[S.h3, { marginBottom: Spacing.sm }]}>크루를 소개해주세요</Text>
-                        <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
-                            함께 달릴 크루 목표를 정해요 (목표가 곧 크루 이름이 돼요)
-                        </Text>
+                <ScrollView
+                    style={styles.flex}
+                    contentContainerStyle={styles.scroll}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    {props.currentStep === 1 && (
+                        <Animated.View key="s1" entering={FadeIn.duration(200)} style={styles.form}>
+                            <Animated.View entering={rise(0)}>
+                                <Text style={styles.title}>크루를 소개해주세요</Text>
+                                <Text style={styles.sub}>함께 달릴 크루 목표를 정해요. 목표가 곧 크루 이름이 돼요.</Text>
+                            </Animated.View>
 
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>커버 사진 (선택)</Text>
-                            <TouchableOpacity
-                                style={[
-                                    styles.imagePickerBadge,
-                                    { backgroundColor: C.bg300, borderColor: C.border100 },
-                                ]}
-                                onPress={props.handleImagePick}
-                                activeOpacity={0.8}
-                            >
-                                {props.coverImageUri ? (
-                                    <Image source={{ uri: props.coverImageUri }} style={styles.coverImagePreview} />
+                            <Animated.View entering={rise(1)} style={styles.block}>
+                                <Label text="커버 사진" required={false} />
+                                <Press scale={0.98} style={styles.photoBox} onPress={props.handleImagePick}>
+                                    {props.coverImageUri ? (
+                                        <Animated.View entering={FadeIn.duration(260)} style={StyleSheet.absoluteFill}>
+                                            <Image source={{ uri: props.coverImageUri }} style={styles.photo} resizeMode="cover" />
+                                            <View style={styles.photoChip}>
+                                                <Ionicons name="camera-reverse-outline" size={14} color={V4.ink} />
+                                                <Text style={styles.photoChipText}>변경</Text>
+                                            </View>
+                                        </Animated.View>
+                                    ) : (
+                                        <>
+                                            <View style={styles.plus}>
+                                                <Ionicons name="camera" size={22} color={V4.red} />
+                                            </View>
+                                            <Text style={styles.photoHint}>사진 추가</Text>
+                                        </>
+                                    )}
+                                </Press>
+                            </Animated.View>
+
+                            <Animated.View entering={rise(2)} style={styles.block}>
+                                <Label text="크루 목표" required />
+                                <View style={field('goal')}>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="예: 아침 7시 기상 및 30분 유산소 이동"
+                                        placeholderTextColor={V4.ink4}
+                                        value={props.crewGoal}
+                                        onChangeText={props.setCrewGoal}
+                                        {...focusProps('goal')}
+                                    />
+                                </View>
+
+                                <Press
+                                    scale={0.96}
+                                    onPress={checkCrewGoal}
+                                    disabled={validatingGoal || !props.crewGoal?.trim()}
+                                    style={[styles.smartBtn, (!props.crewGoal?.trim()) && styles.off]}
+                                >
+                                    {validatingGoal ? (
+                                        <ActivityIndicator color={V4.red} />
+                                    ) : (
+                                        <>
+                                            <Ionicons name="sparkles" size={14} color={V4.red} />
+                                            <Text style={styles.smartBtnText}>AI로 목표 점검 (정량화)</Text>
+                                        </>
+                                    )}
+                                </Press>
+
+                                {smart ? (
+                                    <Animated.View entering={rise(0)} style={styles.smartPanel}>
+                                        <View style={styles.smartScoreRow}>
+                                            <Text style={styles.smartLabel}>SMART 점수</Text>
+                                            <View style={styles.smartScoreWrap}>
+                                                <MorphText
+                                                    value={smart.score ?? 0}
+                                                    style={[styles.smartScore, !smartOk && { color: V4.red }]}
+                                                />
+                                                <Text style={styles.smartUnit}>점</Text>
+                                            </View>
+                                        </View>
+                                        {(smart.principleChecks ?? []).map((c: any) => (
+                                            <View key={c.key} style={styles.smartCheckRow}>
+                                                <Ionicons
+                                                    name={c.passed ? 'checkmark-circle' : 'close-circle'}
+                                                    size={16}
+                                                    color={c.passed ? V4.ok : V4.red}
+                                                />
+                                                <Text style={styles.smartCheckText}>{c.label} · {c.reason}</Text>
+                                            </View>
+                                        ))}
+                                        {smart.refinedGoal?.title ? (
+                                            <View style={styles.smartSuggest}>
+                                                <Text style={styles.smartSuggestLabel}>AI 정량 목표 제안</Text>
+                                                <Text style={styles.smartSuggestText}>{smart.refinedGoal.title}</Text>
+                                                <Press
+                                                    scale={0.94}
+                                                    haptic="medium"
+                                                    style={styles.smartApply}
+                                                    onPress={() => props.setCrewGoal(smart.refinedGoal.title)}
+                                                >
+                                                    <Text style={styles.smartApplyText}>이 목표로 적용</Text>
+                                                </Press>
+                                            </View>
+                                        ) : null}
+                                    </Animated.View>
+                                ) : null}
+                            </Animated.View>
+
+                            <Animated.View entering={rise(3)} style={styles.block}>
+                                <Label text="카테고리" required={false} />
+                                {loadingThemes ? (
+                                    <ActivityIndicator color={V4.red} style={styles.loader} />
                                 ) : (
-                                    <>
-                                        <Ionicons name="camera-outline" size={24} color={C.text400} />
-                                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
-                                            탭하여 이미지 등록
-                                        </Text>
-                                    </>
-                                )}
-                            </TouchableOpacity>
-                        </View>
-
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>크루 목표</Text>
-                            <TextInput
-                                style={S.input}
-                                placeholder="예: 아침 7시 기상 및 30분 유산소 이동"
-                                placeholderTextColor={C.text500}
-                                value={props.crewGoal}
-                                onChangeText={props.setCrewGoal}
-                            />
-
-                            <TouchableOpacity
-                                style={[styles.smartBtn, { borderColor: C.primary }]}
-                                onPress={checkCrewGoal}
-                                disabled={validatingGoal || !props.crewGoal?.trim()}
-                                activeOpacity={0.85}
-                            >
-                                {validatingGoal ? (
-                                    <CarSpinner size="small" />
-                                ) : (
-                                    <>
-                                        <Ionicons name="sparkles" size={13} color={C.primary} />
-                                        <Text style={[styles.smartBtnText, { color: C.primary }]}>AI로 목표 점검 (정량화)</Text>
-                                    </>
-                                )}
-                            </TouchableOpacity>
-
-                            {smart ? (
-                                <View style={[styles.smartPanel, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
-                                    <View style={styles.smartScoreRow}>
-                                        <Text style={[styles.smartLabel, { color: C.text400 }]}>SMART 점수</Text>
-                                        <Text style={[styles.smartScore, { color: (smart.valid ?? smart.isValid) ? '#1E3F94' : C.primary }]}>{smart.score ?? 0}점</Text>
+                                    <View style={styles.chipWrap}>
+                                        {trackThemes.map((opt) => {
+                                            const active = props.trackTheme === opt.key && !customCategory;
+                                            return (
+                                                <Chip
+                                                    key={opt.key}
+                                                    label={opt.label}
+                                                    active={active}
+                                                    onPress={() => {
+                                                        setCustomCategory('');
+                                                        props.setTrackTheme(active ? '' : opt.key);
+                                                    }}
+                                                />
+                                            );
+                                        })}
                                     </View>
-                                    {(smart.principleChecks ?? []).map((c: any) => (
-                                        <View key={c.key} style={styles.smartCheckRow}>
-                                            <Ionicons name={c.passed ? 'checkmark-circle' : 'close-circle'} size={14} color={c.passed ? '#1E3F94' : '#E0466E'} />
-                                            <Text style={[styles.smartCheckText, { color: C.text300 }]}>{c.label} · {c.reason}</Text>
-                                        </View>
+                                )}
+                                <View style={field('cat')}>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="직접 입력 (예: 독서, 다이어트 ...)"
+                                        placeholderTextColor={V4.ink4}
+                                        value={customCategory}
+                                        onChangeText={(text) => {
+                                            setCustomCategory(text);
+                                            props.setTrackTheme(text.trim());
+                                        }}
+                                        {...focusProps('cat')}
+                                    />
+                                </View>
+                            </Animated.View>
+
+                            <Animated.View entering={rise(4)} style={styles.block}>
+                                <Label text="크루 설명" required={false} />
+                                <View style={field('desc', styles.memo)}>
+                                    <TextInput
+                                        style={[styles.input, styles.memoInput]}
+                                        placeholder="크루를 소개하는 한마디를 적어주세요"
+                                        placeholderTextColor={V4.ink4}
+                                        value={props.description}
+                                        onChangeText={props.setDescription}
+                                        multiline
+                                        {...focusProps('desc')}
+                                    />
+                                </View>
+                            </Animated.View>
+
+                            <Animated.View entering={rise(5)} style={styles.block}>
+                                <Label text="최대 멤버 수" required />
+                                <View style={styles.chipWrap}>
+                                    {[10, 20, 30, 50].map((n) => (
+                                        <Chip
+                                            key={n}
+                                            label={`${n}명`}
+                                            active={props.maxMembers === n}
+                                            onPress={() => props.setMaxMembers(n)}
+                                        />
                                     ))}
-                                    {smart.refinedGoal?.title ? (
-                                        <View style={[styles.smartSuggest, { borderColor: C.border100 }]}>
-                                            <Text style={[styles.smartSuggestLabel, { color: C.text400 }]}>AI 정량 목표 제안</Text>
-                                            <Text style={[styles.smartSuggestText, { color: C.text100 }]}>{smart.refinedGoal.title}</Text>
-                                            <TouchableOpacity
-                                                style={[styles.smartApply, { backgroundColor: C.primary }]}
-                                                onPress={() => props.setCrewGoal(smart.refinedGoal.title)}
-                                                activeOpacity={0.85}
-                                            >
-                                                <Text style={styles.smartApplyText}>이 목표로 적용</Text>
-                                            </TouchableOpacity>
-                                        </View>
-                                    ) : null}
                                 </View>
-                            ) : null}
-                        </View>
+                            </Animated.View>
+                        </Animated.View>
+                    )}
 
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>카테고리 (선택)</Text>
-                            {loadingThemes ? (
-                                <CarSpinner size="small" />
-                            ) : (
-                                <View style={styles.themeRow}>
-                                    {trackThemes.map((opt) => {
-                                        const active = props.trackTheme === opt.key && !customCategory;
-                                        return (
-                                            <TouchableOpacity
-                                                key={opt.key}
-                                                style={[
-                                                    styles.themeChip,
-                                                    {
-                                                        borderColor: active ? C.primary : C.border100,
-                                                        backgroundColor: active ? C.primaryGlow : C.bg300,
-                                                    },
-                                                ]}
-                                                onPress={() => {
-                                                    setCustomCategory('');
-                                                    props.setTrackTheme(active ? '' : opt.key);
-                                                }}
-                                            >
-                                                <Text style={[styles.themeChipText, { color: active ? C.primary : C.text300 }]}>
-                                                    {opt.label}
-                                                </Text>
-                                            </TouchableOpacity>
-                                        );
-                                    })}
-                                </View>
-                            )}
-                            <TextInput
-                                style={[S.input, { marginTop: Spacing.sm }]}
-                                placeholder="직접 입력 (예: 독서, 다이어트 ...)"
-                                placeholderTextColor={C.text500}
-                                value={customCategory}
-                                onChangeText={(text) => {
-                                    setCustomCategory(text);
-                                    props.setTrackTheme(text.trim());
-                                }}
-                            />
-                        </View>
+                    {props.currentStep === 2 && (
+                        <Animated.View key="s2" entering={FadeIn.duration(200)} style={styles.form}>
+                            <Animated.View entering={rise(0)}>
+                                <Text style={styles.title}>모집 기간을 정해요</Text>
+                                <Text style={styles.sub}>이 기간 동안 크루에 합류할 멤버를 모집해요.</Text>
+                            </Animated.View>
 
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>크루 설명 (선택)</Text>
-                            <TextInput
-                                style={[S.input, { minHeight: 80 }]}
-                                placeholder="크루를 소개하는 한마디를 적어주세요"
-                                placeholderTextColor={C.text500}
-                                value={props.description}
-                                onChangeText={props.setDescription}
-                                multiline
-                            />
-                        </View>
-
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>최대 멤버 수</Text>
-                            <View style={[S.rowCenter, styles.memberRow]}>
-                                {[10, 20, 30, 50].map((n) => (
-                                    <TouchableOpacity
-                                        key={n}
-                                        style={[
-                                            styles.memberChip,
-                                            {
-                                                borderColor: props.maxMembers === n ? C.primary : C.border100,
-                                                backgroundColor: props.maxMembers === n ? C.primaryGlow : C.bg300,
-                                            },
-                                        ]}
-                                        onPress={() => props.setMaxMembers(n)}
-                                    >
-                                        <Text style={[styles.memberChipText, { color: props.maxMembers === n ? C.primary : C.text300 }]}>
-                                            {n}명
-                                        </Text>
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
-                        </View>
-                    </View>
-                )}
-
-                {props.currentStep === 2 && (
-                    <View>
-                        <Text style={[S.h3, { marginBottom: Spacing.sm }]}>모집 기간을 설정하세요</Text>
-                        <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
-                            이 기간 동안 크루에 합류할 멤버를 모집해요
-                        </Text>
-
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>모집 시작일</Text>
-                            <DatePickerRow
-                                label="모집 시작"
-                                value={props.recruitStartDate}
-                                onPress={() => setShowRecruitStart(true)}
-                                icon="play-outline"
-                            />
-                            {showRecruitStart && (
-                                <DateTimePicker
-                                    value={props.recruitStartDate ?? new Date()}
-                                    mode="date"
-                                    minimumDate={new Date()}
-                                    onChange={(_, date) => {
-                                        setShowRecruitStart(false);
-                                        if (date) props.setRecruitStartDate(date);
-                                    }}
+                            <Animated.View entering={rise(1)} style={styles.block}>
+                                <Label text="모집 시작일" required />
+                                <DateRow
+                                    label="모집 시작"
+                                    value={props.recruitStartDate}
+                                    onPress={() => setShowRecruitStart(true)}
+                                    icon="play-outline"
                                 />
-                            )}
-                        </View>
+                                {showRecruitStart && (
+                                    <DateTimePicker
+                                        value={props.recruitStartDate ?? new Date()}
+                                        mode="date"
+                                        minimumDate={new Date()}
+                                        onChange={(_, date) => {
+                                            setShowRecruitStart(false);
+                                            if (date) props.setRecruitStartDate(date);
+                                        }}
+                                    />
+                                )}
+                            </Animated.View>
 
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>모집 종료일</Text>
-                            <DatePickerRow
-                                label="모집 마감"
-                                value={props.recruitEndDate}
-                                onPress={() => setShowRecruitEnd(true)}
-                                icon="flag-outline"
-                            />
-                            {showRecruitEnd && (
-                                <DateTimePicker
-                                    value={props.recruitEndDate ?? props.recruitStartDate ?? new Date()}
-                                    mode="date"
-                                    minimumDate={props.recruitStartDate ?? new Date()}
-                                    onChange={(_, date) => {
-                                        setShowRecruitEnd(false);
-                                        if (date) props.setRecruitEndDate(date);
-                                    }}
+                            <Animated.View entering={rise(2)} style={styles.block}>
+                                <Label text="모집 종료일" required />
+                                <DateRow
+                                    label="모집 마감"
+                                    value={props.recruitEndDate}
+                                    onPress={() => setShowRecruitEnd(true)}
+                                    icon="flag-outline"
                                 />
-                            )}
-                        </View>
+                                {showRecruitEnd && (
+                                    <DateTimePicker
+                                        value={props.recruitEndDate ?? props.recruitStartDate ?? new Date()}
+                                        mode="date"
+                                        minimumDate={props.recruitStartDate ?? new Date()}
+                                        onChange={(_, date) => {
+                                            setShowRecruitEnd(false);
+                                            if (date) props.setRecruitEndDate(date);
+                                        }}
+                                    />
+                                )}
+                            </Animated.View>
 
-                        <View
-                            style={[
-                                styles.infoBox,
-                                { backgroundColor: C.bg500, borderColor: C.border100 },
-                            ]}
-                        >
-                            <Ionicons name="information-circle-outline" size={14} color={C.info} />
-                            <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.xs, flex: 1, lineHeight: 18 }]}>
-                                모집 기간이 끝나면 자동으로 크루가 시작돼요.
-                            </Text>
-                        </View>
-                    </View>
-                )}
+                            <Animated.View entering={rise(3)} style={styles.info}>
+                                <Ionicons name="information-circle-outline" size={16} color={V4.ink3} />
+                                <Text style={styles.infoText}>모집 기간이 끝나면 자동으로 크루가 시작돼요.</Text>
+                            </Animated.View>
+                        </Animated.View>
+                    )}
 
-                {props.currentStep === 3 && (
-                    <View>
-                        <Text style={[S.h3, { marginBottom: Spacing.sm }]}>활동 기간을 설정하세요</Text>
-                        <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
-                            크루가 함께 달릴 레이스 기간이에요
-                        </Text>
+                    {props.currentStep === 3 && (
+                        <Animated.View key="s3" entering={FadeIn.duration(200)} style={styles.form}>
+                            <Animated.View entering={rise(0)}>
+                                <Text style={styles.title}>활동 기간을 정해요</Text>
+                                <Text style={styles.sub}>크루가 함께 달릴 레이스 기간이에요.</Text>
+                            </Animated.View>
 
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>활동 시작일</Text>
-                            <DatePickerRow
-                                label="크루 활동 시작"
-                                value={props.startDate}
-                                onPress={() => setShowStart(true)}
-                                icon="rocket-outline"
-                            />
-                            {showStart && (
-                                <DateTimePicker
-                                    value={props.startDate ?? props.recruitEndDate ?? new Date()}
-                                    mode="date"
-                                    minimumDate={props.recruitEndDate ?? new Date()}
-                                    onChange={(_, date) => {
-                                        setShowStart(false);
-                                        if (date) props.setStartDate(date);
-                                    }}
+                            <Animated.View entering={rise(1)} style={styles.block}>
+                                <Label text="활동 시작일" required />
+                                <DateRow
+                                    label="크루 활동 시작"
+                                    value={props.startDate}
+                                    onPress={() => setShowStart(true)}
+                                    icon="rocket-outline"
                                 />
-                            )}
-                        </View>
+                                {showStart && (
+                                    <DateTimePicker
+                                        value={props.startDate ?? props.recruitEndDate ?? new Date()}
+                                        mode="date"
+                                        minimumDate={props.recruitEndDate ?? new Date()}
+                                        onChange={(_, date) => {
+                                            setShowStart(false);
+                                            if (date) props.setStartDate(date);
+                                        }}
+                                    />
+                                )}
+                            </Animated.View>
 
-                        <View style={S.inputWrapper}>
-                            <Text style={S.inputLabel}>활동 종료일</Text>
-                            <DatePickerRow
-                                label="크루 활동 마감"
-                                value={props.endDate}
-                                onPress={() => setShowEnd(true)}
-                                icon="trophy-outline"
-                            />
-                            {showEnd && (
-                                <DateTimePicker
-                                    value={props.endDate ?? props.startDate ?? new Date()}
-                                    mode="date"
-                                    minimumDate={props.startDate ?? new Date()}
-                                    onChange={(_, date) => {
-                                        setShowEnd(false);
-                                        if (date) props.setEndDate(date);
-                                    }}
+                            <Animated.View entering={rise(2)} style={styles.block}>
+                                <Label text="활동 종료일" required />
+                                <DateRow
+                                    label="크루 활동 마감"
+                                    value={props.endDate}
+                                    onPress={() => setShowEnd(true)}
+                                    icon="trophy-outline"
                                 />
-                            )}
-                        </View>
+                                {showEnd && (
+                                    <DateTimePicker
+                                        value={props.endDate ?? props.startDate ?? new Date()}
+                                        mode="date"
+                                        minimumDate={props.startDate ?? new Date()}
+                                        onChange={(_, date) => {
+                                            setShowEnd(false);
+                                            if (date) props.setEndDate(date);
+                                        }}
+                                    />
+                                )}
+                            </Animated.View>
 
-                        <View style={[styles.summaryCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
-                            <Text style={[S.label, { color: C.text400, marginBottom: Spacing.sm }]}>크루 요약</Text>
-                            <Text style={[S.h5, { marginBottom: Spacing.xs, color: C.primary }]}>{props.crewGoal}</Text>
-                            {props.trackTheme ? (() => {
-                                const found = trackThemes.find((t) => t.key === props.trackTheme);
-                                const label = found ? found.label : props.trackTheme;
-                                return (
-                                    <Text style={[S.caption, { color: C.text300, marginTop: Spacing.xs }]}>
-                                        카테고리: {label}
+                            {/* 마지막 확인 — 빛이 깔린 카드에 지금까지 고른 것을 모아 보여준다 */}
+                            <Animated.View entering={rise(3)} style={styles.summary}>
+                                <Aura height={180} strength={0.7} fade={null} />
+                                <Text style={styles.summaryLabel}>크루 요약</Text>
+                                <Text style={styles.summaryGoal}>{props.crewGoal}</Text>
+                                {props.trackTheme ? (() => {
+                                    const found = trackThemes.find((t) => t.key === props.trackTheme);
+                                    const label = found ? found.label : props.trackTheme;
+                                    return <Text style={styles.summaryMeta}>카테고리 · {label}</Text>;
+                                })() : null}
+                                {props.recruitEndDate && props.startDate && (
+                                    <Text style={styles.summaryMeta}>
+                                        모집 ~{formatDisplayDate(props.recruitEndDate)}  ·  활동 {formatDisplayDate(props.startDate)} ~
                                     </Text>
-                                );
-                            })() : null}
-                            {props.recruitEndDate && props.startDate && (
-                                <Text style={[S.caption, { color: C.text400, marginTop: Spacing.sm }]}>
-                                    모집 ~{formatDisplayDate(props.recruitEndDate)}  ·  활동 {formatDisplayDate(props.startDate)} ~
-                                </Text>
-                            )}
-                        </View>
-                    </View>
-                )}
+                                )}
+                            </Animated.View>
+                        </Animated.View>
+                    )}
+                </ScrollView>
 
-            </ScrollView>
-
-            <View style={[styles.footer, { backgroundColor: C.bg200, borderTopColor: C.border100 }]}>
-                {props.currentStep < 3 ? (
-                    <TouchableOpacity
-                        style={[S.btnPrimary, theme.shadows.red]}
-                        onPress={props.handleNextStep}
-                    >
-                        <Text style={S.btnPrimaryText}>다음 단계 →</Text>
-                    </TouchableOpacity>
-                ) : (
-                    <TouchableOpacity
-                        style={[S.btnPrimary, theme.shadows.red]}
-                        onPress={props.handleCreateCrew}
-                        disabled={props.isSubmitting}
-                    >
-                        {props.isSubmitting ? (
-                            <CarSpinner size="small" />
-                        ) : (
-                            <View style={S.rowCenter}>
-                                <Ionicons name="flag" size={17} color="#fff" />
-                                <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>크루 모집 시작!</Text>
-                            </View>
-                        )}
-                    </TouchableOpacity>
-                )}
-            </View>
-        </SafeAreaView>
+                <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                    {props.currentStep < 3 ? (
+                        <Button label="다음 단계" icon="arrow-forward" onPress={props.handleNextStep} />
+                    ) : (
+                        <Button
+                            label="크루 모집 시작"
+                            icon="flag"
+                            onPress={props.handleCreateCrew}
+                            loading={props.isSubmitting}
+                            disabled={props.isSubmitting}
+                        />
+                    )}
+                </View>
+            </KeyboardAvoidingView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        paddingHorizontal: Spacing.xl,
-        paddingVertical: Spacing.md,
+    root: { flex: 1, backgroundColor: V4.bg },
+    flex: { flex: 1 },
+
+    bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
+    iconBtn: {
+        width: 40, height: 40, borderRadius: R4.full,
+        alignItems: 'center', justifyContent: 'center',
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
     },
-    headerBtn: { width: 40 },
-    progressRow: {
-        paddingHorizontal: Spacing.xl,
-        marginBottom: Spacing.sm,
+    iconSlot: { width: 40 },
+    barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
+
+    stepRow: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        paddingHorizontal: L4.pad, marginTop: 8,
     },
-    stepText: { fontSize: 12, fontWeight: '400' },
-    progressBase: {
-        height: 4,
-        marginHorizontal: Spacing.xl,
-        borderRadius: 6,
+    stepText: { ...T.caption, color: V4.ink3 },
+    stepPct: { ...T.caption, color: V4.red },
+    stepBar: { marginTop: 8, paddingHorizontal: L4.pad },
+
+    scroll: { paddingHorizontal: L4.pad, paddingTop: 22, paddingBottom: 24 },
+    form: { gap: 22 },
+    block: { gap: 10 },
+    title: { ...T.title, color: V4.ink },
+    sub: { ...T.body, color: V4.ink3, marginTop: 6 },
+
+    labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    label: { ...T.bodyB, color: V4.ink },
+    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
+    needOn: { backgroundColor: V4.redSoft },
+    needText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    needTextOn: { color: V4.red },
+
+    field: {
+        borderRadius: R4.md, backgroundColor: V4.surface,
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 16, paddingVertical: 14,
+    },
+    // 입력 중인 칸만 테두리가 생긴다 — 회색 면에서 흰 면으로 떠오르듯
+    fieldFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    input: { ...T.body, color: V4.ink, padding: 0 },
+    memo: { minHeight: 110 },
+    memoInput: { minHeight: 80, textAlignVertical: 'top' },
+
+    photoBox: {
+        height: 168, borderRadius: R4.card,
+        backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center', gap: 10,
         overflow: 'hidden',
-        marginBottom: Spacing.xl,
     },
-    progressFill: { height: '100%', borderRadius: 6 },
-    content: {
-        paddingHorizontal: Spacing.xl,
-        paddingBottom: 120,
+    plus: {
+        width: 52, height: 52, borderRadius: 26, backgroundColor: V4.bg,
+        alignItems: 'center', justifyContent: 'center',
     },
+    photo: { width: '100%', height: '100%' },
+    photoChip: {
+        position: 'absolute', right: 12, bottom: 12,
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        paddingHorizontal: 12, paddingVertical: 7, borderRadius: R4.full,
+        backgroundColor: 'rgba(255,255,255,0.9)',
+    },
+    photoChipText: { ...T.caption, color: V4.ink },
+    photoHint: { ...T.small, color: V4.ink2 },
+
+    smartBtn: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+        backgroundColor: V4.redSoft, borderRadius: R4.full, height: 44,
+    },
+    smartBtnText: { ...T.caption, color: V4.red },
+    off: { opacity: 0.5 },
+    smartPanel: { backgroundColor: V4.surface, borderRadius: R4.md, padding: 16, gap: 8 },
+    smartScoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    smartLabel: { ...T.caption, color: V4.ink3 },
+    smartScoreWrap: { flexDirection: 'row', alignItems: 'flex-end', gap: 1 },
+    smartScore: { ...T.num, fontSize: 24, lineHeight: 28, color: V4.ink },
+    smartUnit: { ...T.small, color: V4.ink3, marginBottom: 2 },
+    smartCheckRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+    smartCheckText: { flex: 1, ...T.small, color: V4.ink2 },
+    smartSuggest: {
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
+        marginTop: 4, paddingTop: 12, gap: 6,
+    },
+    smartSuggestLabel: { ...T.caption, color: V4.ink3 },
+    smartSuggestText: { ...T.bodyB, color: V4.ink },
+    smartApply: {
+        alignSelf: 'flex-start', backgroundColor: V4.red,
+        borderRadius: R4.full, paddingHorizontal: 16, paddingVertical: 9, marginTop: 4,
+    },
+    smartApplyText: { ...T.caption, color: V4.onRed },
+
+    loader: { alignSelf: 'flex-start', marginVertical: 6 },
+    chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    chip: {
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        paddingHorizontal: 16, paddingVertical: 10, borderRadius: R4.full,
+        backgroundColor: V4.surface, borderWidth: 1.5, borderColor: 'transparent',
+    },
+    chipOn: { backgroundColor: V4.redSoft, borderColor: V4.redTint },
+    chipText: { ...T.small, color: V4.ink2 },
+    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+
     dateRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        minHeight: 56,
+        flexDirection: 'row', alignItems: 'center', gap: 12,
+        backgroundColor: V4.surface, borderRadius: R4.md, padding: 14,
     },
-    dateLabel: { fontSize: 12 },
-    dateValue: { fontSize: 12, fontWeight: '400', marginTop: 2 },
-    memberRow: {
-        gap: Spacing.sm,
-        flexWrap: 'wrap',
+    dateIcon: {
+        width: 38, height: 38, borderRadius: 19, backgroundColor: V4.bg,
+        alignItems: 'center', justifyContent: 'center',
     },
-    themeRow: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: Spacing.sm,
+    dateLabel: { ...T.caption, color: V4.ink3 },
+    dateValue: { ...T.bodyB, color: V4.ink, marginTop: 2 },
+    dateEmpty: { color: V4.ink4 },
+
+    info: {
+        flexDirection: 'row', alignItems: 'center', gap: 8,
+        backgroundColor: V4.surface, borderRadius: R4.md,
+        paddingHorizontal: 16, paddingVertical: 12,
     },
-    themeChip: {
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.md,
-        borderRadius: Radius.full,
-        borderWidth: 1.5,
+    infoText: { flex: 1, ...T.small, color: V4.ink2 },
+
+    summary: {
+        overflow: 'hidden', backgroundColor: V4.redSoft, borderRadius: R4.card,
+        padding: 20, gap: 6,
     },
-    themeChipText: { fontSize: 12, fontWeight: '400', fontFamily: 'Mona' },
-    smartBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderRadius: 18, paddingVertical: 10, marginTop: 8 },
-    smartBtnText: { fontSize: 12, fontFamily: 'Mona' },
-    smartPanel: { borderWidth: 1.5, borderRadius: 18, padding: 12, marginTop: 10 },
-    smartScoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-    smartLabel: { fontSize: 12, fontFamily: 'Mona' },
-    smartScore: { fontSize: 12, fontFamily: 'Mona' },
-    smartCheckRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-    smartCheckText: { flex: 1, fontSize: 12.5, fontFamily: 'Mona' },
-    smartSuggest: { borderTopWidth: 1.5, marginTop: 8, paddingTop: 10 },
-    smartSuggestLabel: { fontSize: 12, fontFamily: 'Mona' },
-    smartSuggestText: { fontSize: 12, fontFamily: 'Mona', marginTop: 4, lineHeight: 18 },
-    smartApply: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, marginTop: 8 },
-    smartApplyText: { fontSize: 12.5, fontFamily: 'Mona', color: '#fff' },
-    memberChip: {
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.md,
-        borderRadius: Radius.full,
-        borderWidth: 1.5,
-    },
-    memberChipText: { fontSize: 12, fontWeight: '400' },
-    infoBox: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        borderRadius: Radius.md,
-        borderWidth: 1.5,
-        padding: Spacing.md,
-        marginTop: Spacing.sm,
-    },
-    summaryCard: {
-        borderRadius: Radius.lg,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginTop: Spacing.xl,
-    },
+    summaryLabel: { ...T.caption, color: V4.red },
+    summaryGoal: { ...T.h, color: V4.ink },
+    summaryMeta: { ...T.small, color: V4.ink2 },
+
     footer: {
-        padding: Spacing.xl,
-        borderTopWidth: 1.5,
-    },
-    imagePickerBadge: {
-        width: '100%',
-        height: 140,
-        borderRadius: Radius.lg,
-        borderWidth: 1.5,
-        borderStyle: 'dashed',
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden',
-    },
-    coverImagePreview: {
-        width: '100%',
-        height: '100%',
-        resizeMode: 'cover',
+        paddingHorizontal: L4.pad, paddingTop: 12,
+        backgroundColor: V4.bg,
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
     },
 });
