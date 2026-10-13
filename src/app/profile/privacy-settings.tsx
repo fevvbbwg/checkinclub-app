@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Switch } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Radius, Spacing } from '@/constants/theme';
+
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import { R4, T, V4 } from '@/constants/v4';
+
+const rise = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(170);
 
 export default function PrivacySettingsScreen() {
-    const { theme } = useTheme();
-    const router = useRouter();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-
     const [visibility, setVisibility] = useState('public');
     const [feedPublic, setFeedPublic] = useState(true);
     const [statsPublic, setStatsPublic] = useState(true);
@@ -20,25 +18,11 @@ export default function PrivacySettingsScreen() {
     const [allowMessage, setAllowMessage] = useState(true);
 
     return (
-        <SafeAreaView style={[S.screen, { backgroundColor: '#E5E5E5' }]}>
-            {/* 헤더 */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color={theme.colors.text100} />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>개인정보 설정</Text>
-                <View style={{ width: 24 }} />
-            </View>
-
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-
-                {/* 1. 프로필 공개 범위 */}
-                <View style={styles.sectionCard}>
-                    <View style={[S.rowCenter, { marginBottom: 16 }]}>
-                        <Ionicons name="eye-outline" size={20} color="#2B4FA8" />
-                        <Text style={styles.sectionTitle}> 프로필 공개 범위</Text>
-                    </View>
-
+        <Screen showBack aura title="개인정보 설정" subtitle="프라이버시 관리">
+            {/* 1. 프로필 공개 범위 */}
+            <Animated.View entering={rise(0)}>
+                <Text style={styles.section}>프로필 공개 범위</Text>
+                <Card padding={0}>
                     <RadioItem
                         label="공개"
                         desc="모든 사람이 볼 수 있습니다"
@@ -50,107 +34,119 @@ export default function PrivacySettingsScreen() {
                         desc="모든 사람이 볼 수 있습니다"
                         selected={visibility === 'crew'}
                         onPress={() => setVisibility('crew')}
+                        divider
                     />
                     <RadioItem
                         label="비공개"
                         desc="나만 볼 수 있습니다"
                         selected={visibility === 'private'}
                         onPress={() => setVisibility('private')}
-                        isLast={true}
+                        divider
                     />
-                </View>
+                </Card>
+            </Animated.View>
 
-                {/* 2. 활동 공개 설정 */}
-                <View style={styles.sectionCard}>
-                    <Text style={styles.groupLabel}>활동 공개 설정</Text>
+            {/* 2. 활동 공개 설정 */}
+            <Animated.View entering={rise(1)}>
+                <Text style={styles.section}>활동 공개 설정</Text>
+                <Card padding={0}>
                     <ToggleItem title="활동 피드 공개" desc="내 체크인 활동을 공개" value={feedPublic} onValueChange={setFeedPublic} />
-                    <ToggleItem title="통계 공개" desc="레이스 통계 및 기록 공개" value={statsPublic} onValueChange={setStatsPublic} />
-                    <ToggleItem title="크루 목록 공개" desc="가입한 크루 공개" value={crewPublic} onValueChange={setCrewPublic} />
-                </View>
+                    <ToggleItem title="통계 공개" desc="레이스 통계 및 기록 공개" value={statsPublic} onValueChange={setStatsPublic} divider />
+                    <ToggleItem title="크루 목록 공개" desc="가입한 크루 공개" value={crewPublic} onValueChange={setCrewPublic} divider />
+                </Card>
+            </Animated.View>
 
-                {/* 3. 커뮤니케이션 */}
-                <View style={styles.sectionCard}>
-                    <Text style={styles.groupLabel}>커뮤니케이션</Text>
-                    <ToggleItem title="메세지 허용" desc="다른 사용자가 메세지를 보낼 수 있습니다" value={allowMessage} onValueChange={setAllowMessage} isLast={true} />
-                </View>
+            {/* 3. 커뮤니케이션 */}
+            <Animated.View entering={rise(2)}>
+                <Text style={styles.section}>커뮤니케이션</Text>
+                <Card padding={0}>
+                    <ToggleItem title="메세지 허용" desc="다른 사용자가 메세지를 보낼 수 있습니다" value={allowMessage} onValueChange={setAllowMessage} />
+                </Card>
+            </Animated.View>
 
-                {/* 4. 데이터 관리 */}
-                <View style={styles.sectionCard}>
-                    <View style={[S.rowCenter, { marginBottom: 16 }]}>
-                        <Ionicons name="shield-checkmark-outline" size={18} color={theme.colors.text100} />
-                        <Text style={styles.groupLabel}> 데이터 관리</Text>
-                    </View>
-                    <TouchableOpacity style={styles.downloadBtn}>
-                        <Ionicons name="download-outline" size={18} color={theme.colors.text100} />
-                        <Text style={styles.downloadBtnText}> 내 데이터 다운로드</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.footerNote}>귀하의 모든 데이터를 다운로드할 수 있습니다. 요청 후 24시간 이내에 이메일로 전송됩니다.</Text>
-                </View>
+            {/* 4. 데이터 관리 */}
+            <Animated.View entering={rise(3)}>
+                <Text style={styles.section}>데이터 관리</Text>
+                <Card padding={0}>
+                    <Press scale={0.98} style={styles.row}>
+                        <View style={styles.iconTile}>
+                            <Ionicons name="download-outline" size={18} color={V4.ink} />
+                        </View>
+                        <View style={styles.flex}>
+                            <Text style={styles.rowTitle}>내 데이터 다운로드</Text>
+                            <Text style={styles.rowSub}>귀하의 모든 데이터를 다운로드할 수 있습니다. 요청 후 24시간 이내에 이메일로 전송됩니다.</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={V4.ink4} />
+                    </Press>
+                </Card>
+            </Animated.View>
 
-                {/* 5. 하단 안내문 */}
-                <View style={styles.infoBox}>
-                    <View style={S.rowCenter}>
-                        <Ionicons name="shield-half-outline" size={20} color="#6B7897" />
-                        <Text style={styles.infoBoxTitle}> 개인정보 보호</Text>
-                    </View>
-                    <Text style={styles.infoBoxText}>
-                        귀하의 개인정보는 안전하게 보호합니다. 자세한 내용은 개인정보 처리 방침을 참고해주세요.
-                    </Text>
+            {/* 5. 하단 안내문 — 읽을거리라 카드가 아니라 회색 면 */}
+            <Animated.View entering={rise(4)} style={styles.note}>
+                <View style={styles.noteHead}>
+                    <Ionicons name="shield-half-outline" size={16} color={V4.ink2} />
+                    <Text style={styles.noteTitle}>개인정보 보호</Text>
                 </View>
-
-            </ScrollView>
-        </SafeAreaView>
+                <Text style={styles.noteText}>
+                    귀하의 개인정보는 안전하게 보호합니다. 자세한 내용은 개인정보 처리 방침을 참고해주세요.
+                </Text>
+            </Animated.View>
+        </Screen>
     );
 }
 
-function RadioItem({ label, desc, selected, onPress, isLast }: any) {
+/** 고른 범위에만 빨간 체크가 튀어나온다 */
+function RadioItem({ label, desc, selected, onPress, divider }: any) {
     return (
-        <TouchableOpacity style={[styles.radioItem, isLast && { marginBottom: 0 }]} onPress={onPress}>
-            <View style={[styles.radioCircle, selected && styles.radioSelected]}>
-                {selected && <View style={styles.radioInner} />}
+        <Press scale={0.98} haptic="select" onPress={onPress} style={[styles.row, divider && styles.divider]}>
+            <View style={styles.flex}>
+                <Text style={styles.rowTitle}>{label}</Text>
+                <Text style={styles.rowSub}>{desc}</Text>
             </View>
-            <View style={{ flex: 1, marginLeft: 16 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={styles.radioLabel}>{label}</Text>
-                    <Text style={styles.radioDesc}> {desc}</Text>
-                </View>
-            </View>
-        </TouchableOpacity>
+            {selected ? (
+                <Animated.View entering={ZoomIn.springify().damping(12).stiffness(260)} style={styles.check}>
+                    <Ionicons name="checkmark" size={14} color={V4.onRed} />
+                </Animated.View>
+            ) : (
+                <View style={styles.checkOff} />
+            )}
+        </Press>
     );
 }
 
-function ToggleItem({ title, desc, value, onValueChange, isLast }: any) {
+function ToggleItem({ title, desc, value, onValueChange, divider }: any) {
     return (
-        <View style={[styles.toggleRow, isLast && { marginBottom: 0 }]}>
-            <View style={{ flex: 1 }}>
-                <Text style={styles.toggleTitle}>{title}</Text>
-                <Text style={styles.toggleDesc}>{desc}</Text>
+        <View style={[styles.row, divider && styles.divider]}>
+            <View style={styles.flex}>
+                <Text style={styles.rowTitle}>{title}</Text>
+                <Text style={styles.rowSub}>{desc}</Text>
             </View>
-            <Switch value={value} onValueChange={onValueChange} trackColor={{ true: '#000' }} />
+            <Switch value={value} onValueChange={onValueChange} trackColor={{ true: V4.red, false: V4.surface2 }} />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1.5, borderBottomColor: '#eee' },
-    headerTitle: { fontSize: 24, fontWeight: '400' },
-    scrollContent: { padding: 16, paddingBottom: 40 },
-    sectionCard: { backgroundColor: '#fff', borderRadius: 22, padding: 20, marginBottom: 16, borderWidth: 1.5, borderColor: '#000' },
-    sectionTitle: { fontSize: 12, fontWeight: '400' },
-    groupLabel: { fontSize: 12, fontWeight: '400', marginBottom: 16 },
-    radioItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-    radioCircle: { width: 12, height: 12, borderRadius: 8, borderWidth: 2, borderColor: '#000', justifyContent: 'center', alignItems: 'center' },
-    radioSelected: { backgroundColor: '#fff' },
-    radioInner: { width: 6, height: 6, borderRadius: 6, backgroundColor: '#000' },
-    radioLabel: { fontSize: 12, fontWeight: '400' },
-    radioDesc: { fontSize: 12, color: '#666' },
-    toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-    toggleTitle: { fontSize: 12, fontWeight: '400' },
-    toggleDesc: { fontSize: 12, color: '#AAA', marginTop: 2 },
-    downloadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#000', borderRadius: 18, padding: 12 },
-    downloadBtnText: { fontSize: 12, fontWeight: '400' },
-    footerNote: { fontSize: 12, color: '#666', marginTop: 12, textAlign: 'center' },
-    infoBox: { backgroundColor: '#D6E0F6', borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: '#A9C6EC' },
-    infoBoxTitle: { fontSize: 12, fontWeight: '400', color: '#6B7897' },
-    infoBoxText: { fontSize: 12, color: '#6B7897', marginTop: 8, lineHeight: 18 }
+    flex: { flex: 1 },
+    section: { ...T.caption, color: V4.ink3, marginBottom: 8, marginLeft: 4 },
+
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    iconTile: {
+        width: 36, height: 36, borderRadius: 18, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    rowTitle: { ...T.bodyB, color: V4.ink },
+    rowSub: { ...T.small, color: V4.ink3, marginTop: 1 },
+
+    check: {
+        width: 22, height: 22, borderRadius: 11, backgroundColor: V4.red,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    checkOff: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: V4.ink4 },
+
+    note: { backgroundColor: V4.surface, borderRadius: R4.card, padding: 18, gap: 8, marginTop: 4 },
+    noteHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    noteTitle: { ...T.bodyB, fontSize: 14, color: V4.ink2 },
+    noteText: { ...T.small, color: V4.ink3, lineHeight: 19 },
 });

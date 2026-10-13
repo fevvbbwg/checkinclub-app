@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Switch } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Radius, Spacing } from '@/constants/theme';
+
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import { R4, T, V4 } from '@/constants/v4';
+
+const rise = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(170);
 
 export default function NotificationSettingsScreen() {
-    const { theme } = useTheme();
-    const router = useRouter();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-
     const [allNotify, setAllNotify] = useState(true);
     const [raceStart, setRaceStart] = useState(true);
     const [raceEnd, setRaceEnd] = useState(true);
@@ -23,92 +20,94 @@ export default function NotificationSettingsScreen() {
     const [comment, setComment] = useState(true);
 
     return (
-        <SafeAreaView style={[S.screen, { backgroundColor: '#E5E5E5' }]}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color={theme.colors.text100} />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>알림 설정</Text>
-                <View style={{ width: 24 }} />
-            </View>
-
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-
-                <View style={styles.sectionCard}>
-                    <View style={styles.rowBetween}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            <Ionicons name="notifications-outline" size={24} color={theme.colors.text100} />
-                            <View style={{ marginLeft: 12 }}>
-                                <Text style={styles.mainTitle}>모든 알림</Text>
-                                <Text style={styles.subTitle}>전체 알림 켜기/끄기</Text>
-                            </View>
+        <Screen showBack aura title="알림 설정" subtitle="푸시 알림 관리">
+            <Animated.View entering={rise(0)}>
+                <Card padding={0}>
+                    <View style={styles.row}>
+                        <View style={styles.iconTile}>
+                            <Ionicons name="notifications-outline" size={18} color={V4.ink} />
                         </View>
-                        <Switch value={allNotify} onValueChange={setAllNotify} trackColor={{ true: '#000' }} />
+                        <View style={styles.flex}>
+                            <Text style={styles.rowTitle}>모든 알림</Text>
+                            <Text style={styles.rowSub}>전체 알림 켜기/끄기</Text>
+                        </View>
+                        <Switch value={allNotify} onValueChange={setAllNotify} trackColor={{ true: V4.red, false: V4.surface2 }} />
                     </View>
-                </View>
+                </Card>
+            </Animated.View>
 
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionLabel}>레이스 알림</Text>
+            <Animated.View entering={rise(1)}>
+                <Text style={styles.section}>레이스 알림</Text>
+                <Card padding={0}>
                     <ToggleItem title="레이스 시작" desc="새 레이스가 시작됐을 때" value={raceStart} onValueChange={setRaceStart} />
-                    <ToggleItem title="레이스 완료" desc="레이스를 완주했을 때" value={raceEnd} onValueChange={setRaceEnd} />
-                    <ToggleItem title="체크인 리마인더" desc="체크인 알람 시간" value={reminder} onValueChange={setReminder} />
-                </View>
+                    <ToggleItem title="레이스 완료" desc="레이스를 완주했을 때" value={raceEnd} onValueChange={setRaceEnd} divider />
+                    <ToggleItem title="체크인 리마인더" desc="체크인 알람 시간" value={reminder} onValueChange={setReminder} divider />
+                </Card>
+            </Animated.View>
 
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionLabel}>크루 알림</Text>
+            <Animated.View entering={rise(2)}>
+                <Text style={styles.section}>크루 알림</Text>
+                <Card padding={0}>
                     <ToggleItem title="크루 활동" desc="크루 멤버의 활동" value={crewActivity} onValueChange={setCrewActivity} />
-                </View>
+                </Card>
+            </Animated.View>
 
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionLabel}>소셜 알림</Text>
+            <Animated.View entering={rise(3)}>
+                <Text style={styles.section}>소셜 알림</Text>
+                <Card padding={0}>
                     <ToggleItem title="업적 획득" desc="새 뱃지나 메달 획득" value={achievement} onValueChange={setAchievement} />
-                    <ToggleItem title="좋아요" desc="내 체크인에 좋아요" value={like} onValueChange={setLike} />
-                    <ToggleItem title="댓글" desc="내 체크인에 댓글" value={comment} onValueChange={setComment} />
-                </View>
+                    <ToggleItem title="좋아요" desc="내 체크인에 좋아요" value={like} onValueChange={setLike} divider />
+                    <ToggleItem title="댓글" desc="내 체크인에 댓글" value={comment} onValueChange={setComment} divider />
+                </Card>
+            </Animated.View>
 
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionLabel}>방해 금지</Text>
-                    <Text style={[styles.subTitle, { marginBottom: 20 }]}>이 시간대에는 알림을 받지 않습니다</Text>
-
-                    <View style={S.rowBetween}>
-                        <View style={{ flex: 0.45 }}>
+            <Animated.View entering={rise(4)}>
+                <Text style={styles.section}>방해 금지</Text>
+                <Card>
+                    <Text style={styles.rowSub}>이 시간대에는 알림을 받지 않습니다</Text>
+                    <View style={styles.timeRow}>
+                        <View style={styles.flex}>
                             <Text style={styles.timeLabel}>시작 시간</Text>
-                            <View style={styles.timeBox}><Text>오후 10 : 00</Text></View>
+                            <View style={styles.timeBox}><Text style={styles.timeText}>오후 10 : 00</Text></View>
                         </View>
-                        <View style={{ flex: 0.45 }}>
+                        <View style={styles.flex}>
                             <Text style={styles.timeLabel}>종료 시간</Text>
-                            <View style={styles.timeBox}><Text>오전 07 : 00</Text></View>
+                            <View style={styles.timeBox}><Text style={styles.timeText}>오전 07 : 00</Text></View>
                         </View>
                     </View>
-                </View>
-
-            </ScrollView>
-        </SafeAreaView>
+                </Card>
+            </Animated.View>
+        </Screen>
     );
 }
 
-function ToggleItem({ title, desc, value, onValueChange }: any) {
+function ToggleItem({ title, desc, value, onValueChange, divider }: any) {
     return (
-        <View style={[styles.rowBetween, { marginVertical: 12 }]}>
-            <View>
-                <Text style={styles.itemTitle}>{title}</Text>
-                <Text style={styles.subTitle}>{desc}</Text>
+        <View style={[styles.row, divider && styles.divider]}>
+            <View style={styles.flex}>
+                <Text style={styles.rowTitle}>{title}</Text>
+                <Text style={styles.rowSub}>{desc}</Text>
             </View>
-            <Switch value={value} onValueChange={onValueChange} trackColor={{ true: '#000' }} />
+            <Switch value={value} onValueChange={onValueChange} trackColor={{ true: V4.red, false: V4.surface2 }} />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1.5, borderBottomColor: '#eee' },
-    headerTitle: { fontSize: 24, fontWeight: '400' },
-    scrollContent: { padding: 16, paddingBottom: 40 },
-    sectionCard: { backgroundColor: '#fff', borderRadius: 22, padding: 20, marginBottom: 16, borderWidth: 1.5, borderColor: '#000' },
-    rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    sectionLabel: { fontSize: 12, color: '#666', marginBottom: 16 },
-    mainTitle: { fontSize: 12, fontWeight: '400' },
-    itemTitle: { fontSize: 12, fontWeight: '400' },
-    subTitle: { fontSize: 12, color: '#AAA', marginTop: 2 },
-    timeLabel: { fontSize: 12, color: '#666', marginBottom: 8 },
-    timeBox: { borderWidth: 1.5, borderColor: '#000', borderRadius: 18, padding: 12, alignItems: 'center' }
+    flex: { flex: 1 },
+    section: { ...T.caption, color: V4.ink3, marginBottom: 8, marginLeft: 4 },
+
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    iconTile: {
+        width: 36, height: 36, borderRadius: 18, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    rowTitle: { ...T.bodyB, color: V4.ink },
+    rowSub: { ...T.small, color: V4.ink3, marginTop: 1 },
+
+    timeRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+    timeLabel: { ...T.caption, color: V4.ink3, marginBottom: 6 },
+    timeBox: { backgroundColor: V4.surface, borderRadius: R4.md, paddingVertical: 14, alignItems: 'center' },
+    timeText: { ...T.bodyB, color: V4.ink },
 });

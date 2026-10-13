@@ -1,10 +1,13 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
+
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import { R4, T, V4 } from '@/constants/v4';
+
+const rise = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(170);
 
 /**
  * AccountSettingsScreen
@@ -12,111 +15,46 @@ import { createStyles } from '@/constants/styles';
  * 여기서는 계정 정보 확인 및 세부 설정만 관리합니다.
  */
 export default function AccountSettingsScreen() {
-    const { theme } = useTheme();
-    const router = useRouter();
-    const S = createStyles(theme.colors);
-
     return (
-        <SafeAreaView style={[S.screen, { backgroundColor: '#E5E5E5' }]}>
-            {/* 헤더 */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color={theme.colors.text100} />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>계정 관리</Text>
-                <View style={{ width: 24 }} />
-            </View>
-
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-
-                {/* 계정 정보 카드 */}
-                <View style={styles.sectionCard}>
-                    <View style={S.rowCenter}>
-                        <Ionicons name="person-outline" size={20} color="#666" />
-                        <Text style={styles.label}> 기본 정보</Text>
-                    </View>
-
-                    <View style={[S.rowBetween, { marginTop: 20 }]}>
-                        <View>
-                            <Text style={styles.valueText}>user@gmail.com</Text>
-                            <Text style={styles.subText}>계정 이메일</Text>
+        <Screen showBack aura title="계정 관리" subtitle="계정 설정 및 연동">
+            <Animated.View entering={rise(0)}>
+                <Text style={styles.section}>기본 정보</Text>
+                <Card padding={0}>
+                    <View style={styles.row}>
+                        <View style={styles.iconTile}>
+                            <Ionicons name="person-outline" size={18} color={V4.ink} />
                         </View>
-                        <View style={styles.verifyBadge}>
-                            <Text style={styles.verifyText}>인증됨</Text>
+                        <View style={styles.flex}>
+                            <Text style={styles.rowTitle}>user@gmail.com</Text>
+                            <Text style={styles.rowSub}>계정 이메일</Text>
+                        </View>
+                        <View style={styles.badge}>
+                            <Ionicons name="checkmark-circle" size={13} color={V4.ok} />
+                            <Text style={styles.badgeText}>인증됨</Text>
                         </View>
                     </View>
-                </View>
-
-                <View style={styles.infoBox}>
-                    <Text style={styles.infoText}>
-                    </Text>
-                </View>
-
-            </ScrollView>
-        </SafeAreaView>
+                </Card>
+            </Animated.View>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: 16,
-        backgroundColor: '#fff',
-        borderBottomWidth: 1.5,
-        borderBottomColor: '#eee'
+    flex: { flex: 1 },
+    section: { ...T.caption, color: V4.ink3, marginBottom: 8, marginLeft: 4 },
+
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+    iconTile: {
+        width: 36, height: 36, borderRadius: 18, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
     },
-    headerTitle: {
-        fontSize: 24,
-        fontWeight: '400'
+    rowTitle: { ...T.bodyB, color: V4.ink },
+    rowSub: { ...T.small, color: V4.ink3, marginTop: 1 },
+
+    badge: {
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        backgroundColor: V4.surface, borderRadius: R4.full,
+        paddingHorizontal: 10, paddingVertical: 5,
     },
-    scrollContent: {
-        padding: 16,
-        paddingBottom: 40
-    },
-    sectionCard: {
-        backgroundColor: '#fff',
-        borderRadius: 22,
-        padding: 20,
-        marginBottom: 16,
-        borderWidth: 1.5,
-        borderColor: '#000'
-    },
-    label: {
-        fontSize: 12,
-        fontWeight: '400',
-        color: '#000'
-    },
-    valueText: {
-        fontSize: 12,
-        fontWeight: '400',
-        color: '#000'
-    },
-    subText: {
-        fontSize: 12,
-        color: '#AAA',
-        marginTop: 4
-    },
-    verifyBadge: {
-        backgroundColor: '#6FD79A',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 8
-    },
-    verifyText: {
-        fontSize: 12,
-        color: '#1E3F94',
-        fontWeight: '400'
-    },
-    infoBox: {
-        padding: 20,
-        alignItems: 'center'
-    },
-    infoText: {
-        fontSize: 12,
-        color: '#888',
-        textAlign: 'center',
-        lineHeight: 18
-    }
+    badgeText: { ...T.caption, fontSize: 11, color: V4.ink2 },
 });
