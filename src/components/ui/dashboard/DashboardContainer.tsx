@@ -1,18 +1,25 @@
-import React, { FC, useMemo, useState } from 'react';
-import {
-    ActivityIndicator,
-    Pressable,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
+import React, { FC, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+    FadeIn,
+    FadeInDown,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withSpring,
+} from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Ionicons } from '@expo/vector-icons';
 import { DashboardAnalysisResponse, GoalRateDto } from '../../../types/dashboard';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import { SegmentMask } from '../progress/SegmentProgress';
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Button from '@components/v4/Button';
+import Progress from '@components/v4/Progress';
+import Segment from '@components/v4/Segment';
+import MorphText from '@components/v4/MorphText';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
+import { R4, Spring, T, V4 } from '@/constants/v4';
 
 interface DashboardContainerProps {
     dashboard: DashboardAnalysisResponse | null;
@@ -20,18 +27,17 @@ interface DashboardContainerProps {
     refetch: () => Promise<void>;
 }
 
+const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
+
+const BAR_H = 110;
+
 const DashboardContainer: FC<DashboardContainerProps> = ({
                                                              dashboard,
                                                              loading,
                                                              refetch,
                                                          }) => {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-
+    const { supervisor } = useSupervisor();
     const [chartTab, setChartTab] = useState<'count' | 'rate'>('count');
-
-    const ui = useMemo(() => createDashboardStyles(C), [C]);
 
     const weeklyChartData = useMemo(() => {
         if (!dashboard) return [];
@@ -40,600 +46,305 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
 
     if (loading && !dashboard) {
         return (
-            <View style={S.loadingBox}>
-                <ActivityIndicator size="large" color={C.primary} />
-                <Text style={S.loadingText}>대시보드를 불러오는 중이에요...</Text>
+            <View style={styles.center}>
+                <ActivityIndicator color={V4.red} />
+                <Text style={styles.centerText}>대시보드를 불러오는 중이에요...</Text>
             </View>
         );
     }
 
     if (!dashboard) {
         return (
-            <View style={S.loadingBox}>
-                <Text style={ui.emptyTitle}>대시보드 데이터를 불러오지 못했어요.</Text>
-                <Pressable style={[S.btnPrimary, ui.retryButton, theme.shadows.red]} onPress={refetch}>
-                    <Text style={S.btnPrimaryText}>다시 시도</Text>
-                </Pressable>
+            <View style={styles.center}>
+                <Supervisor config={supervisor} size={110} mood="sleepy" />
+                <Text style={styles.emptyTitle}>대시보드 데이터를 불러오지 못했어요.</Text>
+                <Button label="다시 시도" onPress={refetch} style={styles.retry} />
             </View>
         );
     }
 
+    const maxCount = Math.max(...weeklyChartData.map((v) => v.doneCount), 1);
+    const expPct = Math.min(((dashboard.exp ?? 0) / 1000) * 100, 100);
+
     return (
-        <ScrollView
-            style={S.screen}
-            contentContainerStyle={ui.scrollContent}
-            refreshControl={
-                <RefreshControl
-                    refreshing={loading}
-                    onRefresh={refetch}
-                    tintColor={C.primary}
-                />
-            }
-            showsVerticalScrollIndicator={false}
+        <Screen
+            aura
+            eyebrow="Check-In Club"
+            title="내 차고"
+            subtitle={dashboard.recentComment}
+            refreshing={loading}
+            onRefresh={refetch}
         >
-            <View style={ui.heroSection}>
-                <View style={ui.heroBadge}>
-                    <Text style={ui.heroBadgeText}>Check-In Club</Text>
-                </View>
-                <Text style={ui.heroTitle}>내 차고</Text>
-                <Text style={ui.heroSubtitle}>{dashboard.recentComment}</Text>
-            </View>
-
-            {/* 🚀 차량 성장 통합 UI 추가 */}
-            <View style={[S.card, ui.vehicleCard, theme.shadows.card]}>
-                <View style={ui.vehicleHeaderRow}>
-                    <View style={ui.vehicleLevelBadge}>
-                        <Text style={ui.vehicleLevelText}>Lv.{dashboard.vehicleLevel ?? 1}</Text>
+            {/* 차량 — 내 감독관이 운전석 대신 차고를 지킨다 */}
+            <Animated.View entering={rise(0)}>
+                <Card padding={20}>
+                    <View style={styles.vehicleRow}>
+                        <Supervisor config={supervisor} size={76} glow={0.5} />
+                        <View style={styles.flex}>
+                            <View style={styles.lv}>
+                                <Text style={styles.lvText}>Lv.{dashboard.vehicleLevel ?? 1}</Text>
+                            </View>
+                            <Text style={styles.vehicleName}>{dashboard.vehicleName ?? '낡은 카트'}</Text>
+                        </View>
                     </View>
-                    <Text style={ui.vehicleName}>{dashboard.vehicleName ?? '낡은 카트'}</Text>
-                </View>
-
-                <View style={ui.vehicleExpContainer}>
-                    <View style={ui.vehicleExpHeader}>
-                        <Text style={ui.vehicleExpLabel}>성장 진행도 (누적 EXP)</Text>
-                        <Text style={ui.vehicleExpValue}>{dashboard.exp ?? 0}</Text>
+                    <View style={styles.expHead}>
+                        <Text style={styles.caption}>성장 진행도 (누적 EXP)</Text>
+                        <MorphText value={dashboard.exp ?? 0} style={styles.expValue} />
                     </View>
-                    <View style={ui.vehicleExpTrack}>
-                        <View
-                            style={[
-                                ui.vehicleExpFill,
-                                // 임시 로직: 다음 레벨업까지의 퍼센트를 계산 (현재는 1000 기준으로 임시 작성, 백엔드 기획에 맞춰 수정)
-                                { width: `${Math.min(((dashboard.exp ?? 0) / 1000) * 100, 100)}%` }
-                            ]}
-                        />
-                    </View>
-                </View>
-            </View>
+                    <Progress percent={expPct} height={10} delay={200} />
+                </Card>
+            </Animated.View>
 
-            <View style={ui.summaryGrid}>
-                <SummaryCard
-                    title="현재 스트릭"
-                    value={`${dashboard.currentStreak}일`}
-                    subText="지금 페이스"
-                    ui={ui}
-                    S={S}
-                    shadow={theme.shadows.card}
-                />
-                <SummaryCard
-                    title="이번 주 성공률"
-                    value={`${dashboard.weekSuccessRate}%`}
-                    subText="이번 주 기준"
-                    ui={ui}
-                    S={S}
-                    shadow={theme.shadows.card}
-                />
-                <SummaryCard
-                    title="총 체크인"
-                    value={`${dashboard.totalCheckins}회`}
-                    subText="누적 기록"
-                    ui={ui}
-                    S={S}
-                    shadow={theme.shadows.card}
-                />
-                <SummaryCard
-                    title="최고 기록"
-                    value={`${dashboard.bestStreak}일`}
-                    subText="최고 페이스"
-                    ui={ui}
-                    S={S}
-                    shadow={theme.shadows.card}
-                />
-            </View>
+            <Animated.View entering={rise(1)} style={styles.grid}>
+                <Stat title="현재 스트릭" value={dashboard.currentStreak} unit="일" sub="지금 페이스" hot />
+                <Stat title="이번 주 성공률" value={dashboard.weekSuccessRate} unit="%" sub="이번 주 기준" />
+                <Stat title="총 체크인" value={dashboard.totalCheckins} unit="회" sub="누적 기록" />
+                <Stat title="최고 기록" value={dashboard.bestStreak} unit="일" sub="최고 페이스" />
+            </Animated.View>
 
-            <View style={S.sectionContainer}>
-                <Text style={S.sectionTitle}>체크인 추이</Text>
-
-                <View style={ui.tabRow}>
-                    <TabButton
-                        label="체크인 수"
-                        active={chartTab === 'count'}
-                        onPress={() => setChartTab('count')}
-                        ui={ui}
-                    />
-                    <TabButton
-                        label="성공률"
-                        active={chartTab === 'rate'}
-                        onPress={() => setChartTab('rate')}
-                        ui={ui}
-                    />
-                </View>
-
-                <View style={[S.card, ui.chartCard, theme.shadows.card]}>
-                    <View style={ui.barChartRow}>
+            {/* 체크인 추이 */}
+            <Animated.View entering={rise(2)} style={styles.section}>
+                <Text style={styles.sectionTitle}>체크인 추이</Text>
+                <Segment
+                    tabs={['체크인 수', '성공률']}
+                    active={chartTab === 'count' ? 0 : 1}
+                    onChange={(i) => setChartTab(i === 0 ? 'count' : 'rate')}
+                />
+                <Card>
+                    <Animated.View key={chartTab} entering={FadeIn.duration(200)} style={styles.bars}>
                         {weeklyChartData.map((item, index) => {
                             const value = chartTab === 'count' ? item.doneCount : item.rate;
-                            const maxValue =
-                                chartTab === 'count'
-                                    ? Math.max(...weeklyChartData.map(v => v.doneCount), 1)
-                                    : 100;
-
+                            const maxValue = chartTab === 'count' ? maxCount : 100;
                             const heightPercent = Math.max((value / maxValue) * 100, value > 0 ? 12 : 4);
-
                             return (
-                                <View key={`${item.label}-${index}`} style={ui.barItem}>
-                                    <Text style={ui.barValueText}>
-                                        {chartTab === 'count' ? item.doneCount : `${item.rate}%`}
-                                    </Text>
-                                    <View style={ui.barTrack}>
-                                        <View style={[ui.barFill, { height: `${heightPercent}%` }]} />
-                                    </View>
-                                    <Text style={ui.barLabel}>{item.label}</Text>
-                                </View>
+                                <ChartBar
+                                    key={`${item.label}-${index}`}
+                                    label={item.label}
+                                    valueText={chartTab === 'count' ? String(item.doneCount) : `${item.rate}%`}
+                                    percent={heightPercent}
+                                    delay={index * 50}
+                                    id={`dash-${chartTab}-${index}`}
+                                />
                             );
                         })}
-                    </View>
-
-                    <Text style={ui.chartDescription}>
+                    </Animated.View>
+                    <Text style={styles.chartNote}>
                         성공 {dashboard.successCount}회 · 실패 {dashboard.failCount}회
                     </Text>
-                </View>
-            </View>
+                </Card>
+            </Animated.View>
 
-            <View style={S.sectionContainer}>
-                <Text style={S.sectionTitle}>패턴 분석</Text>
-                <View style={[S.card, ui.infoCard, theme.shadows.card]}>
-                    <PatternRow label="가장 잘 지키는 요일" value={dashboard.pattern.bestDay} ui={ui} />
-                    <PatternRow label="가장 자주 놓치는 요일" value={dashboard.pattern.worstDay} ui={ui} />
-                    <PatternRow label="강한 시간대" value={dashboard.pattern.bestTimeRange} ui={ui} />
-                    <PatternRow label="약한 시간대" value={dashboard.pattern.worstTimeRange} ui={ui} />
-                    <PatternRow label="최근 2주 평균 달성률" value={`${dashboard.pattern.recentTwoWeekRate}%`} ui={ui} />
-                    <PatternRow label="3일 이상 흔들린 패턴" value={`${dashboard.pattern.failPatternCount}회`} ui={ui} />
-                </View>
-            </View>
+            {/* 패턴 */}
+            <Animated.View entering={rise(3)} style={styles.section}>
+                <Text style={styles.sectionTitle}>패턴 분석</Text>
+                <Card padding={0}>
+                    <PatternRow label="가장 잘 지키는 요일" value={dashboard.pattern.bestDay} />
+                    <PatternRow label="가장 자주 놓치는 요일" value={dashboard.pattern.worstDay} divider />
+                    <PatternRow label="강한 시간대" value={dashboard.pattern.bestTimeRange} divider />
+                    <PatternRow label="약한 시간대" value={dashboard.pattern.worstTimeRange} divider />
+                    <PatternRow label="최근 2주 평균 달성률" value={`${dashboard.pattern.recentTwoWeekRate}%`} divider />
+                    <PatternRow label="3일 이상 흔들린 패턴" value={`${dashboard.pattern.failPatternCount}회`} divider />
+                </Card>
+            </Animated.View>
 
-            <View style={S.sectionContainer}>
-                <Text style={S.sectionTitle}>AI 감독관 리포트</Text>
-                <View style={[S.cardRed, ui.aiCard, theme.shadows.red]}>
-                    <AiBlock title="잘한 점" content={dashboard.aiGoodPoint} ui={ui} />
-                    <AiBlock title="개선 포인트" content={dashboard.aiBadPoint} ui={ui} />
-                    <AiBlock title="다음 전략" content={dashboard.aiStrategy} ui={ui} />
-                </View>
-            </View>
+            {/* AI 감독관 리포트 */}
+            <Animated.View entering={rise(4)} style={styles.section}>
+                <Text style={styles.sectionTitle}>AI 감독관 리포트</Text>
+                <Card tone="red" padding={18} style={styles.aiCard}>
+                    <View style={styles.aiHead}>
+                        <Ionicons name="sparkles" size={14} color={V4.red} />
+                        <Text style={styles.aiLabel}>AI 감독관</Text>
+                    </View>
+                    <AiBlock title="잘한 점" content={dashboard.aiGoodPoint} />
+                    <AiBlock title="개선 포인트" content={dashboard.aiBadPoint} />
+                    <AiBlock title="다음 전략" content={dashboard.aiStrategy} last />
+                </Card>
+            </Animated.View>
 
-            <View style={S.sectionContainer}>
-                <Text style={S.sectionTitle}>세부 통계</Text>
-                <View style={ui.summaryGrid}>
-                    <SummaryCard
-                        title="성공 수"
-                        value={`${dashboard.successCount}회`}
-                        subText="완료 체크인"
-                        ui={ui}
-                        S={S}
-                        shadow={theme.shadows.card}
-                    />
-                    <SummaryCard
-                        title="실패 수"
-                        value={`${dashboard.failCount}회`}
-                        subText="누락 체크인"
-                        ui={ui}
-                        S={S}
-                        shadow={theme.shadows.card}
-                    />
-                    <SummaryCard
-                        title="지각 수"
-                        value={`${dashboard.lateCount}회`}
-                        subText="늦은 체크인"
-                        ui={ui}
-                        S={S}
-                        shadow={theme.shadows.card}
-                    />
-                    <SummaryCard
-                        title="총 주행거리"
-                        value={`${dashboard.totalDistance}km`}
-                        subText="누적 거리"
-                        ui={ui}
-                        S={S}
-                        shadow={theme.shadows.card}
-                    />
+            {/* 세부 통계 */}
+            <Animated.View entering={rise(5)} style={styles.section}>
+                <Text style={styles.sectionTitle}>세부 통계</Text>
+                <View style={styles.grid}>
+                    <Stat title="성공 수" value={dashboard.successCount} unit="회" sub="완료 체크인" hot />
+                    <Stat title="실패 수" value={dashboard.failCount} unit="회" sub="누락 체크인" />
+                    <Stat title="지각 수" value={dashboard.lateCount} unit="회" sub="늦은 체크인" />
+                    <Stat title="총 주행거리" value={dashboard.totalDistance} unit="km" sub="누적 거리" />
                 </View>
-            </View>
+            </Animated.View>
 
-            <View style={S.sectionContainer}>
-                <Text style={S.sectionTitle}>목표별 달성률</Text>
-                <View style={[S.card, ui.infoCard, theme.shadows.card]}>
+            {/* 목표별 달성률 */}
+            <Animated.View entering={rise(6)} style={styles.section}>
+                <Text style={styles.sectionTitle}>목표별 달성률</Text>
+                <Card>
                     {dashboard.goalRates.length === 0 ? (
-                        <Text style={S.emptyText}>아직 진행 중인 목표가 없어요.</Text>
+                        <Text style={styles.empty}>아직 진행 중인 목표가 없어요.</Text>
                     ) : (
-                        dashboard.goalRates.map((goal) => (
-                            <GoalRateBar key={goal.goalId} goal={goal} ui={ui} />
+                        dashboard.goalRates.map((goal, i) => (
+                            <GoalRateBar key={goal.goalId} goal={goal} index={i} />
                         ))
                     )}
-                </View>
-            </View>
+                </Card>
+            </Animated.View>
 
-            <View style={S.sectionContainer}>
-                <Text style={S.sectionTitle}>활동 히트맵</Text>
-                <View style={[S.card, ui.heatmapCard, theme.shadows.card]}>
+            {/* 히트맵 */}
+            <Animated.View entering={rise(7)} style={styles.section}>
+                <Text style={styles.sectionTitle}>활동 히트맵</Text>
+                <Card>
                     {dashboard.heatmap.map((week, weekIndex) => (
-                        <View key={`week-${weekIndex}`} style={ui.heatmapRow}>
+                        <Animated.View
+                            key={`week-${weekIndex}`}
+                            entering={FadeIn.delay(weekIndex * 90).duration(260)}
+                            style={styles.heatRow}
+                        >
                             {week.map((active, dayIndex) => (
                                 <View
                                     key={`cell-${weekIndex}-${dayIndex}`}
-                                    style={[
-                                        ui.heatmapCell,
-                                        active ? ui.heatmapCellActive : ui.heatmapCellInactive,
-                                    ]}
+                                    style={[styles.heatCell, active ? styles.heatOn : styles.heatOff]}
                                 />
                             ))}
-                        </View>
+                        </Animated.View>
                     ))}
-                    <Text style={ui.heatmapCaption}>최근 3주 체크인 흐름이에요.</Text>
-                </View>
-            </View>
-        </ScrollView>
+                    <Text style={styles.chartNote}>최근 3주 체크인 흐름이에요.</Text>
+                </Card>
+            </Animated.View>
+        </Screen>
     );
 };
 
-const SummaryCard = ({
-                         title,
-                         value,
-                         subText,
-                         ui,
-                         S,
-                         shadow,
-                     }: any) => (
-    <View style={[S.card, ui.summaryCard, shadow]}>
-        <Text style={ui.summaryTitle}>{title}</Text>
-        <Text style={ui.summaryValue}>{value}</Text>
-        <Text style={ui.summarySubText}>{subText}</Text>
-    </View>
-);
+function Stat({ title, value, unit, sub, hot }: { title: string; value: number; unit: string; sub: string; hot?: boolean }) {
+    return (
+        <Card tone="soft" padding={16} style={styles.stat}>
+            <Text style={styles.caption}>{title}</Text>
+            <View style={styles.statRow}>
+                <MorphText value={value ?? 0} style={[styles.statValue, hot && { color: V4.red }]} />
+                <Text style={styles.statUnit}>{unit}</Text>
+            </View>
+            <Text style={styles.statSub}>{sub}</Text>
+        </Card>
+    );
+}
 
-const PatternRow = ({ label, value, ui }: { label: string; value: string; ui: any }) => (
-    <View style={ui.patternRow}>
-        <Text style={ui.patternLabel}>{label}</Text>
-        <Text style={ui.patternValue}>{value}</Text>
-    </View>
-);
+/** 막대 하나. 빨강에서 산호로 번지는 기둥이 바닥에서 스프링으로 솟는다 */
+function ChartBar({ label, valueText, percent, delay, id }: { label: string; valueText: string; percent: number; delay: number; id: string }) {
+    const h = useSharedValue(0);
+    useEffect(() => {
+        h.value = withDelay(delay, withSpring((BAR_H * percent) / 100, Spring.gentle));
+    }, [percent, delay, h]);
+    const fill = useAnimatedStyle(() => ({ height: Math.max(0, h.value) }));
 
-const AiBlock = ({ title, content, ui }: { title: string; content: string; ui: any }) => (
-    <View style={ui.aiBlock}>
-        <Text style={ui.aiBlockTitle}>{title}</Text>
-        <Text style={ui.aiBlockContent}>{content}</Text>
-    </View>
-);
-
-const GoalRateBar = ({ goal, ui }: { goal: GoalRateDto; ui: any }) => (
-    <View style={ui.goalRateItem}>
-        <View style={ui.goalRateHeader}>
-            <Text style={ui.goalRateTitle}>{goal.title}</Text>
-            <Text style={ui.goalRatePercent}>{goal.rate}%</Text>
+    return (
+        <View style={styles.barItem}>
+            <Text style={styles.barValue}>{valueText}</Text>
+            <View style={styles.barTrack}>
+                <Animated.View style={[styles.barFill, fill]}>
+                    <Svg width="100%" height={BAR_H} style={styles.barSvg}>
+                        <Defs>
+                            <LinearGradient id={id} x1="0" y1="1" x2="0" y2="0">
+                                <Stop offset="0" stopColor={V4.red} />
+                                <Stop offset="1" stopColor={V4.coral} />
+                            </LinearGradient>
+                        </Defs>
+                        <Rect width="100%" height={BAR_H} fill={`url(#${id})`} />
+                    </Svg>
+                </Animated.View>
+            </View>
+            <Text style={styles.barLabel}>{label}</Text>
         </View>
-        <View style={ui.goalRateTrack}>
-            <View style={[ui.goalRateFill, { width: `${Math.max(0, Math.min(goal.rate, 100))}%` }]} />
-            <SegmentMask />
+    );
+}
+
+function PatternRow({ label, value, divider }: { label: string; value: string; divider?: boolean }) {
+    return (
+        <View style={[styles.patternRow, divider && styles.divider]}>
+            <Text style={styles.patternLabel}>{label}</Text>
+            <Text style={styles.patternValue}>{value}</Text>
         </View>
-        <Text style={ui.goalRateType}>{goal.goalType ?? '타입 없음'}</Text>
-    </View>
-);
+    );
+}
 
-const TabButton = ({
-                       label,
-                       active,
-                       onPress,
-                       ui,
-                   }: {
-    label: string;
-    active: boolean;
-    onPress: () => void;
-    ui: any;
-}) => (
-    <Pressable onPress={onPress} style={[ui.tabButton, active && ui.tabButtonActive]}>
-        <Text style={[ui.tabButtonText, active && ui.tabButtonTextActive]}>{label}</Text>
-    </Pressable>
-);
+function AiBlock({ title, content, last }: { title: string; content: string; last?: boolean }) {
+    return (
+        <View style={[styles.aiBlock, last && styles.aiBlockLast]}>
+            <Text style={styles.aiTitle}>{title}</Text>
+            <Text style={styles.aiText}>{content}</Text>
+        </View>
+    );
+}
 
-const createDashboardStyles = (C: any) =>
-    StyleSheet.create({
-        scrollContent: {
-            flexGrow: 1,
-            paddingHorizontal: Spacing.xl,
-            paddingTop: Spacing.xl,
-            paddingBottom: 120,
-        },
-        heroSection: {
-            marginBottom: Spacing.lg,
-        },
-        heroBadge: {
-            alignSelf: 'flex-start',
-            backgroundColor: C.primaryGlow,
-            borderColor: C.primaryBorder,
-            borderWidth: 1.5,
-            borderRadius: Radius.full,
-            paddingHorizontal: 12,
-            paddingVertical: 6,
-            marginBottom: 12,
-        },
-        heroBadgeText: {
-            ...Typography.caption,
-            color: C.primary,
-            fontWeight: '400',
-            letterSpacing: 1,
-        },
-        heroTitle: {
-            ...Typography.h1,
-            color: C.text100,
-            marginBottom: 8,
-        },
-        heroSubtitle: {
-            ...Typography.body,
-            color: C.text300,
-        },
-        // 🚀 추가된 차량 UI 스타일
-        vehicleCard: {
-            backgroundColor: C.bg400,
-            borderRadius: Radius.xl,
-            padding: Spacing.xl,
-            marginBottom: Spacing.xl,
-            borderWidth: 1.5,
-            borderColor: C.border100,
-        },
-        vehicleHeaderRow: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            marginBottom: Spacing.lg,
-        },
-        vehicleLevelBadge: {
-            backgroundColor: C.primary,
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            borderRadius: Radius.sm,
-            marginRight: 10,
-        },
-        vehicleLevelText: {
-            ...Typography.bodyS,
-            color: '#FFFFFF',
-            fontWeight: '400',
-        },
-        vehicleName: {
-            ...Typography.h4,
-            color: C.text100,
-            fontWeight: '400',
-        },
-        vehicleExpContainer: {
-            marginTop: 4,
-        },
-        vehicleExpHeader: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            marginBottom: 8,
-        },
-        vehicleExpLabel: {
-            ...Typography.caption,
-            color: C.text300,
-        },
-        vehicleExpValue: {
-            ...Typography.body,
-            color: C.primary,
-            fontWeight: '400',
-        },
-        vehicleExpTrack: {
-            height: 12,
-            backgroundColor: C.bg500,
-            borderRadius: Radius.full,
-            overflow: 'hidden',
-        },
-        vehicleExpFill: {
-            height: '100%',
-            backgroundColor: C.primary,
-            borderRadius: Radius.full,
-        },
-        summaryGrid: {
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-        },
-        summaryCard: {
-            width: '48%',
-            padding: Spacing.xl,
-            marginBottom: Spacing.md,
-            borderRadius: Radius.xl,
-        },
-        summaryTitle: {
-            ...Typography.bodyS,
-            color: C.text300,
-            marginBottom: 8,
-        },
-        summaryValue: {
-            fontSize: 24,
-            fontWeight: '400',
-            color: C.text100,
-        },
-        summarySubText: {
-            ...Typography.caption,
-            color: C.text400,
-            marginTop: 6,
-        },
-        tabRow: {
-            flexDirection: 'row',
-            marginBottom: Spacing.md,
-        },
-        tabButton: {
-            paddingHorizontal: 14,
-            paddingVertical: 8,
-            borderRadius: Radius.full,
-            backgroundColor: C.bg400,
-            borderWidth: 1.5,
-            borderColor: C.border100,
-            marginRight: 8,
-        },
-        tabButtonActive: {
-            backgroundColor: C.primary,
-            borderColor: C.primary,
-        },
-        tabButtonText: {
-            ...Typography.bodyS,
-            color: C.text300,
-            fontWeight: '400',
-        },
-        tabButtonTextActive: {
-            color: '#FFFFFF',
-        },
-        chartCard: {
-            borderRadius: Radius.xl,
-        },
-        barChartRow: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            height: 180,
-        },
-        barItem: {
-            width: '12%',
-            alignItems: 'center',
-        },
-        barValueText: {
-            ...Typography.caption,
-            color: C.text300,
-            marginBottom: 8,
-        },
-        barTrack: {
-            width: 24,
-            height: 110,
-            backgroundColor: C.bg500,
-            borderRadius: Radius.full,
-            justifyContent: 'flex-end',
-            overflow: 'hidden',
-        },
-        barFill: {
-            width: '100%',
-            backgroundColor: C.primary,
-            borderRadius: Radius.full,
-            minHeight: 6,
-        },
-        barLabel: {
-            ...Typography.caption,
-            color: C.text300,
-            marginTop: 8,
-        },
-        chartDescription: {
-            ...Typography.bodyS,
-            color: C.text300,
-            marginTop: Spacing.md,
-        },
-        infoCard: {
-            borderRadius: Radius.xl,
-        },
-        patternRow: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            paddingVertical: 10,
-            borderBottomWidth: 1.5,
-            borderBottomColor: C.border100,
-        },
-        patternLabel: {
-            ...Typography.bodyS,
-            color: C.text300,
-        },
-        patternValue: {
-            ...Typography.bodyS,
-            color: C.text100,
-            fontWeight: '400',
-        },
-        aiCard: {
-            borderRadius: Radius.xl,
-        },
-        aiBlock: {
-            marginBottom: Spacing.md,
-        },
-        aiBlockTitle: {
-            ...Typography.h5,
-            color: C.primary,
-            marginBottom: 6,
-        },
-        aiBlockContent: {
-            ...Typography.bodyS,
-            color: C.text200,
-        },
-        goalRateItem: {
-            marginBottom: Spacing.lg,
-        },
-        goalRateHeader: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            marginBottom: 8,
-        },
-        goalRateTitle: {
-            ...Typography.body,
-            color: C.text100,
-            flex: 1,
-            marginRight: 12,
-            fontWeight: '400',
-        },
-        goalRatePercent: {
-            ...Typography.body,
-            color: C.text100,
-            fontWeight: '400',
-        },
-        goalRateTrack: {
-            height: 10,
-            backgroundColor: C.gaugeTrack,
-            borderRadius: Radius.full,
-            overflow: 'hidden',
-        },
-        goalRateFill: {
-            height: '100%',
-            backgroundColor: C.primary,
-            borderRadius: Radius.full,
-        },
-        goalRateType: {
-            ...Typography.caption,
-            color: C.text400,
-            marginTop: 6,
-        },
-        heatmapCard: {
-            borderRadius: Radius.xl,
-        },
-        heatmapRow: {
-            flexDirection: 'row',
-            marginBottom: 8,
-        },
-        heatmapCell: {
-            width: 18,
-            height: 18,
-            borderRadius: 6,
-            marginRight: 8,
-        },
-        heatmapCellActive: {
-            backgroundColor: C.primary,
-        },
-        heatmapCellInactive: {
-            backgroundColor: C.bg500,
-        },
-        heatmapCaption: {
-            ...Typography.bodyS,
-            color: C.text300,
-            marginTop: 8,
-        },
-        emptyTitle: {
-            ...Typography.h4,
-            color: C.text100,
-            marginBottom: Spacing.lg,
-        },
-        retryButton: {
-            width: 140,
-        },
-    });
+function GoalRateBar({ goal, index }: { goal: GoalRateDto; index: number }) {
+    return (
+        <View style={[styles.goalItem, index > 0 && styles.goalGap]}>
+            <View style={styles.goalHead}>
+                <Text style={styles.goalTitle} numberOfLines={1}>{goal.title}</Text>
+                <Text style={styles.goalPct}>{goal.rate}%</Text>
+            </View>
+            <Progress percent={Math.max(0, Math.min(goal.rate, 100))} height={8} delay={120 + index * 70} />
+            <Text style={styles.statSub}>{goal.goalType ?? '타입 없음'}</Text>
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    flex: { flex: 1 },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: V4.bg, padding: 24 },
+    centerText: { ...T.small, color: V4.ink3 },
+    emptyTitle: { ...T.h, color: V4.ink, textAlign: 'center' },
+    retry: { width: 160 },
+
+    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    lv: { alignSelf: 'flex-start', backgroundColor: V4.ink, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
+    lvText: { ...T.caption, color: V4.bg },
+    vehicleName: { ...T.h, color: V4.ink, marginTop: 6 },
+    expHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 18, marginBottom: 8 },
+    expValue: { ...T.bodyB, color: V4.red },
+    caption: { ...T.caption, color: V4.ink3 },
+
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+    stat: { width: '48%', flexGrow: 1, gap: 4 },
+    statRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
+    statValue: { ...T.num, color: V4.ink },
+    statUnit: { ...T.small, color: V4.ink3, marginBottom: 3 },
+    statSub: { ...T.caption, color: V4.ink4, marginTop: 4 },
+
+    section: { gap: 10, marginTop: 8 },
+    sectionTitle: { ...T.h, color: V4.ink },
+
+    bars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: BAR_H + 52 },
+    barItem: { flex: 1, alignItems: 'center' },
+    barValue: { ...T.caption, color: V4.ink3, marginBottom: 6 },
+    barTrack: {
+        width: 22, height: BAR_H, borderRadius: R4.full, overflow: 'hidden',
+        backgroundColor: V4.surface2, justifyContent: 'flex-end',
+    },
+    barFill: { width: '100%', borderRadius: R4.full, overflow: 'hidden' },
+    barSvg: { position: 'absolute', bottom: 0 },
+    barLabel: { ...T.caption, color: V4.ink3, marginTop: 8 },
+    chartNote: { ...T.small, color: V4.ink3, marginTop: 12 },
+
+    patternRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingHorizontal: 18, paddingVertical: 13 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    patternLabel: { ...T.small, color: V4.ink3 },
+    patternValue: { ...T.bodyB, fontSize: 14, color: V4.ink },
+
+    aiCard: { gap: 2 },
+    aiHead: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 10 },
+    aiLabel: { ...T.caption, color: V4.red },
+    aiBlock: { marginBottom: 14 },
+    aiBlockLast: { marginBottom: 0 },
+    aiTitle: { ...T.bodyB, color: V4.red, marginBottom: 4 },
+    aiText: { ...T.small, fontSize: 14, lineHeight: 21, color: V4.ink2 },
+
+    empty: { ...T.body, color: V4.ink3 },
+    goalItem: { gap: 8 },
+    goalGap: { marginTop: 18 },
+    goalHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+    goalTitle: { flex: 1, ...T.bodyB, color: V4.ink },
+    goalPct: { ...T.bodyB, color: V4.ink },
+
+    heatRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
+    heatCell: { width: 22, height: 22, borderRadius: 6 },
+    heatOn: { backgroundColor: V4.red },
+    heatOff: { backgroundColor: V4.surface2 },
+});
 
 export default DashboardContainer;
