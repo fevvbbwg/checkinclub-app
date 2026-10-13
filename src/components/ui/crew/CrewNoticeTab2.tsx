@@ -1,27 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import PixelIcon from '@components/pixel/PixelIcon';
 import crewService, { CrewNotice } from '@/services/CrewService';
-import GlassView from '@components/common/GlassView';
 
-const HC = {
-    red: '#E8192C',
-    purple: '#1E3F94',
-    text: '#101B36',
-    sub: '#6B7897',
-    faint: '#9AA5BD',
-    card: 'rgba(255,255,255,0.9)',
-    cardBorder: 'rgba(255,255,255,0.95)',
-};
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import Button from '@components/v4/Button';
+import { R4, T, V4 } from '@/constants/v4';
 
-const softShadow = {
-    shadowColor: '#13285F',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 3,
-};
+const rise = (i: number) => FadeInDown.delay(60 + i * 55).springify().damping(18).stiffness(170);
 
 function fmtDate(iso?: string) {
     if (!iso) return '';
@@ -35,6 +23,7 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [pinned, setPinned] = useState(false);
+    const [focus, setFocus] = useState<'title' | 'content' | null>(null);
 
     const load = useCallback(async () => {
         try {
@@ -92,55 +81,91 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
     };
 
     return (
-        <View>
+        <View style={styles.wrap}>
             {isLeader && (
                 formOpen ? (
-                    <GlassView style={[styles.card, softShadow]}>
-                        <Text style={styles.formTitle}>{editTarget ? '공지 수정' : '새 공지 작성'}</Text>
-                        <TextInput style={styles.input} placeholder="제목" placeholderTextColor={HC.faint} value={title} onChangeText={setTitle} />
-                        <TextInput style={[styles.input, styles.textarea]} placeholder="내용을 입력하세요" placeholderTextColor={HC.faint} value={content} onChangeText={setContent} multiline />
-                        <View style={styles.pinRow}>
-                            <Text style={styles.pinLabel}>상단 고정</Text>
-                            <Switch value={pinned} onValueChange={setPinned} trackColor={{ true: HC.red, false: '#E8EEFB' }} thumbColor="#fff" />
-                        </View>
-                        <View style={styles.formBtns}>
-                            <TouchableOpacity style={styles.cancelBtn} onPress={resetForm} activeOpacity={0.85}><Text style={styles.cancelText}>취소</Text></TouchableOpacity>
-                            <TouchableOpacity style={styles.saveBtn} onPress={submit} activeOpacity={0.88}><Text style={styles.saveText}>{editTarget ? '수정' : '등록'}</Text></TouchableOpacity>
-                        </View>
-                    </GlassView>
+                    <Animated.View key="form" entering={FadeInDown.springify().damping(18)} exiting={FadeOut.duration(140)}>
+                        <Card padding={18}>
+                            <Text style={styles.formTitle}>{editTarget ? '공지 수정' : '새 공지 작성'}</Text>
+                            <TextInput
+                                style={[styles.input, focus === 'title' && styles.inputFocus]}
+                                placeholder="제목"
+                                placeholderTextColor={V4.ink4}
+                                value={title}
+                                onChangeText={setTitle}
+                                onFocus={() => setFocus('title')}
+                                onBlur={() => setFocus(null)}
+                            />
+                            <TextInput
+                                style={[styles.input, styles.textarea, focus === 'content' && styles.inputFocus]}
+                                placeholder="내용을 입력하세요"
+                                placeholderTextColor={V4.ink4}
+                                value={content}
+                                onChangeText={setContent}
+                                multiline
+                                onFocus={() => setFocus('content')}
+                                onBlur={() => setFocus(null)}
+                            />
+                            <View style={styles.pinRow}>
+                                <View style={styles.pinLabelRow}>
+                                    <Ionicons name="pin-outline" size={16} color={V4.ink2} />
+                                    <Text style={styles.pinLabel}>상단 고정</Text>
+                                </View>
+                                <Switch
+                                    value={pinned}
+                                    onValueChange={setPinned}
+                                    trackColor={{ true: V4.red, false: V4.surface2 }}
+                                    thumbColor={V4.bg}
+                                />
+                            </View>
+                            <View style={styles.formBtns}>
+                                <Button label="취소" variant="secondary" onPress={resetForm} style={styles.cancelBtn} />
+                                <Button label={editTarget ? '수정' : '등록'} onPress={submit} style={styles.saveBtn} />
+                            </View>
+                        </Card>
+                    </Animated.View>
                 ) : (
-                    <TouchableOpacity style={[styles.writeBtn, softShadow]} onPress={() => setFormOpen(true)} activeOpacity={0.88}>
-                        <PixelIcon name="plus" size={12} tint="#fff" />
-                        <Text style={styles.writeText}>공지 작성</Text>
-                    </TouchableOpacity>
+                    <Animated.View key="write" entering={FadeIn.duration(180)}>
+                        <Button label="공지 작성" icon="add" onPress={() => setFormOpen(true)} />
+                    </Animated.View>
                 )
             )}
 
             {notices.length === 0 ? (
-                <GlassView style={[styles.card, styles.empty, softShadow]}>
-                    <PixelIcon name="bell" size={36} />
+                <Card style={styles.empty}>
+                    <Ionicons name="megaphone-outline" size={30} color={V4.ink4} />
                     <Text style={styles.emptyText}>아직 공지가 없어요.</Text>
-                </GlassView>
+                </Card>
             ) : (
-                notices.map((n) => (
-                    <View key={n.noticeId} style={[styles.card, softShadow, n.isPinned && styles.cardPinned]}>
-                        <View style={styles.noticeHead}>
-                            {n.isPinned ? (
-                                <View style={styles.pinBadge}><PixelIcon name="bell" size={11} /><Text style={styles.pinBadgeText}>고정</Text></View>
-                            ) : null}
-                            <Text style={styles.noticeTitle} numberOfLines={1}>{n.title}</Text>
-                        </View>
-                        <Text style={styles.noticeContent}>{n.content}</Text>
-                        <View style={styles.noticeFoot}>
-                            <Text style={styles.noticeMeta}>{n.authorNickname} · {fmtDate(n.createdAt)}</Text>
-                            {isLeader ? (
-                                <View style={styles.noticeActions}>
-                                    <TouchableOpacity onPress={() => startEdit(n)} hitSlop={8}><Ionicons name="create-outline" size={17} color={HC.faint} /></TouchableOpacity>
-                                    <TouchableOpacity onPress={() => del(n)} hitSlop={8}><Ionicons name="trash-outline" size={17} color={HC.faint} /></TouchableOpacity>
-                                </View>
-                            ) : null}
-                        </View>
-                    </View>
+                notices.map((n, i) => (
+                    <Animated.View key={n.noticeId} entering={rise(i)}>
+                        {/* 고정 공지만 빨간 테두리로 앞에 선다 */}
+                        <Card tone={n.isPinned ? 'red' : 'white'} padding={18}>
+                            <View style={styles.noticeHead}>
+                                {n.isPinned ? (
+                                    <View style={styles.pinBadge}>
+                                        <Ionicons name="pin" size={11} color={V4.onRed} />
+                                        <Text style={styles.pinBadgeText}>고정</Text>
+                                    </View>
+                                ) : null}
+                                <Text style={styles.noticeTitle} numberOfLines={1}>{n.title}</Text>
+                            </View>
+                            <Text style={styles.noticeContent}>{n.content}</Text>
+                            <View style={styles.noticeFoot}>
+                                <Text style={styles.noticeMeta}>{n.authorNickname} · {fmtDate(n.createdAt)}</Text>
+                                {isLeader ? (
+                                    <View style={styles.noticeActions}>
+                                        <Press scale={0.85} onPress={() => startEdit(n)} hitSlop={8} style={styles.iconBtn}>
+                                            <Ionicons name="create-outline" size={16} color={V4.ink3} />
+                                        </Press>
+                                        <Press scale={0.85} onPress={() => del(n)} hitSlop={8} style={styles.iconBtn}>
+                                            <Ionicons name="trash-outline" size={16} color={V4.ink3} />
+                                        </Press>
+                                    </View>
+                                ) : null}
+                            </View>
+                        </Card>
+                    </Animated.View>
                 ))
             )}
         </View>
@@ -148,32 +173,41 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
 }
 
 const styles = StyleSheet.create({
-    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
-    cardPinned: { borderColor: '#D6E0F6', backgroundColor: 'rgba(255, 255, 255, 0.24)' },
+    wrap: { gap: 10 },
 
-    writeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: HC.red, borderRadius: 18, paddingVertical: 13, marginBottom: 14 },
-    writeText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
-
-    formTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 12 },
-    input: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, fontSize: 12, color: HC.text, fontFamily: 'Mona', marginBottom: 10 },
-    textarea: { height: 96, textAlignVertical: 'top' },
-    pinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-    pinLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
+    formTitle: { ...T.h, color: V4.ink, marginBottom: 14 },
+    input: {
+        ...T.body, color: V4.ink,
+        backgroundColor: V4.surface, borderRadius: R4.md,
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 16, paddingVertical: 13, marginBottom: 10,
+    },
+    // 입력 중인 칸만 흰 면 위에 빨간 테두리로 떠오른다
+    inputFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    textarea: { height: 110, textAlignVertical: 'top' },
+    pinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 16 },
+    pinLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    pinLabel: { ...T.bodyB, fontSize: 14, color: V4.ink2 },
     formBtns: { flexDirection: 'row', gap: 10 },
-    cancelBtn: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 18, backgroundColor: '#EFF3FB' },
-    cancelText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
-    saveBtn: { flex: 1.6, alignItems: 'center', paddingVertical: 12, borderRadius: 18, backgroundColor: HC.red },
-    saveText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    cancelBtn: { flex: 1, height: 50 },
+    saveBtn: { flex: 1.6, height: 50 },
 
     noticeHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    pinBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFECEF', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 },
-    pinBadgeText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
-    noticeTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    noticeContent: { fontSize: 12, color: '#101B36', lineHeight: 18, fontFamily: 'Mona', marginTop: 10 },
-    noticeFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
-    noticeMeta: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
-    noticeActions: { flexDirection: 'row', gap: 14 },
+    pinBadge: {
+        flexDirection: 'row', alignItems: 'center', gap: 3,
+        backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 3,
+    },
+    pinBadgeText: { ...T.caption, fontSize: 11, color: V4.onRed },
+    noticeTitle: { flex: 1, ...T.bodyB, color: V4.ink },
+    noticeContent: { ...T.body, fontSize: 14, lineHeight: 21, color: V4.ink2, marginTop: 10 },
+    noticeFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
+    noticeMeta: { ...T.caption, color: V4.ink3 },
+    noticeActions: { flexDirection: 'row', gap: 6 },
+    iconBtn: {
+        width: 32, height: 32, borderRadius: 16, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
+    },
 
-    empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12 },
+    empty: { alignItems: 'center', gap: 10, paddingVertical: 30 },
+    emptyText: { ...T.body, color: V4.ink3 },
 });
