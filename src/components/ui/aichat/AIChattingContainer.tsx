@@ -1,196 +1,267 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-    View, Text, TextInput, TouchableOpacity,
-    StyleSheet, ScrollView, ActivityIndicator,
-    KeyboardAvoidingView, Platform, SafeAreaView,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+    FadeIn,
+    FadeInDown,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withRepeat,
+    withSequence,
+    withTiming,
+    ZoomIn,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import PixelIcon from '@components/pixel/PixelIcon';
-import NavyHeader from '@components/v3/NavyHeader';
-import { router } from 'expo-router';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing, Radius } from '@/constants/theme';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import Aura from '@components/v4/Aura';
+import Press from '@components/v4/Press';
+import StreamText from '@components/v4/StreamText';
 import { useAIChatting } from '@hooks/aiChat/useAIChatting';
 import { ChatMessage } from '@/types/aiChat';
-import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
+import { Ease, L4, R4, S4, T, V4 } from '@/constants/v4';
 
+/** 하단 플로팅 네비(64) 위로 입력창을 띄우는 높이 */
+const NAV_CLEAR = 64 + 18;
+
+/**
+ * AI 코치. 말풍선이 아니라 '대화'처럼 읽히게 —
+ * AI 답은 테두리 없이 흰 바탕에 놓이고 방금 온 답만 단어 단위로 흘러나온다.
+ * 내 말은 빨간 알약. 기다리는 동안은 점 세 개가 차례로 튄다.
+ */
 export default function AIChattingContainer() {
-    const { theme, isDark, toggleTheme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-
+    const insets = useSafeAreaInsets();
     const {
         messages, input, setInput,
         loading, initialLoading, scrollRef,
         sendMessage, handleQuickReply,
     } = useAIChatting();
 
+    // 처음 불러온 기록은 그대로 보여주고, 그 뒤에 도착한 AI 답만 흘려 보낸다
+    const seen = useRef<Set<string> | null>(null);
+    useEffect(() => {
+        if (!initialLoading && seen.current === null) {
+            seen.current = new Set(messages.map((m) => m.id));
+        }
+    }, [initialLoading, messages]);
+
+    const [focus, setFocus] = useState(false);
+    const lastAi = [...messages].reverse().find((m) => m.role === 'ai');
+    const hasText = !!input.trim();
+
     return (
+        <View style={styles.root}>
+            <Aura height={insets.top + 260} glow={loading} />
 
-        <View style={styles.screenRoot}>
-
-            <KeyboardAvoidingView
-                style={{ flex: 1 }}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            >
-                <NavyHeader
-                    title="AI 코치"
-                    subtitle="오늘의 레이스, 무엇이든 물어보세요."
-                    right={
-                        <View style={styles.headerMascot}>
-                            <PixelIcon name="aiBuddy" size={58} />
-                        </View>
-                    }
-                />
+            <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                <View style={[styles.head, { paddingTop: insets.top + 12 }]}>
+                    <View style={styles.flex}>
+                        <Text style={styles.title}>AI 코치</Text>
+                        <Text style={styles.sub}>오늘의 레이스, 무엇이든 물어보세요.</Text>
+                    </View>
+                    <Orb size={52} busy={loading || initialLoading} />
+                </View>
 
                 <ScrollView
                     ref={scrollRef}
-                    style={{ flex: 1 }}
-                    contentContainerStyle={styles.messageList}
+                    style={styles.flex}
+                    contentContainerStyle={styles.list}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
                     {initialLoading ? (
-                        <View style={{ paddingTop: 40, alignItems: 'center' }}>
-                            <ActivityIndicator size="small" color={C.primary} />
-                            <Text style={[S.bodyS, { color: C.text300, marginTop: 8 }]}>
-                                AI 감독관을 호출하는 중이에요...
-                            </Text>
-                        </View>
+                        <Animated.View entering={FadeIn.duration(240)} style={styles.calling}>
+                            <Orb size={72} busy />
+                            <Text style={styles.callingText}>AI 감독관을 호출하는 중이에요...</Text>
+                        </Animated.View>
                     ) : (
                         messages.map((msg) => (
-                            <MessageBubble
+                            <Message
                                 key={msg.id}
                                 message={msg}
+                                fresh={msg.role === 'ai' && !!seen.current && !seen.current.has(msg.id)}
+                                showReplies={msg.id === lastAi?.id && !loading}
                                 onQuickReply={handleQuickReply}
                             />
                         ))
                     )}
-                    {messages.map((msg) => (
-                        <MessageBubble
-                            key={msg.id}
-                            message={msg}
-                            onQuickReply={handleQuickReply}
-                        />
-                    ))}
 
                     {loading && (
-                        <View style={styles.aiRow}>
-                            <AIAvatar />
-                            <View style={[styles.aiBubble, {
-                                backgroundColor: C.bg300,
-                                borderColor: C.border100,
-                            }]}>
-                                <ActivityIndicator size="small" color={C.primary} />
-                            </View>
-                        </View>
+                        <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.aiRow}>
+                            <Orb size={30} busy />
+                            <Typing />
+                        </Animated.View>
                     )}
                 </ScrollView>
 
-                <View style={[styles.inputArea, {
-                    backgroundColor: C.bg100,
-                    borderTopColor: C.border100,
-                }]}>
-                    <View style={[styles.inputWrapper, {
-                        backgroundColor: C.bg300,
-                        borderColor: C.border100,
-                    }]}>
+                <View style={[styles.inputArea, { paddingBottom: Math.max(insets.bottom - 6, 12) + NAV_CLEAR }]}>
+                    <View style={[styles.inputPill, focus && styles.inputPillFocus]}>
                         <TextInput
-                            style={[styles.input, { color: C.text100 }]}
+                            style={styles.input}
                             placeholder="메세지 입력"
-                            placeholderTextColor={C.text500}
+                            placeholderTextColor={V4.ink4}
                             value={input}
                             onChangeText={setInput}
                             multiline
                             maxLength={500}
                             returnKeyType="send"
                             onSubmitEditing={() => sendMessage(input)}
+                            onFocus={() => setFocus(true)}
+                            onBlur={() => setFocus(false)}
                         />
-                        <TouchableOpacity
-                            style={[styles.sendBtn, {
-                                backgroundColor: input.trim() ? C.primary : C.bg400,
-                                borderColor: input.trim() ? C.primary : C.border100,
-                            }]}
-                            onPress={() => sendMessage(input)}
-                            disabled={!input.trim() || loading}
-                            activeOpacity={0.8}
-                        >
-                            <Ionicons
-                                name="send"
-                                size={16}
-                                color={input.trim() ? '#fff' : C.text400}
-                            />
-                        </TouchableOpacity>
+                        {hasText ? (
+                            <Animated.View entering={ZoomIn.springify().damping(12).stiffness(260)}>
+                                <Press
+                                    style={[styles.send, S4.red]}
+                                    scale={0.86}
+                                    haptic="medium"
+                                    disabled={loading}
+                                    onPress={() => sendMessage(input)}
+                                >
+                                    <Ionicons name="arrow-up" size={18} color={V4.onRed} />
+                                </Press>
+                            </Animated.View>
+                        ) : (
+                            <View style={[styles.send, styles.sendOff]}>
+                                <Ionicons name="arrow-up" size={18} color={V4.ink4} />
+                            </View>
+                        )}
                     </View>
                 </View>
-
             </KeyboardAvoidingView>
         </View>
     );
 }
 
-function AIAvatar() {
-    return <PixelIcon name="aiBuddy" size={34} />;
-}
+let seq = 0;
 
-function MessageBubble({
-                           message, onQuickReply,
-                       }: {
-    message: ChatMessage;
-    onQuickReply: (reply: string) => void;
-}) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-    const isAI = message.role === 'ai';
+/** AI 감독관 표시. 생각하는 동안에는 숨 쉬듯 부풀었다 가라앉는다 */
+function Orb({ size, busy }: { size: number; busy?: boolean }) {
+    const id = React.useMemo(() => `v4orb${seq++}`, []);
+    const b = useSharedValue(0);
+
+    useEffect(() => {
+        b.value = busy
+            ? withRepeat(withTiming(1, { duration: 900, easing: Ease.out }), -1, true)
+            : withTiming(0, { duration: 300 });
+    }, [busy, b]);
+
+    const halo = useAnimatedStyle(() => ({
+        opacity: 0.25 + 0.35 * b.value,
+        transform: [{ scale: 1 + 0.35 * b.value }],
+    }));
 
     return (
-        <View style={{ marginBottom: Spacing.lg }}>
-            {isAI ? (
-                <View style={styles.aiRow}>
-                    <AIAvatar />
-                    <View style={{ flex: 1 }}>
-                        <View style={[styles.aiBubble, {
-                            backgroundColor: C.bg300,
-                            borderColor: C.border100,
-                        }]}>
-                            <Text style={[S.bodyS, { lineHeight: 18 }]}>
-                                {message.content}
-                            </Text>
-                        </View>
-
-                        {message.quickReplies && message.quickReplies.length > 0 && (
-                            <View style={styles.quickReplies}>
-                                {message.quickReplies.map((reply, i) => (
-                                    <TouchableOpacity
-                                        key={i}
-                                        style={[styles.quickReplyBtn, {
-                                            borderColor: C.border200,
-                                            backgroundColor: C.bg200,
-                                        }]}
-                                        onPress={() => onQuickReply(reply)}
-                                        activeOpacity={0.7}
-                                    >
-                                        <Text style={[S.caption, { color: C.text200 }]}>
-                                            {reply}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
-                        )}
-                    </View>
+        <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+            <Animated.View
+                style={[{ position: 'absolute', width: size, height: size, borderRadius: size / 2, backgroundColor: V4.coral }, halo]}
+            />
+            <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
+                <Svg width={size} height={size}>
+                    <Defs>
+                        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+                            <Stop offset="0" stopColor={V4.rose} />
+                            <Stop offset="0.5" stopColor={V4.red} />
+                            <Stop offset="1" stopColor={V4.coral} />
+                        </LinearGradient>
+                    </Defs>
+                    <Rect width={size} height={size} fill={`url(#${id})`} />
+                </Svg>
+                <View style={[StyleSheet.absoluteFill, styles.center]}>
+                    <Ionicons name="sparkles" size={size * 0.42} color={V4.onRed} />
                 </View>
-            ) : (
-                <View style={styles.userRow}>
-                    <View style={[styles.userBubble, {
-                        backgroundColor: C.primary,
-                        ...theme.shadows.red,
-                    }]}>
-                        <Text style={[S.bodyS, { color: '#fff', lineHeight: 18 }]}>
-                            {message.content}
-                        </Text>
-                    </View>
+            </View>
+        </View>
+    );
+}
+
+function Dot({ delay }: { delay: number }) {
+    const y = useSharedValue(0);
+    useEffect(() => {
+        y.value = withDelay(
+            delay,
+            withRepeat(
+                withSequence(
+                    withTiming(-5, { duration: 260, easing: Ease.out }),
+                    withTiming(0, { duration: 260 }),
+                    withTiming(0, { duration: 360 }),
+                ),
+                -1,
+                false,
+            ),
+        );
+    }, [y, delay]);
+    const style = useAnimatedStyle(() => ({
+        transform: [{ translateY: y.value }],
+        opacity: 0.45 + 0.55 * (-y.value / 5),
+    }));
+    return <Animated.View style={[styles.dot, style]} />;
+}
+
+function Typing() {
+    return (
+        <View style={styles.typing}>
+            <Dot delay={0} />
+            <Dot delay={140} />
+            <Dot delay={280} />
+        </View>
+    );
+}
+
+function Message({
+    message,
+    fresh,
+    showReplies,
+    onQuickReply,
+}: {
+    message: ChatMessage;
+    fresh: boolean;
+    showReplies: boolean;
+    onQuickReply: (reply: string) => void;
+}) {
+    if (message.role !== 'ai') {
+        return (
+            <Animated.View entering={FadeInDown.springify().damping(16).stiffness(220)} style={styles.userRow}>
+                <View style={[styles.userBubble, S4.red]}>
+                    <Text style={styles.userText}>{message.content}</Text>
+                </View>
+            </Animated.View>
+        );
+    }
+
+    const replies = message.quickReplies ?? [];
+
+    return (
+        <View style={styles.aiBlock}>
+            <View style={styles.aiRow}>
+                <Orb size={30} />
+                <View style={styles.flex}>
+                    {fresh ? (
+                        <StreamText text={message.content} style={styles.aiText} maxDuration={1400} />
+                    ) : (
+                        <Text style={styles.aiText}>{message.content.replace(/\*\*/g, '')}</Text>
+                    )}
+                </View>
+            </View>
+
+            {showReplies && replies.length > 0 && (
+                <View style={styles.replies}>
+                    {replies.map((reply, i) => (
+                        <Animated.View key={i} entering={FadeInDown.delay((fresh ? 900 : 120) + i * 70).springify().damping(18)}>
+                            <Press style={styles.reply} scale={0.94} haptic="select" onPress={() => onQuickReply(reply)}>
+                                <Text style={styles.replyText}>{reply}</Text>
+                            </Press>
+                        </Animated.View>
+                    ))}
                 </View>
             )}
         </View>
@@ -198,111 +269,60 @@ function MessageBubble({
 }
 
 const styles = StyleSheet.create({
-    screenRoot: { flex: 1, backgroundColor: 'transparent' },
-    headerMascot: { marginLeft: 8, marginBottom: -6 },
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 11,
-        paddingHorizontal: 22,
-        paddingVertical: 14,
+    root: { flex: 1, backgroundColor: V4.bg },
+    flex: { flex: 1 },
+    center: { alignItems: 'center', justifyContent: 'center' },
+
+    head: {
+        flexDirection: 'row', alignItems: 'center', gap: 12,
+        paddingHorizontal: L4.pad, paddingBottom: 10,
     },
-    headerTitle: {
-        flex: 1,
-        fontSize: 24,
-        fontFamily: 'Mona',
-        color: '#101B36',
-    },
-    onlinePill: {
-        fontSize: 12,
-        fontFamily: 'Mona',
-        color: '#E8192C',
-        backgroundColor: 'rgba(255, 48, 72, 0.12)',
-        paddingHorizontal: 9,
-        paddingVertical: 4,
-        borderRadius: 9,
-        letterSpacing: 0.6,
-        overflow: 'hidden',
-    },
-    backBtn: {
-        marginRight: Spacing.sm,
-        padding: Spacing.xs,
-    },
-    themeBtn: {
-        width: 36,
-        height: 36,
-        borderRadius: 20,
-        borderWidth: 1.5,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    messageList: {
-        padding: Spacing.lg,
-        paddingTop: Spacing.xl,
-        paddingBottom: 120,
-    },
-    aiRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: Spacing.sm,
-    },
-    aiBubble: {
-        flex: 1,
-        borderRadius: 22,
-        borderBottomLeftRadius: 8,
-        borderWidth: 1.5,
-        paddingVertical: 15,
-        paddingHorizontal: 16,
-    },
-    userRow: {
-        alignItems: 'flex-end',
-    },
+    title: { ...T.hero, color: V4.ink },
+    sub: { ...T.body, color: V4.ink2, marginTop: 4 },
+
+    list: { paddingHorizontal: L4.pad, paddingTop: 12, paddingBottom: 24, gap: 18 },
+
+    calling: { alignItems: 'center', gap: 16, paddingTop: 60 },
+    callingText: { ...T.small, color: V4.ink3 },
+
+    aiBlock: { gap: 10 },
+    aiRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+    aiText: { ...T.body, color: V4.ink, paddingTop: 4 },
+
+    userRow: { alignItems: 'flex-end' },
     userBubble: {
-        maxWidth: '80%',
-        borderRadius: 22,
-        borderBottomRightRadius: 8,
-        paddingVertical: 14,
-        paddingHorizontal: 16,
+        maxWidth: '82%', backgroundColor: V4.red,
+        borderRadius: 22, borderBottomRightRadius: 8,
+        paddingVertical: 12, paddingHorizontal: 16,
     },
-    quickReplies: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: Spacing.sm,
-        marginTop: Spacing.sm,
-        marginLeft: Spacing.xs,
+    userText: { ...T.body, color: V4.onRed },
+
+    replies: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginLeft: 42 },
+    reply: {
+        paddingHorizontal: 14, paddingVertical: 9, borderRadius: R4.full,
+        backgroundColor: V4.bg, borderWidth: 1, borderColor: V4.redTint,
     },
-    quickReplyBtn: {
-        paddingHorizontal: 14,
-        paddingVertical: 9,
-        borderRadius: 16,
-        borderWidth: 1.5,
+    replyText: { ...T.small, color: V4.red },
+
+    typing: {
+        flexDirection: 'row', alignItems: 'center', gap: 5,
+        backgroundColor: V4.surface, borderRadius: R4.full,
+        paddingHorizontal: 14, paddingVertical: 12, marginTop: 2,
     },
-    inputArea: {
-        paddingHorizontal: 18,
-        paddingVertical: Spacing.md,
-        paddingBottom: Platform.OS === 'ios' ? 120 : 100,
+    dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: V4.red },
+
+    inputArea: { paddingHorizontal: 16, paddingTop: 10, backgroundColor: 'transparent' },
+    inputPill: {
+        flexDirection: 'row', alignItems: 'flex-end', gap: 8,
+        backgroundColor: V4.surface, borderRadius: 26,
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingLeft: 18, paddingRight: 6, paddingVertical: 6,
     },
-    inputWrapper: {
-        flexDirection: 'row',
-        alignItems: 'flex-end',
-        borderRadius: 26,
-        borderWidth: 1.5,
-        paddingHorizontal: 18,
-        paddingVertical: 10,
-        gap: Spacing.sm,
+    inputPillFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    input: { flex: 1, ...T.body, color: V4.ink, maxHeight: 110, paddingTop: 9, paddingBottom: 9 },
+    send: {
+        width: 38, height: 38, borderRadius: 19, backgroundColor: V4.red,
+        alignItems: 'center', justifyContent: 'center',
     },
-    input: {
-        flex: 1,
-        fontSize: 12,
-        maxHeight: 100,
-        paddingVertical: Spacing.xs,
-    },
-    sendBtn: {
-        width: 34,
-        height: 34,
-        borderRadius: 17,
-        borderWidth: 1.5,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    sendOff: { backgroundColor: V4.surface2 },
 });
