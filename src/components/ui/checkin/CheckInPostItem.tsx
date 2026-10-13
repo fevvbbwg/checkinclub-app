@@ -1,12 +1,10 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Radius, Spacing } from '@/constants/theme';
-import { resolveImageUrl } from "@utils/image";
-import { formatDateTime } from "@utils/date";
+import Card from '@components/v4/Card';
+import { resolveImageUrl } from '@utils/image';
+import { formatDateTime } from '@utils/date';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface CheckInPostItemProps {
     item: {
@@ -24,226 +22,111 @@ interface CheckInPostItemProps {
     };
 }
 
+/** 인증 게시글 한 장 — 크루 피드 카드와 같은 결로, 사진은 카드 폭을 꽉 채운다 */
 export default function CheckInPostItem({ item }: CheckInPostItemProps) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
-
     const isMeasurement = item.actionKind === 'MEASUREMENT';
     const resolvedImageUrl = resolveImageUrl(item.proofImageUrl);
 
     return (
-        <View
-            style={[
-                styles.postCard,
-                { backgroundColor: C.bg300, borderColor: C.border100 },
-                theme.shadows.card,
-            ]}
-        >
-            <View style={[S.rowBetween, { marginBottom: Spacing.md }]}>
-                <View style={styles.postHeaderLeft}>
-                    <View
-                        style={[
-                            styles.avatarCircle,
-                            { backgroundColor: isMeasurement ? C.warningBg : C.primaryGlow },
-                        ]}
-                    >
-                        <Ionicons
-                            name={isMeasurement ? 'bar-chart-outline' : 'flash-outline'}
-                            size={16}
-                            color={isMeasurement ? C.warning : C.primary}
-                        />
-                    </View>
-
-                    <View style={{ marginLeft: Spacing.sm, flex: 1 }}>
-                        <Text style={[S.bodyS, { fontWeight: '400' }]}>
-                            {item.goalTitle ?? '목표 체크인'}
-                        </Text>
-                        <Text style={[S.caption, { color: C.text400 }]}>
-                            {formatDateTime(item.checkinTime)}
-                        </Text>
-                    </View>
+        <Card>
+            <View style={styles.head}>
+                <View style={[styles.avatar, !isMeasurement && styles.avatarRed]}>
+                    <Ionicons
+                        name={isMeasurement ? 'bar-chart-outline' : 'flash-outline'}
+                        size={16}
+                        color={isMeasurement ? V4.ink2 : V4.red}
+                    />
                 </View>
-
-                <View
-                    style={[
-                        styles.kindBadge,
-                        {
-                            backgroundColor: isMeasurement ? C.warningBg : C.primaryGlow,
-                            borderColor: isMeasurement ? C.warningBorder : C.primaryBorder,
-                        },
-                    ]}
-                >
-                    <Text
-                        style={[
-                            S.caption,
-                            {
-                                color: isMeasurement ? C.warning : C.primary,
-                                fontWeight: '400',
-                            },
-                        ]}
-                    >
+                <View style={styles.flex}>
+                    <Text style={styles.goal} numberOfLines={1}>{item.goalTitle ?? '목표 체크인'}</Text>
+                    <Text style={styles.time}>{formatDateTime(item.checkinTime)}</Text>
+                </View>
+                <View style={[styles.kind, !isMeasurement && styles.kindRed]}>
+                    <Text style={[styles.kindText, !isMeasurement && styles.kindTextRed]}>
                         {isMeasurement ? '측정형' : '수행형'}
                     </Text>
                 </View>
             </View>
 
-            <Text style={[styles.actionTitle, { color: C.text100 }]}>
-                {item.actionTitle}
-            </Text>
+            <View style={styles.actionChip}>
+                <Ionicons name="checkmark-circle" size={13} color={V4.red} />
+                <Text style={styles.actionText} numberOfLines={2}>{item.actionTitle}</Text>
+            </View>
 
             {item.valueReported !== undefined && item.valueReported !== null && (
-                <View
-                    style={[
-                        styles.metricBox,
-                        { backgroundColor: C.bg400, borderColor: C.border100 },
-                    ]}
-                >
-                    <Ionicons name="stats-chart-outline" size={16} color={C.primary} />
-                    <Text
-                        style={[
-                            S.bodyS,
-                            { color: C.primary, fontWeight: '400', marginLeft: Spacing.sm },
-                        ]}
-                    >
-                        측정값 {item.valueReported}
-                    </Text>
+                <View style={styles.metric}>
+                    <Ionicons name="stats-chart-outline" size={15} color={V4.red} />
+                    <Text style={styles.metricText}>측정값 {item.valueReported}</Text>
                 </View>
             )}
 
             {!!resolvedImageUrl && (
-                <Image
-                    source={{ uri: resolvedImageUrl }}
-                    style={styles.postImage}
-                    resizeMode="cover"
-                />
+                <Image source={{ uri: resolvedImageUrl }} style={styles.photo} resizeMode="cover" />
             )}
 
-            {!!item.note && (
-                <Text
-                    style={[
-                        S.bodyS,
-                        {
-                            color: C.text300,
-                            marginTop: Spacing.md,
-                            lineHeight: 18,
-                        },
-                    ]}
-                >
-                    {item.note}
-                </Text>
-            )}
+            {!!item.note && <Text style={styles.note}>{item.note}</Text>}
 
             {!!item.aiFeedback && (
-                <View
-                    style={[
-                        styles.feedbackBox,
-                        { backgroundColor: C.bg400, borderColor: C.border100 },
-                    ]}
-                >
-                    <View style={S.rowCenter}>
-                        <CheckinCarCharacter emotion="happy" width={20} height={20} />
-                        <Text
-                            style={[
-                                S.caption,
-                                { color: C.text300, marginLeft: Spacing.xs, fontWeight: '400' },
-                            ]}
-                        >
-                            AI 코멘트
-                        </Text>
+                <View style={styles.aiBox}>
+                    <View style={styles.aiHead}>
+                        <Ionicons name="sparkles" size={12} color={V4.red} />
+                        <Text style={styles.aiLabel}>AI 코멘트</Text>
                     </View>
-                    <Text
-                        style={[
-                            S.caption,
-                            {
-                                color: C.text300,
-                                marginTop: Spacing.sm,
-                                lineHeight: 18,
-                            },
-                        ]}
-                    >
-                        {item.aiFeedback}
-                    </Text>
+                    <Text style={styles.aiText}>{item.aiFeedback}</Text>
                 </View>
             )}
 
-            <View style={[styles.postFooter, { borderTopColor: C.border100 }]}>
-                <View style={S.rowCenter}>
-                    <Ionicons name="map-outline" size={14} color={C.success} />
-                    <Text
-                        style={[
-                            S.caption,
-                            { color: C.success, marginLeft: Spacing.xs, fontWeight: '400' },
-                        ]}
-                    >
-                        +{item.distanceEarned}km
-                    </Text>
+            <View style={styles.foot}>
+                <View style={styles.dist}>
+                    <Ionicons name="map-outline" size={14} color={V4.red} />
+                    <Text style={styles.distText}>+{item.distanceEarned}km</Text>
                 </View>
-
-                <Text style={[S.caption, { color: C.text400 }]}>
-                    {item.status}
-                </Text>
+                <Text style={styles.status}>{item.status}</Text>
             </View>
-        </View>
+        </Card>
     );
 }
 
 const styles = StyleSheet.create({
-    postCard: {
-        borderRadius: Radius.xl,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginBottom: Spacing.lg,
+    flex: { flex: 1 },
+    head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    avatar: {
+        width: 38, height: 38, borderRadius: 19, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
     },
-    postHeaderLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        flex: 1,
-        paddingRight: Spacing.sm,
+    avatarRed: { backgroundColor: V4.redSoft },
+    goal: { ...T.bodyB, color: V4.ink },
+    time: { ...T.caption, color: V4.ink4, marginTop: 1 },
+    kind: { borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: V4.surface },
+    kindRed: { backgroundColor: V4.redSoft },
+    kindText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    kindTextRed: { color: V4.red },
+
+    actionChip: {
+        flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 12,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 5, maxWidth: '100%',
     },
-    avatarCircle: {
-        width: 38,
-        height: 38,
-        borderRadius: 20,
-        alignItems: 'center',
-        justifyContent: 'center',
+    actionText: { ...T.small, color: V4.ink2, flexShrink: 1 },
+
+    metric: {
+        flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10,
+        backgroundColor: V4.surface, borderRadius: R4.md, padding: 12,
     },
-    kindBadge: {
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.xs,
-        borderRadius: Radius.sm,
-        borderWidth: 1.5,
+    metricText: { ...T.bodyB, fontSize: 14, color: V4.ink },
+
+    photo: { width: '100%', height: 260, borderRadius: R4.md, marginTop: 12, backgroundColor: V4.surface },
+    note: { ...T.body, color: V4.ink2, marginTop: 12 },
+
+    aiBox: { backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 12, marginTop: 12 },
+    aiHead: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
+    aiLabel: { ...T.caption, color: V4.red },
+    aiText: { ...T.small, color: V4.ink2 },
+
+    foot: {
+        flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+        marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
     },
-    actionTitle: {
-        fontSize: 12,
-        fontWeight: '400',
-        marginBottom: Spacing.sm,
-    },
-    metricBox: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        padding: Spacing.md,
-        marginTop: Spacing.sm,
-    },
-    postImage: {
-        width: '100%',
-        height: 260,
-        borderRadius: Radius.lg,
-        marginTop: Spacing.md,
-    },
-    feedbackBox: {
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        padding: Spacing.md,
-        marginTop: Spacing.md,
-    },
-    postFooter: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginTop: Spacing.md,
-        paddingTop: Spacing.md,
-        borderTopWidth: 1.5,
-    },
+    dist: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    distText: { ...T.caption, color: V4.red },
+    status: { ...T.caption, color: V4.ink4 },
 });
