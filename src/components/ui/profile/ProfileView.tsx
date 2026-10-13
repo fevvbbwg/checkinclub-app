@@ -13,6 +13,7 @@ import Segment from '@components/v4/Segment';
 import MorphText from '@components/v4/MorphText';
 import { FeedActivity, ProfileResponse, Crew as ProfileCrew, Stat as ProfileStatItem } from '../../../types/profile';
 import { R4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -98,9 +99,7 @@ export default function ProfileView({
             title="프로필"
             subtitle={profile.nickname ? `${profile.nickname}님의 레이스 기록` : '나의 레이스 기록'}
             right={
-                <Press onPress={() => router.push('/profile/settings' as any)} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                    <Ionicons name="settings-outline" size={20} color={V4.ink} />
-                </Press>
+                <IconButton icon="settings-outline" onPress={() => router.push('/profile/settings' as any)} />
             }
         >
             {error && (
@@ -259,12 +258,6 @@ const styles = StyleSheet.create({
     loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.bg },
     loadingText: { ...T.small, color: V4.ink3 },
 
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
 
     errorCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     retry: { backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 8 },

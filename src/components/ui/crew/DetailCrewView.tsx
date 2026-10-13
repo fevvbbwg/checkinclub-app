@@ -17,6 +17,7 @@ import CrewAnalysisTab from './CrewAnalysisTab2';
 import CrewProfileTab from './CrewMyCourseTab';
 import CrewNoticeTab from './CrewNoticeTab2';
 import CourseDesignModal from './CourseDesignModal';
+import IconButton from '@components/v4/IconButton';
 
 interface CrewViewProps {
     crewId: number;
@@ -189,9 +190,7 @@ export default function DetailCrewView(props: CrewViewProps) {
                 aura
                 right={
                     props.handleGoToSettings ? (
-                        <Press onPress={props.handleGoToSettings} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                            <Ionicons name="settings-outline" size={20} color={V4.ink} />
-                        </Press>
+                        <IconButton icon="settings-outline" onPress={props.handleGoToSettings} />
                     ) : null
                 }
             >
@@ -247,12 +246,6 @@ export default function DetailCrewView(props: CrewViewProps) {
 }
 
 const styles = StyleSheet.create({
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     statusBanner: {
         flexDirection: 'row', alignItems: 'center', gap: 8,
         backgroundColor: V4.surface, borderRadius: R4.md,

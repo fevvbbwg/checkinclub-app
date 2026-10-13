@@ -31,6 +31,7 @@ import Aura from '@components/v4/Aura';
 import Button from '@components/v4/Button';
 import Press from '@components/v4/Press';
 import { L4, R4, S4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 interface CourseDesignModalProps {
     visible: boolean;
@@ -145,14 +146,7 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
 
     const renderHeader = (title: string, showClose = true) => (
         <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
-            <Press
-                onPress={showClose ? handleClose : design.handleBackToSurvey}
-                scale={0.88}
-                style={styles.iconBtn}
-                hitSlop={8}
-            >
-                <Ionicons name={showClose ? 'close' : 'chevron-back'} size={22} color={V4.ink} />
-            </Press>
+            <IconButton icon={showClose ? 'close' : 'chevron-back'} onPress={showClose ? handleClose : design.handleBackToSurvey} />
             <Text style={styles.barTitle}>{title}</Text>
             <View style={styles.iconSlot} />
         </View>
@@ -307,12 +301,6 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     iconSlot: { width: 40 },
     barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
 

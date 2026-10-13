@@ -19,6 +19,7 @@ import Segment from '@components/v4/Segment';
 import Progress from '@components/v4/Progress';
 import Aura from '@components/v4/Aura';
 import { R4, S4, Spring, T, V4 } from '@/constants/v4';
+import Glass from '@components/v4/Glass';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -247,8 +248,10 @@ export default function CrewFindView(props: any) {
             title="크루"
             subtitle="같이 달리면 더 멀리 갈 수 있어요."
             right={
-                <Press onPress={handleCreateCrew} scale={0.88} haptic="medium" style={[styles.createBtn, S4.red]}>
-                    <Ionicons name="add" size={22} color={V4.onRed} />
+                <Press onPress={handleCreateCrew} scale={0.88} haptic="medium" style={S4.red}>
+                    <Glass tint={V4.red} interactive radius={R4.full} style={styles.createBtn}>
+                        <Ionicons name="add" size={22} color={V4.onRed} />
+                    </Glass>
                 </Press>
             }
         >
@@ -359,7 +362,7 @@ const styles = StyleSheet.create({
     pane: { gap: 12 },
 
     createBtn: {
-        width: 40, height: 40, borderRadius: R4.full, backgroundColor: V4.red,
+        width: 40, height: 40,
         alignItems: 'center', justifyContent: 'center',
     },
 

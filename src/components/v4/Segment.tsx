@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Press from './Press';
+import Glass from './Glass';
 import { R4, S4, Spring, T, V4 } from '@/constants/v4';
 
 const PAD = 4;
 
 /**
- * 회색 홈에 흰 알약 하나. 알약은 칸을 건너 미끄러지면서 한 번 살짝 넘친다.
+ * 유리 홈에 흰 알약 하나. 알약은 칸을 건너 미끄러지면서 한 번 살짝 넘친다.
  * 넘칠 때 늘어나 보이도록 이동하는 동안만 가로로 조금 늘린다.
  */
 export default function Segment({
@@ -46,32 +47,31 @@ export default function Segment({
     const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
     return (
-        <View style={[styles.wrap, style]} onLayout={onLayout}>
-            {seg > 0 && (
-                <Animated.View pointerEvents="none" style={[styles.pill, S4.card, { width: seg }, pill]} />
-            )}
-            {tabs.map((t, i) => (
-                <Press
-                    key={t}
-                    style={styles.tab}
-                    scale={0.92}
-                    haptic="select"
-                    onPress={() => onChange(i)}
-                >
-                    <Text style={[styles.text, i === active && styles.textOn]} numberOfLines={1}>{t}</Text>
-                </Press>
-            ))}
-        </View>
+        <Glass radius={R4.full} style={[styles.wrap, style]}>
+            <View style={styles.inner} onLayout={onLayout}>
+                {seg > 0 && (
+                    <Animated.View pointerEvents="none" style={[styles.pill, S4.card, { width: seg }, pill]} />
+                )}
+                {tabs.map((t, i) => (
+                    <Press
+                        key={t}
+                        style={styles.tab}
+                        scale={0.92}
+                        haptic="select"
+                        onPress={() => onChange(i)}
+                    >
+                        <Text style={[styles.text, i === active && styles.textOn]} numberOfLines={1}>{t}</Text>
+                    </Press>
+                ))}
+            </View>
+        </Glass>
     );
 }
 
 const styles = StyleSheet.create({
-    wrap: {
-        flexDirection: 'row',
-        backgroundColor: V4.surface,
-        borderRadius: R4.full,
-        padding: PAD,
-    },
+    // 홈은 유리, 그 안을 흰 알약이 미끄러진다 — iOS 26 의 분할 컨트롤처럼
+    wrap: { borderRadius: R4.full },
+    inner: { flexDirection: 'row', padding: PAD },
     pill: {
         position: 'absolute',
         top: PAD,

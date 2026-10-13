@@ -13,6 +13,7 @@ import Press from '@components/v4/Press';
 import Supervisor from '@components/supervisor/Supervisor';
 import { useSupervisor } from '@/context/SupervisorContext';
 import { R4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 const BUCKET_ORDER: Array<ReturnType<typeof dayBucket>> = ['오늘', '이전 7일', '지난 알림'];
 
@@ -67,14 +68,7 @@ export default function NotificationScreen() {
             title="알림"
             subtitle={unread > 0 ? `안 읽은 알림 ${unread}개` : '모든 알림을 확인했어요'}
             right={
-                <Press
-                    onPress={() => router.push('/notification/NotificationArchiveScreen' as any)}
-                    scale={0.88}
-                    style={styles.iconBtn}
-                    hitSlop={8}
-                >
-                    <Ionicons name="file-tray-full-outline" size={20} color={V4.ink} />
-                </Press>
+                <IconButton icon="file-tray-full-outline" onPress={() => router.push('/notification/NotificationArchiveScreen' as any)} />
             }
         >
             {unread > 0 && (
@@ -122,12 +116,6 @@ export default function NotificationScreen() {
 }
 
 const styles = StyleSheet.create({
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     readAll: {
         alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -8,
         backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 8,

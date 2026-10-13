@@ -6,6 +6,7 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import Aura from './Aura';
 import Press from './Press';
+import Glass from './Glass';
 import { R4, S4, Spring, T, V4 } from '@/constants/v4';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -58,20 +59,23 @@ export default function QuickActions({
                                 exiting={FadeOut.duration(120)}
                             >
                                 <Press
-                                    style={[styles.item, S4.float]}
+                                    style={S4.float}
                                     scale={0.95}
                                     onPress={() => {
                                         onClose();
                                         a.onPress();
                                     }}
                                 >
-                                    <View style={styles.icon}>
-                                        <Ionicons name={a.icon} size={20} color={V4.red} />
-                                    </View>
-                                    <View style={styles.flex}>
-                                        <Text style={styles.label}>{a.label}</Text>
-                                        <Text style={styles.desc}>{a.desc}</Text>
-                                    </View>
+                                    {/* 흐려진 화면 위에 뜬 유리 판 — 뒤의 빛이 은은하게 비친다 */}
+                                    <Glass interactive radius={R4.card} style={styles.item}>
+                                        <View style={styles.icon}>
+                                            <Ionicons name={a.icon} size={20} color={V4.red} />
+                                        </View>
+                                        <View style={styles.flex}>
+                                            <Text style={styles.label}>{a.label}</Text>
+                                            <Text style={styles.desc}>{a.desc}</Text>
+                                        </View>
+                                    </Glass>
                                 </Press>
                             </Animated.View>
                         ))}
@@ -81,8 +85,10 @@ export default function QuickActions({
                         entering={FadeIn.duration(160)}
                         style={[styles.closeWrap, { bottom }]}
                     >
-                        <Press style={[styles.close, S4.red]} scale={0.88} onPress={onClose}>
-                            <Ionicons name="close" size={28} color={V4.onRed} />
+                        <Press style={S4.red} scale={0.88} onPress={onClose}>
+                            <Glass tint={V4.red} interactive radius={32} style={styles.close}>
+                                <Ionicons name="close" size={28} color={V4.onRed} />
+                            </Glass>
                         </Press>
                     </Animated.View>
                 </View>
@@ -119,7 +125,7 @@ const styles = StyleSheet.create({
     },
     item: {
         flexDirection: 'row', alignItems: 'center', gap: 12,
-        minWidth: 250, backgroundColor: V4.bg, borderRadius: R4.card,
+        minWidth: 250,
         paddingVertical: 14, paddingLeft: 14, paddingRight: 20,
     },
     icon: {
@@ -130,7 +136,7 @@ const styles = StyleSheet.create({
     desc: { ...T.small, color: V4.ink3, marginTop: 1 },
     closeWrap: { position: 'absolute', right: 16 },
     close: {
-        width: 64, height: 64, borderRadius: 32, backgroundColor: V4.red,
+        width: 64, height: 64,
         alignItems: 'center', justifyContent: 'center',
     },
 });
