@@ -1,17 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-    Alert,
-    Dimensions,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import Animated, { SlideInLeft, SlideInRight } from 'react-native-reanimated';
+import Animated, { FadeInDown, SlideInLeft, SlideInRight, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { TodayTask } from '@/types/goal';
@@ -21,12 +11,12 @@ import goalService from '@/services/goalService';
 import crewService from '@/services/CrewService';
 import CheckInModal from '@/components/ui/checkin/CheckInModal';
 import CheckInResultModal from '@/components/ui/checkin/CheckInResultModal';
-import CarSpinner from '@/components/common/CarSpinner';
-import GlassView from '@components/common/GlassView';
-import PixelIcon from '@components/pixel/PixelIcon';
-import Card from '@components/v3/Card';
-import Bar from '@components/v3/Bar';
-import { R, Type, V3, V3Glass } from '@/constants/v3';
+import Sheet from '@components/v4/Sheet';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import Progress from '@components/v4/Progress';
+import MorphText from '@components/v4/MorphText';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface GoalGroup {
     goalId: number;
@@ -45,9 +35,7 @@ interface CrewGroup {
     totalCount: number;
 }
 
-const { height: SH } = Dimensions.get('window');
-const SHEET_H = Math.round(SH * 0.82);
-const BOTTOM_PAD = Platform.OS === 'ios' ? 34 : 20;
+const rise = (i: number) => FadeInDown.delay(60 + i * 55).springify().damping(18).stiffness(180);
 
 function buildGroups(
     tasks: TodayTask[],
@@ -106,13 +94,15 @@ function buildGroups(
     return [...crewFolders, ...personalFolders];
 }
 
-/** 목표 성격에 맞는 픽셀 아이콘 */
-function groupIcon(name: string) {
-    if (/운동|걷|런|달리|헬스|요가|스트레칭|감량|다이어트/.test(name)) return 'catExercise';
-    if (/공부|학습|독서|책|시험|어학|영단어|읽기/.test(name)) return 'catStudy';
-    if (/돈|저축|재테크|투자|절약/.test(name)) return 'catMoney';
-    if (/취미|그림|악기|기타|사진|명상|플라워/.test(name)) return 'catHobby';
-    return 'flag';
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/** 목표 성격에 맞는 아이콘 */
+function groupIcon(name: string): IconName {
+    if (/운동|걷|런|달리|헬스|요가|스트레칭|감량|다이어트/.test(name)) return 'barbell-outline';
+    if (/공부|학습|독서|책|시험|어학|영단어|읽기/.test(name)) return 'book-outline';
+    if (/돈|저축|재테크|투자|절약/.test(name)) return 'wallet-outline';
+    if (/취미|그림|악기|기타|사진|명상|플라워/.test(name)) return 'color-palette-outline';
+    return 'flag-outline';
 }
 
 interface QuickCheckInSheetProps {
@@ -256,30 +246,24 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
     };
 
     const onTasks = viewState === 'tasks' && !!selectedCrew;
+    const crewPct = onTasks
+        ? Math.round((selectedCrew!.totalDone / (selectedCrew!.totalCount || 1)) * 100)
+        : totalPercent;
 
     return (
         <>
-            <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-                <View style={styles.root}>
-                    <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
-
-                    <GlassView intensity={V3Glass.light.intensity} style={styles.sheet}>
-                        <View style={styles.grabber} />
-
+            <Sheet visible={visible} onClose={onClose}>
+                {(close) => (
+                    <>
                         {/* 헤더 */}
                         <View style={styles.header}>
                             {onTasks ? (
-                                <TouchableOpacity
-                                    style={styles.headerBtn}
-                                    onPress={() => setViewState('folders')}
-                                    hitSlop={10}
-                                    activeOpacity={0.7}
-                                >
-                                    <Ionicons name="chevron-back" size={20} color={V3.navy800} />
-                                </TouchableOpacity>
+                                <Press style={styles.headerBtn} scale={0.88} onPress={() => setViewState('folders')} hitSlop={10}>
+                                    <Ionicons name="chevron-back" size={20} color={V4.ink} />
+                                </Press>
                             ) : (
                                 <View style={styles.headerIcon}>
-                                    <PixelIcon name="flagTall" size={18} tint={V3.red} />
+                                    <Ionicons name="checkmark" size={20} color={V4.onRed} />
                                 </View>
                             )}
 
@@ -294,112 +278,103 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                                 </Text>
                             </View>
 
-                            <TouchableOpacity style={styles.headerBtn} onPress={onClose} hitSlop={10} activeOpacity={0.7}>
-                                <Ionicons name="close" size={20} color={V3.ink3} />
-                            </TouchableOpacity>
+                            <Press style={styles.headerBtn} scale={0.88} onPress={close} hitSlop={10}>
+                                <Ionicons name="close" size={20} color={V4.ink3} />
+                            </Press>
                         </View>
 
                         {/* 전체 진행률 — 시트 열자마자 오늘 상태가 한 줄로 보인다 */}
                         {tasks.length > 0 && (
                             <View style={styles.topBar}>
-                                <Bar
-                                    percent={onTasks
-                                        ? Math.round((selectedCrew!.totalDone / (selectedCrew!.totalCount || 1)) * 100)
-                                        : totalPercent}
-                                    racer
-                                    style={styles.barFlex}
-                                />
-                                <Text style={styles.topPct}>
-                                    {onTasks
-                                        ? Math.round((selectedCrew!.totalDone / (selectedCrew!.totalCount || 1)) * 100)
-                                        : totalPercent}%
-                                </Text>
+                                <Progress percent={crewPct} height={8} style={styles.flex} />
+                                <MorphText value={`${crewPct}%`} style={styles.topPct} stagger={30} />
                             </View>
                         )}
 
                         {loadingTasks ? (
                             <View style={styles.center}>
-                                <CarSpinner size="large" label="오늘 할 일을 불러오는 중..." labelColor={V3.ink3} />
+                                <ActivityIndicator color={V4.red} />
                             </View>
                         ) : tasks.length === 0 ? (
                             <View style={styles.center}>
-                                <PixelIcon name="flag" size={34} tint={V3.ink4} />
+                                <Ionicons name="flag-outline" size={30} color={V4.ink4} />
                                 <Text style={styles.emptyText}>오늘 할 일이 없어요</Text>
                                 <Text style={styles.emptySub}>목표를 만들고 레이스를 시작해 보세요</Text>
                             </View>
                         ) : onTasks ? (
-                            <Animated.View key="tasks" entering={SlideInRight.duration(220)} style={styles.flex}>
-                                <ScrollView
-                                    showsVerticalScrollIndicator={false}
-                                    contentContainerStyle={styles.list}
-                                >
-                                    {selectedCrew!.goals.map((goal) => (
-                                        <Card key={goal.goalId} padding={0}>
-                                            <View style={styles.goalHead}>
-                                                <Text style={styles.goalTitle} numberOfLines={1}>{goal.goalTitle}</Text>
-                                                <Text style={styles.goalCount}>
-                                                    {goal.doneCount}/{goal.tasks.length}
-                                                </Text>
-                                            </View>
-                                            {goal.tasks.map((t, i) => {
-                                                const done = t.status === 'COMPLETED';
-                                                return (
-                                                    <TouchableOpacity
-                                                        key={t.taskId}
-                                                        activeOpacity={done ? 1 : 0.7}
-                                                        onPress={() => handleTaskPress(t)}
-                                                        style={[styles.taskRow, i > 0 && styles.divider]}
-                                                    >
-                                                        <View style={[styles.box, done && styles.boxOn]}>
-                                                            {done && <Ionicons name="checkmark" size={14} color={V3.onNavy} />}
-                                                        </View>
-                                                        <View style={styles.flex}>
-                                                            <Text
-                                                                style={[styles.taskTitle, done && styles.taskDone]}
-                                                                numberOfLines={1}
-                                                            >
-                                                                {t.title}
-                                                            </Text>
-                                                            {!!t.milestoneName && (
-                                                                <Text style={styles.taskMeta} numberOfLines={1}>
-                                                                    {t.milestoneName}
-                                                                </Text>
+                            <Animated.View
+                                key="tasks"
+                                entering={SlideInRight.springify().damping(20).stiffness(220)}
+                                style={styles.flex}
+                            >
+                                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
+                                    {selectedCrew!.goals.map((goal, gi) => (
+                                        <Animated.View key={goal.goalId} entering={rise(gi)}>
+                                            <Card padding={0}>
+                                                <View style={styles.goalHead}>
+                                                    <Text style={styles.goalTitle} numberOfLines={1}>{goal.goalTitle}</Text>
+                                                    <Text style={styles.goalCount}>{goal.doneCount}/{goal.tasks.length}</Text>
+                                                </View>
+                                                {goal.tasks.map((t, i) => {
+                                                    const done = t.status === 'COMPLETED';
+                                                    return (
+                                                        <Press
+                                                            key={t.taskId}
+                                                            scale={done ? 1 : 0.98}
+                                                            haptic={done ? 'none' : 'light'}
+                                                            onPress={() => handleTaskPress(t)}
+                                                            style={[styles.taskRow, i > 0 && styles.divider]}
+                                                        >
+                                                            {done ? (
+                                                                <Animated.View
+                                                                    entering={ZoomIn.springify().damping(12).stiffness(260)}
+                                                                    style={[styles.box, styles.boxOn]}
+                                                                >
+                                                                    <Ionicons name="checkmark" size={14} color={V4.onRed} />
+                                                                </Animated.View>
+                                                            ) : (
+                                                                <View style={styles.box} />
                                                             )}
-                                                        </View>
-                                                        {done ? (
-                                                            <Text style={styles.doneTag}>완료</Text>
-                                                        ) : (
-                                                            <View style={styles.goBtn}>
-                                                                <Text style={styles.goText}>체크인</Text>
+                                                            <View style={styles.flex}>
+                                                                <Text style={[styles.taskTitle, done && styles.taskDone]} numberOfLines={1}>
+                                                                    {t.title}
+                                                                </Text>
+                                                                {!!t.milestoneName && (
+                                                                    <Text style={styles.taskMeta} numberOfLines={1}>{t.milestoneName}</Text>
+                                                                )}
                                                             </View>
-                                                        )}
-                                                    </TouchableOpacity>
-                                                );
-                                            })}
-                                        </Card>
+                                                            {done ? (
+                                                                <Text style={styles.doneTag}>완료</Text>
+                                                            ) : (
+                                                                <View style={styles.goBtn}>
+                                                                    <Text style={styles.goText}>체크인</Text>
+                                                                </View>
+                                                            )}
+                                                        </Press>
+                                                    );
+                                                })}
+                                            </Card>
+                                        </Animated.View>
                                     ))}
                                 </ScrollView>
                             </Animated.View>
                         ) : (
-                            <Animated.View key="folders" entering={SlideInLeft.duration(220)} style={styles.flex}>
-                                <ScrollView
-                                    showsVerticalScrollIndicator={false}
-                                    contentContainerStyle={styles.list}
-                                >
-                                    {groups.map((g) => {
+                            <Animated.View
+                                key="folders"
+                                entering={SlideInLeft.springify().damping(20).stiffness(220)}
+                                style={styles.flex}
+                            >
+                                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
+                                    {groups.map((g, gi) => {
                                         const pct = Math.round((g.totalDone / (g.totalCount || 1)) * 100);
                                         const left = g.totalCount - g.totalDone;
                                         const allDone = left === 0;
                                         return (
-                                            <TouchableOpacity
-                                                key={g.folderKey}
-                                                activeOpacity={0.85}
-                                                onPress={() => { setSelectedCrew(g); setViewState('tasks'); }}
-                                            >
-                                                <Card>
+                                            <Animated.View key={g.folderKey} entering={rise(gi)}>
+                                                <Card onPress={() => { setSelectedCrew(g); setViewState('tasks'); }}>
                                                     <View style={styles.row}>
                                                         <View style={styles.thumb}>
-                                                            <PixelIcon name={groupIcon(g.crewName)} size={26} />
+                                                            <Ionicons name={groupIcon(g.crewName)} size={20} color={V4.red} />
                                                         </View>
 
                                                         <View style={styles.flex}>
@@ -410,7 +385,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                                                                         {g.isPersonal ? '개인' : '크루'}
                                                                     </Text>
                                                                 </View>
-                                                                <Text style={styles.meta}>액션 {g.totalCount}개</Text>
+                                                                <Text style={styles.meta}>할 일 {g.totalCount}개</Text>
                                                             </View>
                                                         </View>
 
@@ -419,32 +394,32 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                                                         </Text>
                                                     </View>
 
-                                                    <Bar percent={pct} height={8} style={styles.groupBar} />
+                                                    <Progress percent={pct} height={6} delay={120 + gi * 70} style={styles.groupBar} />
 
                                                     <View style={styles.footRow}>
                                                         <Text style={styles.footPct}>{pct}%</Text>
                                                         {allDone ? (
-                                                            <View style={styles.footDone}>
-                                                                <Ionicons name="checkmark-circle" size={14} color={V3.navy700} />
+                                                            <View style={styles.footInline}>
+                                                                <Ionicons name="checkmark-circle" size={14} color={V4.ok} />
                                                                 <Text style={styles.footDoneText}>모두 완료</Text>
                                                             </View>
                                                         ) : (
-                                                            <View style={styles.footLeft}>
+                                                            <View style={styles.footInline}>
                                                                 <Text style={styles.footLeftText}>{left}개 남음</Text>
-                                                                <Ionicons name="chevron-forward" size={14} color={V3.red} />
+                                                                <Ionicons name="chevron-forward" size={14} color={V4.red} />
                                                             </View>
                                                         )}
                                                     </View>
                                                 </Card>
-                                            </TouchableOpacity>
+                                            </Animated.View>
                                         );
                                     })}
                                 </ScrollView>
                             </Animated.View>
                         )}
-                    </GlassView>
-                </View>
-            </Modal>
+                    </>
+                )}
+            </Sheet>
 
             <CheckInModal
                 visible={checkInVisible}
@@ -476,105 +451,80 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, justifyContent: 'flex-end' },
-    backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(16, 27, 54, 0.44)' },
     flex: { flex: 1 },
-
-    sheet: {
-        height: SHEET_H,
-        borderTopLeftRadius: 28,
-        borderTopRightRadius: 28,
-        paddingHorizontal: 16,
-        paddingBottom: BOTTOM_PAD,
-        backgroundColor: V3Glass.light.fill,
-        borderTopWidth: 1,
-        borderColor: V3Glass.light.border,
-        overflow: 'hidden',
-    },
-    grabber: {
-        width: 44, height: 5, borderRadius: 3,
-        backgroundColor: V3.ink4, opacity: 0.5,
-        alignSelf: 'center', marginTop: 10, marginBottom: 10,
-    },
 
     header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
     headerBtn: {
-        width: 36, height: 36, borderRadius: R.sm,
+        width: 38, height: 38, borderRadius: R4.full,
         alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.60)',
-        borderWidth: 1, borderColor: V3.line,
+        backgroundColor: V4.surface,
     },
     headerIcon: {
-        width: 36, height: 36, borderRadius: R.sm,
+        width: 38, height: 38, borderRadius: R4.full,
         alignItems: 'center', justifyContent: 'center',
-        backgroundColor: V3.redSoft, borderWidth: 1, borderColor: V3.red,
+        backgroundColor: V4.red,
     },
     headerText: { flex: 1 },
-    title: { ...Type.h, color: V3.navy800 },
-    sub: { ...Type.small, color: V3.ink3, marginTop: 2 },
+    title: { ...T.h, color: V4.ink },
+    sub: { ...T.small, color: V4.ink3, marginTop: 1 },
 
-    topBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 14, marginBottom: 2 },
-    barFlex: { flex: 1 },
-    topPct: { ...Type.num, color: V3.red },
+    topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 2 },
+    topPct: { ...T.bodyB, color: V4.red },
 
-    list: { paddingTop: 12, paddingBottom: 24, gap: 10 },
+    list: { paddingTop: 14, paddingBottom: 24, gap: 10 },
 
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-    emptyText: { ...Type.h, color: V3.navy800, marginTop: 4 },
-    emptySub: { ...Type.body, color: V3.ink3 },
+    emptyText: { ...T.h, color: V4.ink, marginTop: 4 },
+    emptySub: { ...T.body, color: V4.ink3 },
 
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     thumb: {
-        width: 44, height: 44, borderRadius: R.md,
-        backgroundColor: '#E8EEFB', borderWidth: 1, borderColor: '#D6E0F6',
+        width: 44, height: 44, borderRadius: 22,
+        backgroundColor: V4.redSoft,
         alignItems: 'center', justifyContent: 'center',
     },
-    groupName: { ...Type.bodyB, color: V3.navy800 },
-    chipRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 },
-    chip: {
-        paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6,
-        backgroundColor: V3.cardAlt, borderWidth: 1, borderColor: V3.line,
-    },
-    chipCrew: { backgroundColor: '#E8EEFB', borderColor: '#C7D5F1' },
-    chipText: { ...Type.pixel, color: V3.ink3 },
-    chipTextCrew: { color: V3.navy700 },
-    meta: { ...Type.small, color: V3.ink4 },
-    groupCount: { ...Type.num, color: V3.red },
-    groupCountDone: { color: V3.navy700 },
+    groupName: { ...T.bodyB, color: V4.ink },
+    chipRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+    chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
+    chipCrew: { backgroundColor: V4.redSoft },
+    chipText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    chipTextCrew: { color: V4.red },
+    meta: { ...T.small, color: V4.ink3 },
+    groupCount: { ...T.h, color: V4.ink },
+    groupCountDone: { color: V4.ok },
 
     groupBar: { marginTop: 14 },
     footRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-    footPct: { ...Type.pixel, color: V3.ink3 },
-    footDone: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    footDoneText: { ...Type.pixel, color: V3.navy700 },
-    footLeft: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-    footLeftText: { ...Type.pixel, color: V3.red },
+    footPct: { ...T.caption, color: V4.ink3 },
+    footInline: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+    footDoneText: { ...T.caption, color: V4.ok },
+    footLeftText: { ...T.caption, color: V4.red },
 
     goalHead: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        gap: 10, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8,
+        gap: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 6,
     },
-    goalTitle: { flex: 1, ...Type.bodyB, color: V3.navy800 },
-    goalCount: { ...Type.pixel, color: V3.ink3 },
+    goalTitle: { flex: 1, ...T.bodyB, color: V4.ink },
+    goalCount: { ...T.caption, color: V4.ink3 },
 
     taskRow: {
         flexDirection: 'row', alignItems: 'center', gap: 12,
-        paddingHorizontal: 16, paddingVertical: 13,
+        paddingHorizontal: 18, paddingVertical: 13,
     },
-    divider: { borderTopWidth: 1, borderTopColor: V3.line },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
     box: {
-        width: 22, height: 22, borderRadius: 7,
-        borderWidth: 1.5, borderColor: V3.ink4,
+        width: 22, height: 22, borderRadius: 11,
+        borderWidth: 1.5, borderColor: V4.ink4,
         alignItems: 'center', justifyContent: 'center',
     },
-    boxOn: { backgroundColor: V3.red, borderColor: V3.red },
-    taskTitle: { ...Type.bodyM, color: V3.ink },
-    taskDone: { color: V3.ink4, textDecorationLine: 'line-through' },
-    taskMeta: { ...Type.small, color: V3.ink4, marginTop: 2 },
-    doneTag: { ...Type.pixel, color: V3.ink4 },
+    boxOn: { backgroundColor: V4.red, borderColor: V4.red },
+    taskTitle: { ...T.bodyB, fontSize: 14, color: V4.ink },
+    taskDone: { color: V4.ink4, textDecorationLine: 'line-through' },
+    taskMeta: { ...T.small, fontSize: 12, color: V4.ink3, marginTop: 1 },
+    doneTag: { ...T.caption, color: V4.ink4 },
     goBtn: {
-        paddingHorizontal: 12, paddingVertical: 7,
-        borderRadius: R.sm, backgroundColor: V3.red,
+        paddingHorizontal: 14, paddingVertical: 8,
+        borderRadius: R4.full, backgroundColor: V4.red,
     },
-    goText: { ...Type.pixel, color: V3.onNavy },
+    goText: { ...T.caption, color: V4.onRed },
 });
