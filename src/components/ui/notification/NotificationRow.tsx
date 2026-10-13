@@ -1,64 +1,71 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import PixelIcon from '@components/pixel/PixelIcon';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+import Press from '@components/v4/Press';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
 import { AppNotification } from '@/types/notification';
 import { NOTI_META, timeAgo } from './notiMeta';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface Props {
     item: AppNotification;
     onPress: (item: AppNotification) => void;
+    divider?: boolean;
 }
 
-export default function NotificationRow({ item, onPress }: Props) {
+/** 알림 한 줄. 카드 안에 줄줄이 놓이고, 안 읽은 줄만 제목이 굵고 빨간 점이 붙는다 */
+export default function NotificationRow({ item, onPress, divider }: Props) {
     const meta = NOTI_META[item.type] ?? NOTI_META.SYSTEM;
+    const { supervisor } = useSupervisor();
+    const red = meta.tone === 'red';
 
     return (
-        <TouchableOpacity
-            style={[styles.row, !item.read && styles.rowUnread]}
-            onPress={() => onPress(item)}
-            activeOpacity={0.85}
-        >
-            <View style={[styles.disc, { backgroundColor: meta.bg }]}>
-                <PixelIcon name={meta.icon} size={22} />
-            </View>
+        <Press scale={0.98} onPress={() => onPress(item)} style={[styles.row, divider && styles.divider]}>
+            {item.type === 'AI_INTERVENTION' ? (
+                // 감독관이 직접 건넨 말 — 아이콘 대신 내 감독관이 나온다
+                <View style={[styles.disc, styles.discRed]}>
+                    <Supervisor config={supervisor} size={44} still interactive={false} />
+                </View>
+            ) : (
+                <View style={[styles.disc, red && styles.discRed]}>
+                    <Ionicons name={meta.icon} size={18} color={red ? V4.red : V4.ink2} />
+                </View>
+            )}
 
-            <View style={{ flex: 1 }}>
+            <View style={styles.flex}>
                 <View style={styles.topRow}>
-                    <View style={[styles.tag, { backgroundColor: meta.bg }]}>
-                        <Text style={[styles.tagText, { color: meta.accent }]}>{meta.label}</Text>
-                    </View>
+                    <Text style={[styles.tag, red && styles.tagRed]}>{meta.label}</Text>
                     <Text style={styles.time}>{timeAgo(item.createdAt)}</Text>
                 </View>
-                <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
-                <Text style={styles.body} numberOfLines={2}>{item.body}</Text>
+                <Text style={[styles.title, !item.read && styles.titleUnread]} numberOfLines={1}>{item.title}</Text>
+                {!!item.body && <Text style={styles.body} numberOfLines={2}>{item.body}</Text>}
             </View>
 
-            {!item.read && <View style={styles.unreadDot} />}
-        </TouchableOpacity>
+            {/* 읽으면 점이 쏙 줄어들며 사라진다 */}
+            {!item.read && (
+                <Animated.View entering={ZoomIn.springify().damping(12)} exiting={ZoomOut.duration(160)} style={styles.dot} />
+            )}
+        </Press>
     );
 }
 
 const styles = StyleSheet.create({
-    row: {
-        flexDirection: 'row',
-        gap: 12,
-        backgroundColor: 'rgba(255,255,255,0.24)',
-        borderWidth: 1.5,
-        borderColor: 'rgba(255,255,255,0.95)',
-        borderRadius: 20,
-        padding: 14,
-        marginBottom: 10,
+    flex: { flex: 1 },
+    row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    disc: {
+        width: 40, height: 40, borderRadius: 20, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
     },
-    rowUnread: {
-        backgroundColor: 'rgba(255,255,255,0.24)',
-        borderColor: '#C7D5F1',
-    },
-    disc: { width: 44, height: 44, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-    topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-    tag: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-    tagText: { fontSize: 12, fontFamily: 'Mona' },
-    time: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
-    title: { fontSize: 12, fontFamily: 'Mona', color: '#101B36' },
-    body: { fontSize: 12.5, fontFamily: 'Mona', color: '#6B7897', lineHeight: 18, marginTop: 2 },
-    unreadDot: { width: 8, height: 8, borderRadius: 6, backgroundColor: '#E8192C', marginTop: 4 },
+    discRed: { backgroundColor: V4.redSoft },
+    topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 },
+    tag: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    tagRed: { color: V4.red },
+    time: { ...T.caption, fontSize: 11, color: V4.ink4 },
+    title: { ...T.body, fontSize: 15, color: V4.ink2 },
+    titleUnread: { fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    body: { ...T.small, color: V4.ink3, marginTop: 2 },
+    dot: { width: 8, height: 8, borderRadius: R4.full, backgroundColor: V4.red, marginTop: 6 },
 });

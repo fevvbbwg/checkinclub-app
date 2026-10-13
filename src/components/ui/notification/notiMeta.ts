@@ -1,21 +1,25 @@
+import type React from 'react';
+import type { Ionicons } from '@expo/vector-icons';
 import { NotiCategory, NotiType } from '@/types/notification';
 
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
 interface NotiVisual {
-    icon: string;
-    bg: string;
-    accent: string;
+    icon: IconName;
+    /** AI 감독관 · 반응처럼 '나를 향한' 알림만 빨강, 나머지는 회색 */
+    tone: 'red' | 'gray';
     label: string;
 }
 
 export const NOTI_META: Record<NotiType, NotiVisual> = {
-    AI_INTERVENTION: { icon: 'coach', bg: '#E8EEFB', accent: '#1E3F94', label: 'AI 감독관' },
-    AI_REPORT: { icon: 'chart', bg: '#E8EEFB', accent: '#1E3F94', label: 'AI 리포트' },
-    CHECKIN_CREATED: { icon: 'check', bg: '#E8EEFB', accent: '#1E3F94', label: '체크인' },
-    CHECKIN_STATUS: { icon: 'bolt', bg: '#FFECEF', accent: '#E8192C', label: '체크인' },
-    CREW_ACTIVITY: { icon: 'people', bg: '#E8EEFB', accent: '#2B4FA8', label: '크루' },
-    COMMENT: { icon: 'comment', bg: '#EFF3FB', accent: '#1E3F94', label: '댓글' },
-    REACTION: { icon: 'heart', bg: '#FFECEF', accent: '#E8192C', label: '좋아요' },
-    SYSTEM: { icon: 'mega', bg: '#E8EEFB', accent: '#F39B28', label: '소식' },
+    AI_INTERVENTION: { icon: 'sparkles', tone: 'red', label: 'AI 감독관' },
+    AI_REPORT: { icon: 'stats-chart', tone: 'red', label: 'AI 리포트' },
+    CHECKIN_CREATED: { icon: 'checkmark-circle', tone: 'gray', label: '체크인' },
+    CHECKIN_STATUS: { icon: 'flash', tone: 'gray', label: '체크인' },
+    CREW_ACTIVITY: { icon: 'people', tone: 'gray', label: '크루' },
+    COMMENT: { icon: 'chatbubble-ellipses', tone: 'gray', label: '댓글' },
+    REACTION: { icon: 'heart', tone: 'red', label: '좋아요' },
+    SYSTEM: { icon: 'megaphone', tone: 'gray', label: '소식' },
 };
 
 const CATEGORY_OF: Record<NotiType, NotiCategory> = {

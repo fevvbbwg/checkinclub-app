@@ -1,15 +1,16 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import PixelIcon from '@components/pixel/PixelIcon';
 import NotificationRow from '@components/ui/notification/NotificationRow';
 import { NOTI_FILTERS, notiCategory } from '@components/ui/notification/notiMeta';
 import notificationService from '@services/notificationService';
 import { AppNotification, NotiCategory } from '@/types/notification';
-
-const HC = { text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', primary: '#E8192C' };
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import { R4, T, V4 } from '@/constants/v4';
 
 export default function NotificationArchiveScreen() {
     const [items, setItems] = useState<AppNotification[]>([]);
@@ -45,15 +46,7 @@ export default function NotificationArchiveScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.screen} edges={['top']}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.75}>
-                    <Ionicons name="chevron-back" size={22} color={HC.text} />
-                </TouchableOpacity>
-                <Text style={styles.title}>알림 아카이브</Text>
-                <View style={styles.iconBtn} />
-            </View>
-
+        <Screen showBack aura title="알림 아카이브" subtitle={`총 ${filtered.length}개의 알림`}>
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -63,53 +56,46 @@ export default function NotificationArchiveScreen() {
                 {NOTI_FILTERS.map((f) => {
                     const on = filter === f.key;
                     return (
-                        <TouchableOpacity
+                        <Press
                             key={f.key}
-                            style={[styles.chip, on && styles.chipOn]}
+                            scale={0.92}
+                            haptic="select"
                             onPress={() => setFilter(f.key)}
-                            activeOpacity={0.85}
+                            style={[styles.chip, on && styles.chipOn]}
                         >
                             <Text style={[styles.chipText, on && styles.chipTextOn]}>{f.label}</Text>
-                        </TouchableOpacity>
+                        </Press>
                     );
                 })}
             </ScrollView>
 
             {loading ? (
-                <View style={styles.center}><ActivityIndicator color={HC.primary} /></View>
+                <View style={styles.center}><ActivityIndicator color={V4.red} /></View>
             ) : filtered.length === 0 ? (
                 <View style={styles.center}>
-                    <PixelIcon name="alarmbell" size={42} />
+                    <Ionicons name="file-tray-outline" size={30} color={V4.ink4} />
                     <Text style={styles.emptyText}>이 카테고리의 알림이 없어요</Text>
                 </View>
             ) : (
-                <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-                    <Text style={styles.countLabel}>총 {filtered.length}개의 알림</Text>
-                    {filtered.map((n) => (
-                        <NotificationRow key={n.id} item={n} onPress={onPress} />
-                    ))}
-                </ScrollView>
+                <Animated.View key={filter} entering={FadeIn.duration(200)}>
+                    <Card padding={0}>
+                        {filtered.map((n, i) => (
+                            <NotificationRow key={n.id} item={n} onPress={onPress} divider={i > 0} />
+                        ))}
+                    </Card>
+                </Animated.View>
             )}
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: 'transparent' },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
-    iconBtn: { width: 38, height: 38, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-    title: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-
-    filterScroll: { maxHeight: 50 },
-    filterRow: { paddingHorizontal: 16, paddingVertical: 8, gap: 7 },
-    chip: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-    chipOn: { backgroundColor: '#E8192C' },
-    chipText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint },
-    chipTextOn: { color: '#fff', fontFamily: 'Mona' },
-
-    center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 80, gap: 12 },
-    emptyText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-
-    scroll: { paddingHorizontal: 16, paddingBottom: 120, paddingTop: 4 },
-    countLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, marginBottom: 10, marginLeft: 2 },
+    filterScroll: { marginHorizontal: -20, marginTop: -6 },
+    filterRow: { paddingHorizontal: 20, gap: 8 },
+    chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
+    chipOn: { backgroundColor: V4.ink },
+    chipText: { ...T.small, color: V4.ink2 },
+    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
+    center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
+    emptyText: { ...T.body, color: V4.ink3 },
 });
