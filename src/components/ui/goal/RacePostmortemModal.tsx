@@ -12,6 +12,7 @@ import Press from '@components/v4/Press';
 import Progress from '@components/v4/Progress';
 import StreamText from '@components/v4/StreamText';
 import { L4, R4, S4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -63,9 +64,7 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                 <Aura height={insets.top + 300} glow={report?.status === 'COMPLETED'} />
 
                 <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
-                    <Press onPress={onClose} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                        <Ionicons name="close" size={22} color={V4.ink} />
-                    </Press>
+                    <IconButton icon="close" onPress={onClose} />
                     <Text style={styles.barTitle}>레이스 결과</Text>
                     <View style={styles.iconSlot} />
                 </View>
@@ -177,12 +176,6 @@ const styles = StyleSheet.create({
     root: { flex: 1, backgroundColor: V4.bg },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     iconSlot: { width: 40 },
     barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
 

@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Aura from './Aura';
 import Press from './Press';
 import { L4, R4, T, V4 } from '@/constants/v4';
+import IconButton from './IconButton';
 
 const BAR = 52;
 
@@ -129,9 +130,7 @@ export default function Screen({
 
                 <View style={styles.side}>
                     {showBack && (
-                        <Press onPress={back} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                            <Ionicons name="chevron-back" size={22} color={V4.ink} />
-                        </Press>
+                        <IconButton icon="chevron-back" onPress={back} />
                     )}
                 </View>
 
@@ -142,14 +141,7 @@ export default function Screen({
                 <View style={[styles.side, styles.sideRight]}>
                     {right}
                     {showBell && (
-                        <Press
-                            onPress={() => router.push('/notification/NotificationScreen' as any)}
-                            scale={0.88}
-                            style={styles.iconBtn}
-                            hitSlop={8}
-                        >
-                            <Ionicons name="notifications-outline" size={21} color={V4.ink} />
-                        </Press>
+                        <IconButton icon="notifications-outline" onPress={() => router.push('/notification/NotificationScreen' as any)} />
                     )}
                 </View>
             </View>
@@ -181,10 +173,4 @@ const styles = StyleSheet.create({
     side: { width: 96, flexDirection: 'row', alignItems: 'center', gap: 8 },
     sideRight: { justifyContent: 'flex-end' },
     barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
 });

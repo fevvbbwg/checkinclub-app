@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
+import Glass from './Glass';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import QuickCheckInSheet from '@components/common/QuickCheckInSheet';
@@ -57,33 +57,33 @@ export default function BottomNav({ currentTab }: { currentTab: NavTab }) {
                 style={[styles.wrap, { paddingBottom: Math.max(insets.bottom - 6, 12) }]}
                 pointerEvents="box-none"
             >
-                <View style={[styles.capsule, S4.float]} onLayout={onLayout}>
-                    <BlurView intensity={50} tint="light" style={[StyleSheet.absoluteFill, styles.round]} />
-                    <View style={[StyleSheet.absoluteFill, styles.round, styles.tint]} />
+                {/* 탭 바와 체크인 버튼 모두 Liquid Glass — 아래로 지나가는 화면이 굴절돼 비친다 */}
+                <Glass interactive radius={R4.full} style={[styles.capsule, S4.float]}>
+                    <View style={styles.capsuleInner} onLayout={onLayout}>
+                        {seg > 0 && index >= 0 && (
+                            <Animated.View pointerEvents="none" style={[styles.pill, { width: seg }, pill]} />
+                        )}
 
-                    {seg > 0 && index >= 0 && (
-                        <Animated.View pointerEvents="none" style={[styles.pill, { width: seg }, pill]} />
-                    )}
-
-                    {TABS.map((tab, i) => {
-                        const on = i === index;
-                        return (
-                            <Press
-                                key={tab.key}
-                                style={styles.tab}
-                                scale={0.86}
-                                haptic="select"
-                                onPress={() => { if (!on) router.replace(tab.path as any); }}
-                            >
-                                <Ionicons name={on ? tab.iconOn : tab.icon} size={21} color={on ? V4.red : V4.ink3} />
-                                <Text style={[styles.label, { color: on ? V4.red : V4.ink3 }]}>{tab.label}</Text>
-                            </Press>
-                        );
-                    })}
-                </View>
+                        {TABS.map((tab, i) => {
+                            const on = i === index;
+                            return (
+                                <Press
+                                    key={tab.key}
+                                    style={styles.tab}
+                                    scale={0.86}
+                                    haptic="select"
+                                    onPress={() => { if (!on) router.replace(tab.path as any); }}
+                                >
+                                    <Ionicons name={on ? tab.iconOn : tab.icon} size={21} color={on ? V4.red : V4.ink3} />
+                                    <Text style={[styles.label, { color: on ? V4.red : V4.ink3 }]}>{tab.label}</Text>
+                                </Press>
+                            );
+                        })}
+                    </View>
+                </Glass>
 
                 <Press
-                    style={[styles.fab, S4.red]}
+                    style={[styles.fabWrap, S4.red]}
                     scale={0.88}
                     haptic="medium"
                     onPress={() => setQuickVisible(true)}
@@ -93,7 +93,9 @@ export default function BottomNav({ currentTab }: { currentTab: NavTab }) {
                     }}
                     delayLongPress={320}
                 >
-                    <Ionicons name="checkmark" size={28} color={V4.onRed} />
+                    <Glass tint={V4.red} interactive radius={H / 2} style={styles.fab}>
+                        <Ionicons name="checkmark" size={28} color={V4.onRed} />
+                    </Glass>
                 </Press>
             </View>
 
@@ -119,21 +121,14 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center', gap: 10,
         paddingHorizontal: 16, zIndex: 30,
     },
-    capsule: {
-        flex: 1, height: H, flexDirection: 'row', alignItems: 'center',
-        borderRadius: R4.full, padding: PAD,
-        borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(0,0,0,0.08)',
-    },
-    round: { borderRadius: R4.full, overflow: 'hidden' },
-    tint: { backgroundColor: 'rgba(255,255,255,0.78)' },
+    capsule: { flex: 1, height: H, borderRadius: R4.full },
+    capsuleInner: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: PAD },
     pill: {
         position: 'absolute', top: PAD, bottom: PAD, left: PAD,
-        borderRadius: R4.full, backgroundColor: V4.redSoft,
+        borderRadius: R4.full, backgroundColor: 'rgba(240,40,60,0.12)',
     },
     tab: { flex: 1, height: H - PAD * 2, alignItems: 'center', justifyContent: 'center', gap: 2 },
     label: { ...T.caption, fontSize: 11 },
-    fab: {
-        width: H, height: H, borderRadius: H / 2,
-        backgroundColor: V4.red, alignItems: 'center', justifyContent: 'center',
-    },
+    fabWrap: { width: H, height: H, borderRadius: H / 2 },
+    fab: { width: H, height: H, alignItems: 'center', justifyContent: 'center' },
 });

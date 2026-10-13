@@ -12,6 +12,7 @@ import { resolveImageUrl } from '@utils/image';
 import Press from '@components/v4/Press';
 import Aura from '@components/v4/Aura';
 import { L4, R4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 function Avatar({ name, uri }: { name?: string; uri?: string | null }) {
     const src = uri ? resolveImageUrl(uri) : '';
@@ -70,9 +71,7 @@ export default function CrewComments() {
             <Aura height={insets.top + 220} />
 
             <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
-                <Press onPress={() => router.back()} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                    <Ionicons name="chevron-back" size={22} color={V4.ink} />
-                </Press>
+                <IconButton icon="chevron-back" onPress={() => router.back()} />
                 <View style={styles.headerCenter}>
                     <Text style={styles.headerTitle}>피트스탑 수다</Text>
                     <Text style={styles.headerCount}>{comments.length}</Text>
@@ -159,12 +158,6 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
 
     header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 10 },
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     iconSlot: { width: 40 },
     headerCenter: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 6 },
     headerTitle: { ...T.bodyB, color: V4.ink },

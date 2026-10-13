@@ -30,6 +30,7 @@ import Press from '@components/v4/Press';
 import Segment from '@components/v4/Segment';
 import { TodayTask } from '../../../types/goal';
 import { L4, R4, Spring, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 interface CheckInModalProps {
     visible: boolean;
@@ -124,9 +125,7 @@ export default function CheckInModal({
 
                 <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                     <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
-                        <Press onPress={onClose} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                            <Ionicons name="close" size={22} color={V4.ink} />
-                        </Press>
+                        <IconButton icon="close" onPress={onClose} />
                         <Text style={styles.barTitle}>체크인</Text>
                         <View style={styles.iconSlot} />
                     </View>
@@ -266,12 +265,6 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     iconSlot: { width: 40 },
     barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
 

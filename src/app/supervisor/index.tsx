@@ -45,6 +45,7 @@ import Button from '@components/v4/Button';
 import Press, { haptic } from '@components/v4/Press';
 import Segment from '@components/v4/Segment';
 import { L4, R4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 const TABS = ['모양', '색', '질감', '꾸미기'];
 const MINI = 54;
@@ -211,13 +212,9 @@ export default function SupervisorEditScreen() {
 
             <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                 <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
-                    <Press onPress={() => router.back()} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                        <Ionicons name="chevron-back" size={22} color={V4.ink} />
-                    </Press>
+                    <IconButton icon="chevron-back" onPress={() => router.back()} />
                     <Text style={styles.barTitle}>내 감독관</Text>
-                    <Press onPress={randomize} scale={0.88} haptic="none" style={styles.iconBtn} hitSlop={8}>
-                        <Ionicons name="dice-outline" size={21} color={V4.ink} />
-                    </Press>
+                    <IconButton icon="dice-outline" onPress={randomize} haptic="none" />
                 </View>
 
                 {/* 미리보기 — 끌면 고개를 돌리고, 톡 치면 깡충 */}
@@ -371,12 +368,6 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4 },
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
 
     stage: { alignItems: 'center', paddingTop: 2 },

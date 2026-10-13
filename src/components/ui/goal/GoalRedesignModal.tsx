@@ -18,6 +18,7 @@ import Press from '@components/v4/Press';
 import { CandidateGroup } from '@/types/goal';
 import actionService from '@services/ActionService';
 import { L4, R4, S4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
 
 interface Props {
     visible: boolean;
@@ -137,9 +138,7 @@ export default function GoalRedesignModal({ visible, goalId, goalTitle, onClose,
                 <Aura height={insets.top + 300} />
 
                 <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
-                    <Press onPress={onClose} scale={0.88} style={styles.iconBtn} hitSlop={8}>
-                        <Ionicons name="close" size={22} color={V4.ink} />
-                    </Press>
+                    <IconButton icon="close" onPress={onClose} />
                     <Text style={styles.barTitle}>AI 코스 재설계</Text>
                     <View style={styles.iconSlot} />
                 </View>
@@ -172,12 +171,6 @@ const styles = StyleSheet.create({
     root: { flex: 1, backgroundColor: V4.bg },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
-    iconBtn: {
-        width: 40, height: 40, borderRadius: R4.full,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
     iconSlot: { width: 40 },
     barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
 

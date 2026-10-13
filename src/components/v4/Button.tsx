@@ -3,12 +3,14 @@ import { ActivityIndicator, StyleProp, StyleSheet, Text, View, ViewStyle } from 
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Press from './Press';
+import Glass, { hasLiquidGlass } from './Glass';
 import { R4, S4, T, V4 } from '@/constants/v4';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /**
- * 알약 버튼. primary 는 빨강 위로 산호빛이 비스듬히 번진다 — 단색보다 눌러 보고 싶게 만든다.
+ * 알약 버튼. iOS 26 에선 Liquid Glass — primary 는 빨강이 물든 유리, 나머지는 맑은 유리다.
+ * 그 밖의 기기에선 primary 가 빨강 위로 산호빛이 비스듬히 번지는 면으로 그려진다.
  */
 export default function Button({
     label,
@@ -39,11 +41,22 @@ export default function Button({
                 variant === 'primary' && S4.red,
                 variant === 'secondary' && styles.secondary,
                 variant === 'ghost' && styles.ghost,
+                hasLiquidGlass && styles.glassHost,
                 off && styles.off,
                 style,
             ]}
         >
-            {variant === 'primary' && <RedFill />}
+            {hasLiquidGlass ? (
+                <Glass
+                    tint={variant === 'primary' ? V4.red : undefined}
+                    clear={variant === 'ghost'}
+                    interactive
+                    radius={R4.full}
+                    style={StyleSheet.absoluteFill}
+                />
+            ) : (
+                variant === 'primary' && <RedFill />
+            )}
             {loading ? (
                 <ActivityIndicator color={fg} />
             ) : (
@@ -88,6 +101,8 @@ const styles = StyleSheet.create({
     fill: { borderRadius: R4.full, overflow: 'hidden' },
     secondary: { backgroundColor: V4.surface },
     ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: V4.line },
+    // 유리가 바탕을 대신 칠하니 버튼 자체 바탕 · 테두리는 비운다
+    glassHost: { backgroundColor: 'transparent', borderWidth: 0 },
     off: { opacity: 0.4 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     label: { ...T.btn },

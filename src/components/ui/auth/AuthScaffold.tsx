@@ -3,14 +3,13 @@ import { Dimensions, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Tex
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import RaceHero from '@components/race/RaceHero';
 import Kart from '@components/race/Kart';
 import CheckerFlag from '@components/race/CheckerFlag';
 import { RACERS } from '@components/supervisor/config';
 import Aura from '@components/v4/Aura';
-import Press from '@components/v4/Press';
-import { R4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
+import { T, V4 } from '@/constants/v4';
 
 interface AuthScaffoldProps {
     /** 예전 픽셀 캐릭터 이름 — 지금은 감독관이 대신 나와서 쓰지 않는다 */
@@ -53,9 +52,7 @@ export default function AuthScaffold({
                     keyboardShouldPersistTaps="handled"
                 >
                     {showBack && (
-                        <Press onPress={() => router.back()} scale={0.88} style={styles.back} hitSlop={8}>
-                            <Ionicons name="chevron-back" size={22} color={V4.ink} />
-                        </Press>
+                        <IconButton icon="chevron-back" onPress={() => router.back()} style={styles.back} />
                     )}
 
                     {logoHero ? (
@@ -96,12 +93,7 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
     scroll: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 48 },
 
-    back: {
-        width: 40, height: 40, borderRadius: R4.full, marginLeft: -8, marginBottom: 6,
-        alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
-    },
+    back: { alignSelf: 'flex-start', marginLeft: -8, marginBottom: 6 },
 
     hero: { alignItems: 'center', marginBottom: 26, marginHorizontal: -8 },
     mini: { width: 110, alignItems: 'flex-end' },
