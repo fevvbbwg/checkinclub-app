@@ -1,22 +1,35 @@
 import * as React from 'react';
-import { remapColorValue, remapStyle } from './colorRemap';
+import { isDarkPalette, remapColorValue, remapStyle } from './colorRemap';
+
+/** 스타일 밖에서 색을 받는 속성 — 아이콘 color, SVG 칠, 유리 물듦 */
+const COLOR_PROPS = ['color', 'tintColor', 'fill', 'stroke', 'stopColor', 'placeholderTextColor', 'tint'];
 
 function patchProps(props: any) {
     if (!props || typeof props !== 'object') return props;
 
     const style = props.style;
     const next = remapStyle(style);
+    let out: any = next === style ? null : { ...props, style: next };
 
-    const placeholder = props.placeholderTextColor;
-    const nextPlaceholder = typeof placeholder === 'string'
-        ? remapColorValue(placeholder)
-        : placeholder;
+    if (isDarkPalette()) {
+        for (let i = 0; i < COLOR_PROPS.length; i += 1) {
+            const key = COLOR_PROPS[i];
+            const value = props[key];
+            if (typeof value !== 'string') continue;
+            // 블러 · 유리의 밝기 설정은 이름으로 온다
+            const mapped = value === 'light' && (key === 'tint') ? 'dark' : remapColorValue(value);
+            if (mapped !== value) {
+                if (!out) out = { ...props };
+                out[key] = mapped;
+            }
+        }
+        if (props.colorScheme === 'light') {
+            if (!out) out = { ...props };
+            out.colorScheme = 'dark';
+        }
+    }
 
-    if (next === style && nextPlaceholder === placeholder) return props;
-
-    const out = { ...props, style: next };
-    if (nextPlaceholder !== placeholder) out.placeholderTextColor = nextPlaceholder;
-    return out;
+    return out || props;
 }
 
 function wrap(fn: any) {
