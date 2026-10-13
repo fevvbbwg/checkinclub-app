@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { SupervisorProvider } from "@/context/SupervisorContext";
 import GradientBackground from '@components/pixel/GradientBackground';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -35,7 +36,9 @@ export default function RootLayout() {
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
             <ThemeProvider>
-                <RootStack />
+                <SupervisorProvider>
+                    <RootStack />
+                </SupervisorProvider>
             </ThemeProvider>
         </GestureHandlerRootView>
     );
