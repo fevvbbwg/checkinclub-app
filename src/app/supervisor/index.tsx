@@ -158,10 +158,14 @@ export default function SupervisorEditScreen() {
 
     useEffect(() => { setDraft(supervisor); }, [supervisor]);
 
-    // 해금 조건은 지금 기록으로 판단한다
+    // 해금 기준은 줄지 않는 기록 — 차량 레벨과 최장 연속.
+    // 현재 연속으로 판단하면 하루 놓치는 순간 쓰고 있던 모자가 잠겨 버린다
     useEffect(() => {
         homeService.getDashboard()
-            .then((d) => setRecord({ level: d?.vehicleLevel ?? 1, streak: d?.currentStreak ?? 0 }))
+            .then((d) => setRecord({
+                level: d?.vehicleLevel ?? 1,
+                streak: Math.max(d?.longestStreak ?? 0, d?.currentStreak ?? 0),
+            }))
             .catch(() => {});
     }, []);
 
@@ -337,7 +341,7 @@ export default function SupervisorEditScreen() {
                                 <View style={styles.note}>
                                     <Ionicons name="lock-open-outline" size={15} color={V4.ink3} />
                                     <Text style={styles.noteText}>
-                                        차량 레벨이나 연속 기록이 쌓이면 아이템이 열려요 · 지금 LV {level} · {streak}일 연속
+                                        차량 레벨이나 최장 연속 기록이 쌓이면 아이템이 열려요. 한 번 열린 건 다시 잠기지 않아요 · 지금 LV {level} · 최장 {streak}일
                                     </Text>
                                 </View>
                             </View>
