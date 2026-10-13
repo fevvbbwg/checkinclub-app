@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
     Extrapolation,
     FadeInDown,
@@ -8,22 +8,31 @@ import Animated, {
     useAnimatedScrollHandler,
     useAnimatedStyle,
     useSharedValue,
+    ZoomIn,
 } from 'react-native-reanimated';
-import GlassView from '@components/common/GlassView';
-import PixelIcon from '@components/pixel/PixelIcon';
+import { Ionicons } from '@expo/vector-icons';
 import { resolveImageUrl } from '@utils/image';
 import { CheckInFeedItem } from '@/types/goal';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import MorphText from '@components/v4/MorphText';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
+import { R4, T, V4 } from '@/constants/v4';
 
-const INK = '#101B36';
-const INK_2 = '#3D4A68';
-const MUTED = '#3D4A68';
-const FAINT = '#9AA5BD';
-const ACCENT = '#E8192C';
-const GROOVE = 'rgba(112, 96, 82, 0.15)';
-const LINE = 'rgba(120, 104, 78, 0.16)';
+const INK = V4.ink;
+const INK_2 = V4.ink2;
+const MUTED = V4.ink2;
+const FAINT = V4.ink3;
+const ACCENT = V4.red;
+const GROOVE = V4.surface2;
+const LINE = V4.line;
 
-const CAR_W = 46;
+/** 필름 아래 트랙을 달리는 건 이제 자동차가 아니라 내 감독관 */
+const CAR_W = 40;
 const FLAG_W = 22;
+/** 히트맵 단계 — 목표 히트맵과 같은 5단 빨강 */
+const HEAT = [V4.surface2, V4.redTint, '#FF9AA6', V4.coral, V4.red];
 
 const LANE_DAYS = 35;
 const HEAT_WEEKS = 52;
@@ -91,17 +100,18 @@ export function GoalChips({
             {goals.map((g) => {
                 const on = g.title === value;
                 return (
-                    <TouchableOpacity
+                    <Press
                         key={g.title}
                         style={[styles.chip, on && styles.chipOn]}
                         onPress={() => onChange(g.title)}
-                        activeOpacity={0.85}
+                        scale={0.92}
+                        haptic="select"
                     >
                         <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1}>
                             {g.title}
                         </Text>
                         <Text style={[styles.chipCount, on && styles.chipCountOn]}>{g.n}</Text>
-                    </TouchableOpacity>
+                    </Press>
                 );
             })}
         </ScrollView>
@@ -161,10 +171,14 @@ function LapChart({ items }: { items: CheckInFeedItem[] }) {
     if (lanes.length === 0) return null;
 
     return (
-        <GlassView intensity={16} style={styles.card}>
+        <Card style={styles.card}>
             <SectionLabel sub={rangeLabel}>랩 차트</SectionLabel>
             {lanes.map((lane, li) => (
-                <View key={lane.title} style={[styles.lane, li > 0 && styles.laneDivider]}>
+                <Animated.View
+                    key={lane.title}
+                    entering={FadeInDown.delay(Math.min(li, 6) * 60).springify().damping(18)}
+                    style={[styles.lane, li > 0 && styles.laneDivider]}
+                >
                     <View style={styles.laneHead}>
                         <Text style={styles.laneName} numberOfLines={1}>{lane.title}</Text>
                         <Text style={styles.laneLap}>LAP {lane.done} / {LANE_DAYS}</Text>
@@ -192,9 +206,9 @@ function LapChart({ items }: { items: CheckInFeedItem[] }) {
                             ? <Text style={styles.streak}>{lane.streak}일 연속</Text>
                             : '연속 끊김'}
                     </Text>
-                </View>
+                </Animated.View>
             ))}
-        </GlassView>
+        </Card>
     );
 }
 
@@ -251,11 +265,19 @@ function YearHeatmap({ items }: { items: CheckInFeedItem[] }) {
 
     const heatRef = useRef<ScrollView>(null);
     const level = (c: number) => (c === 0 ? 0 : c === 1 ? 1 : c === 2 ? 2 : c === 3 ? 3 : 4);
-    const lvStyle = [styles.lv0, styles.lv1, styles.lv2, styles.lv3, styles.lv4];
+    const lvStyle = HEAT.map((c) => ({ backgroundColor: c }));
+    const best = Math.max(...dowRate);
 
     return (
-        <GlassView intensity={16} style={styles.card}>
-            <SectionLabel sub={`체크인 ${total}일`}>1년 히트맵</SectionLabel>
+        <Card style={styles.card}>
+            <View style={styles.sectionRow}>
+                <Text style={styles.sectionLabel}>1년 히트맵</Text>
+                <View style={styles.totalRow}>
+                    <Text style={styles.sectionSub}>체크인 </Text>
+                    <MorphText value={total} style={styles.totalNum} />
+                    <Text style={styles.sectionSub}>일</Text>
+                </View>
+            </View>
 
             <View style={styles.heatRow}>
                 <View style={styles.dowCol}>
@@ -282,11 +304,15 @@ function YearHeatmap({ items }: { items: CheckInFeedItem[] }) {
                         </View>
                         <View style={styles.heatGrid}>
                             {weeks.map((col, wi) => (
-                                <View key={wi} style={styles.heatCol}>
+                                <Animated.View
+                                    key={wi}
+                                    entering={FadeInDown.delay(Math.max(0, wi - (HEAT_WEEKS - 16)) * 18).duration(240)}
+                                    style={styles.heatCol}
+                                >
                                     {col.map((cell, di) => (
                                         <View key={di} style={[styles.heatCell, lvStyle[level(cell.count)]]} />
                                     ))}
-                                </View>
+                                </Animated.View>
                             ))}
                         </View>
                     </View>
@@ -304,19 +330,21 @@ function YearHeatmap({ items }: { items: CheckInFeedItem[] }) {
             <View style={styles.dowChart}>
                 {dowRate.map((pct, i) => (
                     <View key={DOW[i]} style={styles.dowItem}>
-                        <Text style={styles.dowPct}>{pct}%</Text>
-                        <View
+                        <Text style={[styles.dowPct, pct === best && pct > 0 && styles.dowPctBest]}>{pct}%</Text>
+                        {/* 막대는 바닥에서 솟아오른다 — 가장 잘 지킨 요일만 진한 빨강 */}
+                        <Animated.View
+                            entering={ZoomIn.delay(120 + i * 50).springify().damping(14)}
                             style={[
                                 styles.dowBar,
                                 { height: 14 + pct * 0.5 },
-                                pct < 50 && styles.dowBarLow,
+                                pct === best && pct > 0 ? styles.dowBarBest : pct < 50 && styles.dowBarLow,
                             ]}
                         />
                         <Text style={styles.dowName}>{DOW[i]}</Text>
                     </View>
                 ))}
             </View>
-        </GlassView>
+        </Card>
     );
 }
 
@@ -376,6 +404,7 @@ function Polaroid({
 }
 
 export function CheckInFilmTab({ items, goal }: { items: CheckInFeedItem[]; goal: string | null }) {
+    const { supervisor } = useSupervisor();
     const shots = useMemo(
         () =>
             items.filter(
@@ -434,11 +463,11 @@ export function CheckInFilmTab({ items, goal }: { items: CheckInFeedItem[]; goal
 
     if (shots.length === 0) {
         return (
-            <GlassView intensity={14} style={[styles.card, styles.empty]}>
-                <PixelIcon name="cameraWide" size={34} tint={FAINT} />
+            <Card style={[styles.card, styles.empty]}>
+                <Ionicons name="camera-outline" size={30} color={V4.ink4} />
                 <Text style={styles.emptyText}>아직 사진 인증이 없어요</Text>
                 <Text style={styles.emptySub}>사진으로 인증하면 여기에 쌓입니다</Text>
-            </GlassView>
+            </Card>
         );
     }
 
@@ -483,23 +512,23 @@ export function CheckInFilmTab({ items, goal }: { items: CheckInFeedItem[]; goal
                     entering={FadeInDown.duration(300).springify().damping(16)}
                     style={styles.bubbleWrap}
                 >
-                    <GlassView intensity={16} style={styles.bubble}>
+                    <View style={styles.bubble}>
                         <View style={styles.bubbleHead}>
-                            <PixelIcon name="aiBuddy" size={22} />
+                            <Ionicons name="sparkles" size={14} color={V4.red} />
                             <Text style={styles.bubbleLabel}>AI 피드백</Text>
                         </View>
                         <Text style={styles.bubbleText} numberOfLines={4}>{feedback}</Text>
-                    </GlassView>
+                    </View>
                 <Animated.View style={[styles.tail, tailStyle]} />
             </Animated.View>
 
             <View style={styles.track} onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}>
                 <View style={styles.trackLine} pointerEvents="none" />
                 <View style={styles.finish} pointerEvents="none">
-                    <PixelIcon name="flagTall" size={22} tint="#101B36" />
+                    <Ionicons name="flag" size={20} color={V4.ink} />
                 </View>
-                <Animated.View style={[styles.car, carStyle]}>
-                    <PixelIcon name="car" size={CAR_W} tint={ACCENT} />
+                <Animated.View style={[styles.car, carStyle]} pointerEvents="none">
+                    <Supervisor config={supervisor} size={CAR_W} still interactive={false} />
                 </Animated.View>
             </View>
 
@@ -525,12 +554,18 @@ interface TimelineDay {
 function TrackNode({ status }: { status: DayStatus }) {
     if (status === 'done') {
         return (
-            <View style={styles.nodeDone}>
-                <PixelIcon name="check" size={9} tint="#FFFFFF" />
+            <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.nodeDone}>
+                <Ionicons name="checkmark" size={12} color={V4.onRed} />
+            </Animated.View>
+        );
+    }
+    if (status === 'missed') {
+        return (
+            <View style={styles.nodeMissed}>
+                <Ionicons name="close" size={10} color={V4.ink4} />
             </View>
         );
     }
-    if (status === 'missed') return <View style={styles.nodeMissed} />;
     if (status === 'today') return <View style={styles.nodeToday} />;
     return <View style={styles.nodeFuture} />;
 }
@@ -549,8 +584,9 @@ function TimelineRow({ day, isLast }: { day: TimelineDay; isLast: boolean }) {
                 </View>
             )}
 
-            <TouchableOpacity
-                activeOpacity={day.checkIns.length ? 0.8 : 1}
+            <Press
+                scale={day.checkIns.length ? 0.98 : 1}
+                haptic={day.checkIns.length ? 'select' : 'none'}
                 onPress={() => day.checkIns.length && setOpen((v) => !v)}
                 style={styles.tlRow}
             >
@@ -586,7 +622,7 @@ function TimelineRow({ day, isLast }: { day: TimelineDay; isLast: boolean }) {
 
                             {!open && advices.length > 0 && (
                                 <View style={styles.tlAiPeek}>
-                                    <PixelIcon name="aiBuddy" size={16} />
+                                    <Ionicons name="sparkles" size={13} color={V4.red} />
                                     <Text style={styles.tlAiPeekText} numberOfLines={1}>
                                         {advices[0].aiFeedback!.trim()}
                                     </Text>
@@ -622,15 +658,15 @@ function TimelineRow({ day, isLast }: { day: TimelineDay; isLast: boolean }) {
                                                     <Text style={styles.tlDetailNote}>{c.note}</Text>
                                                 )}
                                                 {!!c.aiFeedback?.trim() && (
-                                                    <GlassView intensity={12} style={styles.tlAiCard}>
+                                                    <View style={styles.tlAiCard}>
                                                         <View style={styles.tlAiHead}>
-                                                            <PixelIcon name="aiBuddy" size={18} />
+                                                            <Ionicons name="sparkles" size={13} color={V4.red} />
                                                             <Text style={styles.tlAiLabel}>AI 조언</Text>
                                                         </View>
                                                         <Text style={styles.tlAiText}>
                                                             {c.aiFeedback!.trim()}
                                                         </Text>
-                                                    </GlassView>
+                                                    </View>
                                                 )}
                                             </View>
                                         </View>
@@ -640,7 +676,7 @@ function TimelineRow({ day, isLast }: { day: TimelineDay; isLast: boolean }) {
                         </>
                     )}
                 </View>
-            </TouchableOpacity>
+            </Press>
         </View>
     );
 }
@@ -717,11 +753,11 @@ export function CheckInTimelineTab({ items, goal }: { items: CheckInFeedItem[]; 
 
     if (scoped.length === 0) {
         return (
-            <GlassView intensity={14} style={[styles.card, styles.empty]}>
-                <PixelIcon name="cal" size={34} tint={FAINT} />
+            <Card style={[styles.card, styles.empty]}>
+                <Ionicons name="calendar-outline" size={30} color={V4.ink4} />
                 <Text style={styles.emptyText}>아직 체크인 기록이 없어요</Text>
                 <Text style={styles.emptySub}>오늘의 체크인을 시작하면 쌓입니다</Text>
-            </GlassView>
+            </Card>
         );
     }
 
@@ -732,11 +768,11 @@ export function CheckInTimelineTab({ items, goal }: { items: CheckInFeedItem[]; 
                 <Text style={styles.sectionSub}>{range} · {doneCount}일 달림</Text>
             </View>
 
-            <GlassView intensity={16} style={[styles.card, { marginTop: 12, paddingHorizontal: 12 }]}>
+            <Card style={[styles.card, { marginTop: 12, paddingHorizontal: 12 }]}>
                 <View style={styles.tlCap}>
                     <View style={styles.tlCapRail} />
                     <View style={styles.capNode}>
-                        <PixelIcon name="flagTall" size={13} tint="#FFFFFF" />
+                        <Ionicons name="flag" size={12} color={V4.onRed} />
                     </View>
                     <Text style={styles.capLabel}>START</Text>
                 </View>
@@ -748,11 +784,11 @@ export function CheckInTimelineTab({ items, goal }: { items: CheckInFeedItem[]; 
                 <View style={styles.tlCap}>
                     <View style={styles.tlCapRailTop} />
                     <View style={styles.capNodeInk}>
-                        <PixelIcon name="flagTall" size={13} tint="#FFFFFF" />
+                        <Ionicons name="flag" size={12} color={V4.bg} />
                     </View>
                     <Text style={styles.capLabel}>NOW</Text>
                 </View>
-            </GlassView>
+            </Card>
         </View>
     );
 }
@@ -762,11 +798,11 @@ export function CheckInTimelineTab({ items, goal }: { items: CheckInFeedItem[]; 
 export default function CheckInStatsTab({ items }: { items: CheckInFeedItem[] }) {
     if (items.length === 0) {
         return (
-            <GlassView intensity={14} style={[styles.card, styles.empty]}>
-                <PixelIcon name="chart" size={34} tint={FAINT} />
+            <Card style={[styles.card, styles.empty]}>
+                <Ionicons name="stats-chart-outline" size={30} color={V4.ink4} />
                 <Text style={styles.emptyText}>아직 통계를 낼 기록이 없어요</Text>
                 <Text style={styles.emptySub}>체크인이 쌓이면 여기에 그려집니다</Text>
-            </GlassView>
+            </Card>
         );
     }
 
@@ -781,14 +817,7 @@ export default function CheckInStatsTab({ items }: { items: CheckInFeedItem[] })
 const styles = StyleSheet.create({
     stack: { gap: 12 },
 
-    card: {
-        borderRadius: 22,
-        paddingVertical: 16,
-        paddingHorizontal: 16,
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.78)',
-    },
+    card: { paddingVertical: 16, paddingHorizontal: 16 },
 
     sectionRow: {
         flexDirection: 'row',
@@ -796,48 +825,47 @@ const styles = StyleSheet.create({
         alignItems: 'baseline',
         marginBottom: 14,
     },
-    sectionLabel: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 1.2 },
-    sectionSub: { fontSize: 12, fontFamily: 'Mona', color: FAINT },
+    sectionLabel: { ...T.h, color: INK },
+    sectionSub: { ...T.caption, color: FAINT },
+    totalRow: { flexDirection: 'row', alignItems: 'flex-end' },
+    totalNum: { ...T.bodyB, color: ACCENT },
 
     /* 랩 차트 */
     lane: { gap: 9, paddingVertical: 12 },
-    laneDivider: { borderTopWidth: 1, borderTopColor: LINE },
+    laneDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: LINE },
     laneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
-    laneName: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: INK },
-    laneLap: { fontSize: 12, fontFamily: 'Mona', color: MUTED },
+    laneName: { flex: 1, ...T.bodyB, fontSize: 14, color: INK },
+    laneLap: { ...T.caption, color: FAINT },
     cells: { flexDirection: 'row', alignItems: 'stretch', height: 20, gap: 2 },
     weekGap: { width: 4 },
-    cell: { flex: 1, borderRadius: 2, backgroundColor: GROOVE },
+    cell: { flex: 1, borderRadius: 3, backgroundColor: GROOVE },
     cellOn: { backgroundColor: ACCENT },
     cellToday: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: ACCENT },
-    laneMeta: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 0.4 },
+    laneMeta: { ...T.caption, color: FAINT },
     streak: { color: ACCENT },
 
     /* 히트맵 */
     monthRow: { height: 15, marginBottom: 4 },
-    monthLabel: { position: 'absolute', fontSize: 12, fontFamily: 'Mona', color: FAINT },
+    monthLabel: { position: 'absolute', ...T.caption, fontSize: 11, color: FAINT },
     heatRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-end' },
     dowCol: { gap: 3 },
-    dowTick: { width: 16, height: 12, fontSize: 10, lineHeight: 12, fontFamily: 'Mona', color: FAINT },
+    dowTick: { width: 16, height: 12, fontSize: 10, lineHeight: 12, fontFamily: 'Pretendard-Medium', color: FAINT },
     heatGrid: { flexDirection: 'row', gap: 3 },
     heatCol: { gap: 3 },
-    heatCell: { width: 12, height: 12, borderRadius: 2 },
-    lv0: { backgroundColor: GROOVE },
-    lv1: { backgroundColor: 'rgba(255, 48, 72, 0.30)' },
-    lv2: { backgroundColor: 'rgba(255, 48, 72, 0.55)' },
-    lv3: { backgroundColor: 'rgba(255, 48, 72, 0.78)' },
-    lv4: { backgroundColor: ACCENT },
+    heatCell: { width: 12, height: 12, borderRadius: 4 },
 
     legend: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 12 },
-    legendText: { fontSize: 12, fontFamily: 'Mona', color: FAINT },
-    legendCell: { width: 12, height: 12, borderRadius: 2 },
+    legendText: { ...T.caption, fontSize: 11, color: FAINT },
+    legendCell: { width: 12, height: 12, borderRadius: 4 },
 
     dowChart: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 20 },
     dowItem: { flex: 1, alignItems: 'center', gap: 5 },
-    dowPct: { fontSize: 12, fontFamily: 'Mona', color: FAINT },
-    dowBar: { alignSelf: 'stretch', backgroundColor: ACCENT, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-    dowBarLow: { backgroundColor: 'rgba(255, 48, 72, 0.35)' },
-    dowName: { fontSize: 12, fontFamily: 'Mona', color: MUTED },
+    dowPct: { ...T.caption, fontSize: 11, color: FAINT },
+    dowPctBest: { color: ACCENT },
+    dowBar: { alignSelf: 'stretch', backgroundColor: V4.coral, borderRadius: 6 },
+    dowBarBest: { backgroundColor: ACCENT },
+    dowBarLow: { backgroundColor: V4.redTint },
+    dowName: { ...T.caption, color: MUTED },
 
     /* 필름 스트립 */
     filmWrap: { gap: 14 },
@@ -846,83 +874,79 @@ const styles = StyleSheet.create({
 
     bubbleWrap: { marginTop: 4 },
     bubble: {
-        borderRadius: 20,
+        borderRadius: R4.md,
         paddingVertical: 13,
         paddingHorizontal: 15,
         gap: 8,
-        backgroundColor: 'rgba(255, 254, 250, 0.23)',
-        borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.80)',
+        backgroundColor: V4.redSoft,
     },
-    bubbleHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    bubbleLabel: { fontSize: 12, fontFamily: 'Mona', color: ACCENT, letterSpacing: 0.72 },
-    bubbleText: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', lineHeight: 18 },
+    bubbleHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    bubbleLabel: { ...T.caption, color: ACCENT },
+    bubbleText: { ...T.small, color: INK_2 },
     tail: {
         width: 14,
         height: 14,
         marginTop: -7,
-        backgroundColor: 'rgba(255, 254, 250, 0.62)',
-        borderRightWidth: 1.5,
-        borderBottomWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.80)',
+        backgroundColor: V4.redSoft,
     },
 
-    track: { height: 44, justifyContent: 'center', marginTop: 10 },
+    track: { height: 48, justifyContent: 'center', marginTop: 10 },
     trackLine: {
         position: 'absolute',
         left: 0,
         right: 0,
-        height: 2,
+        height: 3,
+        borderRadius: 2,
         backgroundColor: GROOVE,
     },
     finish: { position: 'absolute', right: 0 },
     car: { position: 'absolute', left: 0 },
     page: { alignItems: 'center', justifyContent: 'center' },
     polaroid: {
-        backgroundColor: 'rgba(255, 255, 255, 0.86)',
-        borderRadius: 6,
+        backgroundColor: V4.bg,
+        borderRadius: R4.md,
         padding: 11,
         paddingBottom: 14,
         gap: 11,
-        shadowColor: '#13285F',
-        shadowOffset: { width: 0, height: 14 },
-        shadowOpacity: 0.20,
-        shadowRadius: 26,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: LINE,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.12,
+        shadowRadius: 24,
         elevation: 6,
     },
-    polaroidShot: { aspectRatio: 1, borderRadius: 2, overflow: 'hidden', backgroundColor: GROOVE },
+    polaroidShot: { aspectRatio: 1, borderRadius: R4.sm, overflow: 'hidden', backgroundColor: GROOVE },
     polaroidCaption: { gap: 4, paddingHorizontal: 2 },
     shotImg: { width: '100%', height: '100%' },
-    frameDate: { fontSize: 12, fontFamily: 'Mona', color: INK },
+    frameDate: { ...T.bodyB, fontSize: 14, color: INK },
     frameTime: { color: FAINT },
-    frameGoal: { fontSize: 12, fontFamily: 'Mona', color: MUTED },
-    frameNote: { fontSize: 12, fontFamily: 'Mona', color: FAINT, lineHeight: 18 },
-    filmHint: { fontSize: 12, fontFamily: 'Mona', color: FAINT, textAlign: 'center', letterSpacing: 0.6 },
+    frameGoal: { ...T.small, color: MUTED },
+    frameNote: { ...T.small, color: FAINT },
+    filmHint: { ...T.caption, color: FAINT, textAlign: 'center' },
 
     /* 목표 칩 */
-    chipScroll: { marginHorizontal: -18, marginBottom: 14 },
-    chipRow: { gap: 7, paddingHorizontal: 18 },
+    chipScroll: { marginHorizontal: -20 },
+    chipRow: { gap: 8, paddingHorizontal: 20 },
     chip: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 7,
+        gap: 6,
         maxWidth: 220,
-        paddingHorizontal: 13,
-        height: 34,
-        borderRadius: 17,
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.76)',
+        paddingHorizontal: 14,
+        height: 36,
+        borderRadius: R4.full,
+        backgroundColor: V4.surface,
     },
-    chipOn: { backgroundColor: ACCENT, borderColor: ACCENT },
-    chipText: { flexShrink: 1, fontSize: 12, fontFamily: 'Mona', color: MUTED },
-    chipTextOn: { color: '#FFFFFF' },
-    chipCount: { fontSize: 12, fontFamily: 'Mona', color: FAINT },
-    chipCountOn: { color: 'rgba(255, 255, 255, 0.75)' },
+    chipOn: { backgroundColor: V4.ink },
+    chipText: { flexShrink: 1, ...T.small, color: MUTED },
+    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
+    chipCount: { ...T.caption, color: FAINT },
+    chipCountOn: { color: 'rgba(255, 255, 255, 0.7)' },
 
     /* 타임라인 */
     tlRow: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 48 },
-    tlDate: { width: 46, fontSize: 12, fontFamily: 'Mona', color: FAINT, paddingTop: 6, textAlign: 'right' },
+    tlDate: { width: 46, ...T.caption, color: FAINT, paddingTop: 6, textAlign: 'right' },
     tlDateToday: { color: ACCENT },
     tlRail: { width: 34, alignItems: 'center', paddingTop: 4 },
     railLine: {
@@ -932,60 +956,58 @@ const styles = StyleSheet.create({
         width: 2,
         backgroundColor: GROOVE,
     },
-    railLineOn: { backgroundColor: 'rgba(255, 48, 72, 0.45)' },
+    railLineOn: { backgroundColor: V4.redTint },
     railLineEnd: { bottom: 12 },
     nodeDone: {
         width: 20, height: 20, borderRadius: 10, backgroundColor: ACCENT,
         alignItems: 'center', justifyContent: 'center',
     },
     nodeMissed: {
-        width: 16, height: 16, borderRadius: 8, marginTop: 2,
-        borderWidth: 1.5, borderColor: 'rgba(255, 48, 72, 0.32)',
-        backgroundColor: 'rgba(255, 254, 250, 0.5)',
+        width: 18, height: 18, borderRadius: 9, marginTop: 1,
+        backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
     },
     nodeToday: {
         width: 20, height: 20, borderRadius: 10,
         borderWidth: 2.5, borderColor: ACCENT,
-        backgroundColor: 'rgba(255, 254, 250, 0.7)',
+        backgroundColor: V4.bg,
     },
     nodeFuture: {
         width: 10, height: 10, borderRadius: 5, marginTop: 5,
-        backgroundColor: 'rgba(120, 104, 78, 0.18)',
+        backgroundColor: GROOVE,
     },
     tlBody: { flex: 1, paddingTop: 4, paddingBottom: 10, gap: 5 },
     tlHeadRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-    tlTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: INK },
-    tlTime: { fontSize: 12, fontFamily: 'Mona', color: FAINT },
-    tlMissed: { fontSize: 12, fontFamily: 'Mona', color: 'rgba(255, 48, 72, 0.55)' },
-    tlStreak: { fontSize: 12, fontFamily: 'Mona', color: ACCENT },
+    tlTitle: { flex: 1, ...T.bodyB, fontSize: 14, color: INK },
+    tlTime: { ...T.caption, color: FAINT },
+    tlMissed: { ...T.caption, color: V4.ink4 },
+    tlStreak: { ...T.caption, color: ACCENT },
     tlShots: { flexDirection: 'row', gap: 5, flexWrap: 'wrap' },
-    tlShot: { width: 44, height: 44, borderRadius: 8, backgroundColor: GROOVE },
-    tlDetail: { gap: 8, marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: LINE },
+    tlShot: { width: 44, height: 44, borderRadius: R4.sm, backgroundColor: GROOVE },
+    tlDetail: { gap: 8, marginTop: 4, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: LINE },
     tlDetailRow: { flexDirection: 'row', gap: 10 },
-    tlDetailTime: { width: 40, fontSize: 12, fontFamily: 'Mona', color: FAINT },
-    tlDetailTitle: { fontSize: 12, fontFamily: 'Mona', color: INK_2 },
-    tlDetailNote: { fontSize: 12, fontFamily: 'Mona', color: FAINT, lineHeight: 18 },
+    tlDetailTime: { width: 40, ...T.caption, color: FAINT },
+    tlDetailTitle: { ...T.small, color: INK_2 },
+    tlDetailNote: { ...T.small, color: FAINT },
 
     tlAiPeek: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-    tlAiPeekText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: INK_2 },
-    tlAiPeekMore: { fontSize: 12, fontFamily: 'Mona', color: ACCENT },
+    tlAiPeekText: { flex: 1, ...T.small, color: INK_2 },
+    tlAiPeekMore: { ...T.caption, color: ACCENT },
     tlAiCard: {
         marginTop: 4,
-        borderRadius: 14,
+        borderRadius: R4.sm,
         paddingVertical: 9,
         paddingHorizontal: 11,
         gap: 5,
-        backgroundColor: 'rgba(255, 255, 255, 0.24)',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.74)',
+        backgroundColor: V4.redSoft,
     },
-    tlAiHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    tlAiLabel: { fontSize: 12, fontFamily: 'Mona', color: ACCENT, letterSpacing: 0.72 },
-    tlAiText: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', lineHeight: 18 },
+    tlAiHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    tlAiLabel: { ...T.caption, color: ACCENT },
+    tlAiText: { ...T.small, color: INK_2 },
 
     monthDivider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, marginBottom: 8, marginLeft: 52 },
-    monthDividerText: { fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 0.72 },
-    monthDividerLine: { flex: 1, height: 1, backgroundColor: LINE },
+    monthDividerText: { ...T.caption, color: MUTED },
+    monthDividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: LINE },
 
     tlCap: { flexDirection: 'row', alignItems: 'center', height: 34 },
     tlCapRail: { position: 'absolute', left: 62, top: 17, bottom: -6, width: 2, backgroundColor: GROOVE },
@@ -998,10 +1020,10 @@ const styles = StyleSheet.create({
         marginLeft: 52, width: 24, height: 24, borderRadius: 12, backgroundColor: INK,
         alignItems: 'center', justifyContent: 'center',
     },
-    capLabel: { marginLeft: 12, fontSize: 12, fontFamily: 'Mona', color: MUTED, letterSpacing: 0.96 },
+    capLabel: { marginLeft: 12, ...T.caption, color: MUTED, letterSpacing: 0.8 },
 
     /* 빈 상태 */
     empty: { alignItems: 'center', gap: 10, paddingVertical: 44 },
-    emptyText: { fontSize: 12, fontFamily: 'Mona', color: INK_2 },
-    emptySub: { fontSize: 12, fontFamily: 'Mona', color: FAINT },
+    emptyText: { ...T.bodyB, color: INK_2 },
+    emptySub: { ...T.small, color: FAINT },
 });
