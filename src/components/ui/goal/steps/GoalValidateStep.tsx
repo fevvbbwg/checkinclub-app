@@ -1,16 +1,15 @@
-import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import PixelIcon from '@components/pixel/PixelIcon';
 import { GoalValidationResponse } from '@/types/goal';
-import GlassView from '@components/common/GlassView';
-
-const HC = {
-    text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94',
-    green: '#1E3F94', card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)',
-    field: '#F5F7FC', fieldBorder: '#D6E0F6',
-};
-const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
+import SupervisorSays from '@components/supervisor/SupervisorSays';
+import Card from '@components/v4/Card';
+import Button from '@components/v4/Button';
+import Progress from '@components/v4/Progress';
+import MorphText from '@components/v4/MorphText';
+import Aura from '@components/v4/Aura';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface Props {
     validation: GoalValidationResponse;
@@ -21,139 +20,148 @@ interface Props {
     handleNext: () => void;
 }
 
+const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
+
 export default function GoalValidateStep({ validation, title, setTitle, applyRefinedGoal, handleBack, handleNext }: Props) {
     const valid = validation.valid ?? validation.isValid ?? false;
     const checks = validation.principleChecks ?? [];
     const refined = validation.refinedGoal;
     const score = validation.score ?? 0;
+    const [focus, setFocus] = useState(false);
 
     return (
-        <View>
-            <View style={styles.headRow}>
-                <View style={styles.coachDisc}><PixelIcon name="aiBuddy" size={34} /></View>
-                <View style={{ flex: 1 }}>
-                    <Text style={styles.headTitle}>AI 감독관 목표 점검</Text>
-                    <Text style={styles.headSub}>
-                        {valid ? '좋아요! 객관적으로 측정 가능한 목표예요.' : '조금 더 구체적으로 다듬으면 완주 확률이 올라가요.'}
-                    </Text>
-                </View>
-            </View>
+        <View style={styles.wrap}>
+            <Animated.View entering={rise(0)}>
+                <SupervisorSays
+                    mood={valid ? 'happy' : 'idle'}
+                    title="AI 감독관 목표 점검"
+                    subtitle={valid ? '좋아요! 객관적으로 측정 가능한 목표예요.' : '조금 더 구체적으로 다듬으면 완주 확률이 올라가요.'}
+                />
+            </Animated.View>
 
-            <GlassView style={[styles.card, softShadow]}>
-                <View style={styles.scoreRow}>
-                    <Text style={styles.scoreLabel}>SMART 점수</Text>
-                    <Text style={[styles.scoreValue, { color: valid ? HC.green : HC.red }]}>{score}점</Text>
-                </View>
-                <View style={styles.scoreTrack}>
-                    <View style={[styles.scoreFill, { width: `${Math.max(0, Math.min(100, score))}%`, backgroundColor: valid ? HC.green : HC.red }]} />
-                </View>
-
-                {checks.map((c) => (
-                    <View key={c.key} style={styles.checkRow}>
-                        <Ionicons
-                            name={c.passed ? 'checkmark-circle' : 'close-circle'}
-                            size={18}
-                            color={c.passed ? HC.green : '#E0466E'}
-                            style={{ marginTop: 1 }}
-                        />
-                        <View style={{ flex: 1, marginLeft: 8 }}>
-                            <Text style={styles.checkLabel}>{c.label}</Text>
-                            <Text style={styles.checkReason}>{c.reason}</Text>
+            <Animated.View entering={rise(1)}>
+                <Card padding={0}>
+                    <View style={styles.scoreBox}>
+                        <View style={styles.scoreRow}>
+                            <Text style={styles.scoreLabel}>SMART 점수</Text>
+                            <View style={styles.scoreValueRow}>
+                                <MorphText value={score} style={[styles.scoreValue, !valid && { color: V4.red }]} />
+                                <Text style={styles.scoreUnit}>점</Text>
+                            </View>
                         </View>
+                        <Progress percent={Math.max(0, Math.min(100, score))} height={8} delay={160} />
                     </View>
-                ))}
-            </GlassView>
+
+                    {checks.map((c, i) => (
+                        <Animated.View key={c.key} entering={rise(i + 2)} style={styles.checkRow}>
+                            <Ionicons
+                                name={c.passed ? 'checkmark-circle' : 'close-circle'}
+                                size={20}
+                                color={c.passed ? V4.red : V4.ink4}
+                            />
+                            <View style={styles.flex}>
+                                <Text style={styles.checkLabel}>{c.label}</Text>
+                                <Text style={styles.checkReason}>{c.reason}</Text>
+                            </View>
+                        </Animated.View>
+                    ))}
+                </Card>
+            </Animated.View>
 
             {refined ? (
-                <GlassView style={[styles.card, softShadow]}>
-                    <View style={styles.refinedHead}>
-                        <PixelIcon name="flag" size={16} />
-                        <Text style={styles.refinedTitle}>AI가 제안한 구체적인 목표</Text>
-                    </View>
+                <Animated.View entering={rise(3)}>
+                    <Card tone="red" padding={18} style={styles.refined}>
+                        <Aura height={180} strength={0.7} fade={null} />
+                        <View style={styles.refinedHead}>
+                            <Ionicons name="sparkles" size={14} color={V4.red} />
+                            <Text style={styles.refinedTitle}>AI가 제안한 구체적인 목표</Text>
+                        </View>
 
-                    <TextInput
-                        style={styles.input}
-                        value={title}
-                        onChangeText={setTitle}
-                        placeholder="목표를 입력하세요"
-                        placeholderTextColor={HC.faint}
-                        multiline
-                    />
+                        <TextInput
+                            style={[styles.input, focus && styles.inputFocus]}
+                            value={title}
+                            onChangeText={setTitle}
+                            placeholder="목표를 입력하세요"
+                            placeholderTextColor={V4.ink4}
+                            multiline
+                            onFocus={() => setFocus(true)}
+                            onBlur={() => setFocus(false)}
+                        />
 
-                    <View style={styles.chipRow}>
-                        {refined.metric ? <View style={styles.chip}><Text style={styles.chipText}>지표 · {refined.metric}</Text></View> : null}
-                        {refined.targetValue != null ? (
-                            <View style={styles.chip}><Text style={styles.chipText}>목표 · {refined.targetValue}{refined.unit ?? ''}</Text></View>
-                        ) : null}
-                        {refined.durationDays != null ? <View style={styles.chip}><Text style={styles.chipText}>기간 · {refined.durationDays}일</Text></View> : null}
-                    </View>
+                        <View style={styles.chipRow}>
+                            {refined.metric ? <View style={styles.chip}><Text style={styles.chipText}>지표 · {refined.metric}</Text></View> : null}
+                            {refined.targetValue != null ? (
+                                <View style={styles.chip}><Text style={styles.chipText}>목표 · {refined.targetValue}{refined.unit ?? ''}</Text></View>
+                            ) : null}
+                            {refined.durationDays != null ? <View style={styles.chip}><Text style={styles.chipText}>기간 · {refined.durationDays}일</Text></View> : null}
+                        </View>
 
-                    {refined.rationale ? <Text style={styles.rationale}>{refined.rationale}</Text> : null}
+                        {refined.rationale ? <Text style={styles.rationale}>{refined.rationale}</Text> : null}
 
-                    <TouchableOpacity style={styles.applyBtn} onPress={applyRefinedGoal} activeOpacity={0.85}>
-                        <Ionicons name="sparkles" size={14} color="#fff" />
-                        <Text style={styles.applyText}>AI 제안 적용하기</Text>
-                    </TouchableOpacity>
-                </GlassView>
+                        <Button label="AI 제안 적용하기" icon="sparkles" onPress={applyRefinedGoal} style={styles.applyBtn} />
+                    </Card>
+                </Animated.View>
             ) : null}
 
             {validation.clarifyingQuestion ? (
-                <View style={styles.noteBox}>
-                    <PixelIcon name="bulb" size={14} />
+                <Animated.View entering={rise(4)} style={styles.note}>
+                    <Ionicons name="bulb-outline" size={16} color={V4.ink2} />
                     <Text style={styles.noteText}>{validation.clarifyingQuestion}</Text>
-                </View>
+                </Animated.View>
             ) : null}
 
-            <View style={styles.btnRow}>
-                <TouchableOpacity style={styles.backBtn} onPress={handleBack} activeOpacity={0.8}>
-                    <Text style={styles.backText}>이전</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.nextBtn} onPress={handleNext} activeOpacity={0.85}>
-                    <Text style={styles.nextText}>이 목표로 계속</Text>
-                    <Ionicons name="chevron-forward" size={16} color="#fff" />
-                </TouchableOpacity>
-            </View>
+            <Animated.View entering={rise(5)} style={styles.btnRow}>
+                <Button label="이전" variant="secondary" onPress={handleBack} style={styles.backBtn} />
+                <Button label="이 목표로 계속" icon="chevron-forward" onPress={handleNext} style={styles.nextBtn} />
+            </Animated.View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    headRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-    coachDisc: { width: 56, height: 56, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
-    headTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    headSub: { fontSize: 12.5, fontFamily: 'Mona', color: HC.sub, marginTop: 3, lineHeight: 18 },
+    wrap: { gap: 14 },
+    flex: { flex: 1 },
 
-    card: { backgroundColor: HC.card, borderRadius: 22, borderWidth: 1.5, borderColor: HC.cardBorder, padding: 16, marginBottom: 14 },
+    scoreBox: { padding: 18, gap: 12 },
+    scoreRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+    scoreLabel: { ...T.small, color: V4.ink3 },
+    scoreValueRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
+    scoreValue: { ...T.num, color: V4.ink },
+    scoreUnit: { ...T.small, color: V4.ink3, marginBottom: 3 },
 
-    scoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-    scoreLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
-    scoreValue: { fontSize: 12, fontFamily: 'Mona' },
-    scoreTrack: { height: 8, borderRadius: 999, backgroundColor: '#EFF3FB', overflow: 'hidden', marginBottom: 14 },
-    scoreFill: { height: '100%', borderRadius: 999 },
+    checkRow: {
+        flexDirection: 'row', alignItems: 'flex-start', gap: 10,
+        paddingHorizontal: 18, paddingVertical: 13,
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
+    },
+    checkLabel: { ...T.bodyB, fontSize: 14, color: V4.ink },
+    checkReason: { ...T.small, color: V4.ink3, marginTop: 2 },
 
-    checkRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7, borderTopWidth: 1.5, borderTopColor: '#EFF3FB' },
-    checkLabel: { fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
-    checkReason: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 2, lineHeight: 18 },
+    refined: { overflow: 'hidden', gap: 12 },
+    refinedHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    refinedTitle: { ...T.caption, color: V4.red },
+    input: {
+        ...T.body, color: V4.ink,
+        backgroundColor: V4.bg, borderRadius: R4.md,
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 16, paddingVertical: 13, minHeight: 64, textAlignVertical: 'top',
+    },
+    inputFocus: { borderColor: V4.red },
 
-    refinedHead: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
-    refinedTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
-    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, padding: 13, fontSize: 12, fontFamily: 'Mona', color: HC.text, minHeight: 52, textAlignVertical: 'top' },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    chip: { backgroundColor: V4.bg, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 5 },
+    chipText: { ...T.caption, color: V4.ink2 },
 
-    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 },
-    chip: { backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-    chipText: { fontSize: 12.5, fontFamily: 'Mona', color: HC.purple },
+    rationale: { ...T.small, color: V4.ink2 },
+    applyBtn: { marginTop: 2 },
 
-    rationale: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 10, lineHeight: 18 },
-
-    applyBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: HC.red, borderRadius: 18, paddingVertical: 11, marginTop: 13 },
-    applyText: { color: '#fff', fontSize: 12.5, fontFamily: 'Mona' },
-
-    noteBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#E8EEFB', borderRadius: 18, padding: 12, marginBottom: 14 },
-    noteText: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: '#9A7B3A', lineHeight: 18 },
+    note: {
+        flexDirection: 'row', alignItems: 'center', gap: 8,
+        backgroundColor: V4.surface, borderRadius: R4.md, padding: 14,
+    },
+    noteText: { flex: 1, ...T.small, color: V4.ink2 },
 
     btnRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
-    backBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 18, backgroundColor: '#EFF3FB' },
-    backText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
-    nextBtn: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 14, borderRadius: 18, backgroundColor: HC.red },
-    nextText: { fontSize: 12.5, fontFamily: 'Mona', color: '#fff' },
+    backBtn: { flex: 1 },
+    nextBtn: { flex: 2 },
 });

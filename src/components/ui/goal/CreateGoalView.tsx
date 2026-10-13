@@ -1,26 +1,18 @@
-import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring, ZoomIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
-import PixelIcon from '@components/pixel/PixelIcon';
-import PageBackdrop from '@components/pixel/PageBackdrop';
+import { Ionicons } from '@expo/vector-icons';
 
 import GoalInputStep from './steps/GoalInputStep';
 import GoalValidateStep from './steps/GoalValidateStep';
 import GoalSurveyStep from './steps/GoalSurveyStep';
 import GoalAdditionalStep from './steps/GoalAdditionalStep';
 import GoalResultStep from './steps/GoalResultStep2';
-import GlassView from '@components/common/GlassView';
-import NavyHeader from '@components/v3/NavyHeader';
-import { Type, V3 } from '@/constants/v3';
+import Screen from '@components/v4/Screen';
+import { R4, Spring, T, V4 } from '@/constants/v4';
 
-const HC = { text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94' };
-
-const STEPS = [
-    { key: 'input', label: '목표', icon: 'flag' },
-    { key: 'survey', label: '설문', icon: 'bulb' },
-    { key: 'additional', label: 'AI 질문', icon: 'robot' },
-    { key: 'done', label: '코스', icon: 'target' },
-];
+const STEPS = ['목표', '설문', 'AI 질문', '코스'];
 
 const STEP_TITLES = ['목표 정하기', '나에 대해 알려주기', 'AI 추가 질문', '코스 확인'];
 
@@ -31,29 +23,37 @@ function stepIndex(step: string) {
     return 0;
 }
 
-/** 네이비 밴드 안에 얹히는 4단계 인디케이터 */
+/** 한 칸. 지금 칸은 빨강이 스프링으로 차오르고, 지난 칸엔 체크가 튀어나온다 */
+function StepCell({ label, state }: { label: string; state: 'done' | 'now' | 'next' }) {
+    const fill = useSharedValue(state === 'next' ? 0 : 1);
+    useEffect(() => {
+        fill.value = withSpring(state === 'next' ? 0 : 1, Spring.gentle);
+    }, [state, fill]);
+    const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }));
+
+    return (
+        <View style={styles.cell}>
+            <View style={styles.track}>
+                <Animated.View style={[styles.fill, bar]} />
+            </View>
+            <View style={styles.cellLabelRow}>
+                {state === 'done' && (
+                    <Animated.View entering={ZoomIn.springify().damping(12)}>
+                        <Ionicons name="checkmark-circle" size={13} color={V4.red} />
+                    </Animated.View>
+                )}
+                <Text style={[styles.cellLabel, state !== 'next' && styles.cellLabelOn]}>{label}</Text>
+            </View>
+        </View>
+    );
+}
+
 function StepProgress({ current }: { current: number }) {
     return (
         <View style={styles.progress}>
-            {STEPS.map((s, i) => {
-                const active = i === current;
-                const done = i < current;
-                return (
-                    <View key={s.key} style={styles.progStepWrap}>
-                        <View style={styles.progStep}>
-                            <View style={[styles.progDisc, active && styles.progDiscOn, done && styles.progDiscDone]}>
-                                <PixelIcon
-                                    name={done ? 'check' : s.icon}
-                                    size={done ? 13 : 16}
-                                    tint={done ? V3.navy700 : '#FFFFFF'}
-                                />
-                            </View>
-                            <Text style={[styles.progLabel, (active || done) && styles.progLabelOn]}>{s.label}</Text>
-                        </View>
-                        {i < STEPS.length - 1 && <View style={[styles.progLine, done && styles.progLineOn]} />}
-                    </View>
-                );
-            })}
+            {STEPS.map((label, i) => (
+                <StepCell key={label} label={label} state={i < current ? 'done' : i === current ? 'now' : 'next'} />
+            ))}
         </View>
     );
 }
@@ -204,43 +204,27 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
     const current = stepIndex(props.step);
 
     return (
-        <View style={styles.screen}>
-            <PageBackdrop scene="create" />
-            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-                <NavyHeader
-                    showBack
-                    onBack={() => router.back()}
-                    eyebrow={`${current + 1} / ${STEPS.length} 단계`}
-                    title={STEP_TITLES[current]}
-                    showBell={false}
-                />
-
-                <View style={styles.body}>
-                    {renderStep()}
-                </View>
-            </ScrollView>
-        </View>
+        <Screen
+            showBack
+            onBack={() => router.back()}
+            aura
+            eyebrow={`${current + 1} / ${STEPS.length} 단계`}
+            title={STEP_TITLES[current]}
+        >
+            <StepProgress current={current} />
+            <Animated.View key={props.step} entering={FadeIn.duration(220)}>
+                {renderStep()}
+            </Animated.View>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: 'transparent' },
-    content: { paddingBottom: 140 },
-    body: { paddingHorizontal: 16, paddingTop: 16 },
-
-    progress: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 20 },
-    progStepWrap: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-    progStep: { alignItems: 'center', width: 52 },
-    progDisc: {
-        width: 38, height: 38, borderRadius: 14,
-        backgroundColor: 'rgba(255, 255, 255, 0.14)',
-        borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.28)',
-        alignItems: 'center', justifyContent: 'center',
-    },
-    progDiscOn: { backgroundColor: V3.red, borderColor: V3.red },
-    progDiscDone: { backgroundColor: 'rgba(255, 255, 255, 0.92)', borderColor: 'rgba(255, 255, 255, 0.92)' },
-    progLabel: { ...Type.pixel, color: V3.onNavyDim, marginTop: 6 },
-    progLabelOn: { color: V3.onNavy },
-    progLine: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255, 255, 255, 0.22)', marginTop: 18, marginHorizontal: -2 },
-    progLineOn: { backgroundColor: 'rgba(255, 255, 255, 0.82)' },
+    progress: { flexDirection: 'row', gap: 6, marginTop: -6, marginBottom: 6 },
+    cell: { flex: 1, gap: 6 },
+    track: { height: 4, borderRadius: R4.full, backgroundColor: V4.surface2, overflow: 'hidden' },
+    fill: { flex: 1, backgroundColor: V4.red, borderRadius: R4.full, transformOrigin: 'left' },
+    cellLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+    cellLabel: { ...T.caption, fontSize: 11, color: V4.ink4 },
+    cellLabelOn: { color: V4.ink },
 });
