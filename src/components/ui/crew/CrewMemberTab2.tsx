@@ -1,27 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import PixelIcon from '@components/pixel/PixelIcon';
-import { SegmentMask } from '../progress/SegmentProgress';
-import GlassView from '@components/common/GlassView';
 
-const HC = {
-    red: '#E8192C',
-    purple: '#1E3F94',
-    text: '#101B36',
-    sub: '#6B7897',
-    faint: '#9AA5BD',
-    card: 'rgba(255,255,255,0.9)',
-    cardBorder: 'rgba(255,255,255,0.95)',
-};
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import Button from '@components/v4/Button';
+import Progress from '@components/v4/Progress';
+import MorphText from '@components/v4/MorphText';
+import Sheet from '@components/v4/Sheet';
+import { R4, T, V4 } from '@/constants/v4';
 
-const softShadow = {
-    shadowColor: '#13285F',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 3,
-};
+const rise = (i: number) => FadeInDown.delay(60 + i * 50).springify().damping(18).stiffness(170);
 
 function actionsOf(member: any) {
     return (member.courseActions ?? []).slice().sort(
@@ -34,6 +24,24 @@ function todayProgressOf(member: any) {
     const total = actions.length;
     const done = actions.filter((a: any) => a.isCompleted ?? a.completed).length;
     return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+
+function Avatar({ uri, name, size }: { uri?: string | null; name?: string; size: number }) {
+    if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+    return (
+        <View style={[styles.avatarFallback, { width: size, height: size, borderRadius: size / 2 }]}>
+            <Text style={[styles.avatarInitial, size > 50 && styles.avatarInitialLg]}>{name?.slice(0, 1) ?? '?'}</Text>
+        </View>
+    );
+}
+
+function LeaderChip() {
+    return (
+        <View style={styles.leaderChip}>
+            <Ionicons name="star" size={10} color={V4.red} />
+            <Text style={styles.leaderText}>크루장</Text>
+        </View>
+    );
 }
 
 export default function CrewMemberTab2(props: any) {
@@ -62,51 +70,52 @@ export default function CrewMemberTab2(props: any) {
     return (
         <View>
             <View style={styles.head}>
-                <Text style={styles.headTitle}>멤버 <Text style={{ color: HC.red }}>{members.length}</Text></Text>
+                <View style={styles.headLeft}>
+                    <Text style={styles.headTitle}>멤버</Text>
+                    <Text style={styles.headCount}>{members.length}</Text>
+                </View>
                 <Text style={styles.headSort}>수행률순</Text>
             </View>
 
             {members.length === 0 ? (
-                <GlassView style={[styles.card, styles.empty, softShadow]}>
-                    <PixelIcon name="people" size={38} />
+                <Card style={styles.empty}>
+                    <Ionicons name="people-outline" size={30} color={V4.ink4} />
                     <Text style={styles.emptyText}>아직 멤버가 없어요.</Text>
-                </GlassView>
+                </Card>
             ) : (
-                sorted.map((m, i) => {
-                    const info = rankInfoOf(m);
-                    const t = todayProgressOf(m);
-                    const pct = info?.rate ?? t.pct;
-                    const avatar = getFullImageUrl?.(m.profileImageUrl);
-                    const isLeader = m.role === 'LEADER';
-                    return (
-                        <TouchableOpacity key={m.id ?? i} style={[styles.row, softShadow]} onPress={() => setSelected(m)} activeOpacity={0.85}>
-                            <View style={[styles.rank, i < 3 && styles.rankTop]}>
-                                <Text style={[styles.rankText, i < 3 && styles.rankTextTop]}>{i + 1}</Text>
-                            </View>
-                            {avatar ? (
-                                <Image source={{ uri: avatar }} style={styles.avatar} />
-                            ) : (
-                                <View style={styles.avatarFallback}><Text style={styles.avatarInitial}>{m.name?.slice(0, 1) ?? '?'}</Text></View>
-                            )}
-                            <View style={{ flex: 1 }}>
-                                <View style={styles.nameRow}>
-                                    <Text style={styles.name} numberOfLines={1}>{m.name}</Text>
-                                    {isLeader ? (
-                                        <View style={styles.leaderChip}>
-                                            <PixelIcon name="trophy" size={10} />
-                                            <Text style={styles.leaderText}>크루장</Text>
+                <Card padding={0}>
+                    {sorted.map((m, i) => {
+                        const info = rankInfoOf(m);
+                        const t = todayProgressOf(m);
+                        const pct = info?.rate ?? t.pct;
+                        const avatar = getFullImageUrl?.(m.profileImageUrl);
+                        const isLeader = m.role === 'LEADER';
+                        return (
+                            <Animated.View key={m.id ?? i} entering={rise(i)}>
+                                <Press
+                                    scale={0.98}
+                                    onPress={() => setSelected(m)}
+                                    style={[styles.row, i > 0 && styles.divider]}
+                                >
+                                    {/* 1등만 빨강 — 순위가 색으로 먼저 읽힌다 */}
+                                    <Text style={[styles.rank, i === 0 && styles.rankTop]}>{i + 1}</Text>
+                                    <Avatar uri={avatar} name={m.name} size={40} />
+                                    <View style={styles.flex}>
+                                        <View style={styles.nameRow}>
+                                            <Text style={styles.name} numberOfLines={1}>{m.name}</Text>
+                                            {isLeader ? <LeaderChip /> : null}
                                         </View>
-                                    ) : null}
-                                </View>
-                                <View style={styles.barRow}>
-                                    <View style={styles.barTrack}><View style={[styles.barFill, { width: `${pct}%` }]} /><SegmentMask /></View>
-                                    <Text style={styles.barText}>{pct}%</Text>
-                                </View>
-                            </View>
-                            <Ionicons name="chevron-forward" size={16} color={HC.faint} />
-                        </TouchableOpacity>
-                    );
-                })
+                                        <View style={styles.barRow}>
+                                            <Progress percent={pct} height={6} delay={120 + i * 60} style={styles.flex} />
+                                            <Text style={styles.barText}>{pct}%</Text>
+                                        </View>
+                                    </View>
+                                    <Ionicons name="chevron-forward" size={16} color={V4.ink4} />
+                                </Press>
+                            </Animated.View>
+                        );
+                    })}
+                </Card>
             )}
 
             <MemberDetailModal
@@ -127,48 +136,37 @@ function MemberDetailModal({ member, info, avatar, onClose }: any) {
     const rate = info?.rate ?? t.pct;
 
     return (
-        <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-            <Pressable style={styles.backdrop} onPress={onClose}>
-                <Pressable style={[styles.sheet, softShadow]} onPress={(e) => e.stopPropagation()}>
-                    <View style={styles.sheetHandle} />
-
+        <Sheet visible onClose={onClose} height={0.74}>
+            {(close) => (
+                <View style={styles.flex}>
                     <View style={styles.profileRow}>
-                        {avatar ? (
-                            <Image source={{ uri: avatar }} style={styles.bigAvatar} />
-                        ) : (
-                            <View style={styles.bigAvatarFallback}><Text style={styles.bigAvatarInitial}>{member.name?.slice(0, 1) ?? '?'}</Text></View>
-                        )}
-                        <View style={{ flex: 1 }}>
+                        <Avatar uri={avatar} name={member.name} size={60} />
+                        <View style={styles.flex}>
                             <View style={styles.nameRow}>
                                 <Text style={styles.bigName} numberOfLines={1}>{member.name}</Text>
-                                {isLeader ? (
-                                    <View style={styles.leaderChip}>
-                                        <PixelIcon name="trophy" size={10} />
-                                        <Text style={styles.leaderText}>크루장</Text>
-                                    </View>
-                                ) : null}
+                                {isLeader ? <LeaderChip /> : null}
                             </View>
                             <Text style={styles.roleText}>{isLeader ? '크루를 이끄는 레이서' : '함께 달리는 레이서'}</Text>
                         </View>
                     </View>
 
                     <View style={styles.statRow}>
-                        <GlassView style={styles.statBox}>
-                            <Text style={styles.statValue}>{info?.rank ? `#${info.rank}` : '-'}</Text>
+                        <View style={styles.statBox}>
+                            <MorphText value={info?.rank ? `#${info.rank}` : '-'} style={styles.statValue} />
                             <Text style={styles.statLabel}>크루 순위</Text>
-                        </GlassView>
-                        <GlassView style={styles.statBox}>
-                            <Text style={[styles.statValue, { color: HC.red }]}>{rate}%</Text>
+                        </View>
+                        <View style={styles.statBox}>
+                            <MorphText value={`${rate}%`} style={[styles.statValue, { color: V4.red }]} />
                             <Text style={styles.statLabel}>수행률</Text>
-                        </GlassView>
-                        <GlassView style={styles.statBox}>
-                            <Text style={styles.statValue}>{t.done}/{t.total}</Text>
+                        </View>
+                        <View style={styles.statBox}>
+                            <MorphText value={`${t.done}/${t.total}`} style={styles.statValue} />
                             <Text style={styles.statLabel}>오늘 체크인</Text>
-                        </GlassView>
+                        </View>
                     </View>
 
-                    <Text style={styles.sectionTitle}>코스 행동 {actions.length}</Text>
-                    <ScrollView style={{ maxHeight: 260 }} showsVerticalScrollIndicator={false}>
+                    <Text style={styles.sectionTitle}>코스 행동 <Text style={styles.sectionCount}>{actions.length}</Text></Text>
+                    <ScrollView style={styles.flex} showsVerticalScrollIndicator={false}>
                         {actions.length === 0 ? (
                             <Text style={styles.emptyText}>등록된 행동이 없어요.</Text>
                         ) : (
@@ -176,91 +174,82 @@ function MemberDetailModal({ member, info, avatar, onClose }: any) {
                                 const done = a.isCompleted ?? a.completed;
                                 const measurement = a.kind === 'MEASUREMENT';
                                 return (
-                                    <View key={idx} style={styles.actionRow}>
-                                        <View style={[styles.kindChip, measurement ? styles.kindMeasure : styles.kindEffort]}>
-                                            <Text style={[styles.kindText, measurement ? styles.kindTextMeasure : styles.kindTextEffort]}>
-                                                {measurement ? '측정형' : '노력형'}
-                                            </Text>
+                                    <Animated.View key={idx} entering={rise(idx)} style={[styles.actionRow, idx > 0 && styles.divider]}>
+                                        <View style={styles.kindChip}>
+                                            <Text style={styles.kindText}>{measurement ? '측정형' : '노력형'}</Text>
                                         </View>
                                         <Text style={styles.actionTitle} numberOfLines={2}>{a.title}</Text>
-                                        <View style={[styles.todayChip, done ? styles.todayDone : styles.todayWait]}>
-                                            <Text style={[styles.todayChipText, done ? styles.todayDoneText : styles.todayWaitText]}>
-                                                {done ? '오늘완료' : '대기'}
-                                            </Text>
-                                        </View>
-                                    </View>
+                                        {done ? (
+                                            <View style={styles.doneChip}>
+                                                <Ionicons name="checkmark" size={12} color={V4.onRed} />
+                                                <Text style={styles.doneText}>오늘완료</Text>
+                                            </View>
+                                        ) : (
+                                            <Text style={styles.waitText}>대기</Text>
+                                        )}
+                                    </Animated.View>
                                 );
                             })
                         )}
                     </ScrollView>
 
-                    <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.85}>
-                        <Text style={styles.closeBtnText}>닫기</Text>
-                    </TouchableOpacity>
-                </Pressable>
-            </Pressable>
-        </Modal>
+                    <Button label="닫기" variant="secondary" onPress={close} style={styles.closeBtn} />
+                </View>
+            )}
+        </Sheet>
     );
 }
 
 const styles = StyleSheet.create({
-    head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, marginHorizontal: 2 },
-    headTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    headSort: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
+    flex: { flex: 1 },
 
-    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16 },
-    empty: { alignItems: 'center', paddingVertical: 30 },
-    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12, textAlign: 'center' },
+    head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 },
+    headLeft: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+    headTitle: { ...T.h, color: V4.ink },
+    headCount: { ...T.bodyB, color: V4.ink3 },
+    headSort: { ...T.caption, color: V4.ink3 },
 
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 10 },
-    rank: { width: 26, height: 26, borderRadius: 8, backgroundColor: '#EFF3FB', alignItems: 'center', justifyContent: 'center' },
-    rankTop: { backgroundColor: '#FFECEF' },
-    rankText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-    rankTextTop: { color: HC.red },
-    avatar: { width: 42, height: 42, borderRadius: 22 },
-    avatarFallback: { width: 42, height: 42, borderRadius: 22, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
-    avatarInitial: { fontSize: 12, fontFamily: 'Mona', color: HC.purple },
+    empty: { alignItems: 'center', gap: 10, paddingVertical: 32 },
+    emptyText: { ...T.body, color: V4.ink3, textAlign: 'center', paddingVertical: 10 },
+
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    rank: { width: 20, textAlign: 'center', ...T.bodyB, color: V4.ink3 },
+    rankTop: { color: V4.red },
+    avatarFallback: { backgroundColor: V4.surface, alignItems: 'center', justifyContent: 'center' },
+    avatarInitial: { ...T.bodyB, color: V4.ink2 },
+    avatarInitialLg: { ...T.title },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    name: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    leaderChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#E8EEFB', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
-    leaderText: { fontSize: 12, fontFamily: 'Mona', color: '#E08A1E' },
-    barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 7 },
-    barTrack: { flex: 1, height: 5, borderRadius: 6, backgroundColor: '#EFF3FB', overflow: 'hidden' },
-    barFill: { height: 5, borderRadius: 6, backgroundColor: HC.red },
-    barText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, width: 38, textAlign: 'right' },
+    name: { ...T.bodyB, color: V4.ink, flexShrink: 1 },
+    leaderChip: {
+        flexDirection: 'row', alignItems: 'center', gap: 3,
+        backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 7, paddingVertical: 2,
+    },
+    leaderText: { ...T.caption, fontSize: 11, color: V4.red },
+    barRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
+    barText: { ...T.caption, color: V4.ink2, width: 38, textAlign: 'right' },
 
-    backdrop: { flex: 1, backgroundColor: 'rgba(20,16,30,0.45)', justifyContent: 'flex-end' },
-    sheet: { backgroundColor: 'rgba(255, 255, 255, 0.24)', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26 },
-    sheetHandle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 6, backgroundColor: '#D6E0F6', marginBottom: 16 },
+    profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 18 },
+    bigName: { ...T.title, fontSize: 22, lineHeight: 28, color: V4.ink, flexShrink: 1 },
+    roleText: { ...T.small, color: V4.ink3, marginTop: 4 },
 
-    profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
-    bigAvatar: { width: 60, height: 60, borderRadius: 26 },
-    bigAvatarFallback: { width: 60, height: 60, borderRadius: 26, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
-    bigAvatarInitial: { fontSize: 24, fontFamily: 'Mona', color: HC.purple },
-    bigName: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    roleText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, marginTop: 4 },
+    statRow: { flexDirection: 'row', gap: 8, marginBottom: 20 },
+    statBox: { flex: 1, backgroundColor: V4.surface, borderRadius: R4.md, paddingVertical: 14, alignItems: 'center', gap: 2 },
+    statValue: { ...T.num, fontSize: 22, lineHeight: 26, color: V4.ink },
+    statLabel: { ...T.caption, color: V4.ink3 },
 
-    statRow: { flexDirection: 'row', gap: 8, marginBottom: 18 },
-    statBox: { flex: 1, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 14, alignItems: 'center' },
-    statValue: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    statLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.faint, marginTop: 4 },
+    sectionTitle: { ...T.bodyB, color: V4.ink, marginBottom: 6 },
+    sectionCount: { color: V4.ink3 },
+    actionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
+    kindChip: { borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: V4.surface },
+    kindText: { ...T.caption, fontSize: 11, color: V4.ink2 },
+    actionTitle: { flex: 1, ...T.small, color: V4.ink },
+    doneChip: {
+        flexDirection: 'row', alignItems: 'center', gap: 3,
+        borderRadius: R4.full, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: V4.red,
+    },
+    doneText: { ...T.caption, fontSize: 11, color: V4.onRed },
+    waitText: { ...T.caption, color: V4.ink4 },
 
-    sectionTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginBottom: 10 },
-    actionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: 1.5, borderTopColor: '#EFF3FB' },
-    kindChip: { borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 },
-    kindMeasure: { backgroundColor: '#E8EEFB' },
-    kindEffort: { backgroundColor: '#E8EEFB' },
-    kindText: { fontSize: 12, fontFamily: 'Mona' },
-    kindTextMeasure: { color: '#1E3F94' },
-    kindTextEffort: { color: '#D9772F' },
-    actionTitle: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.text, lineHeight: 18 },
-    todayChip: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
-    todayDone: { backgroundColor: '#E8EEFB' },
-    todayWait: { backgroundColor: '#EFF3FB' },
-    todayChipText: { fontSize: 12, fontFamily: 'Mona' },
-    todayDoneText: { color: '#1E3F94' },
-    todayWaitText: { color: HC.faint },
-
-    closeBtn: { marginTop: 18, backgroundColor: HC.text, borderRadius: 18, paddingVertical: 14, alignItems: 'center' },
-    closeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    closeBtn: { marginTop: 14 },
 });
