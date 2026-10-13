@@ -6,10 +6,14 @@ import { Spring } from '@/constants/v4';
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
-export type HapticKind = 'light' | 'medium' | 'select' | 'none';
+export type HapticKind = 'light' | 'medium' | 'select' | 'success' | 'none';
 
 export function haptic(kind: HapticKind = 'light') {
     if (kind === 'none' || Platform.OS === 'web') return;
+    if (kind === 'success') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        return;
+    }
     if (kind === 'select') {
         Haptics.selectionAsync().catch(() => {});
         return;
