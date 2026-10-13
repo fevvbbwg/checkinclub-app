@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     Image,
     KeyboardAvoidingView,
@@ -8,17 +8,28 @@ import {
     StyleSheet,
     Text,
     TextInput,
-    TouchableOpacity,
     View,
 } from 'react-native';
-
-import NavyHeader from '@components/v3/NavyHeader';
-import Card from '@components/v3/Card';
-import PillButton from '@components/v3/PillButton';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+    FadeIn,
+    FadeInDown,
+    FadeOut,
+    LinearTransition,
+    useAnimatedStyle,
+    useSharedValue,
+    withSequence,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import PixelIcon from '@components/pixel/PixelIcon';
+
+import Aura from '@components/v4/Aura';
+import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
+import Segment from '@components/v4/Segment';
 import { TodayTask } from '../../../types/goal';
-import { R, Type, V3 } from '@/constants/v3';
+import { L4, R4, Spring, T, V4 } from '@/constants/v4';
 
 interface CheckInModalProps {
     visible: boolean;
@@ -36,22 +47,17 @@ interface CheckInModalProps {
 
 const MAX_NOTE = 200;
 
-function Radio({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+const rise = (i: number) => FadeInDown.delay(80 + i * 60).springify().damping(18).stiffness(170);
+
+function Need({ required }: { required: boolean }) {
     return (
-        <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={onPress}
-            style={[styles.radio, on && styles.radioOn]}
-        >
-            <View style={[styles.ring, on && styles.ringOn]}>
-                {on && <Ionicons name="checkmark" size={15} color={V3.onNavy} />}
-            </View>
-            <Text style={[styles.radioText, on && styles.radioTextOn]}>{label}</Text>
-        </TouchableOpacity>
+        <View style={[styles.need, required && styles.needOn]}>
+            <Text style={[styles.needText, required && styles.needTextOn]}>{required ? '필수' : '선택'}</Text>
+        </View>
     );
 }
 
-/** 오늘의 체크인 — design v3 02번 화면. 전체 화면 모달로 뜬다. */
+/** 오늘의 체크인. 전체 화면 모달로 뜬다. */
 export default function CheckInModal({
     visible,
     action,
@@ -65,17 +71,17 @@ export default function CheckInModal({
     onSubmit,
     onClose,
 }: CheckInModalProps) {
+    const insets = useSafeAreaInsets();
     const [completed, setCompleted] = useState(true);
+    const [focus, setFocus] = useState<'num' | 'memo' | null>(null);
 
     useEffect(() => {
         if (visible) setCompleted(true);
     }, [visible]);
 
-    if (!action) return null;
-
-    const method = action.verificationMethod;
+    const method = action?.verificationMethod;
     const needsNumeric =
-        action.actionKind === 'MEASUREMENT' ||
+        action?.actionKind === 'MEASUREMENT' ||
         method === 'NUMERIC_ONLY' ||
         method === 'NUMERIC_PHOTO';
     const needsPhoto = ['PHOTO_ONLY', 'PHOTO_TEXT', 'NUMERIC_PHOTO'].includes(method as string);
@@ -86,127 +92,153 @@ export default function CheckInModal({
     const textOk = !needsText || note.trim().length > 0;
     const canSubmit = numericOk && photoOk && textOk && !loading;
 
+    // 필수 칸을 다 채우는 순간 버튼이 한 번 튀어 오른다 — 이제 눌러도 된다는 신호
+    const pulse = useSharedValue(1);
+    const ready = completed && canSubmit;
+    const wasReady = useRef(ready);
+    useEffect(() => {
+        if (ready && !wasReady.current) {
+            pulse.value = withSequence(withTiming(1.05, { duration: 110 }), withSpring(1, Spring.bouncy));
+        }
+        wasReady.current = ready;
+    }, [ready, pulse]);
+    const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
+
+    if (!action) return null;
+
     return (
         <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
             <View style={styles.root}>
-                <KeyboardAvoidingView
-                    style={styles.flex}
-                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                >
+                <Aura height={insets.top + 300} />
+
+                <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                    <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
+                        <Press onPress={onClose} scale={0.88} style={styles.iconBtn} hitSlop={8}>
+                            <Ionicons name="close" size={22} color={V4.ink} />
+                        </Press>
+                        <Text style={styles.barTitle}>체크인</Text>
+                        <View style={styles.iconSlot} />
+                    </View>
+
                     <ScrollView
                         style={styles.flex}
                         contentContainerStyle={styles.scroll}
                         keyboardShouldPersistTaps="handled"
                         showsVerticalScrollIndicator={false}
                     >
-                        <NavyHeader
-                            title="오늘의 체크인"
-                            subtitle="작은 실천이, 더 좋은 하루를 만들어요."
-                            showBack
-                            showBell={false}
-                            onBack={onClose}
-                        />
+                        <Animated.View entering={rise(0)} style={styles.hero}>
+                            {!!(action.goalTitle || action.description) && (
+                                <Text style={styles.eyebrow} numberOfLines={1}>
+                                    {action.goalTitle || action.description}
+                                </Text>
+                            )}
+                            <Text style={styles.title} numberOfLines={3}>{action.title}</Text>
+                        </Animated.View>
 
-                        <View style={styles.body}>
-                            {/* 대상 액션 */}
-                            <Card>
-                                <View style={styles.taskRow}>
-                                    <View style={styles.thumb}>
-                                        <PixelIcon name="catExercise" size={34} />
-                                    </View>
-                                    <View style={styles.flex}>
-                                        <Text style={styles.taskTitle} numberOfLines={1}>{action.title}</Text>
-                                        {!!(action.goalTitle || action.description) && (
-                                            <Text style={styles.taskMeta} numberOfLines={1}>
-                                                {action.goalTitle || action.description}
-                                            </Text>
-                                        )}
-                                    </View>
-                                </View>
-                            </Card>
+                        <Animated.View entering={rise(1)} style={styles.block}>
+                            <Text style={styles.label}>오늘은 어떻게 실천했나요?</Text>
+                            <Segment
+                                tabs={['완료했어요', '아직이에요']}
+                                active={completed ? 0 : 1}
+                                onChange={(i) => setCompleted(i === 0)}
+                            />
+                        </Animated.View>
 
-                            <Card style={styles.formCard}>
-                                <Text style={styles.sectionTitle}>오늘은 어떻게 실천했나요?</Text>
-                                <View style={styles.radioRow}>
-                                    <Radio on={completed} label="완료했어요" onPress={() => setCompleted(true)} />
-                                    <Radio on={!completed} label="아직이에요" onPress={() => setCompleted(false)} />
-                                </View>
-
-                                {needsNumeric && completed && (
-                                    <>
-                                        <Text style={styles.sectionTitle}>측정값을 입력해 주세요</Text>
-                                        <View style={styles.field}>
+                        {completed && (
+                            <Animated.View
+                                entering={FadeIn.duration(200)}
+                                exiting={FadeOut.duration(140)}
+                                layout={LinearTransition.springify().damping(20)}
+                                style={styles.form}
+                            >
+                                {needsNumeric && (
+                                    <Animated.View entering={rise(2)} style={styles.block}>
+                                        <View style={styles.labelRow}>
+                                            <Text style={styles.label}>측정값</Text>
+                                            <Need required />
+                                        </View>
+                                        <View style={[styles.field, styles.numField, focus === 'num' && styles.fieldFocus]}>
                                             <TextInput
-                                                style={styles.fieldInput}
-                                                placeholder="예: 72.5"
-                                                placeholderTextColor={V3.ink4}
+                                                style={styles.numInput}
+                                                placeholder="0"
+                                                placeholderTextColor={V4.ink4}
                                                 value={valueReported}
                                                 onChangeText={setValueReported}
                                                 keyboardType="decimal-pad"
                                                 editable={!loading}
+                                                onFocus={() => setFocus('num')}
+                                                onBlur={() => setFocus(null)}
                                             />
                                         </View>
-                                    </>
+                                    </Animated.View>
                                 )}
 
-                                <View style={styles.sectionHead}>
-                                    <Text style={styles.sectionTitle}>한마디 남겨주세요</Text>
-                                    <Text style={styles.optional}>{needsText ? '(필수)' : '(선택)'}</Text>
-                                </View>
-                                <View style={styles.memoBox}>
-                                    <TextInput
-                                        style={styles.memoInput}
-                                        placeholder="오늘 실천을 한 문장으로 남겨보세요."
-                                        placeholderTextColor={V3.ink4}
-                                        value={note}
-                                        onChangeText={setNote}
-                                        multiline
-                                        maxLength={MAX_NOTE}
-                                        editable={!loading}
-                                    />
-                                    <Text style={styles.counter}>{note.length}/{MAX_NOTE}</Text>
-                                </View>
+                                <Animated.View entering={rise(3)} style={styles.block}>
+                                    <View style={styles.labelRow}>
+                                        <Text style={styles.label}>한마디</Text>
+                                        <Need required={needsText} />
+                                    </View>
+                                    <View style={[styles.field, styles.memo, focus === 'memo' && styles.fieldFocus]}>
+                                        <TextInput
+                                            style={styles.memoInput}
+                                            placeholder="오늘 실천을 한 문장으로 남겨보세요."
+                                            placeholderTextColor={V4.ink4}
+                                            value={note}
+                                            onChangeText={setNote}
+                                            multiline
+                                            maxLength={MAX_NOTE}
+                                            editable={!loading}
+                                            onFocus={() => setFocus('memo')}
+                                            onBlur={() => setFocus(null)}
+                                        />
+                                        <Text style={styles.counter}>{note.length}/{MAX_NOTE}</Text>
+                                    </View>
+                                </Animated.View>
 
-                                <View style={styles.sectionHead}>
-                                    <Text style={styles.sectionTitle}>오늘의 사진</Text>
-                                    <Text style={styles.optional}>{needsPhoto ? '(필수)' : '(선택)'}</Text>
-                                </View>
-                                <TouchableOpacity
-                                    style={styles.photoBox}
-                                    onPress={onPhotoPress}
-                                    disabled={loading}
-                                    activeOpacity={0.85}
-                                >
-                                    {photo ? (
-                                        <>
-                                            <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
-                                            <View style={styles.photoOverlay}>
-                                                <Text style={styles.photoOverlayText}>탭해서 변경</Text>
-                                            </View>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <View style={styles.plus}>
-                                                <PixelIcon name="plus" size={20} tint={V3.onNavy} />
-                                            </View>
-                                            <Text style={styles.photoHint}>사진을 추가해 보세요</Text>
-                                            <Text style={styles.photoSub}>{needsPhoto ? '(필수)' : '(선택)'}</Text>
-                                        </>
-                                    )}
-                                </TouchableOpacity>
-                            </Card>
-                        </View>
+                                <Animated.View entering={rise(4)} style={styles.block}>
+                                    <View style={styles.labelRow}>
+                                        <Text style={styles.label}>오늘의 사진</Text>
+                                        <Need required={needsPhoto} />
+                                    </View>
+                                    <Press
+                                        scale={0.98}
+                                        style={styles.photoBox}
+                                        onPress={onPhotoPress}
+                                        disabled={loading}
+                                    >
+                                        {photo ? (
+                                            <Animated.View entering={FadeIn.duration(260)} style={StyleSheet.absoluteFill}>
+                                                <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
+                                                <View style={styles.photoChip}>
+                                                    <Ionicons name="camera-reverse-outline" size={14} color={V4.ink} />
+                                                    <Text style={styles.photoChipText}>변경</Text>
+                                                </View>
+                                            </Animated.View>
+                                        ) : (
+                                            <>
+                                                <View style={styles.plus}>
+                                                    <Ionicons name="camera" size={22} color={V4.red} />
+                                                </View>
+                                                <Text style={styles.photoHint}>사진 추가</Text>
+                                            </>
+                                        )}
+                                    </Press>
+                                </Animated.View>
+                            </Animated.View>
+                        )}
                     </ScrollView>
 
-                    <View style={styles.footer}>
-                        <PillButton
-                            label={completed ? '체크인 완료' : '다음에 할게요'}
-                            icon={completed ? 'flag' : null}
-                            variant={completed ? 'red' : 'ghost'}
-                            loading={loading}
-                            disabled={completed && !canSubmit}
-                            onPress={completed ? onSubmit : onClose}
-                        />
+                    <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                        <Animated.View style={pulseStyle}>
+                            <Button
+                                label={completed ? '체크인 완료' : '다음에 할게요'}
+                                icon={completed ? 'checkmark' : undefined}
+                                variant={completed ? 'primary' : 'secondary'}
+                                loading={loading}
+                                disabled={completed && !canSubmit}
+                                onPress={completed ? onSubmit : onClose}
+                            />
+                        </Animated.View>
                     </View>
                 </KeyboardAvoidingView>
             </View>
@@ -215,79 +247,68 @@ export default function CheckInModal({
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V3.bg },
+    root: { flex: 1, backgroundColor: V4.bg },
     flex: { flex: 1 },
-    scroll: { paddingBottom: 20 },
-    body: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
 
-    taskRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    thumb: {
-        width: 52, height: 52, borderRadius: R.md,
-        backgroundColor: '#E8EEFB', borderWidth: 1, borderColor: '#D6E0F6',
+    bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
+    iconBtn: {
+        width: 40, height: 40, borderRadius: R4.full,
         alignItems: 'center', justifyContent: 'center',
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
     },
-    taskTitle: { ...Type.bodyB, color: V3.ink },
-    taskMeta: { ...Type.small, color: V3.ink3, marginTop: 3 },
+    iconSlot: { width: 40 },
+    barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
 
-    formCard: { gap: 10 },
-    sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 6 },
-    sectionTitle: { ...Type.bodyB, color: V3.navy800 },
-    optional: { ...Type.small, color: V3.ink4 },
+    scroll: { paddingHorizontal: L4.pad, paddingBottom: 24, gap: 22 },
+    hero: { paddingTop: 10 },
+    eyebrow: { ...T.small, color: V4.ink3 },
+    title: { ...T.title, color: V4.ink, marginTop: 6 },
 
-    radioRow: { flexDirection: 'row', gap: 10, marginTop: 2 },
-    radio: {
-        flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10,
-        height: 56, paddingHorizontal: 14,
-        borderRadius: R.md, borderWidth: 1.5, borderColor: V3.line, backgroundColor: V3.card,
-    },
-    radioOn: { borderColor: V3.red, backgroundColor: V3.redSoft },
-    ring: {
-        width: 24, height: 24, borderRadius: 12,
-        borderWidth: 1.5, borderColor: V3.ink4,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    ringOn: { backgroundColor: V3.red, borderColor: V3.red },
-    radioText: { ...Type.bodyM, color: V3.ink3 },
-    radioTextOn: { ...Type.bodyB, color: V3.red },
+    form: { gap: 22 },
+    block: { gap: 10 },
+    labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    label: { ...T.bodyB, color: V4.ink },
+    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
+    needOn: { backgroundColor: V4.redSoft },
+    needText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    needTextOn: { color: V4.red },
 
     field: {
-        borderRadius: R.md, paddingVertical: 14, paddingHorizontal: 14,
-        backgroundColor: V3.cardAlt, borderWidth: 1, borderColor: V3.line,
+        borderRadius: R4.md, backgroundColor: V4.surface,
+        borderWidth: 1.5, borderColor: 'transparent',
     },
-    fieldInput: { ...Type.body, color: V3.ink, padding: 0 },
-
-    memoBox: {
-        borderRadius: R.md, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8,
-        minHeight: 108, backgroundColor: V3.cardAlt, borderWidth: 1, borderColor: V3.line,
-    },
-    memoInput: { ...Type.body, color: V3.ink, padding: 0, flex: 1, minHeight: 62 },
-    counter: { ...Type.small, color: V3.ink4, alignSelf: 'flex-end' },
+    // 입력 중인 칸만 테두리가 생긴다 — 회색 면에서 흰 면으로 떠오르듯
+    fieldFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    numField: { paddingVertical: 14, paddingHorizontal: 18 },
+    numInput: { ...T.num, color: V4.ink, padding: 0 },
+    memo: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, minHeight: 120 },
+    memoInput: { ...T.body, color: V4.ink, padding: 0, flex: 1, minHeight: 66, textAlignVertical: 'top' },
+    counter: { ...T.caption, color: V4.ink4, alignSelf: 'flex-end' },
 
     photoBox: {
-        height: 168, borderRadius: R.md,
-        borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C7D1E4',
-        backgroundColor: V3.cardAlt,
-        alignItems: 'center', justifyContent: 'center', gap: 8,
+        height: 180, borderRadius: R4.card,
+        backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center', gap: 10,
         overflow: 'hidden',
     },
     plus: {
-        width: 44, height: 44, borderRadius: 22, backgroundColor: V3.navy500,
+        width: 52, height: 52, borderRadius: 26, backgroundColor: V4.bg,
         alignItems: 'center', justifyContent: 'center',
     },
-    photo: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-    photoOverlay: {
-        position: 'absolute', left: 0, right: 0, bottom: 0,
-        paddingVertical: 8, alignItems: 'center',
-        backgroundColor: 'rgba(16, 27, 54, 0.55)',
+    photo: { width: '100%', height: '100%' },
+    photoChip: {
+        position: 'absolute', right: 12, bottom: 12,
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        paddingHorizontal: 12, paddingVertical: 7, borderRadius: R4.full,
+        backgroundColor: 'rgba(255,255,255,0.9)',
     },
-    photoOverlayText: { ...Type.smallM, color: V3.onNavy },
-    photoHint: { ...Type.bodyM, color: V3.ink2 },
-    photoSub: { ...Type.small, color: V3.ink4 },
+    photoChipText: { ...T.caption, color: V4.ink },
+    photoHint: { ...T.small, color: V4.ink2 },
 
     footer: {
-        paddingHorizontal: 16, paddingTop: 12,
-        paddingBottom: Platform.OS === 'ios' ? 30 : 16,
-        backgroundColor: V3.bg,
-        borderTopWidth: 1, borderTopColor: V3.line,
+        paddingHorizontal: L4.pad, paddingTop: 12,
+        backgroundColor: V4.bg,
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
     },
 });
