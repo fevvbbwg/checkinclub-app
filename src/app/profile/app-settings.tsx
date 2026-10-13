@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Switch, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
+
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import { T, V4 } from '@/constants/v4';
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const rise = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(170);
 
 export default function AppSettingsScreen() {
-    const { theme, isDark, setDark } = useTheme();
-    const router = useRouter();
-    const S = createStyles(theme.colors);
+    // 다크모드 스위치만 ThemeContext 에 기대고, 이 화면의 색은 v4 토큰으로 고정한다
+    const { isDark, setDark } = useTheme();
 
     // 상태 관리
     const [language, setLanguage] = useState('ko'); // ko, en, jp
@@ -22,134 +28,141 @@ export default function AppSettingsScreen() {
     };
 
     return (
-        <SafeAreaView style={[S.screen, { backgroundColor: '#E5E5E5' }]}>
-            {/* 헤더 */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color={theme.colors.text100} />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>앱 설정</Text>
-                <View style={{ width: 24 }} />
-            </View>
+        <Screen showBack aura title="앱 설정" subtitle="앱 환경 설정">
+            {/* 1. 언어 설정 */}
+            <Animated.View entering={rise(0)}>
+                <Text style={styles.section}>언어</Text>
+                <Card padding={0}>
+                    <LanguageItem label="한국어" selected={language === 'ko'} onPress={() => setLanguage('ko')} />
+                    <LanguageItem label="English" selected={language === 'en'} onPress={() => setLanguage('en')} divider />
+                    <LanguageItem label="日本語" selected={language === 'jp'} onPress={() => setLanguage('jp')} divider />
+                </Card>
+            </Animated.View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-
-                {/* 1. 언어 설정 */}
-                <View style={[styles.sectionCard, { borderColor: '#2B4FA8', borderWidth: 2 }]}>
-                    <View style={S.rowCenter}>
-                        <Ionicons name="globe-outline" size={20} color={theme.colors.text100} />
-                        <Text style={styles.label}> 언어</Text>
-                    </View>
-                    <View style={{ marginTop: 20 }}>
-                        <LanguageItem label="한국어" selected={language === 'ko'} onPress={() => setLanguage('ko')} />
-                        <LanguageItem label="English" selected={language === 'en'} onPress={() => setLanguage('en')} />
-                        <LanguageItem label="日本語" selected={language === 'jp'} onPress={() => setLanguage('jp')} isLast={true} />
-                    </View>
-                </View>
-
-                {/* 2. 다크모드 */}
-                <View style={styles.sectionCard}>
-                    <View style={S.rowCenter}>
-                        <Ionicons name="moon-outline" size={20} color={theme.colors.text100} />
-                        <Text style={styles.label}> 다크모드</Text>
-                    </View>
-                    <View style={[S.rowBetween, { marginTop: 20 }]}>
-                        <View>
-                            <Text style={styles.itemTitle}>다크모드 활성화</Text>
-                            <Text style={styles.subText}>어두운 테마 활성화</Text>
+            {/* 2. 다크모드 */}
+            <Animated.View entering={rise(1)}>
+                <Text style={styles.section}>화면</Text>
+                <Card padding={0}>
+                    <View style={styles.row}>
+                        <IconTile icon="moon-outline" />
+                        <View style={styles.flex}>
+                            <Text style={styles.rowTitle}>다크모드 활성화</Text>
+                            <Text style={styles.rowSub}>어두운 테마 활성화</Text>
                         </View>
-                        <Switch value={isDark} onValueChange={(v) => { if (v !== isDark) setDark(v); }} trackColor={{ true: theme.colors.primary }} />
+                        <Switch
+                            value={isDark}
+                            onValueChange={(v) => { if (v !== isDark) setDark(v); }}
+                            trackColor={{ true: V4.red, false: V4.surface2 }}
+                        />
                     </View>
-                </View>
+                </Card>
+            </Animated.View>
 
-                {/* 3. 저장 공간 */}
-                <View style={styles.sectionCard}>
-                    <View style={S.rowCenter}>
-                        <Ionicons name="trash-outline" size={20} color={theme.colors.text100} />
-                        <Text style={styles.label}> 저장 공간</Text>
-                    </View>
-                    <View style={{ marginTop: 20 }}>
-                        <View style={S.rowBetween}>
-                            <Text style={styles.infoLabel}>캐시 사용량</Text>
-                            <Text style={styles.infoValue}>45.2 MB</Text>
+            {/* 3. 저장 공간 */}
+            <Animated.View entering={rise(2)}>
+                <Text style={styles.section}>저장 공간</Text>
+                <Card padding={0}>
+                    <InfoRow label="캐시 사용량" value="45.2 MB" />
+                    <InfoRow label="이미지 캐시" value="38.1 MB" divider />
+                    <Press scale={0.98} onPress={handleClearCache} style={[styles.row, styles.divider]}>
+                        <IconTile icon="trash-outline" />
+                        <View style={styles.flex}>
+                            <Text style={styles.rowTitle}>캐시 삭제</Text>
+                            <Text style={styles.rowSub}>캐시를 삭제하면 앱 성능이 일시적으로 느려질 수 있습니다.</Text>
                         </View>
-                        <View style={[S.rowBetween, { marginTop: 4 }]}>
-                            <Text style={styles.infoLabel}>이미지 캐시</Text>
-                            <Text style={styles.infoValue}>38.1 MB</Text>
-                        </View>
-                        <TouchableOpacity style={styles.outlineBtn} onPress={handleClearCache}>
-                            <Ionicons name="trash-outline" size={18} color={theme.colors.text100} />
-                            <Text style={styles.outlineBtnText}> 캐시 삭제</Text>
-                        </TouchableOpacity>
-                        <Text style={styles.footerNote}>캐시를 삭제하면 앱 성능이 일시적으로 느려질 수 있습니다.</Text>
-                    </View>
-                </View>
+                        <Ionicons name="chevron-forward" size={18} color={V4.ink4} />
+                    </Press>
+                </Card>
+            </Animated.View>
 
-                {/* 4. 앱 정보 */}
-                <View style={styles.sectionCard}>
-                    <View style={S.rowCenter}>
-                        <Ionicons name="information-circle-outline" size={20} color={theme.colors.text100} />
-                        <Text style={styles.label}> 앱 정보</Text>
-                    </View>
-                    <View style={{ marginTop: 20 }}>
-                        <View style={S.rowBetween}>
-                            <Text style={styles.infoLabel}>버전</Text>
-                            <Text style={styles.infoValue}>1.0.0</Text>
-                        </View>
-                        <View style={[S.rowBetween, { marginTop: 4 }]}>
-                            <Text style={styles.infoLabel}>빌드</Text>
-                            <Text style={styles.infoValue}>2026.03.16</Text>
-                        </View>
-                        <View style={[S.rowBetween, { marginTop: 4 }]}>
-                            <Text style={styles.infoLabel}>최신 버전</Text>
-                            <Text style={[styles.infoValue, { fontWeight: '400' }]}>최신 상태</Text>
-                        </View>
-                    </View>
-                </View>
+            {/* 4. 앱 정보 */}
+            <Animated.View entering={rise(3)}>
+                <Text style={styles.section}>앱 정보</Text>
+                <Card padding={0}>
+                    <InfoRow label="버전" value="1.0.0" />
+                    <InfoRow label="빌드" value="2026.03.16" divider />
+                    <InfoRow label="최신 버전" value="최신 상태" divider />
+                </Card>
+            </Animated.View>
 
-                {/* 5. 오픈소스 라이선스 */}
-                <View style={styles.sectionCard}>
-                    <View style={S.rowCenter}>
-                        <Ionicons name="phone-portrait-outline" size={20} color={theme.colors.text100} />
-                        <Text style={styles.label}> 오픈소스 라이선스</Text>
-                    </View>
-                    <TouchableOpacity style={[styles.outlineBtn, { marginTop: 20 }]}>
-                        <Text style={styles.outlineBtnText}>라이선스 보기</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.footerNote}>이 앱에서 사용된 오픈소스 라이브러리 정보</Text>
-                </View>
+            {/* 5. 오픈소스 라이선스 */}
+            <Animated.View entering={rise(4)}>
+                <Card padding={0}>
+                    <Press scale={0.98} style={styles.row}>
+                        <IconTile icon="document-text-outline" />
+                        <View style={styles.flex}>
+                            <Text style={styles.rowTitle}>라이선스 보기</Text>
+                            <Text style={styles.rowSub}>이 앱에서 사용된 오픈소스 라이브러리 정보</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={V4.ink4} />
+                    </Press>
+                </Card>
+            </Animated.View>
 
-                <Text style={styles.bottomCopyright}>레이스 챌린지 앱{"\n"}© 2026 Race Challenge. All rights reserved.</Text>
-            </ScrollView>
-        </SafeAreaView>
+            <Text style={styles.copyright}>레이스 챌린지 앱{"\n"}© 2026 Race Challenge. All rights reserved.</Text>
+        </Screen>
     );
 }
 
-function LanguageItem({ label, selected, onPress, isLast }: any) {
+function IconTile({ icon }: { icon: IconName }) {
     return (
-        <TouchableOpacity style={[styles.langRow, isLast && { marginBottom: 0 }]} onPress={onPress}>
-            <View style={styles.radioCircle}>{selected && <View style={styles.radioInner} />}</View>
-            <Text style={[styles.langLabel, selected && { fontWeight: '400' }]}>{label}</Text>
-        </TouchableOpacity>
+        <View style={styles.iconTile}>
+            <Ionicons name={icon} size={18} color={V4.ink} />
+        </View>
+    );
+}
+
+function InfoRow({ label, value, divider }: { label: string; value: string; divider?: boolean }) {
+    return (
+        <View style={[styles.infoRow, divider && styles.divider]}>
+            <Text style={styles.infoLabel}>{label}</Text>
+            <Text style={styles.infoValue}>{value}</Text>
+        </View>
+    );
+}
+
+/** 고른 언어에만 빨간 체크가 튀어나온다 */
+function LanguageItem({ label, selected, onPress, divider }: any) {
+    return (
+        <Press scale={0.98} haptic="select" onPress={onPress} style={[styles.row, divider && styles.divider]}>
+            <Text style={[styles.flex, styles.rowTitle, !selected && styles.langOff]}>{label}</Text>
+            {selected ? (
+                <Animated.View entering={ZoomIn.springify().damping(12).stiffness(260)} style={styles.check}>
+                    <Ionicons name="checkmark" size={14} color={V4.onRed} />
+                </Animated.View>
+            ) : (
+                <View style={styles.checkOff} />
+            )}
+        </Press>
     );
 }
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1.5, borderBottomColor: '#eee' },
-    headerTitle: { fontSize: 24, fontWeight: '400' },
-    scrollContent: { padding: 16, paddingBottom: 40 },
-    sectionCard: { backgroundColor: '#fff', borderRadius: 22, padding: 20, marginBottom: 16, borderWidth: 1.5, borderColor: '#000' },
-    label: { fontSize: 12, fontWeight: '400' },
-    langRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-    radioCircle: { width: 12, height: 12, borderRadius: 8, borderWidth: 2, borderColor: '#000', justifyContent: 'center', alignItems: 'center' },
-    radioInner: { width: 6, height: 6, borderRadius: 6, backgroundColor: '#000' },
-    langLabel: { fontSize: 12, marginLeft: 16 },
-    itemTitle: { fontSize: 12, fontWeight: '400' },
-    subText: { fontSize: 12, color: '#AAA', marginTop: 2 },
-    infoLabel: { fontSize: 12, color: '#666' },
-    infoValue: { fontSize: 12, fontWeight: '400' },
-    outlineBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#000', borderRadius: 18, padding: 12, marginTop: 16 },
-    outlineBtnText: { fontSize: 12, fontWeight: '400' },
-    footerNote: { fontSize: 12, color: '#AAA', marginTop: 8, textAlign: 'center' },
-    bottomCopyright: { textAlign: 'center', fontSize: 12, fontWeight: '400', marginTop: 10, lineHeight: 18 }
+    flex: { flex: 1 },
+    section: { ...T.caption, color: V4.ink3, marginBottom: 8, marginLeft: 4 },
+
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    iconTile: {
+        width: 36, height: 36, borderRadius: 18, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    rowTitle: { ...T.bodyB, color: V4.ink },
+    rowSub: { ...T.small, color: V4.ink3, marginTop: 1 },
+    langOff: { fontFamily: 'Pretendard', color: V4.ink2 },
+
+    check: {
+        width: 22, height: 22, borderRadius: 11, backgroundColor: V4.red,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    checkOff: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: V4.ink4 },
+
+    infoRow: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        paddingHorizontal: 16, paddingVertical: 14,
+    },
+    infoLabel: { ...T.small, color: V4.ink3 },
+    infoValue: { ...T.bodyB, fontSize: 14, color: V4.ink },
+
+    copyright: { ...T.caption, color: V4.ink4, textAlign: 'center', marginTop: 8, lineHeight: 18 },
 });
