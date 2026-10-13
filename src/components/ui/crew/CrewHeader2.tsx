@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import PixelIcon from '@components/pixel/PixelIcon';
 import crewService, { CrewNotice } from '@/services/CrewService';
-import GlassView from '@components/common/GlassView';
+import { resolveImageUrl } from '@utils/image';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import MorphText from '@components/v4/MorphText';
+import Aura from '@components/v4/Aura';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface CrewHeaderProps {
     crewId: number;
@@ -21,32 +25,18 @@ interface CrewHeaderProps {
     getFullImageUrl: (url?: string) => string | null;
 }
 
-const HC = {
-    red: '#E8192C',
-    purple: '#1E3F94',
-    text: '#101B36',
-    sub: '#6B7897',
-    faint: '#9AA5BD',
-    card: 'rgba(255,255,255,0.9)',
-    cardBorder: 'rgba(255,255,255,0.95)',
-};
+const rise = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(170);
 
-const softShadow = {
-    shadowColor: '#13285F',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 16,
-    elevation: 3,
-};
-
+/**
+ * 크루 상세의 머리 카드. 제목과 뒤로가기 · 설정은 화면 껍데기(Screen)가 맡고,
+ * 여기는 표지 · 숫자 세 개 · AI 재설계 · 고정 공지만 담는다.
+ */
 export default function CrewHeader2({
     crewId,
     crewInfo,
     memberCount,
     actionCount,
     handleGoToAiRedesign,
-    handleGoToSettings,
-    getFullImageUrl,
 }: CrewHeaderProps) {
     const [pinnedNotice, setPinnedNotice] = useState<CrewNotice | null>(null);
 
@@ -56,100 +46,104 @@ export default function CrewHeader2({
             .catch(() => {});
     }, [crewId]);
 
-    const cover = getFullImageUrl(crewInfo.coverImageUrl);
+    // 표지 주소엔 업로드 당시의 랜 IP 가 박혀 있다 — 목록과 같은 방식으로 지금 호스트로 갈아끼운다
+    const cover = resolveImageUrl(crewInfo.coverImageUrl) || null;
 
     return (
         <View style={styles.wrap}>
-            <View style={styles.topRow}>
-                <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.8}>
-                    <Ionicons name="chevron-back" size={20} color={HC.text} />
-                </TouchableOpacity>
-                <View style={styles.topRight}>
-                    {handleGoToSettings ? (
-                        <TouchableOpacity style={styles.iconBtn} onPress={handleGoToSettings} activeOpacity={0.8}>
-                            <Ionicons name="settings-outline" size={18} color={HC.text} />
-                        </TouchableOpacity>
-                    ) : null}
-                    <TouchableOpacity style={styles.iconBtn} onPress={() => router.push('/notification/NotificationScreen')} activeOpacity={0.8}>
-                        <PixelIcon name="bell" size={16} />
-                    </TouchableOpacity>
-                </View>
-            </View>
-
-            <GlassView style={[styles.card, softShadow]}>
-                <View style={styles.headRow}>
-                    <View style={styles.avatar}>
+            <Animated.View entering={rise(0)}>
+                <Card padding={0} style={styles.card}>
+                    <View style={styles.coverRow}>
                         {cover ? (
-                            <Image source={{ uri: cover }} style={styles.avatarImg} resizeMode="cover" />
+                            <Image source={{ uri: cover }} style={styles.cover} resizeMode="cover" />
                         ) : (
-                            <PixelIcon name="trophy" size={30} />
+                            <View style={[styles.cover, styles.coverEmpty]}>
+                                <Text style={styles.coverText}>{String(crewInfo.title ?? '?').slice(0, 1)}</Text>
+                            </View>
                         )}
                     </View>
-                    <View style={{ flex: 1 }}>
-                        <Text style={styles.title} numberOfLines={1}>{crewInfo.title}</Text>
-                        {crewInfo.description ? (
-                            <Text style={styles.desc} numberOfLines={1}>{crewInfo.description}</Text>
-                        ) : null}
+
+                    <View style={styles.statRow}>
+                        <Stat value={memberCount} unit="명" label="멤버" />
+                        <View style={styles.statDivider} />
+                        <Stat value={actionCount} unit="개" label="미션" />
+                        <View style={styles.statDivider} />
+                        <Stat value={crewInfo.consecutiveDays ?? 0} unit="일" label="연속" hot />
                     </View>
-                </View>
+                </Card>
+            </Animated.View>
 
-                <View style={styles.statRow}>
-                    <Stat icon="people" value={`${memberCount}명`} label="멤버" />
-                    <Stat icon="target" value={`${actionCount}개`} label="미션" divider />
-                    <Stat icon="fire" value={`${crewInfo.consecutiveDays}일`} label="연속" />
-                </View>
-
-                {handleGoToAiRedesign ? (
-                    <TouchableOpacity style={styles.aiBtn} onPress={handleGoToAiRedesign} activeOpacity={0.88}>
-                        <PixelIcon name="robot" size={18} />
-                        <Text style={styles.aiText}>AI 감독관에게 코스 재설계 받기</Text>
-                        <Ionicons name="chevron-forward" size={16} color={HC.purple} />
-                    </TouchableOpacity>
-                ) : null}
-            </GlassView>
+            {handleGoToAiRedesign ? (
+                <Animated.View entering={rise(1)}>
+                    <Press scale={0.98} onPress={handleGoToAiRedesign} style={styles.ai}>
+                        <Aura height={120} strength={0.8} fade={null} />
+                        <View style={styles.aiIcon}>
+                            <Ionicons name="sparkles" size={18} color={V4.red} />
+                        </View>
+                        <View style={styles.flex}>
+                            <Text style={styles.aiTitle}>AI 감독관에게 코스 재설계 받기</Text>
+                            <Text style={styles.aiSub}>지금 페이스에 맞게 미션을 다시 짜 드려요</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={16} color={V4.red} />
+                    </Press>
+                </Animated.View>
+            ) : null}
 
             {pinnedNotice ? (
-                <GlassView style={[styles.noticeRow, softShadow]}>
-                    <PixelIcon name="bell" size={14} />
+                <Animated.View entering={rise(2)} style={styles.notice}>
+                    <Ionicons name="megaphone-outline" size={16} color={V4.red} />
                     <Text style={styles.noticeText} numberOfLines={1}>{pinnedNotice.title}</Text>
-                </GlassView>
+                </Animated.View>
             ) : null}
         </View>
     );
 }
 
-function Stat({ icon, value, label, divider }: { icon: string; value: string; label: string; divider?: boolean }) {
+function Stat({ value, unit, label, hot }: { value: number; unit: string; label: string; hot?: boolean }) {
     return (
-        <View style={[styles.statItem, divider && styles.statDivider]}>
-            <PixelIcon name={icon} size={15} />
-            <Text style={styles.statValue}>{value}</Text>
+        <View style={styles.stat}>
+            <View style={styles.statValueRow}>
+                <MorphText value={value} style={[styles.statValue, hot && { color: V4.red }]} />
+                <Text style={styles.statUnit}>{unit}</Text>
+            </View>
             <Text style={styles.statLabel}>{label}</Text>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    wrap: { paddingHorizontal: 16, paddingTop: 8 },
-    topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-    topRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    iconBtn: { width: 40, height: 40, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
+    wrap: { gap: 10 },
+    flex: { flex: 1 },
 
-    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 18 },
-    headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    avatar: { width: 54, height: 54, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-    avatarImg: { width: '100%', height: '100%' },
-    title: { fontSize: 12, fontFamily: 'Mona', color: HC.text, letterSpacing: -0.3 },
-    desc: { fontSize: 12, color: HC.sub, marginTop: 3, fontFamily: 'Mona' },
+    card: { overflow: 'hidden' },
+    coverRow: { height: 140, backgroundColor: V4.surface },
+    cover: { width: '100%', height: '100%' },
+    coverEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: V4.redSoft },
+    coverText: { ...T.hero, fontSize: 44, lineHeight: 50, color: V4.red },
 
-    statRow: { flexDirection: 'row', marginTop: 16, borderTopWidth: 1.5, borderTopColor: '#EFF3FB', paddingTop: 14 },
-    statItem: { flex: 1, alignItems: 'center', gap: 3 },
-    statDivider: { borderLeftWidth: 1.5, borderRightWidth: 1.5, borderColor: '#EFF3FB' },
-    statValue: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 2 },
-    statLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
+    statRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16 },
+    stat: { flex: 1, alignItems: 'center', gap: 2 },
+    statDivider: { width: StyleSheet.hairlineWidth, height: 32, backgroundColor: V4.line },
+    statValueRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 1 },
+    statValue: { ...T.num, fontSize: 24, lineHeight: 28, color: V4.ink },
+    statUnit: { ...T.small, color: V4.ink3, marginBottom: 2 },
+    statLabel: { ...T.caption, color: V4.ink3 },
 
-    aiBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#EFF3FB', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
-    aiText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.purple },
+    ai: {
+        flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden',
+        backgroundColor: V4.redSoft, borderRadius: R4.card, padding: 16,
+    },
+    aiIcon: {
+        width: 40, height: 40, borderRadius: 20, backgroundColor: V4.bg,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    aiTitle: { ...T.bodyB, color: V4.ink },
+    aiSub: { ...T.small, color: V4.ink3, marginTop: 1 },
 
-    noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11 },
-    noticeText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#101B36' },
+    notice: {
+        flexDirection: 'row', alignItems: 'center', gap: 8,
+        backgroundColor: V4.surface, borderRadius: R4.full,
+        paddingHorizontal: 16, paddingVertical: 12,
+    },
+    noticeText: { flex: 1, ...T.small, color: V4.ink },
 });
