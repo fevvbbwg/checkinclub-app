@@ -19,6 +19,7 @@ import MorphText from '@components/v4/MorphText';
 import Supervisor from '@components/supervisor/Supervisor';
 import { useSupervisor } from '@/context/SupervisorContext';
 import { R4, T, V4 } from '@/constants/v4';
+import Chip from '@components/v4/Chip';
 
 const INK = V4.ink;
 const INK_2 = V4.ink2;
@@ -100,18 +101,7 @@ export function GoalChips({
             {goals.map((g) => {
                 const on = g.title === value;
                 return (
-                    <Press
-                        key={g.title}
-                        style={[styles.chip, on && styles.chipOn]}
-                        onPress={() => onChange(g.title)}
-                        scale={0.92}
-                        haptic="select"
-                    >
-                        <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1}>
-                            {g.title}
-                        </Text>
-                        <Text style={[styles.chipCount, on && styles.chipCountOn]}>{g.n}</Text>
-                    </Press>
+                    <Chip key={g.title} label={g.title} count={g.n} active={on} onPress={() => onChange(g.title)} />
                 );
             })}
         </ScrollView>
@@ -928,21 +918,6 @@ const styles = StyleSheet.create({
     /* 목표 칩 */
     chipScroll: { marginHorizontal: -20 },
     chipRow: { gap: 8, paddingHorizontal: 20 },
-    chip: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        maxWidth: 220,
-        paddingHorizontal: 14,
-        height: 36,
-        borderRadius: R4.full,
-        backgroundColor: V4.surface,
-    },
-    chipOn: { backgroundColor: V4.ink },
-    chipText: { flexShrink: 1, ...T.small, color: MUTED },
-    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
-    chipCount: { ...T.caption, color: FAINT },
-    chipCountOn: { color: 'rgba(255, 255, 255, 0.7)' },
 
     /* 타임라인 */
     tlRow: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 48 },

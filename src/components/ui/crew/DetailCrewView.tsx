@@ -6,7 +6,6 @@ import { TabType } from '@/types/crew';
 import type { ProfileResponse } from '@/types/profile';
 import { resolveImageUrl } from '@utils/image';
 import Screen from '@components/v4/Screen';
-import Press from '@components/v4/Press';
 import { R4, T, V4 } from '@/constants/v4';
 
 import CrewHeader from './CrewHeader2';
@@ -18,6 +17,7 @@ import CrewProfileTab from './CrewMyCourseTab';
 import CrewNoticeTab from './CrewNoticeTab2';
 import CourseDesignModal from './CourseDesignModal';
 import IconButton from '@components/v4/IconButton';
+import Chip from '@components/v4/Chip';
 
 interface CrewViewProps {
     crewId: number;
@@ -216,15 +216,7 @@ export default function DetailCrewView(props: CrewViewProps) {
                     {tabs.map((tab) => {
                         const isActive = activeTab === tab.key;
                         return (
-                            <Press
-                                key={tab.key}
-                                scale={0.92}
-                                haptic="select"
-                                onPress={() => handleTabChange(tab.key)}
-                                style={[styles.tab, isActive && styles.tabOn]}
-                            >
-                                <Text style={[styles.tabText, isActive && styles.tabTextOn]}>{tab.label}</Text>
-                            </Press>
+                            <Chip key={tab.key} label={tab.label} active={isActive} onPress={() => handleTabChange(tab.key)} />
                         );
                     })}
                 </ScrollView>
@@ -255,8 +247,4 @@ const styles = StyleSheet.create({
 
     tabScroll: { marginHorizontal: -20, marginTop: 6 },
     tabRow: { paddingHorizontal: 20, gap: 8 },
-    tab: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
-    tabOn: { backgroundColor: V4.ink },
-    tabText: { ...T.small, color: V4.ink2 },
-    tabTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
 });

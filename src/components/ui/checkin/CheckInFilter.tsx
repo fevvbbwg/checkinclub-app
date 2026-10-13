@@ -1,7 +1,7 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
-import Press from '@components/v4/Press';
-import { R4, T, V4 } from '@/constants/v4';
+import { ScrollView, StyleSheet } from 'react-native';
+
+import Chip from '@components/v4/Chip';
 
 export type FilterType = 'ALL' | 'EXECUTION' | 'MEASUREMENT';
 
@@ -28,15 +28,7 @@ export default function CheckInFilter({ filter, onFilterChange }: CheckInFilterP
             {FILTERS.map((item) => {
                 const on = filter === item.key;
                 return (
-                    <Press
-                        key={item.key}
-                        scale={0.92}
-                        haptic="select"
-                        onPress={() => onFilterChange(item.key)}
-                        style={[styles.chip, on && styles.chipOn]}
-                    >
-                        <Text style={[styles.chipText, on && styles.chipTextOn]}>{item.label}</Text>
-                    </Press>
+                    <Chip key={item.key} label={item.label} active={on} onPress={() => onFilterChange(item.key)} />
                 );
             })}
         </ScrollView>
@@ -46,8 +38,4 @@ export default function CheckInFilter({ filter, onFilterChange }: CheckInFilterP
 const styles = StyleSheet.create({
     scroll: { marginHorizontal: -20, flexGrow: 0 },
     row: { paddingHorizontal: 20, gap: 8 },
-    chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
-    chipOn: { backgroundColor: V4.ink },
-    chipText: { ...T.small, color: V4.ink2 },
-    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
 });
