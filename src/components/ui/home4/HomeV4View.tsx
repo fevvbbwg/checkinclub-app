@@ -16,6 +16,7 @@ import Aura from '@components/v4/Aura';
 import CheckInModal from '@components/ui/checkin/CheckInModal';
 import CheckInResultModal from '@components/ui/checkin/CheckInResultModal';
 import ActivityPanel from './ActivityPanel';
+import SupervisorCard from '@components/supervisor/SupervisorCard';
 import type { GoalResponse, TodayTask } from '@/types/goal';
 import { R4, T, V4 } from '@/constants/v4';
 
@@ -184,6 +185,10 @@ export default function HomeV4View(props: any) {
                 refreshing={loading}
                 onRefresh={props.loadDashboard}
             >
+                <Animated.View entering={rise(0)}>
+                    <SupervisorCard streak={dashboard?.currentStreak ?? 0} remaining={remaining} total={total} />
+                </Animated.View>
+
                 {/* 오늘 */}
                 <Animated.View entering={rise(0)}>
                     <Card padding={20}>

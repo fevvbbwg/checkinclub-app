@@ -27,6 +27,8 @@ import Aura from '@components/v4/Aura';
 import Press from '@components/v4/Press';
 import StreamText from '@components/v4/StreamText';
 import { useAIChatting } from '@hooks/aiChat/useAIChatting';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
 import { ChatMessage } from '@/types/aiChat';
 import { Ease, L4, R4, S4, T, V4 } from '@/constants/v4';
 
@@ -40,6 +42,7 @@ const NAV_CLEAR = 64 + 18;
  */
 export default function AIChattingContainer() {
     const insets = useSafeAreaInsets();
+    const { supervisor } = useSupervisor();
     const {
         messages, input, setInput,
         loading, initialLoading, scrollRef,
@@ -66,9 +69,10 @@ export default function AIChattingContainer() {
                 <View style={[styles.head, { paddingTop: insets.top + 12 }]}>
                     <View style={styles.flex}>
                         <Text style={styles.title}>AI 코치</Text>
-                        <Text style={styles.sub}>오늘의 레이스, 무엇이든 물어보세요.</Text>
+                        <Text style={styles.sub}>{supervisor.name} 감독관에게 무엇이든 물어보세요.</Text>
                     </View>
-                    <Orb size={52} busy={loading || initialLoading} />
+                    {/* 생각하는 동안은 신나서 깡충 — 답을 짜내는 중 */}
+                    <Supervisor config={supervisor} size={72} mood={loading ? 'cheer' : 'idle'} glow={0.6} />
                 </View>
 
                 <ScrollView
@@ -80,7 +84,7 @@ export default function AIChattingContainer() {
                 >
                     {initialLoading ? (
                         <Animated.View entering={FadeIn.duration(240)} style={styles.calling}>
-                            <Orb size={72} busy />
+                            <Supervisor config={supervisor} size={100} mood="cheer" interactive={false} />
                             <Text style={styles.callingText}>AI 감독관을 호출하는 중이에요...</Text>
                         </Animated.View>
                     ) : (
@@ -275,7 +279,7 @@ const styles = StyleSheet.create({
 
     head: {
         flexDirection: 'row', alignItems: 'center', gap: 12,
-        paddingHorizontal: L4.pad, paddingBottom: 10,
+        paddingHorizontal: L4.pad, paddingBottom: 2,
     },
     title: { ...T.hero, color: V4.ink },
     sub: { ...T.body, color: V4.ink2, marginTop: 4 },
