@@ -1,24 +1,35 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import React from 'react';
-import {
-    View, Text,
-    TouchableOpacity, StyleSheet, Platform,
-} from 'react-native';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing } from '@/constants/theme';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import PixelIcon from '@components/pixel/PixelIcon';
 import AuthInput from '@components/ui/auth/AuthInput';
-import PressableScale from '@components/ui/auth/PressableScale';
+import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
+import { R4, T, V4 } from '@/constants/v4';
+
+/** 입력하는 동안 바로 보이는 조건 한 줄. 맞으면 빨간 체크가 튀어나온다 */
+function Rule({ ok, label }: { ok: boolean; label: string }) {
+    return (
+        <View style={styles.rule}>
+            {ok ? (
+                <Animated.View entering={ZoomIn.springify().damping(12)}>
+                    <Ionicons name="checkmark-circle" size={14} color={V4.red} />
+                </Animated.View>
+            ) : (
+                <Ionicons name="ellipse-outline" size={14} color={V4.ink4} />
+            )}
+            <Text style={[styles.ruleText, ok && styles.ruleTextOn]}>{label}</Text>
+        </View>
+    );
+}
 
 export default function SignupForm(props: any) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
+    const pw = String(props.password ?? '');
+    const pwc = String(props.passwordConfirm ?? '');
 
     return (
-        <View style={styles.container}>
+        <View>
             <AuthInput
                 icon="profile"
                 label="아이디"
@@ -37,7 +48,13 @@ export default function SignupForm(props: any) {
                 onChangeText={props.setPassword}
                 textContentType="none"
                 autoComplete="off"
+                containerStyle={styles.tight}
             />
+            {pw.length > 0 && (
+                <Animated.View entering={FadeIn.duration(180)} style={styles.rules}>
+                    <Rule ok={pw.length >= 8} label="8자 이상" />
+                </Animated.View>
+            )}
 
             <AuthInput
                 icon="key"
@@ -48,16 +65,22 @@ export default function SignupForm(props: any) {
                 onChangeText={props.setPasswordConfirm}
                 textContentType="none"
                 autoComplete="off"
+                containerStyle={styles.tight}
             />
+            {pwc.length > 0 && (
+                <Animated.View entering={FadeIn.duration(180)} style={styles.rules}>
+                    <Rule ok={pwc === pw} label={pwc === pw ? '비밀번호가 같아요' : '비밀번호가 달라요'} />
+                </Animated.View>
+            )}
 
-            <View style={styles.rowInputs}>
+            <View style={styles.row}>
                 <AuthInput
                     icon="profile"
                     label="이름"
                     placeholder="실명"
                     value={props.userName}
                     onChangeText={props.setUserName}
-                    containerStyle={{ flex: 1, marginRight: Spacing.sm }}
+                    containerStyle={styles.nameCol}
                 />
                 <AuthInput
                     label="전화번호"
@@ -65,7 +88,7 @@ export default function SignupForm(props: any) {
                     value={props.phone}
                     onChangeText={props.setPhone}
                     keyboardType="phone-pad"
-                    containerStyle={{ flex: 1.6 }}
+                    containerStyle={styles.phoneCol}
                 />
             </View>
 
@@ -80,16 +103,14 @@ export default function SignupForm(props: any) {
             />
 
             <View style={styles.dateField}>
-                <View style={styles.labelRow}>
-                    <PixelIcon name="cal" size={14} />
-                    <Text style={styles.label}>생년월일</Text>
-                </View>
-                <TouchableOpacity style={styles.dateBox} onPress={props.onShowDatePicker} activeOpacity={0.8}>
-                    <Text style={{ color: props.birthDateString ? '#101B36' : '#9AA5BD', fontSize: 12, fontFamily: 'Mona' }}>
+                <Text style={styles.label}>생년월일</Text>
+                <Press scale={0.98} haptic="select" onPress={props.onShowDatePicker} style={styles.dateBox}>
+                    <Ionicons name="calendar-outline" size={18} color={props.birthDateString ? V4.red : V4.ink3} />
+                    <Text style={[styles.dateText, !props.birthDateString && styles.datePlaceholder]}>
                         {props.birthDateString || '날짜를 선택하세요'}
                     </Text>
-                    <Ionicons name="calendar-outline" size={18} color={C.text400} />
-                </TouchableOpacity>
+                    <Ionicons name="chevron-forward" size={16} color={V4.ink4} />
+                </Press>
             </View>
 
             {props.showDatePicker && (
@@ -102,60 +123,46 @@ export default function SignupForm(props: any) {
             )}
 
             {Platform.OS === 'ios' && props.showDatePicker && (
-                <TouchableOpacity
-                    style={[styles.iosConfirmBtn, { backgroundColor: C.border100 }]}
-                    onPress={props.onCloseDatePicker}
-                >
-                    <Text style={[styles.iosConfirmText, { color: C.text100 }]}>완료</Text>
-                </TouchableOpacity>
+                <Button label="완료" variant="secondary" onPress={props.onCloseDatePicker} style={styles.iosDone} />
             )}
 
-            <PressableScale style={[S.btnPrimary, theme.shadows.red, { marginTop: Spacing.sm }]} onPress={props.onSubmit}>
-                <Text style={S.btnPrimaryText}>회원가입</Text>
-            </PressableScale>
+            <Button label="회원가입" onPress={props.onSubmit} style={styles.submit} />
 
-            <TouchableOpacity style={styles.loginLink} onPress={props.moveToLogin}>
-                <Text style={[S.bodyS, { color: C.text400 }]}>
+            <Press scale={0.96} haptic="none" onPress={props.moveToLogin} style={styles.loginLink}>
+                <Text style={styles.loginText}>
                     이미 계정이 있나요?{'  '}
-                    <Text style={[S.textRed, { fontFamily: 'Mona' }]}>로그인</Text>
+                    <Text style={styles.loginRed}>로그인</Text>
                 </Text>
-            </TouchableOpacity>
+            </Press>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        paddingTop: Spacing.sm,
-    },
-    rowInputs: {
-        flexDirection: 'row',
-    },
+    tight: { marginBottom: 8 },
+    rules: { flexDirection: 'row', gap: 12, marginLeft: 6, marginBottom: 14 },
+    rule: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    ruleText: { ...T.caption, color: V4.ink3 },
+    ruleTextOn: { color: V4.red },
+
+    row: { flexDirection: 'row', gap: 8 },
+    nameCol: { flex: 1 },
+    phoneCol: { flex: 1.6 },
+
     dateField: { marginBottom: 16 },
-    labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-    label: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897' },
+    label: { ...T.small, color: V4.ink2, marginBottom: 8, marginLeft: 4 },
     dateBox: {
-        height: 50,
-        borderRadius: 18,
-        borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.78)',
-        backgroundColor: 'rgba(255, 255, 255, 0.24)',
-        paddingHorizontal: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        height: 54, borderRadius: R4.full, paddingHorizontal: 18,
+        flexDirection: 'row', alignItems: 'center', gap: 10,
+        backgroundColor: V4.surface,
     },
-    iosConfirmBtn: {
-        borderRadius: 8,
-        padding: Spacing.sm,
-        alignItems: 'center',
-        marginBottom: Spacing.lg,
-    },
-    iosConfirmText: {
-        fontFamily: 'Mona',
-    },
-    loginLink: {
-        alignItems: 'center',
-        marginTop: Spacing.xl,
-    },
+    dateText: { flex: 1, ...T.body, color: V4.ink },
+    datePlaceholder: { color: V4.ink4 },
+
+    iosDone: { marginBottom: 16 },
+    submit: { marginTop: 8 },
+
+    loginLink: { alignItems: 'center', marginTop: 20, paddingVertical: 4 },
+    loginText: { ...T.small, color: V4.ink3 },
+    loginRed: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
 });
