@@ -1,18 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-    ActivityIndicator,
-    RefreshControl,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import NavyHeader from '@components/v3/NavyHeader';
-import PillButton from '@components/v3/PillButton';
+import Screen from '@components/v4/Screen';
+import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
 import { useGoalFeed } from '@hooks/goal/useGoalFeed';
 import { useGoalHeatmap } from '@hooks/goal/useGoalHeatmap';
 import { useGoalAIHistory } from '@hooks/goal/useGoalAIHistory';
@@ -23,9 +16,7 @@ import { RedesignAlertModal } from '@components/ui/goal/RedesignAlertModal';
 import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
 import crewService from '@services/CrewService';
 import actionService from '@services/ActionService';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Radius, Spacing } from '@/constants/theme';
+import { R4, T, V4 } from '@/constants/v4';
 
 export default function GoalRaceScreen() {
     const { goalId, readOnly, viewUserId, crewId, viewUserName } = useLocalSearchParams<{
@@ -35,10 +26,6 @@ export default function GoalRaceScreen() {
         crewId?: string;
         viewUserName?: string;
     }>();
-
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
 
     const isReadOnly = readOnly === 'true';
     const parsedCrewId = crewId ? Number(crewId) : null;
@@ -109,128 +96,105 @@ export default function GoalRaceScreen() {
 
     if (isReadOnly && resolvedGoalId === null && !resolveError) {
         return (
-            <SafeAreaView style={[styles.screen, { backgroundColor: C.bg100 }]}>
-                <View style={S.loadingBox}>
-                    <ActivityIndicator size="large" color={C.primary} />
-                    <Text style={[S.loadingText, { marginTop: Spacing.md }]}>
-                        {viewUserName ?? '멤버'}의 레이스를 불러오는 중...
-                    </Text>
-                </View>
-            </SafeAreaView>
+            <View style={styles.center}>
+                <ActivityIndicator color={V4.red} />
+                <Text style={styles.centerText}>{viewUserName ?? '멤버'}의 레이스를 불러오는 중...</Text>
+            </View>
         );
     }
 
     if (resolveError) {
         return (
-            <SafeAreaView style={[styles.screen, { backgroundColor: C.bg100 }]}>
-                <View style={[styles.header, { borderBottomColor: C.border100 }]}>
-                    <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
-                        <Ionicons name="chevron-back" size={24} color={C.text100} />
-                    </TouchableOpacity>
+            <Screen showBack title="레이스">
+                <View style={styles.empty}>
+                    <Ionicons name="alert-circle-outline" size={32} color={V4.ink4} />
+                    <Text style={styles.centerText}>아직 레이스 코스가 설계되지 않았어요</Text>
                 </View>
-                <View style={S.emptyBox}>
-                    <Ionicons name="alert-circle-outline" size={40} color={C.text400} />
-                    <Text style={[S.emptyText, { marginTop: Spacing.md }]}>아직 레이스 코스가 설계되지 않았어요</Text>
-                </View>
-            </SafeAreaView>
+            </Screen>
         );
     }
 
     if (isLoading && !feedData) {
         return (
-            <SafeAreaView style={[styles.screen, { backgroundColor: C.bg100 }]}>
-                <View style={S.loadingBox}>
-                    <ActivityIndicator size="large" color={C.primary} />
-                </View>
-            </SafeAreaView>
+            <View style={styles.center}>
+                <ActivityIndicator color={V4.red} />
+            </View>
         );
     }
 
-    return (
-        <View style={[styles.screen, { backgroundColor: C.bg100 }]}>
-            {isReadOnly && (
-                <View style={[styles.readOnlyBanner, { backgroundColor: C.primaryGlow, borderBottomColor: C.primaryBorder }]}>
-                    <Ionicons name="eye-outline" size={13} color={C.primary} />
-                    <Text style={[styles.readOnlyText, { color: C.primary }]}>
-                        {viewUserName ?? '멤버'}의 레이스 — 관람 모드
-                    </Text>
-                </View>
-            )}
+    const dday = feedData
+        ? (feedData.daysRemaining > 0
+            ? `D-${feedData.daysRemaining}`
+            : feedData.daysRemaining === 0 ? 'D-DAY' : '레이스 종료')
+        : undefined;
 
-            <NavyHeader
+    return (
+        <>
+            <Screen
                 showBack
-                eyebrow={
-                    feedData
-                        ? (feedData.daysRemaining > 0
-                            ? `D-${feedData.daysRemaining}`
-                            : feedData.daysRemaining === 0 ? 'D-DAY' : '레이스 종료')
-                        : undefined
-                }
+                aura
+                eyebrow={dday}
                 title={feedData?.goalTitle ?? '레이스'}
-                sentence
+                refreshing={isLoading}
+                onRefresh={onRefresh}
             >
-                <View style={styles.headerActions}>
-                    {!isReadOnly && isRaceOver && (
-                        <TouchableOpacity
-                            onPress={() => {
-                                if (!report) loadRaceResult();
-                                setPostmortemVisible(true);
-                            }}
-                            style={styles.headerBtn}
-                            activeOpacity={0.8}
-                        >
-                            <Ionicons name="trophy-outline" size={13} color="#FFFFFF" />
-                            <Text style={styles.headerBtnText}>결과</Text>
-                        </TouchableOpacity>
-                    )}
-                    {!isReadOnly && (
-                        <TouchableOpacity
+                {isReadOnly && (
+                    <View style={styles.readOnly}>
+                        <Ionicons name="eye-outline" size={14} color={V4.red} />
+                        <Text style={styles.readOnlyText}>{viewUserName ?? '멤버'}의 레이스 — 관람 모드</Text>
+                    </View>
+                )}
+
+                {/* 결과 · 피드는 제목 아래 알약으로 — 제목이 사용자가 쓴 문장이라 옆자리를 비워둔다 */}
+                {!isReadOnly && (
+                    <Animated.View entering={FadeInDown.delay(60).springify().damping(18)} style={styles.actions}>
+                        {isRaceOver && (
+                            <Press
+                                scale={0.94}
+                                onPress={() => {
+                                    if (!report) loadRaceResult();
+                                    setPostmortemVisible(true);
+                                }}
+                                style={[styles.chip, styles.chipRed]}
+                            >
+                                <Ionicons name="trophy-outline" size={14} color={V4.onRed} />
+                                <Text style={[styles.chipText, styles.chipTextRed]}>결과</Text>
+                            </Press>
+                        )}
+                        <Press
+                            scale={0.94}
                             onPress={() =>
                                 router.push({
                                     pathname: '/goal/[goalId]/GoalFeedScreen',
                                     params: { goalId: String(parsedGoalId) },
                                 })
                             }
-                            style={styles.headerBtn}
-                            activeOpacity={0.8}
+                            style={styles.chip}
                         >
-                            <Text style={styles.headerBtnText}>피드</Text>
-                            <Ionicons name="chevron-forward" size={13} color="#FFFFFF" />
-                        </TouchableOpacity>
-                    )}
-                </View>
-            </NavyHeader>
+                            <Text style={styles.chipText}>피드</Text>
+                            <Ionicons name="chevron-forward" size={14} color={V4.ink} />
+                        </Press>
+                    </Animated.View>
+                )}
 
-            <ScrollView
-                contentContainerStyle={styles.content}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={isLoading}
-                        onRefresh={onRefresh}
-                        tintColor={C.primary}
-                    />
-                }
-                showsVerticalScrollIndicator={false}
-            >
                 {feedData ? (
                     <GoalRaceProgressCard data={feedData} heatmap={heatmap} aiHistory={aiHistory} />
                 ) : (
-                    <View style={S.emptyBox}>
-                        <Ionicons name="flag-outline" size={40} color={C.text400} />
-                        <Text style={[S.emptyText, { marginTop: Spacing.md }]}>목표 데이터를 불러오지 못했어요</Text>
+                    <View style={styles.empty}>
+                        <Ionicons name="flag-outline" size={32} color={V4.ink4} />
+                        <Text style={styles.centerText}>목표 데이터를 불러오지 못했어요</Text>
                     </View>
                 )}
 
                 {!isReadOnly && !isRaceOver && (
-                    <PillButton
+                    <Button
                         label="코스 재설계"
-                        icon="bolt"
+                        icon="sparkles"
                         onPress={() => setGoalRedesignVisible(true)}
                         style={styles.redesignBtn}
                     />
                 )}
-            </ScrollView>
-
+            </Screen>
 
             <RacePostmortemModal
                 visible={postmortemVisible}
@@ -259,64 +223,29 @@ export default function GoalRaceScreen() {
                 onClose={() => setGoalRedesignVisible(false)}
                 onSuccess={onRefresh}
             />
-        </View>
+        </>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1 },
-    readOnlyBanner: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        borderBottomWidth: 1.5,
-        paddingHorizontal: 16,
-        paddingVertical: 8,
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.bg },
+    centerText: { ...T.small, color: V4.ink3 },
+    empty: { alignItems: 'center', gap: 12, paddingVertical: 48 },
+
+    readOnly: {
+        flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
+        backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 12, paddingVertical: 7,
     },
-    readOnlyText: { fontSize: 12, fontWeight: '400' },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        borderBottomWidth: StyleSheet.hairlineWidth,
+    readOnlyText: { ...T.caption, color: V4.red },
+
+    actions: { flexDirection: 'row', gap: 8, marginTop: -6 },
+    chip: {
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 8,
     },
-    backBtn: { padding: 4 },
-    headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    resultBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        borderWidth: 1.5,
-        borderRadius: Radius.full,
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-    },
-    resultBtnText: { fontSize: 12, fontWeight: '400' },
-    feedBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    feedBtnText: { fontSize: 12 },
-    content: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 60 },
-    // 제목 오른쪽이 아니라 아래 줄에 둔다 — 제목이 밴드 폭을 다 써야 안 잘린다
-    headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', marginTop: 12 },
-    headerBtn: {
-        flexDirection: 'row', alignItems: 'center', gap: 2,
-        paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999,
-        backgroundColor: 'rgba(255, 255, 255, 0.16)',
-        borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.32)',
-    },
-    headerBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#FFFFFF' },
-    redesignBtn: { marginTop: 16 },
-    fab: {
-        position: 'absolute',
-        bottom: 28,
-        right: 20,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        borderRadius: 22,
-        paddingVertical: 12,
-        paddingHorizontal: 18,
-    },
-    fabText: { fontSize: 12, fontWeight: '400', color: '#fff' },
+    chipRed: { backgroundColor: V4.red },
+    chipText: { ...T.caption, color: V4.ink },
+    chipTextRed: { color: V4.onRed },
+
+    redesignBtn: { marginTop: 6 },
 });
