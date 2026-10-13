@@ -1,32 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-    ActivityIndicator, Alert,
-    Image, Modal,
-    RefreshControl,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import CheckinCarCharacter from '@/components/character/CheckinCarCharacter';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Radius, Spacing } from '@/constants/theme';
 import { useGoalFeed } from '@hooks/goal/useGoalFeed';
 import { useGoalHeatmap } from '@hooks/goal/useGoalHeatmap';
 import GoalHeatmap from '@components/ui/goal/GoalHeatmap';
-import GoalProgressCar from '@components/ui/goal/GoalProgressCar';
 import { GoalRaceProgressCard } from '@components/ui/goal/GoalRaceProgressCard';
 import { useGoalAIHistory } from '@hooks/goal/useGoalAIHistory';
 import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
-import PageBackdrop from '@components/pixel/PageBackdrop';
-import NavyHeader from '@components/v3/NavyHeader';
-import SegmentTabs from '@components/v3/SegmentTabs';
 import { resolveImageUrl } from '@utils/image';
 import { useGoalDayTasks } from '@hooks/goal/useGoalDayTasks';
 import CheckInModal from '@components/ui/checkin/CheckInModal';
@@ -35,10 +17,19 @@ import checkInService from "@services/checkinService";
 import goalService from '@/services/goalService';
 import type { RaceResultReport } from '@/types/goal';
 import * as ImagePicker from 'expo-image-picker';
-import GlassView from '@components/common/GlassView';
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
+import Progress from '@components/v4/Progress';
+import Segment from '@components/v4/Segment';
+import MorphText from '@components/v4/MorphText';
+import StreamText from '@components/v4/StreamText';
+import Sheet from '@components/v4/Sheet';
+import Aura from '@components/v4/Aura';
+import { R4, T, V4 } from '@/constants/v4';
 
-
-
+const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
 
 function formatDateTime(dateString?: string) {
     if (!dateString) return '';
@@ -127,10 +118,6 @@ export default function GoalFeedScreen() {
     const [isFeedDetailVisible, setIsFeedDetailVisible] = useState(false);
 
     const [selectedHeatmapDate, setSelectedHeatmapDate] = useState<string | null>(null);
-
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
 
     const { data, loading, filter, setFilter, loadFeed } = useGoalFeed(parsedGoalId);
     const { heatmap, loading: heatmapLoading, loadHeatmap } = useGoalHeatmap(parsedGoalId);
@@ -422,1024 +409,514 @@ export default function GoalFeedScreen() {
 
     if (loading || heatmapLoading) {
         return (
-            <SafeAreaView style={S.screen}>
-                <View style={S.loadingBox}>
-                    <ActivityIndicator size="large" color={C.primary} />
-                    <Text style={S.loadingText}>목표 피드를 불러오는 중...</Text>
-                </View>
-            </SafeAreaView>
+            <View style={styles.center}>
+                <ActivityIndicator color={V4.red} />
+                <Text style={styles.centerText}>목표 피드를 불러오는 중...</Text>
+            </View>
         );
     }
 
     if (!data) {
         return (
-            <SafeAreaView style={S.screen}>
-                <View style={S.emptyBox}>
-                    <Ionicons name="flag-outline" size={34} color={C.text400} />
-                    <Text style={[S.emptyText, { marginTop: Spacing.md }]}>
-                        목표 피드를 불러오지 못했어요
-                    </Text>
-                </View>
-            </SafeAreaView>
+            <View style={styles.center}>
+                <Ionicons name="flag-outline" size={30} color={V4.ink4} />
+                <Text style={styles.centerText}>목표 피드를 불러오지 못했어요</Text>
+            </View>
         );
     }
 
     const heroRate = data.completionRate ?? 0;
-    const heroEmotion: 'overjoyed' | 'happy' | 'instruct' | 'sad' =
-        heroRate >= 80 ? 'overjoyed' : heroRate >= 50 ? 'happy' : heroRate >= 20 ? 'instruct' : 'sad';
     const heroMessage = data.progressMessage
         || (heroRate >= 80 ? '결승선이 코앞이야. 이대로 완주하자!'
             : heroRate >= 50 ? `${heroRate}% 도달! 좋은 흐름이야, 계속 달려보자.`
             : heroRate >= 20 ? '조금씩 나아가고 있어. 오늘도 한 칸 전진!'
             : '천천히도 괜찮아. 오늘 체크인부터 가볍게 시작해보자.');
 
+    const todayPending = selectedDayTasks?.tasks.filter(t => t.status === 'PENDING').length ?? 0;
+
     return (
-        <View style={styles.screenRoot}>
-            <PageBackdrop scene="goal" />
-            <ScrollView
-                contentContainerStyle={styles.container}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={loading || heatmapLoading || selectedDayTasksLoading}
-                        onRefresh={() => {
-                            loadFeed(filter);
-                            loadHeatmap();
-                            loadDayTasks();
-                        }}
-                        tintColor={C.primary}
-                    />
-                }
-                showsVerticalScrollIndicator={false}
+        <>
+            <Screen
+                showBack
+                aura
+                glow={goalStatus === 'ACHIEVED'}
+                eyebrow={`${formatDate(data.startDate)} ~ ${formatDate(data.targetDate)}`}
+                title={data.goalTitle}
+                refreshing={loading || heatmapLoading || selectedDayTasksLoading}
+                onRefresh={() => {
+                    loadFeed(filter);
+                    loadHeatmap();
+                    loadDayTasks();
+                }}
             >
-                <NavyHeader
-                    showBack
-                    eyebrow={`${formatDate(data.startDate)} ~ ${formatDate(data.targetDate)}`}
-                    title={data.goalTitle}
-                    sentence
-                />
-
-                <View style={styles.body}>
-                <View
-                    style={[
-                        styles.heroCard,
-                        {
-                            borderColor: goalStatus === 'ACHIEVED'
-                                ? 'rgba(232, 25, 44, 0.35)'
-                                : 'rgba(255, 255, 255, 0.82)',
-                        },
-                        theme.shadows.card,
-                    ]}
-                >
-                    <View style={styles.heroChipRow}>
-                        {goalStatus === 'ACTIVE' && data.daysRemaining > 0 && (
-                            <View style={styles.ddayChip}>
-                                <Text style={styles.ddayChipText}>D-{data.daysRemaining}</Text>
-                            </View>
-                        )}
-                        {goalStatus === 'ACTIVE' && data.daysRemaining <= 0 && (
-                            <View style={styles.ddayChip}>
-                                <Text style={styles.ddayChipText}>마지막 날!</Text>
-                            </View>
-                        )}
-                        {goalStatus === 'PENDING' && (
-                            <View style={styles.pendingChip}>
-                                <Text style={styles.pendingChipText}>시작 대기</Text>
-                            </View>
-                        )}
-                        {goalStatus === 'ACHIEVED' && (
-                            <View style={styles.achieveChip}>
-                                <Text style={styles.achieveChipText}>목표 달성 🏆</Text>
-                            </View>
-                        )}
-                    </View>
-
-                    <View style={styles.coachRow}>
-                        <View style={styles.coachDisc}>
-                            <CheckinCarCharacter emotion={heroEmotion} width={48} height={48} />
+                {/* 히어로 — 상태 칩 · AI 감독관 한마디 · 도달률 · 숫자 셋 · 오늘 체크인 */}
+                <Animated.View entering={rise(0)}>
+                    <Card padding={20} tone={goalStatus === 'ACHIEVED' ? 'red' : 'white'}>
+                        <View style={styles.chipRow}>
+                            {goalStatus === 'ACTIVE' && data.daysRemaining > 0 && (
+                                <View style={styles.chipRed}>
+                                    <Text style={styles.chipRedText}>D-{data.daysRemaining}</Text>
+                                </View>
+                            )}
+                            {goalStatus === 'ACTIVE' && data.daysRemaining <= 0 && (
+                                <View style={styles.chipRed}>
+                                    <Text style={styles.chipRedText}>마지막 날!</Text>
+                                </View>
+                            )}
+                            {goalStatus === 'PENDING' && (
+                                <View style={styles.chipSoft}>
+                                    <Text style={styles.chipSoftText}>시작 대기</Text>
+                                </View>
+                            )}
+                            {goalStatus === 'ACHIEVED' && (
+                                <View style={styles.chipRed}>
+                                    <Text style={styles.chipRedText}>목표 달성 🏆</Text>
+                                </View>
+                            )}
                         </View>
-                        <View style={styles.coachBubble}>
-                            <Text style={styles.coachName}>AI 감독관</Text>
+
+                        <View style={styles.coach}>
+                            <View style={styles.coachHead}>
+                                <Ionicons name="sparkles" size={14} color={V4.red} />
+                                <Text style={styles.coachName}>AI 감독관</Text>
+                            </View>
                             <Text style={styles.coachMsg} numberOfLines={3}>{heroMessage}</Text>
                         </View>
-                    </View>
 
-                    <GoalProgressCar rate={data.completionRate ?? 0} />
+                        <View style={styles.rateRow}>
+                            <Text style={styles.rateLabel}>목표 도달률</Text>
+                            <MorphText value={`${Math.min(Math.max(Math.round(heroRate), 0), 100)}%`} style={styles.rateValue} stagger={30} />
+                        </View>
+                        <Progress percent={heroRate} height={8} delay={200} />
 
-                    <View style={styles.heroStatRow}>
-                        <GlassView style={styles.heroStatChip}>
-                            <Ionicons name="flame" size={13} color="#E8192C" />
-                            <Text style={styles.heroStatValue}>{data.currentStreak}일</Text>
-                            <Text style={styles.heroStatLabel}>연속</Text>
-                        </GlassView>
-                        <GlassView style={styles.heroStatChip}>
-                            <Ionicons name="checkmark-done" size={13} color="#1E3F94" />
-                            <Text style={styles.heroStatValue}>{Math.round(data.checkInRate ?? 0)}%</Text>
-                            <Text style={styles.heroStatLabel}>체크인율</Text>
-                        </GlassView>
-                        <GlassView style={styles.heroStatChip}>
-                            <Ionicons name="images-outline" size={13} color="#1E3F94" />
-                            <Text style={styles.heroStatValue}>{data.totalFeedCount}개</Text>
-                            <Text style={styles.heroStatLabel}>게시글</Text>
-                        </GlassView>
-                    </View>
+                        <View style={styles.statRow}>
+                            <View style={styles.stat}>
+                                <MorphText value={`${data.currentStreak}`} style={[styles.statValue, { color: V4.red }]} />
+                                <Text style={styles.statLabel}>연속 일</Text>
+                            </View>
+                            <View style={styles.stat}>
+                                <MorphText value={`${Math.round(data.checkInRate ?? 0)}%`} style={styles.statValue} />
+                                <Text style={styles.statLabel}>체크인율</Text>
+                            </View>
+                            <View style={styles.stat}>
+                                <MorphText value={`${data.totalFeedCount}`} style={styles.statValue} />
+                                <Text style={styles.statLabel}>게시글</Text>
+                            </View>
+                        </View>
 
-                    <View style={styles.heroActionRow}>
-                        <TouchableOpacity onPress={openTodayCheckIn} style={styles.todayBtn} activeOpacity={0.88}>
-                            <Ionicons name="flash" size={15} color="#fff" />
-                            <Text style={styles.todayBtnText}>오늘 체크인 하기</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={handleGoToAiRedesign} style={styles.aiBtn} activeOpacity={0.85}>
-                            <Ionicons name="sparkles-outline" size={16} color="#E8192C" />
-                        </TouchableOpacity>
-                    </View>
+                        <View style={styles.heroActions}>
+                            <Button label="오늘 체크인 하기" icon="flash" onPress={openTodayCheckIn} style={styles.flex} />
+                            <Press onPress={handleGoToAiRedesign} scale={0.88} haptic="medium" style={styles.aiBtn}>
+                                <Ionicons name="sparkles-outline" size={20} color={V4.red} />
+                            </Press>
+                        </View>
 
-                    {data.crewId ? (
-                        <TouchableOpacity
-                            style={styles.crewLinkBtn}
-                            onPress={() => router.push({ pathname: '/crew/DetailCrewScreen', params: { id: String(data.crewId) } })}
-                            activeOpacity={0.85}
-                        >
-                            <Ionicons name="people" size={15} color="#1E3F94" />
-                            <Text style={styles.crewLinkText} numberOfLines={1}>
-                                {data.crewName ? `'${data.crewName}' 크루 보러가기` : '크루 보러가기'}
-                            </Text>
-                            <Ionicons name="chevron-forward" size={15} color="#1E3F94" />
-                        </TouchableOpacity>
-                    ) : null}
+                        {data.crewId ? (
+                            <Press
+                                scale={0.98}
+                                style={styles.linkRow}
+                                onPress={() => router.push({ pathname: '/crew/DetailCrewScreen', params: { id: String(data.crewId) } })}
+                            >
+                                <Ionicons name="people-outline" size={16} color={V4.ink2} />
+                                <Text style={styles.linkText} numberOfLines={1}>
+                                    {data.crewName ? `'${data.crewName}' 크루 보러가기` : '크루 보러가기'}
+                                </Text>
+                                <Ionicons name="chevron-forward" size={15} color={V4.ink4} />
+                            </Press>
+                        ) : null}
 
-                    {goalStatus === 'ACTIVE' ? (
-                        <TouchableOpacity style={styles.completeBtn} onPress={handleCompleteGoal} activeOpacity={0.85}>
-                            <Ionicons name="flag" size={15} color="#E8192C" />
-                            <Text style={styles.completeBtnText}>목표 미리 완주하기</Text>
-                        </TouchableOpacity>
-                    ) : null}
-                </View>
+                        {goalStatus === 'ACTIVE' ? (
+                            <Press scale={0.98} style={styles.completeBtn} onPress={handleCompleteGoal}>
+                                <Ionicons name="flag-outline" size={15} color={V4.red} />
+                                <Text style={styles.completeText}>목표 미리 완주하기</Text>
+                            </Press>
+                        ) : null}
+                    </Card>
+                </Animated.View>
 
                 {(goalStatus === 'ENDED' || goalStatus === 'ACHIEVED') && (
-                    <View style={[
-                        styles.resultCard,
-                        {
-                            backgroundColor: goalStatus === 'ACHIEVED' ? C.warningBg : C.bg300,
-                            borderColor: goalStatus === 'ACHIEVED' ? 'rgba(245,158,11,0.4)' : C.border100,
-                        },
-                        theme.shadows.card,
-                    ]}>
-                        {goalStatus === 'ACHIEVED' ? (
-                            <>
-                                <View style={styles.resultHeaderRow}>
-                                    <Text style={{ fontSize: 36 }}>🏆</Text>
-                                    <View style={{ flex: 1, marginLeft: Spacing.md }}>
-                                        <Text style={[styles.resultTitle, { color: '#F39B28' }]}>목표 달성 완료!</Text>
-                                        <Text style={[S.caption, { color: C.text400, marginTop: 2 }]}>
-                                            레이스를 완주했어요 · 최종 {data.completionRate}%
-                                        </Text>
+                    <Animated.View entering={rise(1)}>
+                        <Card tone={goalStatus === 'ACHIEVED' ? 'red' : 'white'} padding={20} style={styles.resultCard}>
+                            {goalStatus === 'ACHIEVED' && <Aura height={200} strength={0.8} fade={null} glow />}
+                            {goalStatus === 'ACHIEVED' ? (
+                                <>
+                                    <View style={styles.resultHead}>
+                                        <Animated.View entering={ZoomIn.springify().damping(12).stiffness(220)} style={styles.trophy}>
+                                            <Ionicons name="trophy" size={22} color={V4.onRed} />
+                                        </Animated.View>
+                                        <View style={styles.flex}>
+                                            <Text style={styles.resultTitle}>목표 달성 완료!</Text>
+                                            <Text style={styles.rowSub}>레이스를 완주했어요 · 최종 {data.completionRate}%</Text>
+                                        </View>
                                     </View>
-                                </View>
-                                {raceResult?.encouragementMessage && (
-                                    <Text style={[S.bodyS, { color: C.text300, marginTop: Spacing.md, lineHeight: 18 }]}>
-                                        {raceResult.encouragementMessage}
-                                    </Text>
-                                )}
-                                <TouchableOpacity
-                                    style={[S.btnPrimary, { marginTop: Spacing.lg }]}
-                                    onPress={() => router.push('/goal/create/CreateGoalScreen')}
-                                    activeOpacity={0.85}
-                                >
-                                    <Text style={S.btnPrimaryText}>다음 목표 시작하기</Text>
-                                </TouchableOpacity>
-                            </>
-                        ) : (
-                            <>
-                                <View style={styles.resultHeaderRow}>
-                                    <View style={[styles.resultIconBox, { backgroundColor: C.bg400, borderColor: C.border200 }]}>
-                                        <Ionicons name="analytics-outline" size={20} color={C.text300} />
+                                    {raceResult?.encouragementMessage && (
+                                        <Text style={styles.bodyText}>{raceResult.encouragementMessage}</Text>
+                                    )}
+                                    <Button
+                                        label="다음 목표 시작하기"
+                                        onPress={() => router.push('/goal/create/CreateGoalScreen')}
+                                        style={styles.resultBtn}
+                                    />
+                                </>
+                            ) : (
+                                <>
+                                    <View style={styles.resultHead}>
+                                        <View style={styles.resultIcon}>
+                                            <Ionicons name="analytics-outline" size={20} color={V4.ink2} />
+                                        </View>
+                                        <View style={styles.flex}>
+                                            <Text style={styles.resultTitle}>레이스 종료</Text>
+                                            <Text style={styles.rowSub}>최종 달성률 {data.completionRate}% · AI 분석 결과</Text>
+                                        </View>
                                     </View>
-                                    <View style={{ flex: 1, marginLeft: Spacing.md }}>
-                                        <Text style={[styles.resultTitle, { color: C.text100 }]}>레이스 종료</Text>
-                                        <Text style={[S.caption, { color: C.text400, marginTop: 2 }]}>
-                                            최종 달성률 {data.completionRate}% · AI 분석 결과
-                                        </Text>
-                                    </View>
-                                </View>
 
-                                {raceResultLoading ? (
-                                    <ActivityIndicator size="small" color={C.primary} style={{ marginVertical: Spacing.lg }} />
-                                ) : raceResult ? (
-                                    <>
-                                        {raceResult.topFailureReasons.length > 0 && (
-                                            <View style={{ marginTop: Spacing.md }}>
-                                                <Text style={[S.label, { marginBottom: Spacing.sm, color: C.text400 }]}>주요 실패 원인</Text>
-                                                <View style={styles.failureReasonRow}>
-                                                    {raceResult.topFailureReasons.map((reason, i) => (
-                                                        <View key={i} style={[styles.failureReasonChip, { backgroundColor: C.bg400, borderColor: C.border200 }]}>
-                                                            <Text style={[S.caption, { color: C.text300 }]}>{reason}</Text>
-                                                        </View>
-                                                    ))}
+                                    {raceResultLoading ? (
+                                        <ActivityIndicator color={V4.red} style={styles.resultLoading} />
+                                    ) : raceResult ? (
+                                        <>
+                                            {raceResult.topFailureReasons.length > 0 && (
+                                                <View style={styles.reasonWrap}>
+                                                    <Text style={styles.miniLabel}>주요 실패 원인</Text>
+                                                    <View style={styles.reasonRow}>
+                                                        {raceResult.topFailureReasons.map((reason, i) => (
+                                                            <View key={i} style={styles.chipSoft}>
+                                                                <Text style={styles.chipSoftText}>{reason}</Text>
+                                                            </View>
+                                                        ))}
+                                                    </View>
                                                 </View>
-                                            </View>
-                                        )}
-                                        {!!raceResult.nextActionRecommendation && (
-                                            <View style={[styles.nextActionBox, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}>
-                                                <Ionicons name="bulb-outline" size={14} color={C.primary} />
-                                                <Text style={[S.caption, { color: C.primary, flex: 1, marginLeft: Spacing.xs, lineHeight: 18 }]}>
-                                                    {raceResult.nextActionRecommendation}
-                                                </Text>
-                                            </View>
-                                        )}
-                                        {!!raceResult.encouragementMessage && (
-                                            <Text style={[S.caption, { color: C.text400, marginTop: Spacing.md, lineHeight: 18 }]}>
-                                                {raceResult.encouragementMessage}
+                                            )}
+                                            {!!raceResult.nextActionRecommendation && (
+                                                <View style={styles.tip}>
+                                                    <Ionicons name="bulb-outline" size={15} color={V4.red} />
+                                                    <Text style={styles.tipText}>{raceResult.nextActionRecommendation}</Text>
+                                                </View>
+                                            )}
+                                            {!!raceResult.encouragementMessage && (
+                                                <Text style={styles.bodyText}>{raceResult.encouragementMessage}</Text>
+                                            )}
+                                        </>
+                                    ) : null}
+
+                                    <View style={styles.resultBtns}>
+                                        <Press scale={0.96} style={[styles.halfBtn, styles.halfBtnRed]} onPress={() => setGoalRedesignVisible(true)}>
+                                            <Ionicons name="sparkles-outline" size={14} color={V4.red} />
+                                            <Text style={styles.halfBtnRedText}>AI로 개선하기</Text>
+                                        </Press>
+                                        <Press
+                                            scale={0.96}
+                                            style={styles.halfBtn}
+                                            onPress={() => {
+                                                const failureCtx = raceResult
+                                                    ? `이전에 "${data.goalTitle}" 목표를 ${data.completionRate}% 달성했습니다. 주요 실패 원인: ${raceResult.topFailureReasons.join(', ')}. 다음 추천: ${raceResult.nextActionRecommendation}`
+                                                    : `이전에 "${data.goalTitle}" 목표를 ${data.completionRate}% 달성했습니다.`;
+                                                router.push({
+                                                    pathname: '/goal/create/CreateGoalScreen',
+                                                    params: { initialUserContext: failureCtx },
+                                                });
+                                            }}
+                                        >
+                                            <Ionicons name="flag-outline" size={14} color={V4.ink2} />
+                                            <Text style={styles.halfBtnText}>새 목표 시작</Text>
+                                        </Press>
+                                    </View>
+                                </>
+                            )}
+                        </Card>
+                    </Animated.View>
+                )}
+
+                <Animated.View entering={rise(2)}>
+                    <Segment
+                        tabs={['체크인 목록', '인증 게시물', '레이스 히스토리']}
+                        active={DETAIL_TABS.indexOf(activeDetailTab)}
+                        onChange={(i) => setActiveDetailTab(DETAIL_TABS[i])}
+                        style={styles.segment}
+                    />
+                </Animated.View>
+
+                <Animated.View key={activeDetailTab} entering={FadeIn.duration(220)} style={styles.pane}>
+                    {activeDetailTab === 'list' && (
+                        <>
+                            <GoalHeatmap
+                                heatmap={heatmap}
+                                selectedDate={selectedHeatmapDate}
+                                onSelectDate={(day) => setSelectedHeatmapDate(day.date)}
+                            />
+
+                            {selectedHeatmapDay && (
+                                <Card>
+                                    <View style={styles.dayHead}>
+                                        <View>
+                                            <Text style={styles.cardTitle}>선택한 날짜</Text>
+                                            <Text style={styles.rowSub}>{formatDate(selectedHeatmapDay.date)}</Text>
+                                        </View>
+                                        <View style={selectedHeatmapDay.future ? styles.chipSoft : styles.chipRed}>
+                                            <Text style={selectedHeatmapDay.future ? styles.chipSoftText : styles.chipRedText}>
+                                                {selectedHeatmapDay.future ? '미래' : '기록'}
                                             </Text>
-                                        )}
-                                    </>
-                                ) : null}
+                                        </View>
+                                    </View>
 
-                                <View style={styles.resultBtnRow}>
-                                    <TouchableOpacity
-                                        style={[styles.resultBtnHalf, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}
-                                        onPress={() => setGoalRedesignVisible(true)}
-                                        activeOpacity={0.85}
-                                    >
-                                        <Ionicons name="sparkles-outline" size={13} color={C.primary} />
-                                        <Text style={[S.caption, { color: C.primary, fontWeight: '400', marginLeft: 4 }]}>AI로 개선하기</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
-                                        style={[styles.resultBtnHalf, { backgroundColor: C.bg400, borderColor: C.border100 }]}
-                                        onPress={() => {
-                                            const failureCtx = raceResult
-                                                ? `이전에 "${data.goalTitle}" 목표를 ${data.completionRate}% 달성했습니다. 주요 실패 원인: ${raceResult.topFailureReasons.join(', ')}. 다음 추천: ${raceResult.nextActionRecommendation}`
-                                                : `이전에 "${data.goalTitle}" 목표를 ${data.completionRate}% 달성했습니다.`;
-                                            router.push({
-                                                pathname: '/goal/create/CreateGoalScreen',
-                                                params: { initialUserContext: failureCtx },
-                                            });
-                                        }}
-                                        activeOpacity={0.85}
-                                    >
-                                        <Ionicons name="flag-outline" size={13} color={C.text300} />
-                                        <Text style={[S.caption, { color: C.text300, fontWeight: '400', marginLeft: 4 }]}>새 목표 시작</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            </>
-                        )}
-                    </View>
-                )}
+                                    <View style={styles.statRow}>
+                                        <View style={styles.stat}>
+                                            <MorphText value={`${selectedHeatmapDay.completedTaskCount}`} style={[styles.statValue, { color: V4.red }]} />
+                                            <Text style={styles.statLabel}>완료</Text>
+                                        </View>
+                                        <View style={styles.stat}>
+                                            <MorphText value={`${selectedHeatmapDay.totalTaskCount}`} style={styles.statValue} />
+                                            <Text style={styles.statLabel}>전체</Text>
+                                        </View>
+                                        <View style={styles.stat}>
+                                            <MorphText value={`${selectedHeatmapDay.completionRate}%`} style={styles.statValue} />
+                                            <Text style={styles.statLabel}>달성률</Text>
+                                        </View>
+                                    </View>
 
-                <SegmentTabs
-                    tabs={['체크인 목록', '인증 게시물', '레이스 히스토리']}
-                    active={DETAIL_TABS.indexOf(activeDetailTab)}
-                    onChange={(i) => setActiveDetailTab(DETAIL_TABS[i])}
-                    style={styles.detailTabsGap}
-                />
+                                    <Text style={styles.bodyText}>
+                                        {selectedHeatmapDay.future
+                                            ? '아직 오지 않은 미래 날짜예요.'
+                                            : selectedHeatmapDay.totalTaskCount === 0
+                                                ? '이 날짜에는 생성된 체크인 task가 없어요.'
+                                                : selectedHeatmapDay.completionRate === 100
+                                                    ? '이 날짜는 모든 체크인을 완주했어요.'
+                                                    : '이 날짜의 체크인 수행 흐름을 확인해보세요.'}
+                                    </Text>
+                                </Card>
+                            )}
 
-                {activeDetailTab === 'list' && (
-                <>
-                <GoalHeatmap
-                    heatmap={heatmap}
-                    selectedDate={selectedHeatmapDate}
-                    onSelectDate={(day) => setSelectedHeatmapDate(day.date)}
-                />
-
-                {selectedHeatmapDay && (
-                    <View
-                        style={[
-                            styles.selectedDayCard,
-                            { backgroundColor: C.bg300, borderColor: C.border100 },
-                            theme.shadows.card,
-                        ]}
-                    >
-                        <View style={[S.rowBetween, { marginBottom: Spacing.md }]}>
-                            <View>
-                                <Text style={S.h5}>선택한 날짜</Text>
-                                <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
-                                    {formatDate(selectedHeatmapDay.date)}
-                                </Text>
-                            </View>
-
-                            <View
-                                style={[
-                                    styles.selectedBadge,
-                                    {
-                                        backgroundColor: selectedHeatmapDay.future
-                                            ? C.bg500
-                                            : C.primaryGlow,
-                                        borderColor: selectedHeatmapDay.future
-                                            ? C.border100
-                                            : C.primaryBorder,
-                                    },
-                                ]}
-                            >
-                                <Text
-                                    style={[
-                                        S.caption,
-                                        {
-                                            color: selectedHeatmapDay.future ? C.text400 : C.primary,
-                                            fontWeight: '400',
-                                        },
-                                    ]}
-                                >
-                                    {selectedHeatmapDay.future ? '미래' : '기록'}
-                                </Text>
-                            </View>
-                        </View>
-
-                        <View style={styles.selectedDayStats}>
-                            <View
-                                style={[
-                                    styles.selectedStatCard,
-                                    { backgroundColor: C.bg400, borderColor: C.border100 },
-                                ]}
-                            >
-                                <Text style={[styles.selectedStatValue, { color: C.primary }]}>
-                                    {selectedHeatmapDay.completedTaskCount}
-                                </Text>
-                                <Text style={[S.caption, { color: C.text400 }]}>완료</Text>
-                            </View>
-
-                            <View
-                                style={[
-                                    styles.selectedStatCard,
-                                    { backgroundColor: C.bg400, borderColor: C.border100 },
-                                ]}
-                            >
-                                <Text style={[styles.selectedStatValue, { color: C.primary }]}>
-                                    {selectedHeatmapDay.totalTaskCount}
-                                </Text>
-                                <Text style={[S.caption, { color: C.text400 }]}>전체</Text>
-                            </View>
-
-                            <View
-                                style={[
-                                    styles.selectedStatCard,
-                                    { backgroundColor: C.bg400, borderColor: C.border100 },
-                                ]}
-                            >
-                                <Text style={[styles.selectedStatValue, { color: C.primary }]}>
-                                    {selectedHeatmapDay.completionRate}%
-                                </Text>
-                                <Text style={[S.caption, { color: C.text400 }]}>달성률</Text>
-                            </View>
-                        </View>
-
-                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.md, lineHeight: 18 }]}>
-                            {selectedHeatmapDay.future
-                                ? '아직 오지 않은 미래 날짜예요.'
-                                : selectedHeatmapDay.totalTaskCount === 0
-                                    ? '이 날짜에는 생성된 체크인 task가 없어요.'
-                                    : selectedHeatmapDay.completionRate === 100
-                                        ? '이 날짜는 모든 체크인을 완주했어요.'
-                                        : '이 날짜의 체크인 수행 흐름을 확인해보세요.'}
-                        </Text>
-                    </View>
-                )}
-                {isSelectedToday ? (
-                    <View style={[styles.todaySectionHeader, { backgroundColor: `${C.primary}10`, borderColor: `${C.primary}28` }]}>
-                        <View style={[styles.todaySectionDot, { backgroundColor: C.primary }]} />
-                        <Text style={[S.sectionTitle, { color: C.primary }]}>오늘 체크인</Text>
-                        {(() => {
-                            const pending = selectedDayTasks?.tasks.filter(t => t.status === 'PENDING').length ?? 0;
-                            return pending > 0 ? (
-                                <View style={[styles.pendingBadge, { backgroundColor: C.primary }]}>
-                                    <Text style={styles.pendingBadgeText}>{pending}개 남음</Text>
+                            {isSelectedToday ? (
+                                <View style={styles.todayHead}>
+                                    <View style={styles.liveDot} />
+                                    <Text style={[styles.sectionTitle, styles.flex]}>오늘 체크인</Text>
+                                    {todayPending > 0 ? (
+                                        <View style={styles.chipFill}>
+                                            <Text style={styles.chipFillText}>{todayPending}개 남음</Text>
+                                        </View>
+                                    ) : (
+                                        <View style={styles.chipSoft}>
+                                            <Ionicons name="checkmark" size={11} color={V4.ok} />
+                                            <Text style={[styles.chipSoftText, { color: V4.ok }]}> 모두 완료</Text>
+                                        </View>
+                                    )}
                                 </View>
                             ) : (
-                                <View style={[styles.pendingBadge, { backgroundColor: C.successBg, borderWidth: 1.5, borderColor: C.successBorder }]}>
-                                    <Ionicons name="checkmark" size={10} color={C.success} />
-                                    <Text style={[styles.pendingBadgeText, { color: C.success }]}> 모두 완료</Text>
-                                </View>
-                            );
-                        })()}
-                    </View>
-                ) : (
-                    <View style={styles.sectionHeader}>
-                        <Text style={S.sectionTitle}>
-                            {selectedHeatmapDate
-                                ? `${selectedHeatmapDate.slice(5).replace('-', '.')} 체크인`
-                                : '체크인 목록'}
-                        </Text>
-                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>
-                            그날 해야 했던 체크인 항목들이에요
-                        </Text>
-                    </View>
-                )}
-
-                {selectedDayTasksLoading ? (
-                    <View
-                        style={[
-                            styles.dayTaskLoadingBox,
-                            { backgroundColor: C.bg300, borderColor: C.border100 },
-                        ]}
-                    >
-                        <ActivityIndicator size="small" color={C.primary} />
-                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.sm }]}>
-                            날짜별 task를 불러오는 중...
-                        </Text>
-                    </View>
-                ) : selectedDayTasks && selectedDayTasks.tasks.length > 0 ? (
-                    <View style={styles.dayTaskList}>
-                        {selectedDayTasks.tasks.map((task) => {
-                            const isCompleted = task.status === 'COMPLETED';
-                            const isMissed = task.status === 'MISSED';
-                            const isPending = task.status === 'PENDING';
-                            const isMeasure = task.actionKind === 'MEASUREMENT';
-
-                            const accentColor = isCompleted ? C.success : isMissed ? C.warning : C.primary;
-                            const cardBorderColor = isPending ? `${C.primary}50`
-                                : isMissed ? `${C.warning}40`
-                                : C.border100;
-
-                            return (
-                                <View
-                                    key={task.taskId}
-                                    style={[
-                                        styles.dayTaskCard,
-                                        { backgroundColor: C.bg300, borderColor: cardBorderColor },
-                                        theme.shadows.card,
-                                    ]}
-                                >
-                                    <View style={[styles.taskAccentBar, { backgroundColor: accentColor }]} />
-
-                                    <View style={styles.taskCardContent}>
-                                        <View style={[S.rowBetween, { marginBottom: Spacing.sm }]}>
-                                            <View style={styles.taskBadgeRow}>
-                                                <View style={[
-                                                    styles.dayTaskMetaBadge,
-                                                    {
-                                                        backgroundColor: isMeasure ? C.warningBg : C.bg400,
-                                                        borderColor: isMeasure ? C.warningBorder : C.border100,
-                                                    },
-                                                ]}>
-                                                    <Ionicons
-                                                        name={isMeasure ? 'bar-chart-outline' : 'flash-outline'}
-                                                        size={10}
-                                                        color={isMeasure ? C.warning : C.text300}
-                                                    />
-                                                    <Text style={[S.caption, {
-                                                        color: isMeasure ? C.warning : C.text300,
-                                                        fontWeight: '400',
-                                                        marginLeft: 3,
-                                                    }]}>
-                                                        {getTaskKindLabel(task.actionKind)}
-                                                    </Text>
-                                                </View>
-                                                {!!task.verificationMethod && (
-                                                    <Text style={[S.caption, { color: C.text400 }]}>
-                                                        {getVerificationMethodLabel(task.verificationMethod)}
-                                                    </Text>
-                                                )}
-                                            </View>
-
-                                            <View style={[
-                                                styles.dayTaskStatusBadge,
-                                                {
-                                                    backgroundColor: isCompleted ? C.successBg : isMissed ? C.warningBg : `${C.primary}15`,
-                                                    borderColor: isCompleted ? C.successBorder : isMissed ? C.warningBorder : `${C.primary}40`,
-                                                },
-                                            ]}>
-                                                <Ionicons
-                                                    name={isCompleted ? 'checkmark-circle' : isMissed ? 'close-circle' : 'ellipse-outline'}
-                                                    size={11}
-                                                    color={isCompleted ? C.success : isMissed ? C.warning : C.primary}
-                                                />
-                                                <Text style={[S.caption, {
-                                                    color: isCompleted ? C.success : isMissed ? C.warning : C.primary,
-                                                    fontWeight: '400',
-                                                    marginLeft: 3,
-                                                }]}>
-                                                    {isCompleted ? '완료' : isMissed ? '실패' : '대기'}
-                                                </Text>
-                                            </View>
-                                        </View>
-
-                                        <Text style={[styles.dayTaskTitle, {
-                                            color: isCompleted ? C.text300 : C.text100,
-                                            textDecorationLine: isCompleted ? 'line-through' : 'none',
-                                        }]}>
-                                            {task.title}
-                                        </Text>
-
-                                        {!!task.description && (
-                                            <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs, lineHeight: 18 }]}>
-                                                {task.description}
-                                            </Text>
-                                        )}
-
-                                        {task.hasCheckIn && (
-                                            <View style={[styles.checkInInfoBox, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
-                                                {!!task.checkInNote && (
-                                                    <View style={styles.checkInNoteRow}>
-                                                        <Ionicons name="chatbubble-outline" size={12} color={C.text400} />
-                                                        <Text style={[S.caption, { color: C.text300, flex: 1, lineHeight: 18 }]}>
-                                                            {task.checkInNote}
-                                                        </Text>
-                                                    </View>
-                                                )}
-                                                {(task.distanceEarned ?? 0) > 0 && (
-                                                    <View style={styles.checkInDistanceRow}>
-                                                        <Ionicons name="speedometer-outline" size={12} color={C.primary} />
-                                                        <Text style={[S.caption, { color: C.primary, fontWeight: '400' }]}>
-                                                            +{task.distanceEarned} km 획득
-                                                        </Text>
-                                                    </View>
-                                                )}
-                                            </View>
-                                        )}
-
-                                        <TouchableOpacity
-                                            style={[
-                                                styles.dayTaskActionButton,
-                                                {
-                                                    backgroundColor: isCompleted ? C.bg400 : isMissed ? C.warningBg : C.primary,
-                                                    borderColor: isCompleted ? C.border100 : isMissed ? C.warningBorder : C.primary,
-                                                },
-                                            ]}
-                                            onPress={() => handleTaskActionPress(task)}
-                                            activeOpacity={0.85}
-                                        >
-                                            <Ionicons
-                                                name={isCompleted ? 'eye-outline' : isMissed ? 'refresh-outline' : 'flash'}
-                                                size={13}
-                                                color={isCompleted ? C.text300 : isMissed ? C.warning : '#fff'}
-                                            />
-                                            <Text style={[
-                                                styles.dayTaskActionButtonText,
-                                                { color: isCompleted ? C.text300 : isMissed ? C.warning : '#fff', marginLeft: 5 },
-                                            ]}>
-                                                {getTaskActionButtonLabel(task.status)}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                </View>
-                            );
-                        })}
-                    </View>
-                ) : (
-                    <View style={S.emptyBox}>
-                        <Ionicons name="list-outline" size={30} color={C.text400} />
-                        <Text style={[S.emptyText, { marginTop: Spacing.md }]}>
-                            이 날짜의 task가 없어요
-                        </Text>
-                        <Text style={S.emptySubText}>
-                            선택한 날짜에 생성된 체크인 항목이 없습니다
-                        </Text>
-                    </View>
-                )}
-                </>
-                )}
-
-                {activeDetailTab === 'feed' && (
-                <>
-                <View style={[styles.feedSectionDivider, { borderColor: C.border100 }]}>
-                    <View style={[styles.feedSectionLine, { backgroundColor: C.border100 }]} />
-                    <View style={[styles.feedSectionPill, { backgroundColor: C.bg400, borderColor: C.border100 }]}>
-                        <Ionicons name="images-outline" size={12} color={C.text400} />
-                        <Text style={[S.caption, { color: C.text400, marginLeft: 4, fontWeight: '400' }]}>인증 피드</Text>
-                    </View>
-                    <View style={[styles.feedSectionLine, { backgroundColor: C.border100 }]} />
-                </View>
-
-                <View style={styles.filterRow}>
-                    {(['ALL', 'EXECUTION', 'MEASUREMENT'] as const).map((key) => {
-                        const isActive = filter === key;
-                        return (
-                            <TouchableOpacity
-                                key={key}
-                                onPress={() => setFilter(key)}
-                                style={[
-                                    styles.filterChip,
-                                    {
-                                        backgroundColor: isActive ? C.primaryGlow : C.bg400,
-                                        borderColor: isActive ? C.primaryBorder : C.border100,
-                                    },
-                                ]}
-                                activeOpacity={0.85}
-                            >
-                                <Text
-                                    style={[
-                                        S.caption,
-                                        {
-                                            color: isActive ? C.primary : C.text300,
-                                            fontWeight: '400',
-                                        },
-                                    ]}
-                                >
-                                    {key === 'ALL'
-                                        ? '전체'
-                                        : key === 'EXECUTION'
-                                            ? '수행형'
-                                            : '측정형'}
-                                </Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
-
-                {(data?.feedItems ?? []).length === 0 ? (
-                    <View style={S.emptyBox}>
-                        <Ionicons name="images-outline" size={34} color={C.text400} />
-                        <Text style={[S.emptyText, { marginTop: Spacing.md }]}>
-                            아직 이 목표의 인증 게시글이 없어요
-                        </Text>
-                        <Text style={S.emptySubText}>
-                            체크인을 하면 이 목표의 여정이 피드처럼 쌓여요
-                        </Text>
-                    </View>
-                ) : (
-                    (data?.feedItems ?? []).map((item) => {
-                        const isMeasurement = item.actionKind === 'MEASUREMENT';
-                        const resolvedImageUrl = resolveImageUrl(item.proofImageUrl);
-                        console.log('피드 이미지 확인', {
-                            raw: item.proofImageUrl,
-                            resolved: resolveImageUrl(item.proofImageUrl),
-                        });
-
-                        return (
-                            <View
-                                key={item.checkInId}
-                                style={[
-                                    styles.postCard,
-                                    { backgroundColor: C.bg300, borderColor: C.border100 },
-                                    theme.shadows.card,
-                                ]}
-                            >
-                                <View style={[S.rowBetween, { marginBottom: Spacing.md }]}>
-                                    <View style={styles.postHeaderLeft}>
-                                        <View
-                                            style={[
-                                                styles.avatarCircle,
-                                                {
-                                                    backgroundColor: isMeasurement
-                                                        ? C.warningBg
-                                                        : C.primaryGlow,
-                                                },
-                                            ]}
-                                        >
-                                            <Ionicons
-                                                name={
-                                                    isMeasurement
-                                                        ? 'bar-chart-outline'
-                                                        : 'flash-outline'
-                                                }
-                                                size={16}
-                                                color={isMeasurement ? C.warning : C.primary}
-                                            />
-                                        </View>
-
-                                        <View style={{ marginLeft: Spacing.sm, flex: 1 }}>
-                                            <Text style={[styles.postTitle, { color: C.text100 }]}>
-                                                {item.actionTitle}
-                                            </Text>
-                                            <Text style={[S.caption, { color: C.text400, marginTop: 2 }]}>
-                                                {formatDateTime(item.checkinTime)}
-                                            </Text>
-                                        </View>
-                                    </View>
-
-                                    <View
-                                        style={[
-                                            styles.kindBadge,
-                                            {
-                                                backgroundColor: isMeasurement
-                                                    ? C.warningBg
-                                                    : C.primaryGlow,
-                                                borderColor: isMeasurement
-                                                    ? C.warningBorder
-                                                    : C.primaryBorder,
-                                            },
-                                        ]}
-                                    >
-                                        <Text
-                                            style={[
-                                                S.caption,
-                                                {
-                                                    color: isMeasurement ? C.warning : C.primary,
-                                                    fontWeight: '400',
-                                                },
-                                            ]}
-                                        >
-                                            {isMeasurement ? '측정형' : '수행형'}
-                                        </Text>
-                                    </View>
-                                </View>
-
-                                {item.valueReported !== undefined &&
-                                    item.valueReported !== null && (
-                                        <View
-                                            style={[
-                                                styles.metricBox,
-                                                {
-                                                    backgroundColor: C.bg400,
-                                                    borderColor: C.border100,
-                                                },
-                                            ]}
-                                        >
-                                            <Ionicons
-                                                name="stats-chart-outline"
-                                                size={16}
-                                                color={C.primary}
-                                            />
-                                            <Text
-                                                style={[
-                                                    S.bodyS,
-                                                    {
-                                                        color: C.primary,
-                                                        fontWeight: '400',
-                                                        marginLeft: Spacing.sm,
-                                                    },
-                                                ]}
-                                            >
-                                                측정값 {item.valueReported}
-                                            </Text>
-                                        </View>
-                                    )}
-
-                                {!!resolvedImageUrl && (
-                                    <Image
-                                        source={{ uri: resolvedImageUrl }}
-                                        style={styles.postImage}
-                                        resizeMode="cover"
-                                        onError={(e) => {
-                                            console.log('목표 피드 이미지 로드 실패:', {
-                                                raw: item.proofImageUrl,
-                                                resolved: resolvedImageUrl,
-                                                error: e.nativeEvent,
-                                            });
-                                        }}
-                                    />
-                                )}
-
-                                {!!item.note && (
-                                    <Text
-                                        style={[
-                                            styles.noteText,
-                                            { color: C.text300 },
-                                        ]}
-                                    >
-                                        {item.note}
+                                <View style={styles.sectionHead}>
+                                    <Text style={styles.sectionTitle}>
+                                        {selectedHeatmapDate
+                                            ? `${selectedHeatmapDate.slice(5).replace('-', '.')} 체크인`
+                                            : '체크인 목록'}
                                     </Text>
-                                )}
-
-                                {!!item.aiFeedback && (
-                                    <View
-                                        style={[
-                                            styles.feedbackBox,
-                                            {
-                                                backgroundColor: C.bg400,
-                                                borderColor: C.border100,
-                                            },
-                                        ]}
-                                    >
-                                        <View style={S.rowCenter}>
-                                            <CheckinCarCharacter emotion="happy" width={20} height={20} />
-                                            <Text
-                                                style={[
-                                                    S.caption,
-                                                    {
-                                                        color: C.text300,
-                                                        marginLeft: Spacing.xs,
-                                                        fontWeight: '400',
-                                                    },
-                                                ]}
-                                            >
-                                                AI 코멘트
-                                            </Text>
-                                        </View>
-                                        <Text
-                                            style={[
-                                                S.caption,
-                                                {
-                                                    color: C.text300,
-                                                    marginTop: Spacing.sm,
-                                                    lineHeight: 18,
-                                                },
-                                            ]}
-                                        >
-                                            {item.aiFeedback}
-                                        </Text>
-                                    </View>
-                                )}
-
-                                <View style={[styles.postFooter, { borderTopColor: C.border100 }]}>
-                                    <View style={S.rowCenter}>
-                                        <Ionicons name="map-outline" size={14} color={C.success} />
-                                        <Text
-                                            style={[
-                                                S.caption,
-                                                {
-                                                    color: C.success,
-                                                    marginLeft: Spacing.xs,
-                                                    fontWeight: '400',
-                                                },
-                                            ]}
-                                        >
-                                            +{item.distanceEarned}km
-                                        </Text>
-                                    </View>
-
-                                    <Text style={[S.caption, { color: C.text400 }]}>
-                                        {item.status}
-                                    </Text>
+                                    <Text style={styles.rowSub}>그날 해야 했던 체크인 항목들이에요</Text>
                                 </View>
+                            )}
+
+                            {selectedDayTasksLoading ? (
+                                <Card style={styles.emptyCard}>
+                                    <ActivityIndicator color={V4.red} />
+                                    <Text style={styles.emptySub}>날짜별 task를 불러오는 중...</Text>
+                                </Card>
+                            ) : selectedDayTasks && selectedDayTasks.tasks.length > 0 ? (
+                                selectedDayTasks.tasks.map((task, i) => (
+                                    <Animated.View key={task.taskId} entering={rise(Math.min(i, 6))}>
+                                        <TaskCard task={task} onPress={() => handleTaskActionPress(task)} detailed />
+                                    </Animated.View>
+                                ))
+                            ) : (
+                                <Card style={styles.emptyCard}>
+                                    <Ionicons name="list-outline" size={28} color={V4.ink4} />
+                                    <Text style={styles.emptyText}>이 날짜의 task가 없어요</Text>
+                                    <Text style={styles.emptySub}>선택한 날짜에 생성된 체크인 항목이 없습니다</Text>
+                                </Card>
+                            )}
+                        </>
+                    )}
+
+                    {activeDetailTab === 'feed' && (
+                        <>
+                            <Text style={styles.sectionTitle}>인증 피드</Text>
+                            <View style={styles.filterRow}>
+                                {(['ALL', 'EXECUTION', 'MEASUREMENT'] as const).map((key) => {
+                                    const isActive = filter === key;
+                                    return (
+                                        <Press
+                                            key={key}
+                                            scale={0.92}
+                                            haptic="select"
+                                            onPress={() => setFilter(key)}
+                                            style={[styles.filterChip, isActive && styles.filterChipOn]}
+                                        >
+                                            <Text style={[styles.filterText, isActive && styles.filterTextOn]}>
+                                                {key === 'ALL' ? '전체' : key === 'EXECUTION' ? '수행형' : '측정형'}
+                                            </Text>
+                                        </Press>
+                                    );
+                                })}
                             </View>
-                        );
-                    })
-                )}
-                </>
-                )}
 
-                {activeDetailTab === 'race' && (
-                    <GoalRaceProgressCard data={data} heatmap={heatmap} aiHistory={aiHistory} />
-                )}
-            </View>
-            </ScrollView>
-            <Modal
-                visible={isFeedDetailVisible}
-                transparent
-                animationType="slide"
-                onRequestClose={handleCloseFeedDetail}
-            >
-                <View style={styles.modalContainer}>
-                    <TouchableWithoutFeedback onPress={handleCloseFeedDetail}>
-                        <View style={[styles.overlay, { backgroundColor: C.overlay }]} />
-                    </TouchableWithoutFeedback>
+                            {(data?.feedItems ?? []).length === 0 ? (
+                                <Card style={styles.emptyCard}>
+                                    <Ionicons name="images-outline" size={28} color={V4.ink4} />
+                                    <Text style={styles.emptyText}>아직 이 목표의 인증 게시글이 없어요</Text>
+                                    <Text style={styles.emptySub}>체크인을 하면 이 목표의 여정이 피드처럼 쌓여요</Text>
+                                </Card>
+                            ) : (
+                                (data?.feedItems ?? []).map((item, i) => {
+                                    const isMeasurement = item.actionKind === 'MEASUREMENT';
+                                    const resolvedImageUrl = resolveImageUrl(item.proofImageUrl);
+                                    console.log('피드 이미지 확인', {
+                                        raw: item.proofImageUrl,
+                                        resolved: resolveImageUrl(item.proofImageUrl),
+                                    });
 
-                    <View
-                        style={[
-                            styles.detailModal,
-                            { backgroundColor: C.bg300, borderColor: C.border100 },
-                            theme.shadows.modal,
-                        ]}
-                    >
-                        <View style={[styles.handle, { backgroundColor: C.border200 }]} />
+                                    return (
+                                        <Animated.View key={item.checkInId} entering={rise(Math.min(i, 6))}>
+                                            <Card padding={0} style={styles.post}>
+                                                <View style={styles.postHead}>
+                                                    <View style={styles.kindDot}>
+                                                        <Ionicons
+                                                            name={isMeasurement ? 'bar-chart-outline' : 'flash-outline'}
+                                                            size={16}
+                                                            color={V4.red}
+                                                        />
+                                                    </View>
+                                                    <View style={styles.flex}>
+                                                        <Text style={styles.rowTitle} numberOfLines={1}>{item.actionTitle}</Text>
+                                                        <Text style={styles.rowSub}>{formatDateTime(item.checkinTime)}</Text>
+                                                    </View>
+                                                    <View style={styles.chipSoft}>
+                                                        <Text style={styles.chipSoftText}>{isMeasurement ? '측정형' : '수행형'}</Text>
+                                                    </View>
+                                                </View>
 
-                        {selectedFeedItem && (
-                            <ScrollView showsVerticalScrollIndicator={false}>
-                                <View style={[S.rowBetween, { marginBottom: Spacing.md }]}>
-                                    <View style={S.rowCenter}>
-                                        <View
-                                            style={[
-                                                styles.avatarCircle,
-                                                {
-                                                    backgroundColor:
-                                                        selectedFeedItem.actionKind === 'MEASUREMENT'
-                                                            ? C.warningBg
-                                                            : C.primaryGlow,
-                                                },
-                                            ]}
-                                        >
-                                            <Ionicons
-                                                name={
-                                                    selectedFeedItem.actionKind === 'MEASUREMENT'
-                                                        ? 'bar-chart-outline'
-                                                        : 'flash-outline'
-                                                }
-                                                size={16}
-                                                color={
-                                                    selectedFeedItem.actionKind === 'MEASUREMENT'
-                                                        ? C.warning
-                                                        : C.primary
-                                                }
-                                            />
-                                        </View>
-                                        <View style={{ marginLeft: Spacing.sm }}>
-                                            <Text style={[styles.postTitle, { color: C.text100 }]}>
-                                                {selectedFeedItem.actionTitle}
-                                            </Text>
-                                            <Text style={[S.caption, { color: C.text400, marginTop: 2 }]}>
-                                                {formatDateTime(selectedFeedItem.checkinTime)}
-                                            </Text>
-                                        </View>
-                                    </View>
+                                                {!!resolvedImageUrl && (
+                                                    <Image
+                                                        source={{ uri: resolvedImageUrl }}
+                                                        style={styles.postImage}
+                                                        resizeMode="cover"
+                                                        onError={(e) => {
+                                                            console.log('목표 피드 이미지 로드 실패:', {
+                                                                raw: item.proofImageUrl,
+                                                                resolved: resolvedImageUrl,
+                                                                error: e.nativeEvent,
+                                                            });
+                                                        }}
+                                                    />
+                                                )}
 
-                                    <TouchableOpacity onPress={handleCloseFeedDetail}>
-                                        <Ionicons name="close" size={22} color={C.text400} />
-                                    </TouchableOpacity>
-                                </View>
+                                                <View style={styles.postBody}>
+                                                    {item.valueReported !== undefined && item.valueReported !== null && (
+                                                        <View style={styles.metric}>
+                                                            <Ionicons name="stats-chart-outline" size={15} color={V4.red} />
+                                                            <Text style={styles.metricText}>측정값 {item.valueReported}</Text>
+                                                        </View>
+                                                    )}
 
-                                {selectedFeedItem.valueReported !== undefined &&
-                                    selectedFeedItem.valueReported !== null && (
-                                        <View
-                                            style={[
-                                                styles.metricBox,
-                                                {
-                                                    backgroundColor: C.bg400,
-                                                    borderColor: C.border100,
-                                                    marginBottom: Spacing.md,
-                                                },
-                                            ]}
-                                        >
-                                            <Ionicons
-                                                name="stats-chart-outline"
-                                                size={16}
-                                                color={C.primary}
-                                            />
-                                            <Text
-                                                style={[
-                                                    S.bodyS,
-                                                    {
-                                                        color: C.primary,
-                                                        fontWeight: '400',
-                                                        marginLeft: Spacing.sm,
-                                                    },
-                                                ]}
-                                            >
-                                                측정값 {selectedFeedItem.valueReported}
-                                            </Text>
-                                        </View>
-                                    )}
+                                                    {!!item.note && <Text style={styles.bodyText}>{item.note}</Text>}
 
-                                {!!selectedFeedItem.proofImageUrl && (
-                                    <Image
-                                        source={{ uri: resolveImageUrl(selectedFeedItem.proofImageUrl) }}
-                                        style={styles.detailImage}
-                                        resizeMode="cover"
-                                        onError={(e) => {
-                                            console.log('상세 모달 이미지 로드 실패:', {
-                                                original: selectedFeedItem.proofImageUrl,
-                                                resolved: resolveImageUrl(selectedFeedItem.proofImageUrl),
-                                                error: e.nativeEvent,
-                                            });
-                                        }}
-                                    />
-                                )}
+                                                    {!!item.aiFeedback && (
+                                                        <View style={styles.aiBox}>
+                                                            <View style={styles.coachHead}>
+                                                                <Ionicons name="sparkles" size={13} color={V4.red} />
+                                                                <Text style={styles.coachName}>AI 코멘트</Text>
+                                                            </View>
+                                                            <Text style={styles.aiText}>{item.aiFeedback}</Text>
+                                                        </View>
+                                                    )}
+                                                </View>
 
-                                {!!selectedFeedItem.note && (
-                                    <View
-                                        style={[
-                                            styles.detailBox,
-                                            { backgroundColor: C.bg400, borderColor: C.border100 },
-                                        ]}
-                                    >
-                                        <Text style={[S.label, { marginBottom: Spacing.xs }]}>기록</Text>
-                                        <Text style={[S.bodyS, { color: C.text300, lineHeight: 18 }]}>
-                                            {selectedFeedItem.note}
-                                        </Text>
-                                    </View>
-                                )}
+                                                <View style={styles.postFoot}>
+                                                    <View style={styles.inline}>
+                                                        <Ionicons name="map-outline" size={14} color={V4.red} />
+                                                        <Text style={styles.distText}>+{item.distanceEarned}km</Text>
+                                                    </View>
+                                                    <Text style={styles.statusText}>{item.status}</Text>
+                                                </View>
+                                            </Card>
+                                        </Animated.View>
+                                    );
+                                })
+                            )}
+                        </>
+                    )}
 
-                                {!!selectedFeedItem.aiFeedback && (
-                                    <View
-                                        style={[
-                                            styles.detailBox,
-                                            { backgroundColor: C.bg400, borderColor: C.border100 },
-                                        ]}
-                                    >
-                                        <View style={S.rowCenter}>
-                                            <CheckinCarCharacter emotion="happy" width={20} height={20} />
-                                            <Text
-                                                style={[
-                                                    S.caption,
-                                                    {
-                                                        color: C.text300,
-                                                        marginLeft: Spacing.xs,
-                                                        fontWeight: '400',
-                                                    },
-                                                ]}
-                                            >
-                                                AI 코멘트
-                                            </Text>
-                                        </View>
-                                        <Text
-                                            style={[
-                                                S.caption,
-                                                {
-                                                    color: C.text300,
-                                                    marginTop: Spacing.sm,
-                                                    lineHeight: 18,
-                                                },
-                                            ]}
-                                        >
-                                            {selectedFeedItem.aiFeedback}
-                                        </Text>
-                                    </View>
-                                )}
+                    {activeDetailTab === 'race' && (
+                        <GoalRaceProgressCard data={data} heatmap={heatmap} aiHistory={aiHistory} />
+                    )}
+                </Animated.View>
+            </Screen>
 
-                                <View style={[styles.detailFooter, { borderTopColor: C.border100 }]}>
-                                    <View style={S.rowCenter}>
-                                        <Ionicons name="map-outline" size={14} color={C.success} />
-                                        <Text
-                                            style={[
-                                                S.caption,
-                                                {
-                                                    color: C.success,
-                                                    marginLeft: Spacing.xs,
-                                                    fontWeight: '400',
-                                                },
-                                            ]}
-                                        >
-                                            +{selectedFeedItem.distanceEarned}km
-                                        </Text>
-                                    </View>
+            {/* 인증 상세 */}
+            <Sheet visible={isFeedDetailVisible} onClose={handleCloseFeedDetail} height={0.84}>
+                {(close) => selectedFeedItem && (
+                    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetBody}>
+                        <View style={styles.postHeadBare}>
+                            <View style={styles.kindDot}>
+                                <Ionicons
+                                    name={selectedFeedItem.actionKind === 'MEASUREMENT' ? 'bar-chart-outline' : 'flash-outline'}
+                                    size={16}
+                                    color={V4.red}
+                                />
+                            </View>
+                            <View style={styles.flex}>
+                                <Text style={styles.rowTitle}>{selectedFeedItem.actionTitle}</Text>
+                                <Text style={styles.rowSub}>{formatDateTime(selectedFeedItem.checkinTime)}</Text>
+                            </View>
+                            <Press onPress={close} scale={0.88} style={styles.closeBtn} hitSlop={8}>
+                                <Ionicons name="close" size={20} color={V4.ink3} />
+                            </Press>
+                        </View>
 
-                                    <Text style={[S.caption, { color: C.text400 }]}>
-                                        {selectedFeedItem.status}
-                                    </Text>
-                                </View>
-                            </ScrollView>
+                        {selectedFeedItem.valueReported !== undefined && selectedFeedItem.valueReported !== null && (
+                            <View style={styles.metric}>
+                                <Ionicons name="stats-chart-outline" size={15} color={V4.red} />
+                                <Text style={styles.metricText}>측정값 {selectedFeedItem.valueReported}</Text>
+                            </View>
                         )}
-                    </View>
-                </View>
-            </Modal>
+
+                        {!!selectedFeedItem.proofImageUrl && (
+                            <Image
+                                source={{ uri: resolveImageUrl(selectedFeedItem.proofImageUrl) }}
+                                style={styles.detailImage}
+                                resizeMode="cover"
+                                onError={(e) => {
+                                    console.log('상세 모달 이미지 로드 실패:', {
+                                        original: selectedFeedItem.proofImageUrl,
+                                        resolved: resolveImageUrl(selectedFeedItem.proofImageUrl),
+                                        error: e.nativeEvent,
+                                    });
+                                }}
+                            />
+                        )}
+
+                        {!!selectedFeedItem.note && (
+                            <View style={styles.softBox}>
+                                <Text style={styles.miniLabel}>기록</Text>
+                                <Text style={styles.bodyText}>{selectedFeedItem.note}</Text>
+                            </View>
+                        )}
+
+                        {!!selectedFeedItem.aiFeedback && (
+                            <View style={styles.aiBox}>
+                                <View style={styles.coachHead}>
+                                    <Ionicons name="sparkles" size={13} color={V4.red} />
+                                    <Text style={styles.coachName}>AI 코멘트</Text>
+                                </View>
+                                <StreamText text={selectedFeedItem.aiFeedback} style={styles.aiText} maxDuration={1000} />
+                            </View>
+                        )}
+
+                        <View style={styles.postFootBare}>
+                            <View style={styles.inline}>
+                                <Ionicons name="map-outline" size={14} color={V4.red} />
+                                <Text style={styles.distText}>+{selectedFeedItem.distanceEarned}km</Text>
+                            </View>
+                            <Text style={styles.statusText}>{selectedFeedItem.status}</Text>
+                        </View>
+                    </ScrollView>
+                )}
+            </Sheet>
+
             <CheckInModal
                 visible={isCheckInModalVisible}
                 action={selectedTask}
@@ -1454,202 +931,92 @@ export default function GoalFeedScreen() {
                 onClose={handleCloseCheckInModal}
             />
 
-            <Modal
-                visible={isTodayCheckInModalVisible}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setIsTodayCheckInModalVisible(false)}
-            >
-                <View style={styles.modalContainer}>
-                    <TouchableWithoutFeedback onPress={() => setIsTodayCheckInModalVisible(false)}>
-                        <View style={[styles.overlay, { backgroundColor: C.overlay }]} />
-                    </TouchableWithoutFeedback>
-
-                    <View style={[styles.detailModal, { backgroundColor: C.bg300, borderColor: C.border100 }, theme.shadows.modal]}>
-                        <View style={[styles.handle, { backgroundColor: C.border200 }]} />
-
-                        <View style={[S.rowBetween, { marginBottom: Spacing.lg }]}>
-                            <View>
-                                <Text style={S.h5}>오늘 체크인</Text>
-                                <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs }]}>{todayStr}</Text>
+            {/* 오늘 체크인 */}
+            <Sheet visible={isTodayCheckInModalVisible} onClose={() => setIsTodayCheckInModalVisible(false)} height={0.78}>
+                {(close) => (
+                    <>
+                        <View style={styles.sheetHead}>
+                            <View style={styles.flex}>
+                                <Text style={styles.sheetTitle}>오늘 체크인</Text>
+                                <Text style={styles.rowSub}>{todayStr}</Text>
                             </View>
-                            <TouchableOpacity onPress={() => setIsTodayCheckInModalVisible(false)}>
-                                <Ionicons name="close" size={22} color={C.text400} />
-                            </TouchableOpacity>
+                            <Press onPress={close} scale={0.88} style={styles.closeBtn} hitSlop={8}>
+                                <Ionicons name="close" size={20} color={V4.ink3} />
+                            </Press>
                         </View>
 
-                        <ScrollView showsVerticalScrollIndicator={false}>
+                        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetList}>
                             {selectedDayTasksLoading ? (
-                                <View style={{ alignItems: 'center', paddingVertical: Spacing.xl }}>
-                                    <ActivityIndicator size="small" color={C.primary} />
-                                    <Text style={[S.caption, { color: C.text400, marginTop: Spacing.sm }]}>불러오는 중...</Text>
+                                <View style={styles.emptyCard}>
+                                    <ActivityIndicator color={V4.red} />
+                                    <Text style={styles.emptySub}>불러오는 중...</Text>
                                 </View>
                             ) : selectedDayTasks && selectedDayTasks.tasks.length > 0 ? (
-                                selectedDayTasks.tasks.map((task) => {
-                                    const isCompleted = task.status === 'COMPLETED';
-                                    const isMissed = task.status === 'MISSED';
-                                    const accentColor = isCompleted ? C.success : isMissed ? C.warning : C.primary;
-                                    const cardBorderColor = isCompleted ? C.border100 : isMissed ? `${C.warning}40` : `${C.primary}50`;
-                                    return (
-                                        <View
-                                            key={task.taskId}
-                                            style={[styles.dayTaskCard, { backgroundColor: C.bg400, borderColor: cardBorderColor }, theme.shadows.card]}
-                                        >
-                                            <View style={[styles.taskAccentBar, { backgroundColor: accentColor }]} />
-                                            <View style={styles.taskCardContent}>
-                                                <View style={[S.rowBetween, { marginBottom: Spacing.sm }]}>
-                                                    <View style={[styles.dayTaskStatusBadge, {
-                                                        backgroundColor: isCompleted ? C.successBg : isMissed ? C.warningBg : `${C.primary}15`,
-                                                        borderColor: isCompleted ? C.successBorder : isMissed ? C.warningBorder : `${C.primary}40`,
-                                                    }]}>
-                                                        <Ionicons
-                                                            name={isCompleted ? 'checkmark-circle' : isMissed ? 'close-circle' : 'ellipse-outline'}
-                                                            size={11}
-                                                            color={accentColor}
-                                                        />
-                                                        <Text style={[S.caption, { color: accentColor, fontWeight: '400', marginLeft: 3 }]}>
-                                                            {isCompleted ? '완료' : isMissed ? '실패' : '대기'}
-                                                        </Text>
-                                                    </View>
-                                                </View>
-                                                <Text style={[styles.dayTaskTitle, {
-                                                    color: isCompleted ? C.text300 : C.text100,
-                                                    textDecorationLine: isCompleted ? 'line-through' : 'none',
-                                                }]}>
-                                                    {task.title}
-                                                </Text>
-                                                {!!task.description && (
-                                                    <Text style={[S.caption, { color: C.text400, marginTop: Spacing.xs, lineHeight: 18 }]}>
-                                                        {task.description}
-                                                    </Text>
-                                                )}
-                                                <TouchableOpacity
-                                                    style={[styles.dayTaskActionButton, {
-                                                        backgroundColor: isCompleted ? C.bg300 : isMissed ? C.warningBg : C.primary,
-                                                        borderColor: isCompleted ? C.border100 : isMissed ? C.warningBorder : C.primary,
-                                                    }]}
-                                                    onPress={() => {
-                                                        setIsTodayCheckInModalVisible(false);
-                                                        handleTaskActionPress(task);
-                                                    }}
-                                                    activeOpacity={0.85}
-                                                >
-                                                    <Ionicons
-                                                        name={isCompleted ? 'eye-outline' : isMissed ? 'refresh-outline' : 'flash'}
-                                                        size={13}
-                                                        color={isCompleted ? C.text300 : isMissed ? C.warning : '#fff'}
-                                                    />
-                                                    <Text style={[styles.dayTaskActionButtonText, {
-                                                        color: isCompleted ? C.text300 : isMissed ? C.warning : '#fff',
-                                                        marginLeft: 5,
-                                                    }]}>
-                                                        {getTaskActionButtonLabel(task.status)}
-                                                    </Text>
-                                                </TouchableOpacity>
-                                            </View>
-                                        </View>
-                                    );
-                                })
+                                selectedDayTasks.tasks.map((task, i) => (
+                                    <Animated.View key={task.taskId} entering={rise(Math.min(i, 6))}>
+                                        <TaskCard
+                                            task={task}
+                                            onPress={() => {
+                                                setIsTodayCheckInModalVisible(false);
+                                                handleTaskActionPress(task);
+                                            }}
+                                        />
+                                    </Animated.View>
+                                ))
                             ) : (
-                                <View style={{ alignItems: 'center', paddingVertical: Spacing.xl }}>
-                                    <Ionicons name="list-outline" size={30} color={C.text400} />
-                                    <Text style={[S.emptyText, { marginTop: Spacing.md }]}>오늘 체크인 항목이 없어요</Text>
+                                <View style={styles.emptyCard}>
+                                    <Ionicons name="list-outline" size={28} color={V4.ink4} />
+                                    <Text style={styles.emptyText}>오늘 체크인 항목이 없어요</Text>
                                 </View>
                             )}
                         </ScrollView>
-                    </View>
-                </View>
-            </Modal>
-            <Modal
-                visible={isMissedReasonModalVisible}
-                transparent
-                animationType="slide"
-                onRequestClose={handleCloseMissedReasonModal}
-            >
-                <View style={styles.modalContainer}>
-                    <TouchableWithoutFeedback onPress={handleCloseMissedReasonModal}>
-                        <View style={[styles.overlay, { backgroundColor: C.overlay }]} />
-                    </TouchableWithoutFeedback>
+                    </>
+                )}
+            </Sheet>
 
-                    <View
-                        style={[
-                            styles.detailModal,
-                            { backgroundColor: C.bg300, borderColor: C.border100 },
-                            theme.shadows.modal,
-                        ]}
-                    >
-                        <View style={[styles.handle, { backgroundColor: C.border200 }]} />
-
-                        <View style={{ marginBottom: Spacing.xl }}>
-                            <Text style={[S.h4, { marginBottom: Spacing.sm }]}>
-                                왜 놓쳤나요?
-                            </Text>
-                            <Text style={[S.bodyS, { color: C.text400, lineHeight: 18 }]}>
-                                실패 이유를 선택하면 AI가 더 적절한 재설계를 도와줄 수 있어요.
-                            </Text>
+            {/* 놓친 이유 */}
+            <Sheet visible={isMissedReasonModalVisible} onClose={handleCloseMissedReasonModal} height={0.76}>
+                {(close) => (
+                    <>
+                        <View style={styles.missedHead}>
+                            <Text style={styles.sheetTitle}>왜 놓쳤나요?</Text>
+                            <Text style={styles.bodyText}>실패 이유를 선택하면 AI가 더 적절한 재설계를 도와줄 수 있어요.</Text>
                         </View>
 
-                        <ScrollView showsVerticalScrollIndicator={false}>
+                        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.reasonList}>
                             {MISSED_REASON_OPTIONS.map((reason) => {
                                 const isSelected = selectedMissedReason === reason;
-
                                 return (
-                                    <TouchableOpacity
+                                    <Press
                                         key={reason}
-                                        style={[
-                                            styles.reasonOption,
-                                            {
-                                                backgroundColor: isSelected ? C.primaryGlow : C.bg400,
-                                                borderColor: isSelected ? C.primaryBorder : C.border100,
-                                            },
-                                        ]}
+                                        scale={0.97}
+                                        haptic="select"
                                         onPress={() => setSelectedMissedReason(reason)}
-                                        activeOpacity={0.85}
+                                        style={[styles.reason, isSelected && styles.reasonOn]}
                                     >
-                                        <Text
-                                            style={[
-                                                S.bodyS,
-                                                {
-                                                    color: isSelected ? C.primary : C.text300,
-                                                    fontWeight: isSelected ? '700' : '500',
-                                                },
-                                            ]}
-                                        >
-                                            {reason}
-                                        </Text>
-                                    </TouchableOpacity>
+                                        <Text style={[styles.reasonText, isSelected && styles.reasonTextOn]}>{reason}</Text>
+                                        {isSelected && (
+                                            <Animated.View entering={ZoomIn.springify().damping(12).stiffness(260)}>
+                                                <Ionicons name="checkmark-circle" size={20} color={V4.red} />
+                                            </Animated.View>
+                                        )}
+                                    </Press>
                                 );
                             })}
                         </ScrollView>
 
-                        <TouchableOpacity
-                            style={[
-                                S.btnPrimary,
-                                !selectedMissedReason && { backgroundColor: C.text400 },
-                                { marginTop: Spacing.lg, marginBottom: Spacing.sm },
-                            ]}
-                            onPress={handleConfirmMissedReason}
-                            disabled={!selectedMissedReason}
-                            activeOpacity={0.85}
-                        >
-                            <View style={S.rowCenter}>
-                                <Ionicons name="sparkles-outline" size={16} color="#fff" />
-                                <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>
-                                    AI 재설계 받기
-                                </Text>
-                            </View>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            style={S.btnOutline}
-                            onPress={handleCloseMissedReasonModal}
-                            activeOpacity={0.85}
-                        >
-                            <Text style={S.btnOutlineText}>닫기</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Modal>
+                        <View style={styles.missedFoot}>
+                            <Button
+                                label="AI 재설계 받기"
+                                icon="sparkles-outline"
+                                disabled={!selectedMissedReason}
+                                onPress={handleConfirmMissedReason}
+                            />
+                            <Button label="닫기" variant="secondary" onPress={close} />
+                        </View>
+                    </>
+                )}
+            </Sheet>
 
             <CheckInResultModal
                 visible={checkInResult !== null}
@@ -1673,493 +1040,278 @@ export default function GoalFeedScreen() {
                     loadHeatmap();
                 }}
             />
-        </View>
+        </>
     );
 }
 
 const DETAIL_TABS = ['list', 'feed', 'race'] as const;
 
-const styles = StyleSheet.create({
-    screenRoot: { flex: 1, backgroundColor: 'transparent' },
-    body: { paddingHorizontal: 16, paddingTop: 14 },
-    detailTabsGap: { marginTop: 16, marginBottom: 16 },
-    container: { paddingBottom: Spacing.huge, flexGrow: 1 },
-    heroChipRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
-    periodChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#EFF3FB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    periodChipText: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
-    ddayChip: { backgroundColor: '#FFECEF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    ddayChipText: { fontSize: 12, fontFamily: 'Mona', color: '#E8192C' },
-    pendingChip: { backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    pendingChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
-    achieveChip: { backgroundColor: '#E8EEFB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    achieveChipText: { fontSize: 12, fontFamily: 'Mona', color: '#C77E1A' },
-    heroTitle: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', marginBottom: 13, lineHeight: 31 },
-    coachRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 15 },
-    coachDisc: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
-    coachBubble: { flex: 1, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#EFF3FB', borderRadius: 18, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
-    coachName: { fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
-    coachMsg: { fontSize: 12.5, fontFamily: 'Mona', color: '#6B7897', lineHeight: 18, marginTop: 2 },
-    heroStatRow: { flexDirection: 'row', gap: 9, marginTop: 15 },
-    heroStatChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderRadius: 18, paddingVertical: 10 },
-    heroStatValue: { fontSize: 12, fontFamily: 'Mona', color: '#101B36' },
-    heroStatLabel: { fontSize: 12, fontFamily: 'Mona', color: '#9AA5BD' },
-    heroActionRow: { flexDirection: 'row', gap: 9, marginTop: 11 },
-    todayBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: '#E8192C', borderRadius: 18, paddingVertical: 13 },
-    todayBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
-    crewLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF3FB', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.78)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
-    crewLinkText: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: '#1E3F94' },
-    completeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#FFECEE', borderWidth: 1, borderColor: 'rgba(232, 25, 44, 0.30)', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
-    completeBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#E8192C' },
-    aiBtn: { width: 50, borderRadius: 18, backgroundColor: '#FFECEE', borderWidth: 1, borderColor: 'rgba(232, 25, 44, 0.28)', alignItems: 'center', justifyContent: 'center' },
-    detailTabBar: {
-        flexDirection: 'row',
-        gap: 5,
-        backgroundColor: 'rgba(255,255,255,0.6)',
-        borderRadius: 18,
-        padding: 5,
-        marginBottom: Spacing.lg,
-    },
-    detailTab: {
-        flex: 1,
-        alignItems: 'center',
-        paddingVertical: 9,
-        borderRadius: 8,
-    },
-    detailTabOn: {
-        backgroundColor: 'rgba(255, 255, 255, 0.24)',
-    },
-    detailTabText: {
-        fontSize: 12.5,
-        fontFamily: 'Mona',
-        color: '#9AA5BD',
-    },
-    detailTabTextOn: {
-        color: '#E8192C',
-        fontFamily: 'Mona',
-    },
-    heroCard: {
-        backgroundColor: 'rgba(255, 255, 255, 0.26)',
-        borderRadius: Radius.xl,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginBottom: Spacing.xl,
-    },
-    statusBanner: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm,
-    },
-    statusLabel: {
-        fontSize: 12,
-        fontWeight: '400',
-        marginLeft: 6,
-    },
-    heroTopRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-    },
-    heroIconBox: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
-        borderWidth: 1.5,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    goalTitle: {
-        fontSize: 24,
-        fontWeight: '400',
-        fontFamily: 'Mona',
-        lineHeight: 32,
-    },
-    periodHighlightBox: {
-        marginTop: Spacing.lg,
-        borderWidth: 1.5,
-        borderRadius: Radius.lg,
-        padding: Spacing.md,
-    },
-    periodText: {
-        marginTop: Spacing.xs,
-        fontSize: 12,
-        fontWeight: '400',
-    },
-    metricGrid: {
-        flexDirection: 'row',
-        gap: Spacing.sm,
-        marginTop: Spacing.lg,
-    },
-    metricCard: {
-        flex: 1,
-        borderWidth: 1.5,
-        borderRadius: Radius.lg,
-        paddingVertical: Spacing.md,
-        alignItems: 'center',
-    },
-    metricValue: {
-        fontSize: 12,
-        fontWeight: '400',
-        marginBottom: 2,
-    },
-    feedCountRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: Spacing.lg,
-        paddingTop: Spacing.md,
-        borderTopWidth: 1.5,
-        justifyContent: 'space-between',
-    },
-    raceBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        borderRadius: 22,
-        borderWidth: 1.5,
-    },
-    feedCountBtnGroup: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    sectionHeader: {
-        marginBottom: Spacing.md,
-    },
-    todaySectionHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.lg,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm,
-        marginBottom: Spacing.md,
-        gap: Spacing.sm,
-    },
-    todaySectionDot: {
-        width: 8,
-        height: 8,
-        borderRadius: 6,
-    },
-    pendingBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: Radius.full,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        marginLeft: 'auto' as any,
-    },
-    pendingBadgeText: {
-        fontSize: 12,
-        fontWeight: '400',
-        color: '#fff',
-    },
-    feedSectionDivider: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: Spacing.lg,
-        gap: Spacing.sm,
-    },
-    feedSectionLine: {
-        flex: 1,
-        height: 1,
-    },
-    feedSectionPill: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.full,
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-    },
-    selectedDayCard: {
-        borderRadius: Radius.xl,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginBottom: Spacing.xl,
-    },
-    selectedBadge: {
-        borderWidth: 1.5,
-        borderRadius: Radius.full,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.xs,
-    },
-    selectedDayStats: {
-        flexDirection: 'row',
-        gap: Spacing.sm,
-        marginTop: Spacing.sm,
-    },
-    selectedStatCard: {
-        flex: 1,
-        borderWidth: 1.5,
-        borderRadius: Radius.lg,
-        paddingVertical: Spacing.md,
-        alignItems: 'center',
-    },
-    selectedStatValue: {
-        fontSize: 12,
-        fontWeight: '400',
-        marginBottom: 2,
-    },
-    filterRow: {
-        flexDirection: 'row',
-        marginBottom: Spacing.lg,
-    },
-    filterChip: {
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        borderRadius: 999,
-        marginRight: 8,
-        borderWidth: 1.5,
-    },
-    postCard: {
-        borderRadius: Radius.xl,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginBottom: Spacing.lg,
-    },
-    postHeaderLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        flex: 1,
-        paddingRight: Spacing.sm,
-    },
-    avatarCircle: {
-        width: 38,
-        height: 38,
-        borderRadius: 20,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    postTitle: {
-        fontSize: 12,
-        fontWeight: '400',
-        lineHeight: 18,
-    },
-    kindBadge: {
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.xs,
-        borderRadius: Radius.sm,
-        borderWidth: 1.5,
-    },
-    metricBox: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        padding: Spacing.md,
-        marginTop: Spacing.sm,
-    },
-    postImage: {
-        width: '100%',
-        height: 260,
-        borderRadius: Radius.lg,
-        marginTop: Spacing.md,
-    },
-    noteText: {
-        marginTop: Spacing.md,
-        fontSize: 12,
-        lineHeight: 18,
-    },
-    feedbackBox: {
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        padding: Spacing.md,
-        marginTop: Spacing.md,
-    },
-    postFooter: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginTop: Spacing.md,
-        paddingTop: Spacing.md,
-        borderTopWidth: 1.5,
-    },
-    dayTaskLoadingBox: {
-        borderWidth: 1.5,
-        borderRadius: Radius.xl,
-        padding: Spacing.lg,
-        alignItems: 'center',
-        marginBottom: Spacing.xl,
-    },
-    dayTaskList: {
-        marginBottom: Spacing.xl,
-    },
-    dayTaskCard: {
-        borderRadius: Radius.lg,
-        borderWidth: 1.5,
-        marginBottom: Spacing.md,
-        flexDirection: 'row',
-        overflow: 'hidden',
-    },
-    taskAccentBar: {
-        width: 4,
-    },
-    taskCardContent: {
-        flex: 1,
-        padding: Spacing.lg,
-    },
-    taskBadgeRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: Spacing.sm,
-        flex: 1,
-        marginRight: Spacing.sm,
-    },
-    dayTaskTitle: {
-        fontSize: 12,
-        fontWeight: '400',
-        lineHeight: 18,
-        marginBottom: Spacing.xs,
-    },
-    dayTaskStatusBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.sm,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.xs,
-    },
-    dayTaskMetaBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.sm,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.xs,
-    },
-    checkInInfoBox: {
-        borderWidth: 1.5,
-        borderRadius: Radius.sm,
-        padding: Spacing.sm,
-        marginTop: Spacing.sm,
-        gap: Spacing.xs,
-    },
-    checkInNoteRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: Spacing.xs,
-    },
-    checkInDistanceRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: Spacing.xs,
-    },
-    dayTaskActionButton: {
-        marginTop: Spacing.md,
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        paddingVertical: Spacing.sm,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    dayTaskActionButtonText: {
-        fontSize: 12,
-        fontWeight: '400',
-    },
-    modalContainer: {
-        flex: 1,
-    },
-    overlay: {
-        flex: 1,
-    },
-    detailModal: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        maxHeight: '85%',
-        borderTopLeftRadius: Radius.xxl,
-        borderTopRightRadius: Radius.xxl,
-        padding: Spacing.xxl,
-        borderTopWidth: 1.5,
-        borderLeftWidth: 1.5,
-        borderRightWidth: 1.5,
-    },
-    detailImage: {
-        width: '100%',
-        height: 240,
-        borderRadius: Radius.lg,
-        marginBottom: Spacing.lg,
-    },
-    detailBox: {
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        padding: Spacing.md,
-        marginBottom: Spacing.md,
-    },
-    detailFooter: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginTop: Spacing.md,
-        paddingTop: Spacing.md,
-        borderTopWidth: 1.5,
-    },
-    handle: { width: 36, height: 4, borderRadius: 6, alignSelf: 'center', marginBottom: 16 },
-    reasonOption: {
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        paddingVertical: Spacing.md,
-        paddingHorizontal: Spacing.lg,
-        marginBottom: Spacing.sm,
-    },
+/**
+ * 하루치 체크인 한 줄. 상태는 왼쪽 동그라미 하나로 읽힌다 —
+ * 완료는 빨간 체크가 튀어나오고, 놓친 건 회색 ×, 남은 건 빈 링.
+ */
+function TaskCard({ task, onPress, detailed }: { task: any; onPress: () => void; detailed?: boolean }) {
+    const isCompleted = task.status === 'COMPLETED';
+    const isMissed = task.status === 'MISSED';
+    const isMeasure = task.actionKind === 'MEASUREMENT';
 
-    resultCard: {
-        borderRadius: Radius.xl,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginBottom: Spacing.xl,
+    return (
+        <Card padding={16} style={!isCompleted && !isMissed ? styles.taskLive : undefined}>
+            <View style={styles.taskTop}>
+                {isCompleted ? (
+                    <Animated.View entering={ZoomIn.springify().damping(12).stiffness(260)} style={styles.checkOn}>
+                        <Ionicons name="checkmark" size={14} color={V4.onRed} />
+                    </Animated.View>
+                ) : isMissed ? (
+                    <View style={styles.checkMissed}>
+                        <Ionicons name="close" size={14} color={V4.ink3} />
+                    </View>
+                ) : (
+                    <View style={styles.checkOff} />
+                )}
+
+                <View style={styles.flex}>
+                    <Text style={[styles.rowTitle, isCompleted && styles.taskDone]}>{task.title}</Text>
+                    {detailed && (
+                        <View style={styles.taskMetaRow}>
+                            <View style={styles.chipSoft}>
+                                <Ionicons
+                                    name={isMeasure ? 'bar-chart-outline' : 'flash-outline'}
+                                    size={10}
+                                    color={V4.ink3}
+                                />
+                                <Text style={styles.chipSoftText}> {getTaskKindLabel(task.actionKind)}</Text>
+                            </View>
+                            {!!task.verificationMethod && (
+                                <Text style={styles.metaText}>{getVerificationMethodLabel(task.verificationMethod)}</Text>
+                            )}
+                        </View>
+                    )}
+                </View>
+
+                <Text style={[styles.statusWord, !isCompleted && !isMissed && { color: V4.red }]}>
+                    {isCompleted ? '완료' : isMissed ? '실패' : '대기'}
+                </Text>
+            </View>
+
+            {!!task.description && <Text style={[styles.bodyText, styles.taskDesc]}>{task.description}</Text>}
+
+            {detailed && task.hasCheckIn && (
+                <View style={styles.softBox}>
+                    {!!task.checkInNote && (
+                        <View style={styles.inline}>
+                            <Ionicons name="chatbubble-outline" size={12} color={V4.ink3} />
+                            <Text style={[styles.metaText, styles.flex]}>{task.checkInNote}</Text>
+                        </View>
+                    )}
+                    {(task.distanceEarned ?? 0) > 0 && (
+                        <View style={styles.inline}>
+                            <Ionicons name="speedometer-outline" size={12} color={V4.red} />
+                            <Text style={styles.distText}>+{task.distanceEarned} km 획득</Text>
+                        </View>
+                    )}
+                </View>
+            )}
+
+            <Press
+                scale={0.96}
+                haptic={isCompleted ? 'light' : 'medium'}
+                onPress={onPress}
+                style={[styles.taskBtn, isCompleted && styles.taskBtnDone, isMissed && styles.taskBtnMissed]}
+            >
+                <Ionicons
+                    name={isCompleted ? 'eye-outline' : isMissed ? 'refresh-outline' : 'flash'}
+                    size={14}
+                    color={isCompleted || isMissed ? V4.ink2 : V4.onRed}
+                />
+                <Text style={[styles.taskBtnText, (isCompleted || isMissed) && { color: V4.ink2 }]}>
+                    {getTaskActionButtonLabel(task.status)}
+                </Text>
+            </Press>
+        </Card>
+    );
+}
+
+const styles = StyleSheet.create({
+    flex: { flex: 1 },
+    inline: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    pane: { gap: 12 },
+
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.bg },
+    centerText: { ...T.small, color: V4.ink3 },
+
+    chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
+    chipRed: {
+        flexDirection: 'row', alignItems: 'center',
+        backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4,
     },
-    resultHeaderRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
+    chipRedText: { ...T.caption, color: V4.red },
+    chipSoft: {
+        flexDirection: 'row', alignItems: 'center',
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4,
     },
-    resultIconBox: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
-        borderWidth: 1.5,
-        alignItems: 'center',
-        justifyContent: 'center',
+    chipSoftText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    chipFill: { backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
+    chipFillText: { ...T.caption, color: V4.onRed },
+
+    coach: { backgroundColor: V4.surface, borderRadius: R4.md, padding: 14, gap: 6, marginBottom: 18 },
+    coachHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    coachName: { ...T.caption, color: V4.red },
+    coachMsg: { ...T.body, color: V4.ink },
+
+    rateRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 },
+    rateLabel: { ...T.caption, color: V4.ink3 },
+    rateValue: { ...T.h, color: V4.ink },
+
+    statRow: { flexDirection: 'row', gap: 8, marginTop: 16 },
+    stat: { flex: 1, alignItems: 'center', gap: 2, backgroundColor: V4.surface, borderRadius: R4.md, paddingVertical: 12 },
+    statValue: { ...T.num, fontSize: 22, lineHeight: 26, color: V4.ink },
+    statLabel: { ...T.caption, color: V4.ink3 },
+
+    heroActions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18 },
+    aiBtn: {
+        width: 56, height: 56, borderRadius: 28, backgroundColor: V4.redSoft,
+        alignItems: 'center', justifyContent: 'center',
     },
-    resultTitle: {
-        fontSize: 12,
-        fontWeight: '400',
-        fontFamily: 'Mona',
+    linkRow: {
+        flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 16, paddingVertical: 12,
     },
-    failureReasonRow: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: Spacing.sm,
+    linkText: { flex: 1, ...T.small, color: V4.ink2 },
+    completeBtn: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 10,
+        borderRadius: R4.full, borderWidth: 1, borderColor: V4.line, paddingVertical: 12,
     },
-    failureReasonChip: {
-        borderWidth: 1.5,
-        borderRadius: Radius.full,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: 5,
+    completeText: { ...T.small, color: V4.red },
+
+    resultCard: { overflow: 'hidden' },
+    resultHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    trophy: {
+        width: 44, height: 44, borderRadius: 22, backgroundColor: V4.red,
+        alignItems: 'center', justifyContent: 'center',
     },
-    nextActionBox: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        padding: Spacing.md,
-        marginTop: Spacing.md,
-        gap: Spacing.xs,
+    resultIcon: {
+        width: 44, height: 44, borderRadius: 22, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
     },
-    resultBtnRow: {
-        flexDirection: 'row',
-        gap: Spacing.sm,
-        marginTop: Spacing.lg,
+    resultTitle: { ...T.h, color: V4.ink },
+    resultLoading: { marginVertical: 16 },
+    resultBtn: { marginTop: 16 },
+    reasonWrap: { marginTop: 14, gap: 8 },
+    reasonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    tip: {
+        flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 12,
+        backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 12,
     },
-    resultBtnHalf: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1.5,
-        borderRadius: Radius.md,
-        paddingVertical: Spacing.md,
+    tipText: { flex: 1, ...T.small, color: V4.ink },
+    resultBtns: { flexDirection: 'row', gap: 8, marginTop: 16 },
+    halfBtn: {
+        flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingVertical: 12,
     },
+    halfBtnRed: { backgroundColor: V4.redSoft },
+    halfBtnText: { ...T.caption, color: V4.ink2 },
+    halfBtnRedText: { ...T.caption, color: V4.red },
+
+    segment: { marginTop: 10 },
+
+    cardTitle: { ...T.bodyB, color: V4.ink },
+    rowTitle: { ...T.bodyB, color: V4.ink },
+    rowSub: { ...T.small, color: V4.ink3, marginTop: 2 },
+    miniLabel: { ...T.caption, color: V4.ink3 },
+    bodyText: { ...T.small, color: V4.ink2, marginTop: 12 },
+    metaText: { ...T.caption, color: V4.ink3 },
+
+    dayHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+
+    todayHead: {
+        flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6,
+    },
+    liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: V4.red },
+    sectionHead: { marginTop: 6 },
+    sectionTitle: { ...T.h, color: V4.ink },
+
+    emptyCard: { alignItems: 'center', gap: 8, paddingVertical: 28 },
+    emptyText: { ...T.bodyB, color: V4.ink2 },
+    emptySub: { ...T.small, color: V4.ink3 },
+
+    taskLive: { borderColor: V4.redTint },
+    taskTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+    checkOn: {
+        width: 24, height: 24, borderRadius: 12, backgroundColor: V4.red,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    checkMissed: {
+        width: 24, height: 24, borderRadius: 12, backgroundColor: V4.surface2,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    checkOff: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: V4.ink4 },
+    taskDone: { color: V4.ink4, textDecorationLine: 'line-through' },
+    taskMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+    statusWord: { ...T.caption, color: V4.ink3 },
+    taskDesc: { marginLeft: 36, marginTop: 8 },
+    softBox: { backgroundColor: V4.surface, borderRadius: R4.md, padding: 12, gap: 6, marginTop: 12 },
+    taskBtn: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+        backgroundColor: V4.red, borderRadius: R4.full, paddingVertical: 11, marginTop: 14,
+    },
+    taskBtnDone: { backgroundColor: V4.surface },
+    taskBtnMissed: { backgroundColor: V4.surface },
+    taskBtnText: { ...T.caption, color: V4.onRed },
+
+    filterRow: { flexDirection: 'row', gap: 8 },
+    filterChip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
+    filterChipOn: { backgroundColor: V4.ink },
+    filterText: { ...T.small, color: V4.ink2 },
+    filterTextOn: { color: V4.bg },
+
+    post: { overflow: 'hidden' },
+    postHead: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 },
+    postHeadBare: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
+    kindDot: {
+        width: 36, height: 36, borderRadius: 18, backgroundColor: V4.redSoft,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    postImage: { width: '100%', height: 220, backgroundColor: V4.surface },
+    postBody: { paddingHorizontal: 16 },
+    metric: {
+        flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12,
+        backgroundColor: V4.surface, borderRadius: R4.md, paddingHorizontal: 12, paddingVertical: 10,
+    },
+    metricText: { ...T.small, color: V4.ink },
+    aiBox: { backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 12, gap: 6, marginTop: 12 },
+    aiText: { ...T.small, color: V4.ink2 },
+    postFoot: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
+        paddingHorizontal: 16, paddingVertical: 12, marginTop: 14,
+    },
+    postFootBare: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line, paddingTop: 12, marginTop: 16,
+    },
+    distText: { ...T.caption, color: V4.red },
+    statusText: { ...T.caption, color: V4.ink4 },
+
+    sheetBody: { paddingBottom: 24 },
+    sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+    sheetTitle: { ...T.title, fontSize: 22, lineHeight: 28, color: V4.ink },
+    sheetList: { gap: 10, paddingBottom: 24 },
+    closeBtn: {
+        width: 36, height: 36, borderRadius: 18, backgroundColor: V4.surface,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    detailImage: { width: '100%', height: 260, borderRadius: R4.md, backgroundColor: V4.surface, marginTop: 12 },
+
+    missedHead: { marginBottom: 6 },
+    reasonList: { gap: 8, paddingVertical: 10 },
+    reason: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        backgroundColor: V4.surface, borderRadius: R4.md, borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 16, paddingVertical: 14,
+    },
+    reasonOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
+    reasonText: { ...T.body, color: V4.ink2 },
+    reasonTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    missedFoot: { gap: 8, paddingTop: 8 },
 });
