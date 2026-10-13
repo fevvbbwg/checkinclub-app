@@ -285,7 +285,7 @@ export default function VerticalRaceTrack({ heatmap, feedItems, aiHistory }: Pro
                     <Text style={[
                         styles.dateText,
                         { color: day.isToday ? V4.red : V4.ink3 },
-                        day.isToday && { fontFamily: 'Pretendard-SemiBold' },
+                        day.isToday && { fontFamily: 'WantedSans-SemiBold' },
                     ]}>
                         {mmdd}
                     </Text>

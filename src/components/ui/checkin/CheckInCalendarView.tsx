@@ -81,9 +81,9 @@ const CAL_THEME = {
     calendarBackground: 'transparent',
     textSectionTitleColor: V4.ink3,
     monthTextColor: V4.ink,
-    textMonthFontFamily: 'Pretendard-Bold',
+    textMonthFontFamily: 'WantedSans-Bold',
     textMonthFontSize: 18,
-    textDayHeaderFontFamily: 'Pretendard-SemiBold',
+    textDayHeaderFontFamily: 'WantedSans-SemiBold',
     textDayHeaderFontSize: 12,
 } as const;
 
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     dayPartial: { backgroundColor: V4.redSoft },
     dayToday: { borderColor: V4.ink },
     daySelected: { borderColor: V4.red, borderWidth: 2 },
-    dayText: { ...T.small, fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    dayText: { ...T.small, fontFamily: 'WantedSans-SemiBold', color: V4.ink },
     dayTextOff: { color: V4.ink4 },
     dayTextPartial: { color: V4.red },
     dayTextDone: { color: V4.onRed },

@@ -164,5 +164,5 @@ const styles = StyleSheet.create({
 
     loginLink: { alignItems: 'center', marginTop: 20, paddingVertical: 4 },
     loginText: { ...T.small, color: V4.ink3 },
-    loginRed: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    loginRed: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
 });

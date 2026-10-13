@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     xpRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 20, marginBottom: 8 },
     xpLabel: { ...T.caption, color: V4.ink3 },
     xpValue: { ...T.small, color: V4.ink3 },
-    xpNow: { fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    xpNow: { fontFamily: 'WantedSans-SemiBold', color: V4.ink },
 
     statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     stat: { width: '48%', flexGrow: 1, gap: 6 },

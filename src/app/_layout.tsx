@@ -26,6 +26,10 @@ export default function RootLayout() {
         'Pretendard-Medium': require('../../assets/font/Pretendard-Medium.ttf'),
         'Pretendard-SemiBold': require('../../assets/font/Pretendard-SemiBold.ttf'),
         'Pretendard-Bold': require('../../assets/font/Pretendard-Bold.ttf'),
+        'WantedSans': require('../../assets/font/wanted/WantedSans-Regular.ttf'),
+        'WantedSans-Medium': require('../../assets/font/wanted/WantedSans-Medium.ttf'),
+        'WantedSans-SemiBold': require('../../assets/font/wanted/WantedSans-SemiBold.ttf'),
+        'WantedSans-Bold': require('../../assets/font/wanted/WantedSans-Bold.ttf'),
     });
 
     useEffect(() => {

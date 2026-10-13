@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
     monthLabel: { position: 'absolute', ...T.caption, fontSize: 11, color: FAINT },
     heatRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-end' },
     dowCol: { gap: 3 },
-    dowTick: { width: 16, height: 12, fontSize: 10, lineHeight: 12, fontFamily: 'Pretendard-Medium', color: FAINT },
+    dowTick: { width: 16, height: 12, fontSize: 10, lineHeight: 12, fontFamily: 'WantedSans-Medium', color: FAINT },
     heatGrid: { flexDirection: 'row', gap: 3 },
     heatCol: { gap: 3 },
     heatCell: { width: 12, height: 12, borderRadius: 4 },

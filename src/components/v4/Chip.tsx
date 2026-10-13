@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     chip: { paddingHorizontal: 16, paddingVertical: 9, maxWidth: 220 },
     fillOn: { backgroundColor: V4.ink, opacity: 0.9, borderRadius: R4.full },
     text: { ...T.small, color: V4.ink2 },
-    textOn: { fontFamily: 'Pretendard-SemiBold', color: V4.bg },
+    textOn: { fontFamily: 'WantedSans-SemiBold', color: V4.bg },
     count: { ...T.caption, color: V4.ink4 },
     countOn: { color: 'rgba(255,255,255,0.7)' },
 });

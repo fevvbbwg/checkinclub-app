@@ -31,14 +31,15 @@ export const V4 = {
     ok: '#1FAF62',
 } as const;
 
-const F = {
-    regular: 'Pretendard',
-    medium: 'Pretendard-Medium',
-    semibold: 'Pretendard-SemiBold',
-    bold: 'Pretendard-Bold',
+/** 원티드 산스 — 글자 속 공간이 넓고 숫자가 또렷해서 작은 글씨까지 잘 읽힌다 (OFL) */
+export const F = {
+    regular: 'WantedSans',
+    medium: 'WantedSans-Medium',
+    semibold: 'WantedSans-SemiBold',
+    bold: 'WantedSans-Bold',
 };
 
-/** 한글 본문은 자간을 살짝 좁혀야 Pretendard 가 단단해 보인다. 큰 제목일수록 더 좁힌다. */
+/** 한글 본문은 자간을 살짝 좁혀야 단단해 보인다. 큰 제목일수록 더 좁힌다. */
 export const T = {
     hero: { fontFamily: F.bold, fontSize: 34, lineHeight: 41, letterSpacing: -1.2 } as TextStyle,
     title: { fontFamily: F.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.8 } as TextStyle,

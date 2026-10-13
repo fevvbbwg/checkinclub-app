@@ -81,6 +81,6 @@ const styles = StyleSheet.create({
     },
     lvText: { ...T.bodyB, color: V4.onRed },
     description: { ...T.body, color: V4.ink2, textAlign: 'center', marginTop: 14 },
-    highlight: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    highlight: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
     btnWrap: { alignSelf: 'stretch', marginTop: 20 },
 });

@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     },
     pillOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
     pillText: { ...T.small, color: V4.ink2 },
-    pillTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    pillTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
     input: {
         ...T.body, color: V4.ink, marginTop: 10,
         backgroundColor: V4.surface, borderRadius: R4.md, borderWidth: 1.5, borderColor: 'transparent',

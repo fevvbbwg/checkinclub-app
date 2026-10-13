@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     },
     optionOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
     optionText: { ...T.small, color: V4.ink2 },
-    optionTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    optionTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
 
     need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
     needText: { ...T.caption, fontSize: 11, color: V4.ink3 },

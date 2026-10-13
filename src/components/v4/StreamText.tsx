@@ -85,5 +85,5 @@ function wordIn(delay: number) {
 
 const styles = StyleSheet.create({
     line: { flexDirection: 'row', flexWrap: 'wrap' },
-    bold: { fontFamily: 'Pretendard-SemiBold' },
+    bold: { fontFamily: 'WantedSans-SemiBold' },
 });

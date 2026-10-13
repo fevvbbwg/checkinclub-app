@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
 
     memberRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 },
     memberText: { ...T.small, color: V4.ink3 },
-    memberNow: { fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    memberNow: { fontFamily: 'WantedSans-SemiBold', color: V4.ink },
     action: { ...T.caption, color: V4.ink2 },
     bar: { marginTop: 10 },
 

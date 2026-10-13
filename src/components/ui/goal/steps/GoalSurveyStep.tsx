@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     },
     pillOn: { backgroundColor: V4.redSoft, borderColor: V4.redTint },
     pillText: { ...T.small, color: V4.ink2 },
-    pillTextOn: { color: V4.red, fontFamily: 'Pretendard-SemiBold' },
+    pillTextOn: { color: V4.red, fontFamily: 'WantedSans-SemiBold' },
 
     label: { ...T.bodyB, color: V4.ink },
     need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },

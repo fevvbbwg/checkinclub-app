@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     },
     chipOn: { backgroundColor: V4.redSoft, borderColor: V4.redTint },
     chipText: { ...T.small, color: V4.ink2 },
-    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    chipTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
 
     dateRow: {
         flexDirection: 'row', alignItems: 'center', gap: 12,
