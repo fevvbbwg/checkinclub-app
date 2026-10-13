@@ -49,7 +49,8 @@ export function shadeOf(color: string) {
 }
 
 /**
- * 꾸밈 아이템 해금 조건. 차량 레벨 또는 연속 기록 중 하나라도 넘으면 열린다.
+ * 꾸밈 아이템 해금 조건. 차량 레벨 또는 최장 연속 기록 중 하나라도 넘으면 열린다.
+ * 둘 다 줄지 않는 값이라 한 번 열린 아이템은 다시 잠기지 않는다.
  * 조건이 없는 항목은 처음부터 열려 있다.
  */
 export interface Unlock { level?: number; streak?: number }
@@ -78,7 +79,7 @@ export function unlockLabel(u: Unlock | null | undefined) {
     if (!u) return '';
     const parts = [];
     if (u.level != null) parts.push(`LV ${u.level}`);
-    if (u.streak != null) parts.push(`${u.streak}일 연속`);
+    if (u.streak != null) parts.push(`최장 ${u.streak}일`);
     return parts.join(' 또는 ');
 }
 

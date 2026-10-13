@@ -202,6 +202,8 @@ export interface DashboardResponse {
     vehicleLevel: number;
     totalDistance: number;
     currentStreak: number;
+    /** 최장 연속 기록 — 감독관 아이템 해금 기준 */
+    longestStreak?: number;
     energy: number;
     activeGoals: GoalResponse[];
     todayTasks: TodayTask[];
