@@ -44,6 +44,17 @@ export const BODY_COLORS: { key: string; shade: string; label: string }[] = [
     { key: '#34343C', shade: '#14141A', label: '잉크' },
 ];
 
+/**
+ * 로그인 전 화면의 캐릭터들. 아직 '내 감독관'이 없으니 정해 둔 일반 레이서들이 나온다.
+ * 꾸미기 기본값(복숭아 동글이)과 섞여도 한눈에 서로 다른 팀으로 보이게 모양 · 색을 갈라 둔다.
+ */
+export const RACERS: SupervisorConfig[] = [
+    { ...DEFAULT_SUPERVISOR, name: '레드', shape: 'round', color: '#FFB59E', texture: 'clay', face: 'mouth' },
+    { ...DEFAULT_SUPERVISOR, name: '블루', shape: 'cat', color: '#8FCBFF', texture: 'clay', face: 'eyes' },
+    { ...DEFAULT_SUPERVISOR, name: '옐로', shape: 'bear', color: '#FFD66B', texture: 'clay', face: 'eyes' },
+    { ...DEFAULT_SUPERVISOR, name: '퍼플', shape: 'bunny', color: '#BDA8FF', texture: 'clay', face: 'mouth' },
+];
+
 export function shadeOf(color: string) {
     return BODY_COLORS.find((c) => c.key.toLowerCase() === color.toLowerCase())?.shade ?? null;
 }
