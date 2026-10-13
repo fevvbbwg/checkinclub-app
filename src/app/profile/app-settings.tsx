@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     },
     rowTitle: { ...T.bodyB, color: V4.ink },
     rowSub: { ...T.small, color: V4.ink3, marginTop: 1 },
-    langOff: { fontFamily: 'Pretendard', color: V4.ink2 },
+    langOff: { fontFamily: 'WantedSans', color: V4.ink2 },
 
     check: {
         width: 22, height: 22, borderRadius: 11, backgroundColor: V4.red,

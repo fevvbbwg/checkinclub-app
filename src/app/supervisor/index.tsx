@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3,
         backgroundColor: V4.ink, borderRadius: R4.full, paddingVertical: 3,
     },
-    lockText: { fontFamily: 'Pretendard-SemiBold', fontSize: 9, color: V4.onRed },
+    lockText: { fontFamily: 'WantedSans-SemiBold', fontSize: 9, color: V4.onRed },
 
     swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
     swatchCell: { alignItems: 'center', gap: 6, width: 60 },

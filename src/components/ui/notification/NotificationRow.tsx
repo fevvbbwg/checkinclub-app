@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     tagRed: { color: V4.red },
     time: { ...T.caption, fontSize: 11, color: V4.ink4 },
     title: { ...T.body, fontSize: 15, color: V4.ink2 },
-    titleUnread: { fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    titleUnread: { fontFamily: 'WantedSans-SemiBold', color: V4.ink },
     body: { ...T.small, color: V4.ink3, marginTop: 2 },
     dot: { width: 8, height: 8, borderRadius: R4.full, backgroundColor: V4.red, marginTop: 6 },
 });

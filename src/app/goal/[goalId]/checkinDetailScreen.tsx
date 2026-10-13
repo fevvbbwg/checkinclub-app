@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     section: { ...T.h, color: V4.ink },
     sectionGap: { marginTop: 10 },
     count: { ...T.small, color: V4.ink3 },
-    countNow: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    countNow: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
 
     none: { ...T.body, color: V4.ink3, padding: 18 },
     taskRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },

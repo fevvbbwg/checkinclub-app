@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
 
     linkRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18 },
     link: { ...T.small, color: V4.ink3, paddingVertical: 4 },
-    linkRed: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    linkRed: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
     linkSep: { width: 1, height: 11, marginHorizontal: 12, backgroundColor: V4.line },
 
     divider: { flexDirection: 'row', alignItems: 'center', marginTop: 22, marginBottom: 16 },

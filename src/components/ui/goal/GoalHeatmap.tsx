@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     headRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 },
     title: { ...T.h, color: V4.ink },
     count: { ...T.small, color: V4.ink3 },
-    countNow: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    countNow: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
 
     labelRow: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
     labelCell: { width: CELL, alignItems: 'center' },

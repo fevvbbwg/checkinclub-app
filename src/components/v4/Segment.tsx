@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
     },
     tab: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center' },
     text: { ...T.small, color: V4.ink3 },
-    textOn: { fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    textOn: { fontFamily: 'WantedSans-SemiBold', color: V4.ink },
 });

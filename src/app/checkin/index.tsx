@@ -112,6 +112,6 @@ const styles = StyleSheet.create({
     expRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', alignSelf: 'stretch', marginTop: 20 },
     expLabel: { ...T.caption, color: V4.ink3 },
     expText: { ...T.small, color: V4.ink3 },
-    expNow: { fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    expNow: { fontFamily: 'WantedSans-SemiBold', color: V4.ink },
     bar: { marginTop: 8 },
 });

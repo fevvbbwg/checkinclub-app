@@ -1299,6 +1299,6 @@ const styles = StyleSheet.create({
     },
     reasonOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
     reasonText: { ...T.body, color: V4.ink2 },
-    reasonTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+    reasonTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
     missedFoot: { gap: 8, paddingTop: 8 },
 });
