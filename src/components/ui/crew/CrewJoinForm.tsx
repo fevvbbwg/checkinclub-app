@@ -1,13 +1,17 @@
 import React from 'react';
-import {
-    View, Text, StyleSheet, SafeAreaView, TouchableOpacity,
-    ScrollView, ActivityIndicator, Image,
-} from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing, Radius } from '@/constants/theme';
 import { SURVEY_OPTIONS } from '@hooks/goal/useCreateGoal';
+import { resolveImageUrl } from '@utils/image';
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import Button from '@components/v4/Button';
+import { R4, S4, T, V4 } from '@/constants/v4';
+
+const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
 
 function SurveyChip({
     label,
@@ -18,40 +22,70 @@ function SurveyChip({
     selected: boolean;
     onPress: () => void;
 }) {
-    const { theme } = useTheme();
-    const C = theme.colors;
     return (
-        <TouchableOpacity
-            style={[
-                styles.chip,
-                {
-                    borderColor: selected ? C.primary : C.border100,
-                    backgroundColor: selected ? C.primaryGlow : C.bg300,
-                },
-            ]}
+        <Press
+            scale={0.94}
+            haptic="select"
             onPress={onPress}
-            activeOpacity={0.7}
+            style={[styles.chip, selected && styles.chipOn]}
         >
             {selected && (
-                <Ionicons name="checkmark-circle" size={13} color={C.primary} style={{ marginRight: 4 }} />
+                <Animated.View entering={ZoomIn.springify().damping(12).stiffness(280)}>
+                    <Ionicons name="checkmark" size={14} color={V4.red} />
+                </Animated.View>
             )}
-            <Text style={[styles.chipText, { color: selected ? C.primary : C.text300, fontWeight: selected ? '700' : '500' }]}>
-                {label}
-            </Text>
-        </TouchableOpacity>
+            <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
+        </Press>
+    );
+}
+
+/** 질문 하나. 답을 고르면 번호 칩이 빨갛게 바뀐다 — 어디까지 했는지 훑어보면 보인다 */
+function Question({
+    n,
+    title,
+    options,
+    value,
+    onChange,
+    index,
+}: {
+    n: number;
+    title: string;
+    options: { label: string; value: string }[];
+    value: string;
+    onChange: (v: string) => void;
+    index: number;
+}) {
+    const answered = !!value;
+    return (
+        <Animated.View entering={rise(index)} style={styles.question}>
+            <View style={styles.qHead}>
+                <View style={[styles.qNum, answered && styles.qNumOn]}>
+                    <Text style={[styles.qNumText, answered && styles.qNumTextOn]}>Q{n}</Text>
+                </View>
+                <Text style={styles.qTitle}>{title}</Text>
+            </View>
+            <View style={styles.chipRow}>
+                {options.map((opt) => (
+                    <SurveyChip
+                        key={opt.value}
+                        label={opt.label}
+                        selected={value === opt.value}
+                        onPress={() => onChange(opt.value)}
+                    />
+                ))}
+            </View>
+        </Animated.View>
     );
 }
 
 export default function CrewJoinForm(props: any) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
+    const insets = useSafeAreaInsets();
 
     if (props.loading) {
         return (
-            <SafeAreaView style={S.screen}>
-                <ActivityIndicator color={C.primary} style={{ marginTop: 40 }} />
-            </SafeAreaView>
+            <View style={styles.center}>
+                <ActivityIndicator color={V4.red} />
+            </View>
         );
     }
 
@@ -63,301 +97,212 @@ export default function CrewJoinForm(props: any) {
         const isLocked = crewStart && crewStart > today;
 
         return (
-            <SafeAreaView style={S.screen}>
-                <View style={[S.rowBetween, styles.header]}>
-                    <View style={styles.headerBtn} />
-                    <Text style={S.h4}>크루 합류 완료!</Text>
-                    <View style={styles.headerBtn} />
-                </View>
-
-                <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-                    <View style={{ alignItems: 'center', marginBottom: Spacing.xxxl }}>
-                        <View style={[styles.iconCircle, { backgroundColor: C.primaryGlow, borderColor: C.primaryBorder }]}>
-                            <Ionicons name="people" size={36} color={C.primary} />
-                        </View>
-                        <Text style={[S.h3, { marginTop: Spacing.lg, textAlign: 'center' }]}>
-                            {props.crewInfo.title}
-                        </Text>
-                        <Text style={[S.bodyS, { color: C.text400, marginTop: Spacing.sm, textAlign: 'center' }]}>
+            <View style={styles.root}>
+                <Screen aura>
+                    <View style={styles.doneHero}>
+                        <Animated.View
+                            entering={ZoomIn.springify().damping(11).stiffness(220)}
+                            style={[styles.doneBadge, S4.red]}
+                        >
+                            <Ionicons name="people" size={38} color={V4.onRed} />
+                        </Animated.View>
+                        <Animated.Text entering={rise(1)} style={styles.doneEyebrow}>크루 합류 완료</Animated.Text>
+                        <Animated.Text entering={rise(2)} style={styles.doneTitle}>{props.crewInfo.title}</Animated.Text>
+                        <Animated.Text entering={rise(3)} style={styles.doneSub}>
                             AI가 나만의 레이스 코스를 설계했어요
-                        </Text>
+                        </Animated.Text>
                     </View>
 
                     {isLocked && crewStart && (
-                        <View style={[styles.lockBanner, { backgroundColor: C.bg300, borderColor: C.primaryBorder }]}>
-                            <Text style={{ fontSize: 24 }}>🔒</Text>
-                            <Text style={[S.bodyS, { color: C.text300, flex: 1, marginLeft: Spacing.sm, lineHeight: 18 }]}>
-                                크루가 시작되면 체크인할 수 있어요!{'\n'}
-                                <Text style={{ color: C.primary, fontWeight: '400' }}>
-                                    D-DAY: {crewStart.toLocaleDateString('ko-KR')}
-                                </Text>
-                            </Text>
-                        </View>
+                        <Animated.View entering={rise(4)} style={styles.lock}>
+                            <Ionicons name="lock-closed" size={18} color={V4.red} />
+                            <View style={styles.flex}>
+                                <Text style={styles.lockText}>크루가 시작되면 체크인할 수 있어요</Text>
+                                <Text style={styles.lockDate}>D-DAY {crewStart.toLocaleDateString('ko-KR')}</Text>
+                            </View>
+                        </Animated.View>
                     )}
 
-                    <View style={[S.rowCenter, { marginBottom: Spacing.lg }]}>
-                        <Ionicons name="flash" size={18} color={C.text100} />
-                        <Text style={[S.h4, { marginLeft: Spacing.sm }]}>나만의 레이스 코스</Text>
-                    </View>
+                    <Animated.View entering={rise(5)} style={styles.courseHead}>
+                        <Ionicons name="flash" size={16} color={V4.red} />
+                        <Text style={styles.section}>나만의 레이스 코스</Text>
+                    </Animated.View>
 
-                    {(actions ?? []).map((action: any, index: number) => (
-                        <View
-                            key={action.actionId}
-                            style={[styles.actionCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}
-                        >
-                            <View style={[S.rowCenter, { marginBottom: Spacing.sm }]}>
-                                <View style={[styles.indexBadge, { backgroundColor: C.primary }]}>
-                                    <Text style={[S.caption, { color: '#fff', fontWeight: '400' }]}>{index + 1}</Text>
+                    <Animated.View entering={rise(6)}>
+                        <Card padding={0}>
+                            {(actions ?? []).map((action: any, index: number) => (
+                                <View
+                                    key={action.actionId}
+                                    style={[styles.actionRow, index > 0 && styles.divider]}
+                                >
+                                    <View style={styles.indexBadge}>
+                                        <Text style={styles.indexText}>{index + 1}</Text>
+                                    </View>
+                                    <View style={styles.flex}>
+                                        <Text style={styles.actionTitle}>{action.title}</Text>
+                                        <View style={styles.actionMeta}>
+                                            <Ionicons name="calendar-outline" size={13} color={V4.ink3} />
+                                            <Text style={styles.actionMetaText}>
+                                                {isLocked
+                                                    ? `크루 시작일(${crewStart?.toLocaleDateString('ko-KR')})부터 체크인 가능`
+                                                    : `다음 체크인: ${new Date(action.nextCheckinDue).toLocaleDateString('ko-KR')}`}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                    {isLocked && <Ionicons name="lock-closed" size={16} color={V4.ink4} />}
                                 </View>
-                                <Text style={[S.h5, { flex: 1 }]}>{action.title}</Text>
-                                {isLocked && (
-                                    <Ionicons name="lock-closed" size={16} color={C.text400} />
-                                )}
-                            </View>
+                            ))}
+                        </Card>
+                    </Animated.View>
+                </Screen>
 
-                            <View style={[S.rowCenter, { marginTop: Spacing.xs }]}>
-                                <Ionicons name="calendar-outline" size={13} color={C.text400} />
-                                <Text style={[S.caption, { color: C.text400, marginLeft: Spacing.xs }]}>
-                                    {isLocked
-                                        ? `크루 시작일(${crewStart?.toLocaleDateString('ko-KR')})부터 체크인 가능`
-                                        : `다음 체크인: ${new Date(action.nextCheckinDue).toLocaleDateString('ko-KR')}`
-                                    }
-                                </Text>
-                            </View>
-                        </View>
-                    ))}
-
-                    <TouchableOpacity
-                        style={[S.btnPrimary, theme.shadows.red, { marginTop: Spacing.xl }]}
-                        onPress={props.handleGoToMyCrew}
-                        activeOpacity={0.85}
-                    >
-                        <View style={S.rowCenter}>
-                            <Ionicons name="people-circle" size={17} color="#fff" />
-                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>크루 대시보드 가기</Text>
-                        </View>
-                    </TouchableOpacity>
-                </ScrollView>
-            </SafeAreaView>
+                <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                    <Button label="크루 대시보드 가기" icon="people" onPress={props.handleGoToMyCrew} />
+                </View>
+            </View>
         );
     }
 
+    const cover = resolveImageUrl(props.crewInfo.coverImageUrl) || null;
+
+    const questions = [
+        { title: '어떤 상황인가요?', options: SURVEY_OPTIONS.lifestyle, value: props.lifestyle, set: props.setLifestyle },
+        { title: '하루에 쓸 수 있는 시간은?', options: SURVEY_OPTIONS.availableTime, value: props.availableTime, set: props.setAvailableTime },
+        { title: '가장 힘든 시간대는?', options: SURVEY_OPTIONS.hardTime, value: props.hardTime, set: props.setHardTime },
+        { title: '관련 경험은?', options: SURVEY_OPTIONS.experienceLevel, value: props.experienceLevel, set: props.setExperienceLevel },
+        { title: '비슷한 목표를 시도한 적 있나요?', options: SURVEY_OPTIONS.pastAttempt, value: props.pastAttempt, set: props.setPastAttempt },
+        { title: '주요 동기는 무엇인가요?', options: SURVEY_OPTIONS.motivation, value: props.motivation, set: props.setMotivation },
+    ];
+
     return (
-        <SafeAreaView style={S.screen}>
-            <View style={[S.rowBetween, styles.header]}>
-                <TouchableOpacity onPress={props.handleBack} style={styles.headerBtn}>
-                    <Ionicons name="chevron-back" size={24} color={C.text300} />
-                </TouchableOpacity>
-                <Text style={S.h4}>크루 가입하기</Text>
-                <View style={styles.headerBtn} />
-            </View>
-
-            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-                <View style={[styles.crewCard, { backgroundColor: C.bg300, borderColor: C.border100 }]}>
-                    {props.crewInfo.coverImageUrl ? (
-                        <Image source={{ uri: props.crewInfo.coverImageUrl }} style={styles.crewImage} />
-                    ) : (
-                        <View style={[styles.crewImagePlaceholder, { backgroundColor: C.bg500 }]}>
-                            <Text style={{ fontSize: 36 }}>🏁</Text>
-                        </View>
-                    )}
-                    <View style={styles.crewCardBody}>
-                        <Text style={[S.h4, { marginBottom: Spacing.xs }]}>{props.crewInfo.title}</Text>
-                        {props.crewInfo.crewGoal ? (
-                            <View style={S.rowCenter}>
-                                <Ionicons name="flag" size={13} color={C.primary} />
-                                <Text style={[S.bodyS, { color: C.primary, fontWeight: '400', marginLeft: Spacing.xs }]}>
-                                    {props.crewInfo.crewGoal}
-                                </Text>
+        <View style={styles.root}>
+            <Screen
+                showBack
+                onBack={props.handleBack}
+                aura
+                title="크루 가입하기"
+                subtitle="크루 목표에 맞게 AI가 나만의 코스를 설계해드려요"
+            >
+                <Animated.View entering={rise(0)}>
+                    <Card padding={0} style={styles.crewCard}>
+                        {cover ? (
+                            <Image source={{ uri: cover }} style={styles.crewImage} />
+                        ) : (
+                            <View style={[styles.crewImage, styles.crewImageEmpty]}>
+                                <Text style={styles.crewImageText}>{String(props.crewInfo.title ?? '?').slice(0, 1)}</Text>
                             </View>
-                        ) : null}
-                        <Text style={[S.caption, { color: C.text400, marginTop: Spacing.sm }]}>
-                            {props.crewInfo.memberCount} / {props.crewInfo.maxMembers}명 참여 중
-                        </Text>
-                    </View>
-                </View>
+                        )}
+                        <View style={styles.crewBody}>
+                            <Text style={styles.crewTitle}>{props.crewInfo.title}</Text>
+                            {props.crewInfo.crewGoal ? (
+                                <View style={styles.goalRow}>
+                                    <Ionicons name="flag" size={13} color={V4.red} />
+                                    <Text style={styles.goalText}>{props.crewInfo.crewGoal}</Text>
+                                </View>
+                            ) : null}
+                            <Text style={styles.members}>
+                                {props.crewInfo.memberCount} / {props.crewInfo.maxMembers}명 참여 중
+                            </Text>
+                        </View>
+                    </Card>
+                </Animated.View>
 
-                <Text style={[S.h4, { marginBottom: Spacing.sm }]}>나의 상황을 알려주세요</Text>
-                <Text style={[S.bodyS, { color: C.text400, marginBottom: Spacing.xxl }]}>
-                    크루 목표에 맞게 AI가 나만의 코스를 설계해드려요
-                </Text>
+                <Animated.View entering={rise(1)}>
+                    <Text style={styles.section}>나의 상황을 알려주세요</Text>
+                </Animated.View>
 
-                <View style={styles.surveySection}>
-                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q1. 어떤 상황인가요?</Text>
-                    <View style={styles.chipRow}>
-                        {SURVEY_OPTIONS.lifestyle.map((opt) => (
-                            <SurveyChip
-                                key={opt.value}
-                                label={opt.label}
-                                selected={props.lifestyle === opt.value}
-                                onPress={() => props.setLifestyle(opt.value)}
-                            />
-                        ))}
-                    </View>
-                </View>
+                {questions.map((q, i) => (
+                    <Question
+                        key={q.title}
+                        n={i + 1}
+                        index={i + 2}
+                        title={q.title}
+                        options={q.options as any}
+                        value={q.value}
+                        onChange={q.set}
+                    />
+                ))}
+            </Screen>
 
-                <View style={styles.surveySection}>
-                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q2. 하루에 쓸 수 있는 시간은?</Text>
-                    <View style={styles.chipRow}>
-                        {SURVEY_OPTIONS.availableTime.map((opt) => (
-                            <SurveyChip
-                                key={opt.value}
-                                label={opt.label}
-                                selected={props.availableTime === opt.value}
-                                onPress={() => props.setAvailableTime(opt.value)}
-                            />
-                        ))}
-                    </View>
-                </View>
-
-                <View style={styles.surveySection}>
-                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q3. 가장 힘든 시간대는?</Text>
-                    <View style={styles.chipRow}>
-                        {SURVEY_OPTIONS.hardTime.map((opt) => (
-                            <SurveyChip
-                                key={opt.value}
-                                label={opt.label}
-                                selected={props.hardTime === opt.value}
-                                onPress={() => props.setHardTime(opt.value)}
-                            />
-                        ))}
-                    </View>
-                </View>
-
-                <View style={styles.surveySection}>
-                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q4. 관련 경험은?</Text>
-                    <View style={styles.chipRow}>
-                        {SURVEY_OPTIONS.experienceLevel.map((opt) => (
-                            <SurveyChip
-                                key={opt.value}
-                                label={opt.label}
-                                selected={props.experienceLevel === opt.value}
-                                onPress={() => props.setExperienceLevel(opt.value)}
-                            />
-                        ))}
-                    </View>
-                </View>
-
-                <View style={styles.surveySection}>
-                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q5. 비슷한 목표를 시도한 적 있나요?</Text>
-                    <View style={styles.chipRow}>
-                        {SURVEY_OPTIONS.pastAttempt.map((opt) => (
-                            <SurveyChip
-                                key={opt.value}
-                                label={opt.label}
-                                selected={props.pastAttempt === opt.value}
-                                onPress={() => props.setPastAttempt(opt.value)}
-                            />
-                        ))}
-                    </View>
-                </View>
-
-                <View style={styles.surveySection}>
-                    <Text style={[S.h5, { marginBottom: Spacing.md }]}>Q6. 주요 동기는 무엇인가요?</Text>
-                    <View style={styles.chipRow}>
-                        {SURVEY_OPTIONS.motivation.map((opt) => (
-                            <SurveyChip
-                                key={opt.value}
-                                label={opt.label}
-                                selected={props.motivation === opt.value}
-                                onPress={() => props.setMotivation(opt.value)}
-                            />
-                        ))}
-                    </View>
-                </View>
-            </ScrollView>
-
-            <View style={[styles.footer, { backgroundColor: C.bg200, borderTopColor: C.border100 }]}>
-                <TouchableOpacity
-                    style={[S.btnPrimary, props.submitting && { opacity: 0.6 }, theme.shadows.red]}
-                    onPress={props.handleJoinSubmit}
+            <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                <Button
+                    label={props.submitting ? 'AI 설계 중...' : '크루 합류하기'}
+                    icon={props.submitting ? undefined : 'people'}
+                    loading={props.submitting}
                     disabled={props.submitting}
-                    activeOpacity={0.85}
-                >
-                    {props.submitting ? (
-                        <View style={S.rowCenter}>
-                            <ActivityIndicator color="#fff" size="small" />
-                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>AI  설계 중...</Text>
-                        </View>
-                    ) : (
-                        <View style={S.rowCenter}>
-                            <Ionicons name="people-circle" size={17} color="#fff" />
-                            <Text style={[S.btnPrimaryText, { marginLeft: Spacing.sm }]}>크루 합류하기</Text>
-                        </View>
-                    )}
-                </TouchableOpacity>
+                    onPress={props.handleJoinSubmit}
+                />
             </View>
-        </SafeAreaView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        paddingHorizontal: Spacing.xl,
-        paddingVertical: Spacing.md,
-    },
-    headerBtn: { width: 40 },
-    content: {
-        paddingHorizontal: Spacing.xl,
-        paddingBottom: 120,
-    },
-    crewCard: {
-        borderRadius: Radius.lg,
-        borderWidth: 1.5,
-        marginBottom: Spacing.xxl,
-        overflow: 'hidden',
-    },
-    crewImage: { width: '100%', height: 120 },
-    crewImagePlaceholder: {
-        width: '100%',
-        height: 100,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    crewCardBody: { padding: Spacing.lg },
-    surveySection: { marginBottom: Spacing.xxl },
-    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+    root: { flex: 1, backgroundColor: V4.bg },
+    flex: { flex: 1 },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.bg },
+
+    crewCard: { overflow: 'hidden' },
+    crewImage: { width: '100%', height: 130, backgroundColor: V4.surface },
+    crewImageEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: V4.redSoft },
+    crewImageText: { ...T.hero, color: V4.red },
+    crewBody: { padding: 18, gap: 6 },
+    crewTitle: { ...T.h, color: V4.ink },
+    goalRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    goalText: { flex: 1, ...T.small, color: V4.red },
+    members: { ...T.caption, color: V4.ink3 },
+
+    section: { ...T.h, color: V4.ink, marginTop: 6 },
+
+    question: { gap: 12, marginTop: 4 },
+    qHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    qNum: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
+    qNumOn: { backgroundColor: V4.red },
+    qNumText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    qNumTextOn: { color: V4.onRed },
+    qTitle: { flex: 1, ...T.bodyB, color: V4.ink },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.md,
-        borderRadius: Radius.full,
-        borderWidth: 1.5,
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        paddingHorizontal: 16, paddingVertical: 10, borderRadius: R4.full,
+        backgroundColor: V4.surface, borderWidth: 1.5, borderColor: 'transparent',
     },
-    chipText: { fontSize: 12 },
-    footer: {
-        padding: Spacing.xl,
-        borderTopWidth: 1.5,
+    chipOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
+    chipText: { ...T.small, color: V4.ink2 },
+    chipTextOn: { fontFamily: 'Pretendard-SemiBold', color: V4.red },
+
+    doneHero: { alignItems: 'center', paddingTop: 12, paddingBottom: 8 },
+    doneBadge: {
+        width: 88, height: 88, borderRadius: 44, backgroundColor: V4.red,
+        alignItems: 'center', justifyContent: 'center',
     },
-    iconCircle: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        borderWidth: 2,
-        alignItems: 'center',
-        justifyContent: 'center',
+    doneEyebrow: { ...T.small, color: V4.red, marginTop: 18 },
+    doneTitle: { ...T.title, color: V4.ink, marginTop: 4, textAlign: 'center' },
+    doneSub: { ...T.body, color: V4.ink3, marginTop: 6, textAlign: 'center' },
+
+    lock: {
+        flexDirection: 'row', alignItems: 'center', gap: 12,
+        backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 16,
     },
-    lockBanner: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: Radius.md,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginBottom: Spacing.xxl,
-    },
-    actionCard: {
-        borderRadius: Radius.lg,
-        borderWidth: 1.5,
-        padding: Spacing.lg,
-        marginBottom: Spacing.md,
-    },
+    lockText: { ...T.small, color: V4.ink },
+    lockDate: { ...T.caption, color: V4.red, marginTop: 2 },
+
+    courseHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+    actionRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 15 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
     indexBadge: {
-        width: 26,
-        height: 26,
-        borderRadius: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: Spacing.md,
+        width: 28, height: 28, borderRadius: 14, backgroundColor: V4.redSoft,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    indexText: { ...T.caption, color: V4.red },
+    actionTitle: { ...T.bodyB, color: V4.ink },
+    actionMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+    actionMetaText: { flex: 1, ...T.caption, color: V4.ink3 },
+
+    footer: {
+        position: 'absolute', left: 0, right: 0, bottom: 0,
+        paddingHorizontal: 20, paddingTop: 12,
+        backgroundColor: V4.bg,
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
     },
 });
