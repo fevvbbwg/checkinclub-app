@@ -14,6 +14,7 @@ import MorphText from '@components/v4/MorphText';
 import StreamText from '@components/v4/StreamText';
 import Aura from '@components/v4/Aura';
 import CheckInModal from '@components/ui/checkin/CheckInModal';
+import CheckInResultModal from '@components/ui/checkin/CheckInResultModal';
 import ActivityPanel from './ActivityPanel';
 import type { GoalResponse, TodayTask } from '@/types/goal';
 import { R4, T, V4 } from '@/constants/v4';
@@ -166,6 +167,12 @@ export default function HomeV4View(props: any) {
                 onPhotoPress={props.handlePhotoPress}
                 onSubmit={props.handleCheckInSubmit}
                 onClose={props.handleModalClose}
+            />
+
+            <CheckInResultModal
+                visible={!!props.checkInResult}
+                {...(props.checkInResult ?? {})}
+                onClose={props.handleResultClose}
             />
 
             <Screen

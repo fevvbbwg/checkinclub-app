@@ -23,6 +23,10 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
     const [valueReported, setValueReported] = useState('');
 
     const [checkingIn, setCheckingIn] = useState(false);
+    const [checkInResult, setCheckInResult] = useState<{
+        aiFeedback?: string; currentStreak?: number; distanceEarned?: number;
+        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string;
+    } | null>(null);
     const [currentDate, setCurrentDate] = useState('');
 
     useEffect(() => {
@@ -150,14 +154,25 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
 
             setModalVisible(false);
             resetCheckInForm();
-            Alert.alert('완주!', `${result.aiFeedback}\n\n현재 ${result.currentStreak}일 연속 완주 중!`, [
-                { text: '계속 달리기!', onPress: loadDashboard }
-            ]);
+            setCheckInResult({
+                aiFeedback: result.aiFeedback,
+                currentStreak: result.currentStreak,
+                distanceEarned: result.distanceEarned,
+                expGained: result.expGained,
+                isVehicleUpgraded: result.isVehicleUpgraded,
+                newVehicleLevel: result.newVehicleLevel,
+                newVehicleName: result.newVehicleName,
+            });
         } catch (error: any) {
             Alert.alert('알림', error?.response?.data?.message || '체크인 중 오류가 발생했어요');
         } finally {
             setCheckingIn(false);
         }
+    };
+
+    const handleResultClose = () => {
+        setCheckInResult(null);
+        loadDashboard();
     };
 
     const handleModalClose = () => {
@@ -192,6 +207,9 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
         loadDashboard,
         getGaugeWidth: (percent: number) => `${Math.min(Number(percent), 100)}%` as any,
         moveToCreateGoal: () => router.push('/goal/create/CreateGoalScreen'),
+
+        checkInResult,
+        handleResultClose,
 
         modalVisible,
         selectedTask,               // ⭐ 추가: MainView(props.selectedTask) 빨간 줄 방지 및 데이터 연동
