@@ -1,26 +1,15 @@
 import React, { useState } from 'react';
-import {
-    ActivityIndicator,
-    RefreshControl,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/context/ThemeContext';
-import { createStyles } from '@/constants/styles';
-import { Spacing } from '@/constants/theme';
 import CheckInFilter, { FilterType } from './CheckInFilter';
 import CheckInHistoryItem from './CheckInHistoryItem';
 import CheckInStatsTab, { CheckInFilmTab, CheckInTimelineTab, GoalChips } from './CheckInStatsTab';
-import GlassView from '@components/common/GlassView';
-import NavyHeader from '@components/v3/NavyHeader';
-import SegmentTabs from '@components/v3/SegmentTabs';
-import BottomNav from '@components/v3/BottomNav';
-import { TouchableOpacity } from 'react-native';
-import { router } from 'expo-router';
+import Screen from '@components/v4/Screen';
+import Segment from '@components/v4/Segment';
+import Card from '@components/v4/Card';
+import BottomNav from '@components/v4/BottomNav';
+import { T, V4 } from '@/constants/v4';
 
 interface CheckInHistoryFormProps {
     items: any[];
@@ -30,6 +19,8 @@ interface CheckInHistoryFormProps {
     setFilter: (filter: FilterType) => void;
 }
 
+const TAB_KEYS = ['log', 'timeline', 'stats', 'film'] as const;
+
 export default function CheckInHistoryView({
                                                items,
                                                loading,
@@ -37,46 +28,29 @@ export default function CheckInHistoryView({
                                                filter,
                                                setFilter,
                                            }: CheckInHistoryFormProps) {
-    const { theme } = useTheme();
-    const S = createStyles(theme.colors);
-    const C = theme.colors;
     const [tab, setTab] = useState<'log' | 'timeline' | 'stats' | 'film'>('log');
     const [goal, setGoal] = useState<string | null>(null);
 
     if (loading && items.length === 0) {
         return (
-            <SafeAreaView style={S.screen}>
-                <View style={S.loadingBox}>
-                    <ActivityIndicator size="large" color={C.primary} />
-                    <Text style={S.loadingText}>레이스 기록 불러오는 중...</Text>
-                </View>
-            </SafeAreaView>
+            <View style={styles.loading}>
+                <ActivityIndicator color={V4.red} />
+                <Text style={styles.loadingText}>레이스 기록 불러오는 중...</Text>
+            </View>
         );
     }
 
-    const TAB_KEYS = ['log', 'timeline', 'stats', 'film'] as const;
-
     return (
         <View style={styles.screen}>
-            <ScrollView
-                contentContainerStyle={styles.root}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={loading}
-                        onRefresh={loadHistory}
-                        tintColor={C.primary}
-                    />
-                }
-                showsVerticalScrollIndicator={false}
+            <Screen
+                showBack
+                aura
+                title="체크인 히스토리"
+                subtitle="지금까지 쌓아온 기록을 모아봤어요."
+                refreshing={loading}
+                onRefresh={loadHistory}
             >
-                <NavyHeader
-                    title="체크인 히스토리"
-                    subtitle="지금까지 쌓아온 기록을 모아봤어요."
-                    showBack
-                />
-
-                <View style={styles.body}>
-                <SegmentTabs
+                <Segment
                     tabs={['기록', '타임라인', '통계', '필름']}
                     active={TAB_KEYS.indexOf(tab)}
                     onChange={(i) => setTab(TAB_KEYS[i])}
@@ -86,91 +60,47 @@ export default function CheckInHistoryView({
                     <GoalChips items={items} value={goal} onChange={setGoal} />
                 )}
 
-                {tab === 'stats' ? (
-                    <CheckInStatsTab items={items} />
-                ) : tab === 'timeline' ? (
-                    <CheckInTimelineTab items={items} goal={goal} />
-                ) : tab === 'film' ? (
-                    <CheckInFilmTab items={items} goal={goal} />
-                ) : (
-                <>
-                <CheckInFilter filter={filter} onFilterChange={setFilter} />
+                <Animated.View key={tab} entering={FadeIn.duration(220)}>
+                    {tab === 'stats' ? (
+                        <CheckInStatsTab items={items} />
+                    ) : tab === 'timeline' ? (
+                        <CheckInTimelineTab items={items} goal={goal} />
+                    ) : tab === 'film' ? (
+                        <CheckInFilmTab items={items} goal={goal} />
+                    ) : (
+                        <>
+                            <CheckInFilter filter={filter} onFilterChange={setFilter} />
 
-                {items.length === 0 ? (
-                    <View style={S.emptyBox}>
-                        <Ionicons name="receipt-outline" size={32} color={C.text400} />
-                        <Text style={[S.emptyText, { marginTop: Spacing.md }]}>
-                            아직 체크인 기록이 없어요
-                        </Text>
-                        <Text style={S.emptySubText}>
-                            오늘의 체크인을 시작하면 기록이 쌓여요
-                        </Text>
-                    </View>
-                ) : (
-                    items.map((item) => (
-                        <CheckInHistoryItem key={item.checkInId} item={item} />
-                    ))
-                )}
-                </>
-                )}
-                </View>
-            </ScrollView>
+                            {items.length === 0 ? (
+                                <Card style={styles.empty}>
+                                    <Ionicons name="receipt-outline" size={30} color={V4.ink4} />
+                                    <Text style={styles.emptyText}>아직 체크인 기록이 없어요</Text>
+                                    <Text style={styles.emptySub}>오늘의 체크인을 시작하면 기록이 쌓여요</Text>
+                                </Card>
+                            ) : (
+                                items.map((item, i) => (
+                                    <Animated.View
+                                        key={item.checkInId}
+                                        entering={FadeInDown.delay(Math.min(i, 8) * 50).springify().damping(18)}
+                                    >
+                                        <CheckInHistoryItem item={item} />
+                                    </Animated.View>
+                                ))
+                            )}
+                        </>
+                    )}
+                </Animated.View>
+            </Screen>
             <BottomNav currentTab="dashboard" />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: 'transparent' },
-    root: { flexGrow: 1, paddingBottom: 132 },
-    body: { paddingHorizontal: 16, paddingTop: 14, gap: 12 },
-    topBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 18,
-    },
-    backBtn: {
-        width: 34,
-        height: 34,
-        borderRadius: 17,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    title: {
-        flex: 1,
-        fontSize: 24,
-        lineHeight: 34,
-        fontWeight: '400',
-        fontFamily: 'Mona',
-        letterSpacing: 0.6,
-        textAlign: 'center',
-    },
-    tabs: {
-        flexDirection: 'row',
-        gap: 4,
-        padding: 4,
-        borderRadius: 16,
-        marginBottom: 16,
-        backgroundColor: 'rgba(255, 254, 250, 0.13)',
-        borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.73)',
-    },
-    tab: {
-        flex: 1,
-        height: 34,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 12,
-    },
-    tabOn: { backgroundColor: 'rgba(255, 254, 250, 0.66)' },
-    tabText: { fontSize: 12, fontFamily: 'Mona', color: '#6B7897' },
-    tabLabelTight: { letterSpacing: -0.3 },
-    tabTextOn: { color: '#101B36' },
-    emptyBox: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 60,
-    },
+    screen: { flex: 1, backgroundColor: V4.bg },
+    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.bg },
+    loadingText: { ...T.small, color: V4.ink3 },
+    empty: { alignItems: 'center', gap: 8, paddingVertical: 40, marginTop: 12 },
+    emptyText: { ...T.bodyB, color: V4.ink2 },
+    emptySub: { ...T.small, color: V4.ink3 },
 });
