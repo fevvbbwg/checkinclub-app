@@ -14,8 +14,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import Supervisor from '@components/supervisor/Supervisor';
 import StreamText from '@components/v4/StreamText';
-import { DEFAULT_SUPERVISOR, SupervisorConfig } from '@components/supervisor/config';
-import { useSupervisor } from '@/context/SupervisorContext';
+import { RACERS } from '@components/supervisor/config';
+import RaceHero from '@components/race/RaceHero';
+import Kart from '@components/race/Kart';
+import CheckerFlag from '@components/race/CheckerFlag';
 import { R4, T, V4 } from '@/constants/v4';
 
 const { width: SW } = Dimensions.get('window');
@@ -32,24 +34,10 @@ export interface OnboardingSlideProps {
     isActive: boolean;
 }
 
-const MORPH = ['round', 'cat', 'star', 'bear', 'cloud', 'bunny', 'heart', 'onigiri'] as const;
-const MORPH_COLORS = ['#FFB59E', '#FFD66B', '#86E3C3', '#8FCBFF', '#BDA8FF', '#FF9ECB'];
 
-/** 1장 — 한 마리가 모양과 색을 바꿔 가며 '꾸밀 수 있다'를 보여준다 */
-function ShapesScene({ active }: { active: boolean }) {
-    const [i, setI] = useState(0);
-    useEffect(() => {
-        if (!active) return;
-        const t = setInterval(() => setI((v) => v + 1), 1100);
-        return () => clearInterval(t);
-    }, [active]);
-    const config: SupervisorConfig = {
-        ...DEFAULT_SUPERVISOR,
-        shape: MORPH[i % MORPH.length] as any,
-        color: MORPH_COLORS[i % MORPH_COLORS.length],
-        texture: 'clay',
-    };
-    return <Supervisor config={config} size={200} mood={i % 3 === 2 ? 'happy' : 'idle'} glow={0.6} />;
+/** 1장 — 트랙 위를 레이서 셋이 달린다. 이 앱이 '레이스'라는 걸 첫 장에서 바로 */
+function ShapesScene(_: { active: boolean }) {
+    return <RaceHero width={Math.min(SW - 24, 380)} />;
 }
 
 function Dot({ delay }: { delay: number }) {
@@ -63,7 +51,8 @@ function Dot({ delay }: { delay: number }) {
 
 /** 2장 — 감독관이 생각하다가 한마디 흘려 말한다 */
 function CoachScene({ active }: { active: boolean }) {
-    const { supervisor } = useSupervisor();
+    // 로그인 전이라 '내 감독관'이 아직 없다 — 일반 레이서가 코치 역할을 한다
+    const supervisor = RACERS[3];
     const [talking, setTalking] = useState(false);
     useEffect(() => {
         if (!active) { setTalking(false); return; }
@@ -84,28 +73,19 @@ function CoachScene({ active }: { active: boolean }) {
     );
 }
 
-const CREW: Partial<SupervisorConfig>[] = [
-    { shape: 'bear', color: '#8FCBFF' },
-    { shape: 'round', color: '#FFB59E' },
-    { shape: 'bunny', color: '#BDA8FF' },
-];
-
-/** 3장 — 서로 다른 셋이 같이 뛴다. 가운데가 내 감독관 */
+/** 3장 — 셋이 결승선을 향해 달려오는 정면 장면. 체커 깃발 아치 아래로 */
 function CrewScene({ active }: { active: boolean }) {
-    const { supervisor } = useSupervisor();
     return (
         <View style={styles.crew}>
-            {CREW.map((c, i) => (
-                <View key={i} style={i === 1 ? styles.crewMid : styles.crewSide}>
-                    <Supervisor
-                        config={i === 1 ? supervisor : { ...DEFAULT_SUPERVISOR, texture: 'clay', ...c } as SupervisorConfig}
-                        size={i === 1 ? 140 : 104}
-                        mood={active ? 'cheer' : 'idle'}
-                        glow={0.5}
-                        interactive={false}
-                    />
-                </View>
-            ))}
+            <View style={styles.finish}>
+                <CheckerFlag size={56} style={styles.flagL} />
+                <CheckerFlag size={56} style={styles.flagR} />
+            </View>
+            <View style={styles.grid}>
+                <Kart driver={RACERS[1]} body="#5AA9FF" number="#5AA9FF" width={118} delay={120} still={!active} />
+                <Kart driver={RACERS[2]} body="#FFB547" number="#FF8A3D" width={118} delay={260} still={!active} />
+            </View>
+            <Kart driver={RACERS[0]} body="#F0283C" width={146} still={!active} style={styles.front} />
         </View>
     );
 }
@@ -180,7 +160,10 @@ const styles = StyleSheet.create({
     dots: { flexDirection: 'row', gap: 5, paddingHorizontal: 6 },
     dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: V4.red },
 
-    crew: { flexDirection: 'row', alignItems: 'flex-end' },
-    crewSide: { marginHorizontal: -14, marginBottom: 6 },
-    crewMid: { zIndex: 2 },
+    crew: { width: SW - 40, alignItems: 'center' },
+    finish: { position: 'absolute', top: -30, left: 0, right: 0, height: 80 },
+    flagL: { position: 'absolute', left: 4, top: 0 },
+    flagR: { position: 'absolute', right: 4, top: 0 },
+    grid: { flexDirection: 'row', gap: 10, marginTop: 24 },
+    front: { marginTop: -24 },
 });
