@@ -6,6 +6,7 @@ import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { SupervisorProvider } from "@/context/SupervisorContext";
 import { V4 } from '@/constants/v4';
 import { useFonts } from 'expo-font';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
@@ -50,7 +51,8 @@ function RootStack() {
 
     return (
         // v4 는 흰 바탕 위에 화면마다 자기 빛(Aura)을 얹는다 — 전역 그라디언트는 깔지 않는다
-        <View style={{ flex: 1, backgroundColor: V4.bg }}>
+        <View style={{ flex: 1, backgroundColor: isDark ? '#0E0E10' : V4.bg }}>
+            <StatusBar style={isDark ? 'light' : 'dark'} />
             <Stack
                 key={isDark ? 'dark' : 'light'}
                 screenOptions={{

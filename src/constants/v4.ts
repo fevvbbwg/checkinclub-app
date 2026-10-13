@@ -15,7 +15,9 @@ export const V4 = {
     coral: '#FF6A4D',
     rose: '#FF4F8B',
 
-    bg: '#FFFFFF',
+    // 바탕 흰색은 #FEFEFE — 빨강 위 흰 글자(onRed)와 값이 달라야 다크 모드에서 바탕만 어둡게 바꿀 수 있다.
+    // 눈으로는 같은 흰색이다
+    bg: '#FEFEFE',
     surface: '#F5F5F7',
     surface2: '#EDEDF0',
     line: '#ECECEF',

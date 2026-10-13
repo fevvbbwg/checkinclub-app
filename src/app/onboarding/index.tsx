@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
     useAnimatedStyle,
@@ -52,7 +52,6 @@ export default function OnboardingScreen() {
 
     return (
         <Animated.View style={[styles.container, screenStyle]}>
-            <StatusBar barStyle="dark-content" backgroundColor={V4.bg} />
             <Aura height={insets.top + 520} />
             <View style={[styles.inner, { paddingTop: insets.top + 12, paddingBottom: Math.max(insets.bottom, 16) }]}>
                 <OnboardingSwiper slides={SLIDES} onFinish={handleFinish} />
