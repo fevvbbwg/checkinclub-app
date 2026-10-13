@@ -1,26 +1,27 @@
-import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import CarSpinner from '@components/common/CarSpinner';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import CharacterSpeechBubble from '@/components/character/CharacterSpeechBubble';
-import PixelIcon from '@components/pixel/PixelIcon';
 import { SURVEY_OPTIONS } from '@/hooks/goal/useCreateGoal';
-import GlassView from '@components/common/GlassView';
+import SupervisorSays from '@components/supervisor/SupervisorSays';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import Button from '@components/v4/Button';
+import { R4, T, V4 } from '@/constants/v4';
 
-const HC = {
-    text: '#101B36', sub: '#6B7897', faint: '#9AA5BD', red: '#E8192C', purple: '#1E3F94',
-    card: 'rgba(255, 255, 255, 0.24)', cardBorder: 'rgba(255,255,255,0.95)', field: '#F5F7FC', fieldBorder: '#D6E0F6',
-};
-const softShadow = { shadowColor: '#13285F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.13, shadowRadius: 16, elevation: 3 };
+const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 55).springify().damping(18).stiffness(170);
 
-const Q_ICONS = ['bell', 'timer', 'fire', 'star', 'chart', 'heart'];
-
+/** 고르면 연한 빨강으로 물들고 체크가 튀어나온다 */
 function Pill({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
     return (
-        <TouchableOpacity style={[styles.pill, selected && styles.pillOn]} onPress={onPress} activeOpacity={0.8}>
-            {selected && <Ionicons name="checkmark-circle" size={14} color={HC.red} style={{ marginRight: 5 }} />}
+        <Press scale={0.94} haptic="select" onPress={onPress} style={[styles.pill, selected && styles.pillOn]}>
+            {selected && (
+                <Animated.View entering={ZoomIn.springify().damping(12)}>
+                    <Ionicons name="checkmark" size={14} color={V4.red} />
+                </Animated.View>
+            )}
             <Text style={[styles.pillText, selected && styles.pillTextOn]}>{label}</Text>
-        </TouchableOpacity>
+        </Press>
     );
 }
 
@@ -54,6 +55,7 @@ export default function GoalSurveyStep(props: GoalSurveyStepProps) {
         pastAttempt, setPastAttempt, motivation, setMotivation,
         userContext, setUserContext, loading, loadingAdditional, handleBack, handleNext,
     } = props;
+    const [focus, setFocus] = useState(false);
 
     const questions = [
         { q: 'Q1. 어떤 상황인가요?', opts: SURVEY_OPTIONS.lifestyle, val: lifestyle, set: setLifestyle },
@@ -64,99 +66,120 @@ export default function GoalSurveyStep(props: GoalSurveyStepProps) {
         { q: 'Q6. 주요 동기는 무엇인가요?', opts: SURVEY_OPTIONS.motivation, val: motivation, set: setMotivation },
     ];
 
+    const busy = loading || loadingAdditional;
+
     return (
-        <View>
-            <TouchableOpacity style={styles.backRow} onPress={handleBack} activeOpacity={0.8}>
-                <Ionicons name="chevron-back" size={18} color={HC.red} />
+        <View style={styles.wrap}>
+            <Press scale={0.94} onPress={handleBack} style={styles.backRow}>
+                <Ionicons name="chevron-back" size={16} color={V4.red} />
                 <Text style={styles.backText}>목표 수정</Text>
-            </TouchableOpacity>
+            </Press>
 
-            <CharacterSpeechBubble
-                emotion="instruct"
-                title="나의 상황을 알려주세요!"
-                subtitle="더 잘 맞는 코스를 설계하려면 몇 가지를 알아야 해요."
-            />
+            <Animated.View entering={rise(0)}>
+                <SupervisorSays
+                    title="나의 상황을 알려주세요!"
+                    subtitle="더 잘 맞는 코스를 설계하려면 몇 가지를 알아야 해요."
+                />
+            </Animated.View>
 
-            <GlassView style={[styles.goalCard, softShadow]}>
-                <View style={styles.labelRow}>
-                    <PixelIcon name="flag" size={14} />
-                    <Text style={styles.goalCardLabel}>설계할 목표</Text>
-                </View>
-                <Text style={styles.goalTitle}>{title}</Text>
-                <Text style={styles.goalDate}>시작 {formatDisplayDate(startDate)} · 마감 {formatDisplayDate(targetDate)}</Text>
-            </GlassView>
-
-            {questions.map((item, i) => (
-                <View key={i} style={styles.section}>
-                    <View style={styles.qHead}>
-                        <View style={styles.qDisc}><PixelIcon name={Q_ICONS[i % Q_ICONS.length]} size={15} /></View>
-                        <Text style={styles.qText}>{item.q}</Text>
+            <Animated.View entering={rise(1)}>
+                <Card padding={18}>
+                    <View style={styles.goalHead}>
+                        <Ionicons name="flag" size={14} color={V4.red} />
+                        <Text style={styles.goalLabel}>설계할 목표</Text>
                     </View>
-                    <View style={styles.pills}>
-                        {item.opts.map((opt: any) => (
-                            <Pill key={opt.value} label={opt.label} selected={item.val === opt.value} onPress={() => item.set(opt.value)} />
-                        ))}
-                    </View>
-                </View>
-            ))}
+                    <Text style={styles.goalTitle}>{title}</Text>
+                    <Text style={styles.goalDate}>시작 {formatDisplayDate(startDate)} · 마감 {formatDisplayDate(targetDate)}</Text>
+                </Card>
+            </Animated.View>
 
-            <View style={styles.section}>
-                <View style={styles.labelRow}>
-                    <PixelIcon name="bulb" size={14} />
-                    <Text style={styles.label}>추가로 알려줄 것 (선택)</Text>
+            {questions.map((item, i) => {
+                const answered = !!item.val;
+                return (
+                    <Animated.View key={i} entering={rise(i + 2)} style={styles.section}>
+                        <View style={styles.qHead}>
+                            {/* 번호 칩은 답하면 빨갛게 — 어디까지 했는지 한눈에 */}
+                            <View style={[styles.qChip, answered && styles.qChipOn]}>
+                                <Text style={[styles.qChipText, answered && styles.qChipTextOn]}>{`Q${i + 1}`}</Text>
+                            </View>
+                            <Text style={styles.qText}>{item.q.replace(/^Q\d\.\s*/, '')}</Text>
+                        </View>
+                        <View style={styles.pills}>
+                            {item.opts.map((opt: any) => (
+                                <Pill key={opt.value} label={opt.label} selected={item.val === opt.value} onPress={() => item.set(opt.value)} />
+                            ))}
+                        </View>
+                    </Animated.View>
+                );
+            })}
+
+            <Animated.View entering={rise(8)} style={styles.section}>
+                <View style={styles.qHead}>
+                    <Text style={styles.label}>추가로 알려줄 것</Text>
+                    <View style={styles.need}>
+                        <Text style={styles.needText}>선택</Text>
+                    </View>
                 </View>
                 <TextInput
-                    style={[styles.input, { minHeight: 64, textAlignVertical: 'top' }]}
+                    style={[styles.input, focus && styles.inputFocus]}
                     placeholder="예: 무릎이 안 좋아요, 야근이 많아요..."
-                    placeholderTextColor={HC.faint}
+                    placeholderTextColor={V4.ink4}
                     value={userContext}
                     onChangeText={setUserContext}
                     multiline
                     editable={!loading}
+                    onFocus={() => setFocus(true)}
+                    onBlur={() => setFocus(false)}
                 />
-            </View>
+            </Animated.View>
 
-            <TouchableOpacity
-                style={[styles.primaryBtn, (loading || loadingAdditional) ? styles.primaryBtnOff : softShadow]}
+            <Button
+                label={loadingAdditional ? 'AI가 추가 질문 생성 중...' : '다음 →'}
+                icon={loadingAdditional ? 'sparkles' : undefined}
                 onPress={handleNext}
-                disabled={loading || loadingAdditional}
-                activeOpacity={0.88}
-            >
-                {loadingAdditional ? (
-                    <View style={styles.btnRow}><CarSpinner size="small" /><Text style={styles.primaryBtnText}>AI가 추가 질문 생성 중...</Text></View>
-                ) : (
-                    <View style={styles.btnRow}><PixelIcon name="car" size={20} /><Text style={styles.primaryBtnText}>다음 →</Text></View>
-                )}
-            </TouchableOpacity>
+                disabled={busy}
+            />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    backRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 14 },
-    backText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
+    wrap: { gap: 18 },
 
-    goalCard: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 16, marginTop: 14, marginBottom: 22 },
-    labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-    goalCardLabel: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
-    goalTitle: { fontSize: 12, fontFamily: 'Mona', color: HC.text, marginTop: 2 },
-    goalDate: { fontSize: 12.5, fontFamily: 'Mona', color: HC.faint, marginTop: 6 },
+    backRow: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
+    backText: { ...T.caption, color: V4.red },
 
-    section: { marginBottom: 22 },
-    qHead: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 11 },
-    qDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#EFF3FB', alignItems: 'center', justifyContent: 'center' },
-    qText: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
+    goalHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    goalLabel: { ...T.caption, color: V4.red },
+    goalTitle: { ...T.h, color: V4.ink, marginTop: 8 },
+    goalDate: { ...T.small, color: V4.ink3, marginTop: 6 },
+
+    section: { gap: 10 },
+    qHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    qChip: { borderRadius: R4.full, backgroundColor: V4.surface, paddingHorizontal: 8, paddingVertical: 3 },
+    qChipOn: { backgroundColor: V4.red },
+    qChipText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    qChipTextOn: { color: V4.onRed },
+    qText: { flex: 1, ...T.bodyB, color: V4.ink },
     pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
-    pillOn: { backgroundColor: '#FFECEE', borderColor: 'rgba(232, 25, 44, 0.35)' },
-    pillText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
-    pillTextOn: { color: HC.red, fontFamily: 'Mona' },
+    pill: {
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        backgroundColor: V4.surface, borderRadius: R4.full,
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 14, paddingVertical: 9,
+    },
+    pillOn: { backgroundColor: V4.redSoft, borderColor: V4.redTint },
+    pillText: { ...T.small, color: V4.ink2 },
+    pillTextOn: { color: V4.red, fontFamily: 'Pretendard-SemiBold' },
 
-    label: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    input: { backgroundColor: HC.field, borderWidth: 1.5, borderColor: HC.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 12, color: HC.text, fontFamily: 'Mona' },
-
-    primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 20, paddingVertical: 15, marginTop: 4 },
-    primaryBtnOff: { backgroundColor: '#9AA5BD' },
-    btnRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    primaryBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    label: { ...T.bodyB, color: V4.ink },
+    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
+    needText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    input: {
+        ...T.body, color: V4.ink,
+        backgroundColor: V4.surface, borderRadius: R4.md,
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 16, paddingVertical: 13, minHeight: 72, textAlignVertical: 'top',
+    },
+    inputFocus: { backgroundColor: V4.bg, borderColor: V4.red },
 });
