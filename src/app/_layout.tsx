@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { SupervisorProvider } from "@/context/SupervisorContext";
-import GradientBackground from '@components/pixel/GradientBackground';
+import { V4 } from '@/constants/v4';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -49,8 +49,8 @@ function RootStack() {
     const { isDark } = useTheme();
 
     return (
-        <View style={{ flex: 1 }}>
-            <GradientBackground />
+        // v4 는 흰 바탕 위에 화면마다 자기 빛(Aura)을 얹는다 — 전역 그라디언트는 깔지 않는다
+        <View style={{ flex: 1, backgroundColor: V4.bg }}>
             <Stack
                 key={isDark ? 'dark' : 'light'}
                 screenOptions={{
