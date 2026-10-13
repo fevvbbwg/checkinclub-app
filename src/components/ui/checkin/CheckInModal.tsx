@@ -46,6 +46,7 @@ interface CheckInModalProps {
 }
 
 const MAX_NOTE = 200;
+const MORPH = 56;
 
 const rise = (i: number) => FadeInDown.delay(80 + i * 60).springify().damping(18).stiffness(170);
 
@@ -103,6 +104,16 @@ export default function CheckInModal({
         wasReady.current = ready;
     }, [ready, pulse]);
     const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
+
+    // 제출하는 동안 알약 버튼이 동그라미로 오므라든다. 응답이 오면 결과창이
+    // 바로 이 자리에서 빨간 원을 펼치며 시작한다 — 버튼이 결과로 이어지는 한 동작
+    const [footW, setFootW] = useState(0);
+    const btnW = useSharedValue(0);
+    useEffect(() => {
+        if (footW <= 0) return;
+        btnW.value = withSpring(loading ? MORPH : footW, Spring.snappy);
+    }, [loading, footW, btnW]);
+    const morphStyle = useAnimatedStyle(() => (btnW.value > 0 ? { width: btnW.value } : {}));
 
     if (!action) return null;
 
@@ -229,7 +240,10 @@ export default function CheckInModal({
                     </ScrollView>
 
                     <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-                        <Animated.View style={pulseStyle}>
+                        <Animated.View
+                            style={[styles.morph, pulseStyle, morphStyle]}
+                            onLayout={(e) => { if (!footW) setFootW(e.nativeEvent.layout.width); }}
+                        >
                             <Button
                                 label={completed ? '체크인 완료' : '다음에 할게요'}
                                 icon={completed ? 'checkmark' : undefined}
@@ -237,6 +251,7 @@ export default function CheckInModal({
                                 loading={loading}
                                 disabled={completed && !canSubmit}
                                 onPress={completed ? onSubmit : onClose}
+                                style={loading ? styles.btnRound : undefined}
                             />
                         </Animated.View>
                     </View>
@@ -306,6 +321,8 @@ const styles = StyleSheet.create({
     photoChipText: { ...T.caption, color: V4.ink },
     photoHint: { ...T.small, color: V4.ink2 },
 
+    morph: { alignSelf: 'center', width: '100%' },
+    btnRound: { paddingHorizontal: 0 },
     footer: {
         paddingHorizontal: L4.pad, paddingTop: 12,
         backgroundColor: V4.bg,
