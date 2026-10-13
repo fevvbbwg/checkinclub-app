@@ -1,31 +1,17 @@
-import React, { useEffect } from 'react';
-import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-    ViewStyle,
-} from 'react-native';
-import Animated, {
-    Easing,
-    FadeInDown,
-    FadeInUp,
-    useAnimatedStyle,
-    useSharedValue,
-    withDelay,
-    withRepeat,
-    withTiming,
-} from 'react-native-reanimated';
+import React from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import PixelIcon from '@components/pixel/PixelIcon';
-import { useTheme } from '@/context/ThemeContext';
-import GlassView from '@components/common/GlassView';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
+import Aura from '@components/v4/Aura';
+import Press from '@components/v4/Press';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface AuthScaffoldProps {
+    /** 예전 픽셀 캐릭터 이름 — 지금은 감독관이 대신 나와서 쓰지 않는다 */
     character?: string;
     discColor?: string;
     title?: string;
@@ -37,77 +23,11 @@ interface AuthScaffoldProps {
     children: React.ReactNode;
 }
 
-const HC = { red: '#E8192C', text: '#101B36', sub: '#6B7897', faint: '#9AA5BD' };
-
-function Deco({ icon, size, position, delay = 0, duration = 1700 }: { icon: string; size: number; position: ViewStyle; delay?: number; duration?: number }) {
-    const v = useSharedValue(0);
-    useEffect(() => {
-        v.value = withDelay(delay, withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }), -1, true));
-    }, []);
-    const st = useAnimatedStyle(() => ({
-        transform: [{ translateY: -5 * v.value }, { scale: 0.85 + 0.2 * v.value }],
-        opacity: 0.4 + 0.4 * v.value,
-    }));
-    return (
-        <Animated.View style={[styles.deco, position, st]} pointerEvents="none">
-            <PixelIcon name={icon} size={size} />
-        </Animated.View>
-    );
-}
-
-function LogoHero({ subtitle, heroArt }: { subtitle?: string; heroArt?: React.ReactNode }) {
-    const C = useTheme().theme.colors;
-    const float = useSharedValue(0);
-    useEffect(() => {
-        float.value = withRepeat(withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.quad) }), -1, true);
-    }, []);
-    const floatStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -4 * float.value }] }));
-
-    return (
-        <Animated.View entering={FadeInUp.duration(600)} style={styles.heroLogo}>
-            <Animated.View style={[floatStyle, styles.logoBlock]}>
-                <PixelIcon name="flag" size={52} tint={C.text100} />
-                <Text style={[styles.wordmark, { color: C.text100 }]}><Text style={{ color: C.primary }}>CheckIn</Text>Club</Text>
-                {subtitle ? <Text style={[styles.subtitle, { color: C.text300 }]}>{subtitle}</Text> : null}
-            </Animated.View>
-            {heroArt ? <View style={styles.heroArtWrap}>{heroArt}</View> : null}
-        </Animated.View>
-    );
-}
-
-function CharacterHero({ character, discColor, title, subtitle }: { character: string; discColor: string; title?: string; subtitle?: string }) {
-    const C = useTheme().theme.colors;
-    const bob = useSharedValue(0);
-    useEffect(() => {
-        bob.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }), -1, true);
-    }, []);
-    const bobStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -6 * bob.value }] }));
-
-    return (
-        <Animated.View entering={FadeInUp.duration(500)} style={styles.hero}>
-            <View style={styles.logoRow}>
-                <GlassView style={styles.logoFlag}><PixelIcon name="flag" size={24} tint={C.text100} /></GlassView>
-                <Text style={[styles.logoText, { color: C.text100 }]}><Text style={{ color: C.primary }}>CheckIn</Text>Club</Text>
-            </View>
-
-            <View style={styles.charZone}>
-                <Deco icon="star" size={14} position={{ top: 10, left: 30 }} delay={0} duration={1800} />
-                <Deco icon="bolt" size={13} position={{ bottom: 14, right: 26 }} delay={400} duration={2000} />
-
-                <Animated.View style={[styles.charDisc, { backgroundColor: discColor }, bobStyle]}>
-                    <PixelIcon name={character} size={54} />
-                </Animated.View>
-            </View>
-
-            {title ? <Text style={[styles.title, { color: C.text100 }]}>{title}</Text> : null}
-            {subtitle ? <Text style={[styles.subtitle, { color: C.text300 }]}>{subtitle}</Text> : null}
-        </Animated.View>
-    );
-}
-
+/**
+ * 로그인 · 회원가입 · 계정 찾기의 공통 틀.
+ * 첫 화면(logoHero)은 감독관이 크게 나와 맞이하고, 나머지는 작게 나와 제목 옆을 지킨다.
+ */
 export default function AuthScaffold({
-    character = 'car',
-    discColor = '#E8EEFB',
     title,
     subtitle,
     showBack,
@@ -116,58 +36,73 @@ export default function AuthScaffold({
     footer,
     children,
 }: AuthScaffoldProps) {
-    const C = useTheme().theme.colors;
+    const insets = useSafeAreaInsets();
+    const { supervisor } = useSupervisor();
 
     return (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView
-                contentContainerStyle={styles.scroll}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                bounces={false}
-            >
-                {showBack && (
-                    <TouchableOpacity style={styles.back} onPress={() => router.back()} activeOpacity={0.7}>
-                        <Ionicons name="chevron-back" size={18} color={C.primary} />
-                        <Text style={[styles.backText, { color: C.primary }]}>돌아가기</Text>
-                    </TouchableOpacity>
-                )}
+        <View style={styles.root}>
+            <Aura height={insets.top + (logoHero ? 460 : 320)} />
+            <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                <ScrollView
+                    contentContainerStyle={[styles.scroll, { paddingTop: insets.top + (showBack ? 8 : 28) }]}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    {showBack && (
+                        <Press onPress={() => router.back()} scale={0.88} style={styles.back} hitSlop={8}>
+                            <Ionicons name="chevron-back" size={22} color={V4.ink} />
+                        </Press>
+                    )}
 
-                {logoHero
-                    ? <LogoHero subtitle={subtitle} heroArt={heroArt} />
-                    : <CharacterHero character={character} discColor={discColor} title={title} subtitle={subtitle} />}
+                    {logoHero ? (
+                        <Animated.View entering={FadeInUp.springify().damping(18)} style={styles.hero}>
+                            <Supervisor config={supervisor} size={150} mood="happy" glow={0.8} />
+                            <Text style={styles.wordmark}>
+                                <Text style={{ color: V4.red }}>CheckIn</Text>Club
+                            </Text>
+                            {!!subtitle && <Text style={styles.heroSub}>{subtitle}</Text>}
+                            {heroArt}
+                        </Animated.View>
+                    ) : (
+                        <Animated.View entering={FadeInUp.springify().damping(18)} style={styles.head}>
+                            <View style={styles.flex}>
+                                {!!title && <Text style={styles.title}>{title}</Text>}
+                                {!!subtitle && <Text style={styles.sub}>{subtitle}</Text>}
+                            </View>
+                            <Supervisor config={supervisor} size={92} glow={0.5} />
+                        </Animated.View>
+                    )}
 
-                <Animated.View entering={FadeInDown.delay(150).duration(500)}>
-                    {children}
-                </Animated.View>
+                    <Animated.View entering={FadeInDown.delay(120).springify().damping(18)}>
+                        {children}
+                    </Animated.View>
 
-                {footer ? (
-                    <Text style={[styles.footer, { color: C.text500 }]}>© CheckInClub. All rights reserved.</Text>
-                ) : null}
-            </ScrollView>
-        </KeyboardAvoidingView>
+                    {footer ? <Text style={styles.footer}>© CheckInClub. All rights reserved.</Text> : null}
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 64, paddingBottom: 56 },
-    back: { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 8 },
-    backText: { fontSize: 12, fontFamily: 'Mona' },
+    root: { flex: 1, backgroundColor: V4.bg },
+    flex: { flex: 1 },
+    scroll: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 48 },
 
-    heroLogo: { alignItems: 'center', marginTop: 14, marginBottom: 18 },
-    logoBlock: { alignItems: 'center', zIndex: 2 },
-    wordmark: { fontSize: 36, fontFamily: 'Mona', letterSpacing: 0, marginTop: 8 },
-    heroArtWrap: { alignItems: 'center', marginTop: -10, zIndex: 1 },
-    footer: { textAlign: 'center', fontSize: 12, fontFamily: 'Mona', marginTop: 28 },
+    back: {
+        width: 40, height: 40, borderRadius: R4.full, marginLeft: -8, marginBottom: 6,
+        alignItems: 'center', justifyContent: 'center',
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
+    },
 
-    hero: { alignItems: 'center', marginBottom: 24 },
-    logoRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 16 },
-    logoFlag: { width: 38, height: 38, borderRadius: 18, backgroundColor: 'rgba(255, 255, 255, 0.24)', alignItems: 'center', justifyContent: 'center' },
-    logoText: { fontSize: 24, fontFamily: 'Mona', letterSpacing: -0.4 },
-    charZone: { width: 200, height: 120, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
-    deco: { position: 'absolute' },
-    charDisc: { width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center' },
-    title: { fontSize: 24, fontFamily: 'Mona', letterSpacing: -0.4, marginTop: 4 },
+    hero: { alignItems: 'center', marginBottom: 26 },
+    wordmark: { ...T.hero, color: V4.ink, marginTop: 4 },
+    heroSub: { ...T.body, color: V4.ink2, textAlign: 'center', marginTop: 8 },
 
-    subtitle: { fontSize: 12, textAlign: 'center', lineHeight: 18, marginTop: 10, fontFamily: 'Mona' },
+    head: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 22 },
+    title: { ...T.hero, color: V4.ink },
+    sub: { ...T.body, color: V4.ink2, marginTop: 8 },
+
+    footer: { ...T.caption, color: V4.ink4, textAlign: 'center', marginTop: 28 },
 });
