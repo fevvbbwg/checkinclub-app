@@ -1,55 +1,40 @@
 import React, { useEffect, useState } from 'react';
-import {
-    Image,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import PixelIcon from '@components/pixel/PixelIcon';
+import { Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, {
+    FadeIn,
+    FadeInDown,
+    FadeOutUp,
+    useAnimatedStyle,
+    useSharedValue,
+    withSpring,
+} from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+
 import crewService from '@services/CrewService';
 import { resolveImageUrl } from '@utils/image';
-import { SegmentMask } from '../progress/SegmentProgress';
-import GlassView from '@components/common/GlassView';
-import NavyHeader from '@components/v3/NavyHeader';
-import SegmentTabs from '@components/v3/SegmentTabs';
+import Screen from '@components/v4/Screen';
+import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
+import Segment from '@components/v4/Segment';
+import Progress from '@components/v4/Progress';
+import Aura from '@components/v4/Aura';
+import { R4, S4, Spring, T, V4 } from '@/constants/v4';
 
-const HC = {
-    red: '#E8192C',
-    text: '#101B36',
-    sub: '#6B7897',
-    faint: '#9AA5BD',
-    purple: '#1E3F94',
-    navy: '#1E3F94',
-    card: 'rgba(255, 255, 255, 0.24)',
-    cardBorder: 'rgba(255,255,255,0.95)',
-};
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED'];
 
-const STATUS: Record<string, { label: string; color: string; bg: string; icon: string }> = {
-    RECRUITING: { label: '모집중', color: '#1E3F94', bg: '#E8EEFB', icon: 'plus' },
-    IN_PROGRESS: { label: '활동중', color: '#E8192C', bg: '#FFECEF', icon: 'play' },
-    COMPLETED: { label: '종료', color: '#9AA5BD', bg: '#EFF3FB', icon: 'check' },
+const STATUS: Record<string, { label: string; tone: 'red' | 'soft' | 'off' }> = {
+    RECRUITING: { label: '모집중', tone: 'soft' },
+    IN_PROGRESS: { label: '활동중', tone: 'red' },
+    COMPLETED: { label: '종료', tone: 'off' },
 };
 
-const softShadow = {
-    shadowColor: '#13285F',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.14,
-    shadowRadius: 18,
-    elevation: 3,
-};
-
-const BANNERS = [
-    { eyebrow: 'TOGETHER', icon: 'fire', title: '함께 달리면 더 멀리', sub: '크루와 매일 체크인하고 동기부여 받아요' },
-    { eyebrow: 'THIS WEEK', icon: 'trophy', title: '이번 주 인기 크루', sub: '활발하게 달리는 팀을 만나보세요' },
-    { eyebrow: 'RECRUITING', icon: 'people', title: '새 동료 모집 중', sub: '관심사가 맞는 레이서를 찾아봐요' },
-    { eyebrow: 'CREATE', icon: 'flag', title: '나만의 크루 만들기', sub: '직접 크루를 만들고 리더가 되어보세요' },
+const BANNERS: { icon: IconName; title: string; sub: string; create?: boolean }[] = [
+    { icon: 'flame', title: '함께 달리면 더 멀리', sub: '크루와 매일 체크인하고 동기부여 받아요' },
+    { icon: 'trophy', title: '이번 주 인기 크루', sub: '활발하게 달리는 팀을 만나보세요' },
+    { icon: 'people', title: '새 동료 모집 중', sub: '관심사가 맞는 사람을 찾아봐요' },
+    { icon: 'add-circle', title: '나만의 크루 만들기', sub: '직접 크루를 만들고 리더가 되어보세요', create: true },
 ];
 
 const MY_STATUS: { label: string; value: string | null }[] = [
@@ -59,68 +44,92 @@ const MY_STATUS: { label: string; value: string | null }[] = [
     { label: '종료', value: 'COMPLETED' },
 ];
 
-function statusMeta(status?: string) {
-    return STATUS[status ?? 'RECRUITING'] ?? STATUS.RECRUITING;
-}
+const TABS: { key: 'recommend' | 'find' | 'my'; label: string }[] = [
+    { key: 'recommend', label: '추천' },
+    { key: 'find', label: '둘러보기' },
+    { key: 'my', label: '내 크루' },
+];
+
+const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
 
 function fmtDate(s?: string) {
     if (!s) return '';
     return s.slice(5, 10).replace('-', '.');
 }
 
-function BannerCarousel({ onCreate, onExplore }: { onCreate: () => void; onExplore: () => void }) {
+/** 넘어가는 점. 현재 칸만 길쭉해지고, 길이가 스프링으로 늘었다 줄어든다 */
+function Dot({ on }: { on: boolean }) {
+    const w = useSharedValue(on ? 18 : 6);
+    useEffect(() => {
+        w.value = withSpring(on ? 18 : 6, Spring.bouncy);
+    }, [on, w]);
+    const style = useAnimatedStyle(() => ({ width: w.value }));
+    return <Animated.View style={[styles.dot, on && styles.dotOn, style]} />;
+}
+
+/** 머리 배너. 빨간 빛 위에서 문구만 바뀌고, 바뀔 때 아래에서 올라온다 */
+function Banner({ onCreate, onExplore }: { onCreate: () => void; onExplore: () => void }) {
     const [idx, setIdx] = useState(0);
     useEffect(() => {
-        const t = setInterval(() => setIdx((p) => (p + 1) % BANNERS.length), 3500);
+        const t = setInterval(() => setIdx((p) => (p + 1) % BANNERS.length), 3800);
         return () => clearInterval(t);
     }, []);
     const b = BANNERS[idx];
-    const isCreate = idx === BANNERS.length - 1;
 
     return (
-        <TouchableOpacity activeOpacity={0.92} onPress={isCreate ? onCreate : onExplore}>
-            <Animated.View key={idx} entering={FadeIn.duration(450)} style={[styles.banner, softShadow]}>
-                <View style={{ flex: 1, gap: 7 }}>
-                    <Text style={styles.bannerEyebrow}>{b.eyebrow}</Text>
+        <Press scale={0.98} onPress={b.create ? onCreate : onExplore} style={[styles.banner, S4.red]}>
+            <Aura height={220} strength={2.2} fade={null} />
+            <Animated.View key={idx} entering={FadeInDown.springify().damping(18)} exiting={FadeOutUp.duration(160)} style={styles.bannerBody}>
+                <View style={styles.flex}>
                     <Text style={styles.bannerTitle}>{b.title}</Text>
                     <Text style={styles.bannerSub}>{b.sub}</Text>
-                    <View style={styles.bannerCta}>
-                        <Text style={styles.bannerCtaText}>{isCreate ? '크루 만들기' : '둘러보기'}</Text>
-                    </View>
                 </View>
-                <View style={styles.bannerIcon}><PixelIcon name={b.icon} size={38} tint="#E8192C" /></View>
-                <View style={styles.bannerDots}>
-                    {BANNERS.map((_, i) => (
-                        <View key={i} style={[styles.dot, i === idx && { backgroundColor: '#E8192C', width: 16 }]} />
-                    ))}
+                <View style={styles.bannerIcon}>
+                    <Ionicons name={b.icon} size={26} color={V4.red} />
                 </View>
             </Animated.View>
-        </TouchableOpacity>
+            <View style={styles.bannerFoot}>
+                <View style={styles.dots}>
+                    {BANNERS.map((_, i) => <Dot key={i} on={i === idx} />)}
+                </View>
+                <View style={styles.bannerCta}>
+                    <Text style={styles.bannerCtaText}>{b.create ? '크루 만들기' : '둘러보기'}</Text>
+                    <Ionicons name="arrow-forward" size={14} color={V4.red} />
+                </View>
+            </View>
+        </Press>
     );
 }
 
 function ActivityPreview({ items }: { items: any[] }) {
     if (!items || items.length === 0) return null;
     return (
-        <View style={{ marginBottom: 6 }}>
-            <Text style={styles.sectionLabel}>크루 활동 미리보기</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 14, paddingRight: 8 }}>
+        <View>
+            <Text style={styles.section}>크루 소식</Text>
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.hScroll}
+                style={styles.hScrollWrap}
+            >
                 {items.map((a, i) => {
                     const done = DONE_ST.includes(a?.status);
+                    const name = a?.nickname || a?.username || '멤버';
                     return (
-                        <View key={i} style={[styles.actCard, softShadow]}>
+                        <Animated.View key={i} entering={rise(i)} style={styles.act}>
                             <View style={styles.actTop}>
-                                <View style={[styles.actDisc, { backgroundColor: done ? '#E8EEFB' : '#FFECEF' }]}>
-                                    <PixelIcon name={done ? 'check' : 'fire'} size={13} />
+                                <View style={styles.avatar}>
+                                    <Text style={styles.avatarText}>{name.slice(0, 1)}</Text>
                                 </View>
-                                <Text style={styles.actName} numberOfLines={1}>{a?.nickname || a?.username || '레이서'}</Text>
+                                <Text style={styles.actName} numberOfLines={1}>{name}</Text>
+                                {done && <Ionicons name="checkmark-circle" size={18} color={V4.red} />}
                             </View>
                             <Text style={styles.actTitle} numberOfLines={2}>{a?.actionTitle || '체크인'}</Text>
                             <View style={styles.actFoot}>
                                 <Text style={styles.actMeta} numberOfLines={1}>{a?.goalTitle || ''}</Text>
                                 <Text style={styles.actDate}>{fmtDate(a?.checkinDate)}</Text>
                             </View>
-                        </View>
+                        </Animated.View>
                     );
                 })}
             </ScrollView>
@@ -128,71 +137,65 @@ function ActivityPreview({ items }: { items: any[] }) {
     );
 }
 
-function CrewCard({ crew, joined, featured, onPress }: any) {
-    const meta = statusMeta(crew.status);
+function StatusChip({ status }: { status?: string }) {
+    const m = STATUS[status ?? 'RECRUITING'] ?? STATUS.RECRUITING;
+    return (
+        <View style={[styles.status, m.tone === 'red' && styles.statusRed, m.tone === 'off' && styles.statusOff]}>
+            {m.tone === 'red' && <View style={styles.liveDot} />}
+            <Text style={[styles.statusText, m.tone === 'red' && styles.statusTextRed, m.tone === 'off' && styles.statusTextOff]}>
+                {m.label}
+            </Text>
+        </View>
+    );
+}
+
+function CrewCard({ crew, joined, index, onPress }: any) {
     const max = crew.maxMembers || 1;
     const fill = Math.max(0, Math.min(100, Math.round((crew.currentMembersCount / max) * 100)));
+    const tags = [crew.trackTheme, crew.crewType].filter(Boolean);
 
     return (
-        <TouchableOpacity
-            activeOpacity={0.9}
-            onPress={() => onPress(crew.crewId)}
-            style={[styles.card, softShadow, featured && styles.cardFeatured]}
-        >
-            <View style={styles.cardHead}>
-                {crew.coverImageUrl ? (
-                    <Image source={{ uri: resolveImageUrl(crew.coverImageUrl) }} style={[styles.crewDisc, featured && styles.crewDiscLg]} />
-                ) : (
-                    <View style={[styles.crewDisc, featured && styles.crewDiscLg]}>
-                        <PixelIcon name="trophy" size={featured ? 30 : 24} />
+        <Animated.View entering={rise(index)}>
+            <Card onPress={() => onPress(crew.crewId)}>
+                <View style={styles.cardHead}>
+                    {crew.coverImageUrl ? (
+                        <Image source={{ uri: resolveImageUrl(crew.coverImageUrl) }} style={styles.cover} />
+                    ) : (
+                        <View style={[styles.cover, styles.coverEmpty]}>
+                            <Text style={styles.coverText}>{String(crew.crewName ?? '?').slice(0, 1)}</Text>
+                        </View>
+                    )}
+                    <View style={styles.flex}>
+                        <Text style={styles.crewName} numberOfLines={1}>{crew.crewName}</Text>
+                        {tags.length > 0 && (
+                            <Text style={styles.tags} numberOfLines={1}>{tags.map((t: string) => `#${t}`).join('  ')}</Text>
+                        )}
                     </View>
-                )}
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.crewName, featured && styles.crewNameLg]} numberOfLines={1}>{crew.crewName}</Text>
-                    <View style={styles.tagRow}>
-                        {crew.trackTheme ? <Text style={styles.tag}>#{crew.trackTheme}</Text> : null}
-                        {crew.crewType ? <Text style={styles.tag}>#{crew.crewType}</Text> : null}
-                    </View>
+                    <StatusChip status={crew.status} />
                 </View>
-                <View style={[styles.statusBadge, { backgroundColor: meta.bg }]}>
-                    <PixelIcon name={meta.icon} size={10} tint={meta.color} />
-                    <Text style={[styles.statusText, { color: meta.color }]}>{meta.label}</Text>
+
+                <View style={styles.memberRow}>
+                    <Ionicons name="people-outline" size={15} color={V4.ink3} />
+                    <Text style={styles.memberText}>
+                        <Text style={styles.memberNow}>{crew.currentMembersCount}</Text> / {crew.maxMembers}명
+                    </Text>
+                    <View style={styles.flex} />
+                    <Text style={styles.action}>{joined ? '관리하기' : '미리보기'}</Text>
+                    <Ionicons name="chevron-forward" size={14} color={V4.ink3} />
                 </View>
-            </View>
-
-            <View style={styles.metaRow}>
-                <PixelIcon name="people" size={14} />
-                <Text style={styles.metaText}>{crew.currentMembersCount} / {crew.maxMembers}명</Text>
-            </View>
-
-            <View style={styles.barRow}>
-                <View style={styles.barTrack}><View style={[styles.barFill, { width: `${fill}%` }]} /><SegmentMask /></View>
-                <Text style={styles.barPct}>{fill}%</Text>
-            </View>
-
-            <View style={styles.cardFoot}>
-                <Text style={styles.footLabel}>정원 채움률</Text>
-                <View style={styles.actionBtn}>
-                    <Text style={styles.actionText}>{joined ? '관리하기' : '미리보기'}</Text>
-                </View>
-            </View>
-        </TouchableOpacity>
+                <Progress percent={fill} height={6} delay={120 + index * 70} style={styles.bar} />
+            </Card>
+        </Animated.View>
     );
 }
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
     return (
-        <TouchableOpacity style={[styles.chip, active && styles.chipOn]} onPress={onPress} activeOpacity={0.8}>
+        <Press scale={0.92} haptic="select" onPress={onPress} style={[styles.chip, active && styles.chipOn]}>
             <Text style={[styles.chipText, active && styles.chipTextOn]}>{label}</Text>
-        </TouchableOpacity>
+        </Press>
     );
 }
-
-const TABS: { key: 'recommend' | 'find' | 'my'; label: string }[] = [
-    { key: 'recommend', label: '추천' },
-    { key: 'find', label: '둘러보기' },
-    { key: 'my', label: '내 크루' },
-];
 
 export default function CrewFindView(props: any) {
     const {
@@ -239,60 +242,66 @@ export default function CrewFindView(props: any) {
     const list = view === 'my' ? myList : view === 'find' ? (allCrews ?? []) : recommend;
 
     return (
-        <View style={{ flex: 1 }}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollRoot}>
-                <NavyHeader
-                    title="크루"
-                    subtitle="같이 달리면 더 멀리 갈 수 있어요."
-                    right={
-                        <TouchableOpacity style={styles.createBtn} onPress={handleCreateCrew} activeOpacity={0.85}>
-                            <Text style={styles.createText}>만들기</Text>
-                        </TouchableOpacity>
-                    }
-                />
-
-                <View style={styles.scroll}>
-                <SegmentTabs
+        <Screen
+            aura
+            title="크루"
+            subtitle="같이 달리면 더 멀리 갈 수 있어요."
+            right={
+                <Press onPress={handleCreateCrew} scale={0.88} haptic="medium" style={[styles.createBtn, S4.red]}>
+                    <Ionicons name="add" size={22} color={V4.onRed} />
+                </Press>
+            }
+        >
+            <Animated.View entering={rise(0)}>
+                <Segment
                     tabs={TABS.map((t) => t.label)}
                     active={TABS.findIndex((t) => t.key === view)}
                     onChange={(i) => setView(TABS[i].key)}
-                    style={styles.tabsGap}
                 />
+            </Animated.View>
 
-                <BannerCarousel onCreate={handleCreateCrew} onExplore={() => setView('find')} />
+            <Animated.View entering={rise(1)}>
+                <Banner onCreate={handleCreateCrew} onExplore={() => setView('find')} />
+            </Animated.View>
 
+            <Animated.View key={view} entering={FadeIn.duration(220)} style={styles.pane}>
                 {view === 'recommend' && <ActivityPreview items={acts} />}
 
                 {view === 'find' && (
                     <>
-                        <GlassView style={[styles.search, softShadow]}>
-                            <PixelIcon name="people" size={16} />
+                        <View style={styles.search}>
+                            <Ionicons name="search" size={18} color={V4.ink3} />
                             <TextInput
                                 style={styles.searchInput}
                                 placeholder="크루 이름 또는 태그로 검색"
-                                placeholderTextColor={HC.faint}
+                                placeholderTextColor={V4.ink4}
                                 value={searchKeyword}
                                 onChangeText={setSearchKeyword}
                             />
-                        </GlassView>
+                        </View>
 
-                        <GlassView style={[styles.inviteCard, softShadow]}>
-                            <View style={styles.inviteDisc}><PixelIcon name="key" size={18} /></View>
+                        <View style={styles.invite}>
+                            <Ionicons name="key-outline" size={18} color={V4.ink3} />
                             <TextInput
-                                style={styles.inviteInput}
+                                style={styles.searchInput}
                                 placeholder="초대코드로 바로 가입"
-                                placeholderTextColor={HC.faint}
+                                placeholderTextColor={V4.ink4}
                                 value={inviteCode}
                                 onChangeText={setInviteCode}
                                 autoCapitalize="characters"
                             />
-                            <TouchableOpacity style={styles.inviteBtn} onPress={handleJoinByInvite} activeOpacity={0.85}>
+                            <Press onPress={handleJoinByInvite} scale={0.92} haptic="medium" style={styles.inviteBtn}>
                                 <Text style={styles.inviteBtnText}>가입</Text>
-                            </TouchableOpacity>
-                        </GlassView>
+                            </Press>
+                        </View>
 
                         {allCategories?.length > 0 && (
-                            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={styles.chipRow}
+                                style={styles.hScrollWrap}
+                            >
                                 <Chip label="전체" active={!findCategory} onPress={() => setFindCategory('')} />
                                 {allCategories.map((cat: string) => (
                                     <Chip key={cat} label={cat} active={findCategory === cat} onPress={() => setFindCategory(cat)} />
@@ -303,119 +312,139 @@ export default function CrewFindView(props: any) {
                 )}
 
                 {view === 'my' && (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.chipRow}
+                        style={styles.hScrollWrap}
+                    >
                         {MY_STATUS.map((s) => (
                             <Chip key={s.label} label={s.label} active={myStatus === s.value} onPress={() => setMyStatus(s.value)} />
                         ))}
                     </ScrollView>
                 )}
 
-                <Text style={styles.sectionLabel}>
-                    {view === 'recommend' ? '추천 크루' : view === 'find' ? '전체 크루' : '내 크루'}
-                </Text>
+                <View style={styles.sectionRow}>
+                    <Text style={styles.section}>
+                        {view === 'recommend' ? '추천 크루' : view === 'find' ? '전체 크루' : '내 크루'}
+                    </Text>
+                    <Text style={styles.count}>{list.length}</Text>
+                </View>
 
                 {list.length === 0 ? (
-                    <GlassView style={[styles.card, softShadow, styles.empty]}>
-                        <PixelIcon name="people" size={40} />
+                    <Card style={styles.empty}>
+                        <Ionicons name="people-outline" size={30} color={V4.ink4} />
                         <Text style={styles.emptyText}>
                             {view === 'my' ? '참여 중인 크루가 없어요.' : '아직 크루가 없어요.'}
                         </Text>
-                    </GlassView>
+                    </Card>
                 ) : (
                     list.map((crew: any, i: number) => (
                         <CrewCard
                             key={crew.crewId}
                             crew={crew}
-                            featured={view !== 'my' && i === 0}
+                            index={i}
                             joined={joinedIds.has(crew.crewId)}
                             onPress={handleCrewPress}
                         />
                     ))
                 )}
-                </View>
-            </ScrollView>
-        </View>
+            </Animated.View>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    scrollRoot: { paddingBottom: 150 },
-    scroll: { paddingHorizontal: 16, paddingTop: 14 },
-    tabsGap: { marginBottom: 16 },
+    flex: { flex: 1 },
+    pane: { gap: 12 },
 
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
-    bigTitle: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', letterSpacing: -0.84 },
-    bigSub: { fontSize: 12, fontFamily: 'Mona', color: HC.sub, marginTop: 4 },
-    createBtn: { marginBottom: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: HC.red, borderRadius: 17, paddingHorizontal: 14, height: 34, shadowColor: HC.red, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 4 },
-    createText: { fontSize: 12, fontFamily: 'Mona', color: '#fff', letterSpacing: 0.6 },
+    createBtn: {
+        width: 40, height: 40, borderRadius: R4.full, backgroundColor: V4.red,
+        alignItems: 'center', justifyContent: 'center',
+    },
 
-    banner: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: 26, paddingVertical: 20, paddingHorizontal: 18, paddingBottom: 28, marginBottom: 4, overflow: 'hidden', minHeight: 132, backgroundColor: 'rgba(255, 254, 250, 0.13)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.80)' },
-    bannerEyebrow: { fontSize: 12, fontFamily: 'Mona', color: '#E8192C', letterSpacing: 0.96 },
-    bannerTitle: { fontSize: 24, fontFamily: 'Mona', color: '#101B36', letterSpacing: -0.6 },
-    bannerSub: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', lineHeight: 18 },
-    bannerCta: { alignSelf: 'flex-start', borderRadius: 17, paddingHorizontal: 14, height: 34, justifyContent: 'center', marginTop: 5, backgroundColor: '#E8192C' },
-    bannerCtaText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
-    bannerIcon: { flexShrink: 0 },
-    bannerDots: { position: 'absolute', bottom: 12, left: 18, flexDirection: 'row', gap: 5 },
-    dot: { width: 6, height: 6, borderRadius: 6, backgroundColor: 'rgba(0,0,0,0.12)' },
+    banner: {
+        borderRadius: R4.card, overflow: 'hidden',
+        backgroundColor: V4.red, padding: 20, minHeight: 148,
+    },
+    bannerBody: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
+    bannerTitle: { ...T.h, fontSize: 21, lineHeight: 27, color: V4.onRed },
+    bannerSub: { ...T.small, color: 'rgba(255,255,255,0.86)', marginTop: 6 },
+    bannerIcon: {
+        width: 48, height: 48, borderRadius: 24, backgroundColor: V4.bg,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    bannerFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18 },
+    dots: { flexDirection: 'row', gap: 5 },
+    dot: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.4)' },
+    dotOn: { backgroundColor: V4.bg },
+    bannerCta: {
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        backgroundColor: V4.bg, borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 8,
+    },
+    bannerCtaText: { ...T.caption, color: V4.red },
 
-    tabs: { flexDirection: 'row', gap: 6, backgroundColor: 'rgba(255, 254, 250, 0.13)', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.73)', borderRadius: 16, padding: 4, marginTop: 16, marginBottom: 16 },
-    tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 34, borderRadius: 12 },
-    tabOn: { backgroundColor: 'rgba(255, 254, 250, 0.66)' },
-    tabText: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-    tabTextOn: { color: '#101B36' },
+    sectionRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 10 },
+    section: { ...T.h, color: V4.ink, marginBottom: 2 },
+    count: { ...T.bodyB, color: V4.ink3 },
 
-    search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingHorizontal: 14, height: 48, marginBottom: 12 },
-    searchInput: { flex: 1, fontSize: 12, color: HC.text, fontFamily: 'Mona', padding: 0 },
+    hScrollWrap: { marginHorizontal: -20 },
+    hScroll: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 4, gap: 10 },
+    act: { width: 196, backgroundColor: V4.surface, borderRadius: R4.md, padding: 14, gap: 8 },
+    actTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    avatar: {
+        width: 28, height: 28, borderRadius: 14, backgroundColor: V4.bg,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    avatarText: { ...T.caption, color: V4.ink2 },
+    actName: { flex: 1, ...T.bodyB, fontSize: 14, color: V4.ink },
+    actTitle: { ...T.small, color: V4.ink2, minHeight: 36 },
+    actFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    actMeta: { flex: 1, ...T.caption, color: V4.ink3 },
+    actDate: { ...T.caption, color: V4.red, marginLeft: 6 },
 
-    inviteCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, paddingLeft: 12, paddingRight: 8, height: 52, marginBottom: 14 },
-    inviteDisc: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center' },
-    inviteInput: { flex: 1, fontSize: 12, color: HC.text, fontFamily: 'Mona', padding: 0 },
-    inviteBtn: { backgroundColor: HC.red, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 9 },
-    inviteBtnText: { fontSize: 12, fontFamily: 'Mona', color: '#fff' },
+    search: {
+        flexDirection: 'row', alignItems: 'center', gap: 10,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 16, height: 50,
+    },
+    searchInput: { flex: 1, ...T.body, color: V4.ink, padding: 0 },
+    invite: {
+        flexDirection: 'row', alignItems: 'center', gap: 10,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingLeft: 16, paddingRight: 6, height: 50,
+    },
+    inviteBtn: { backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 18, paddingVertical: 10 },
+    inviteBtnText: { ...T.caption, color: V4.onRed },
 
-    chipRow: { gap: 8, paddingBottom: 14, paddingRight: 8 },
-    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255, 255, 255, 0.24)', borderWidth: 1.5, borderColor: HC.cardBorder },
-    chipOn: { backgroundColor: HC.red, borderColor: HC.red },
-    chipText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
-    chipTextOn: { color: '#fff' },
+    chipRow: { paddingHorizontal: 20, gap: 8 },
+    chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: R4.full, backgroundColor: V4.surface },
+    chipOn: { backgroundColor: V4.ink },
+    chipText: { ...T.small, color: V4.ink2 },
+    chipTextOn: { color: V4.bg },
 
-    sectionLabel: { fontSize: 12, fontFamily: 'Mona', color: '#3D4A68', letterSpacing: 1.2, marginTop: 22, marginBottom: 10, marginLeft: 6 },
-
-    actCard: { width: 196, backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 20, padding: 13 },
-    actTop: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
-    actDisc: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-    actName: { flex: 1, fontSize: 12.5, fontFamily: 'Mona', color: HC.text },
-    actTitle: { fontSize: 12.5, fontFamily: 'Mona', color: HC.text, lineHeight: 18, minHeight: 38 },
-    actFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-    actMeta: { flex: 1, fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-    actDate: { fontSize: 12, fontFamily: 'Mona', color: HC.purple, marginLeft: 6 },
-
-    card: { backgroundColor: HC.card, borderWidth: 1.5, borderColor: HC.cardBorder, borderRadius: 22, padding: 16, marginBottom: 12 },
-    cardFeatured: { backgroundColor: 'rgba(255,255,255,0.24)', borderColor: '#D6E0F6' },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    crewDisc: { width: 44, height: 44, borderRadius: 18, backgroundColor: '#E8EEFB', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-    crewDiscLg: { width: 54, height: 54, borderRadius: 20 },
-    crewName: { fontSize: 12, fontFamily: 'Mona', color: HC.text },
-    crewNameLg: { fontSize: 12 },
-    tagRow: { flexDirection: 'row', gap: 6, marginTop: 3 },
-    tag: { fontSize: 12, fontFamily: 'Mona', color: HC.faint },
-    statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
-    statusText: { fontSize: 12, fontFamily: 'Mona' },
+    cover: { width: 48, height: 48, borderRadius: 16, backgroundColor: V4.surface },
+    coverEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: V4.redSoft },
+    coverText: { ...T.h, color: V4.red },
+    crewName: { ...T.bodyB, fontSize: 16, color: V4.ink },
+    tags: { ...T.small, color: V4.ink3, marginTop: 2 },
 
-    metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
-    metaText: { fontSize: 12, fontFamily: 'Mona', color: HC.sub },
+    status: {
+        flexDirection: 'row', alignItems: 'center', gap: 5,
+        borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: V4.redSoft,
+    },
+    statusRed: { backgroundColor: V4.red },
+    statusOff: { backgroundColor: V4.surface },
+    liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: V4.bg },
+    statusText: { ...T.caption, fontSize: 11, color: V4.red },
+    statusTextRed: { color: V4.onRed },
+    statusTextOff: { color: V4.ink3 },
 
-    barRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-    barTrack: { flex: 1, height: 11, borderRadius: 6, padding: 3, backgroundColor: 'rgba(112, 96, 82, 0.15)', overflow: 'hidden' },
-    barFill: { height: 5, backgroundColor: HC.red },
-    barPct: { fontSize: 12, fontFamily: 'Mona', color: HC.red, width: 36, textAlign: 'right' },
+    memberRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 },
+    memberText: { ...T.small, color: V4.ink3 },
+    memberNow: { fontFamily: 'Pretendard-SemiBold', color: V4.ink },
+    action: { ...T.caption, color: V4.ink2 },
+    bar: { marginTop: 10 },
 
-    cardFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-    footLabel: { fontSize: 12, color: HC.faint, fontFamily: 'Mona' },
-    actionBtn: { borderWidth: 1.5, borderColor: '#C7D5F1', backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
-    actionText: { fontSize: 12, fontFamily: 'Mona', color: HC.red },
-
-    empty: { alignItems: 'center', paddingVertical: 32 },
-    emptyText: { fontSize: 12, color: HC.sub, fontFamily: 'Mona', marginTop: 12 },
+    empty: { alignItems: 'center', gap: 10, paddingVertical: 32 },
+    emptyText: { ...T.body, color: V4.ink3 },
 });
