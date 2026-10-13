@@ -10,16 +10,17 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 import Aura from '@components/v4/Aura';
-import Supervisor from '@components/supervisor/Supervisor';
-import { useSupervisor } from '@/context/SupervisorContext';
+import Kart from '@components/race/Kart';
+import CheckerFlag from '@components/race/CheckerFlag';
+import { RACERS } from '@components/supervisor/config';
 import { Ease, Spring, T, V4 } from '@/constants/v4';
 
 /**
- * 앱이 열릴 때의 첫 장면 — Arc Search 의 Intro Splash Wink.
- * 내 감독관이 튀어나와 자리를 잡고, 기다리는 동안 가끔 한쪽으로 찡긋한다.
+ * 앱이 열릴 때의 첫 장면 — 카트가 튀어나와 자리를 잡고 제자리에서 달린다.
+ * 기다리는 동안 가끔 앞코를 들썩이고, 뒤에서 체커 깃발이 펄럭인다.
+ * 로그인 전에도 뜨는 화면이라 '내 감독관' 대신 일반 레이서가 탄다.
  */
 export default function AppLoadingScreen() {
-    const { supervisor } = useSupervisor();
     const pop = useSharedValue(0);
     const wink = useSharedValue(0);
     const word = useSharedValue(0);
@@ -27,7 +28,7 @@ export default function AppLoadingScreen() {
     useEffect(() => {
         pop.value = withSpring(1, Spring.bouncy);
         word.value = withDelay(180, withTiming(1, { duration: 420, easing: Ease.out }));
-        // 찡긋: 짧게 눌렸다가 기울며 튕긴다. 쉬는 시간이 길어야 '살아 있다' 로 보인다
+        // 앞코 들썩: 짧게 들렸다가 튕기며 내려온다. 쉬는 시간이 길어야 '살아 있다' 로 보인다
         wink.value = withDelay(
             700,
             withRepeat(
@@ -46,8 +47,7 @@ export default function AppLoadingScreen() {
         opacity: Math.min(1, pop.value * 1.6),
         transform: [
             { scale: 0.4 + 0.6 * pop.value },
-            { rotate: `${-8 * wink.value}deg` },
-            { scaleY: 1 - 0.14 * wink.value },
+            { rotate: `${-6 * wink.value}deg` },
         ],
     }));
 
@@ -60,7 +60,8 @@ export default function AppLoadingScreen() {
         <View style={styles.root}>
             <Aura height={420} />
             <Animated.View style={tile}>
-                <Supervisor config={supervisor} size={124} interactive={false} glow={0.8} />
+                <CheckerFlag size={46} style={styles.flag} />
+                <Kart driver={RACERS[0]} width={170} />
             </Animated.View>
             <Animated.View style={wordStyle}>
                 <Text style={styles.word}>
@@ -72,6 +73,7 @@ export default function AppLoadingScreen() {
 }
 
 const styles = StyleSheet.create({
+    flag: { position: 'absolute', right: -18, top: -24 },
     root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.bg, gap: 22 },
     word: { ...T.title, color: V4.ink },
 });
