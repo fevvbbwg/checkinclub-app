@@ -3,12 +3,13 @@ import checkInService from '@services/checkinService';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
-import { ActionDetail } from '../../types/goal';
+import { ActionDetail, CheckInResponse } from '../../types/goal';
 
 export const useActionDetail = (actionId: number) => {
     const [detail, setDetail] = useState<ActionDetail | null>(null);
     const [loading, setLoading] = useState(true);
     const [modalVisible, setModalVisible] = useState(false);
+    const [checkInResult, setCheckInResult] = useState<CheckInResponse | null>(null);
     const [checkInNote, setCheckInNote] = useState('');
     const [checkInPhoto, setCheckInPhoto] = useState<string | null>(null);
     const [checkingIn, setCheckingIn] = useState(false);
@@ -67,11 +68,7 @@ export const useActionDetail = (actionId: number) => {
             setCheckInNote('');
             setCheckInPhoto(null);
 
-            Alert.alert(
-                '체크인 완료',
-                `${result.aiFeedback}\n\n연속 기록: ${result.currentStreak}일\n+${result.distanceEarned}km 획득`,
-                [{ text: '확인', onPress: loadDetail }]
-            );
+            setCheckInResult(result);
         } catch (error: any) {
             const msg = error.response?.data?.message || '체크인 중 오류가 발생했습니다.';
             Alert.alert('알림', msg);
@@ -87,8 +84,15 @@ export const useActionDetail = (actionId: number) => {
         setCheckInPhoto(null);
     };
 
+    const handleResultClose = () => {
+        setCheckInResult(null);
+        loadDetail();
+    };
+
     return {
         detail,
+        checkInResult,
+        handleResultClose,
         loading,
         loadDetail,
         modalVisible,

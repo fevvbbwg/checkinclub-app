@@ -153,6 +153,8 @@ export interface CheckInResponse {
     isVehicleUpgraded: boolean;
     newVehicleLevel: number;
     newVehicleName: string;
+    /** 오늘 남은 할 일 수 — 0 이면 오늘 몫 완주 */
+    remainingTodayTasks?: number;
 }
 
 export interface TodayAction {

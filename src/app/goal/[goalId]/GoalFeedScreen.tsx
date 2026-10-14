@@ -109,7 +109,7 @@ export default function GoalFeedScreen() {
 
     const parsedGoalId = Number(goalId);
     const [isCheckInModalVisible, setIsCheckInModalVisible] = useState(false);
-    const [checkInResult, setCheckInResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number; expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string } | null>(null);
+    const [checkInResult, setCheckInResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number; expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; goalCompletionRate?: number; actionTitle?: string; } | null>(null);
     const [selectedTask, setSelectedTask] = useState<any | null>(null);
     const [note, setNote] = useState('');
     const [valueReported, setValueReported] = useState('');
@@ -326,6 +326,9 @@ export default function GoalFeedScreen() {
                 isVehicleUpgraded: res.isVehicleUpgraded,
                 newVehicleLevel: res.newVehicleLevel,
                 newVehicleName: res.newVehicleName,
+                remainingTodayTasks: res.remainingTodayTasks,
+                goalCompletionRate: res.goalCompletionRate,
+                actionTitle: res.actionTitle,
             });
         } catch (error) {
             console.error('체크인 제출 실패', error);
@@ -1018,6 +1021,9 @@ export default function GoalFeedScreen() {
                 isVehicleUpgraded={checkInResult?.isVehicleUpgraded}
                 newVehicleLevel={checkInResult?.newVehicleLevel}
                 newVehicleName={checkInResult?.newVehicleName}
+                remainingTodayTasks={checkInResult?.remainingTodayTasks}
+                goalCompletionRate={checkInResult?.goalCompletionRate}
+                actionTitle={checkInResult?.actionTitle}
                 onClose={() => setCheckInResult(null)}
             />
 

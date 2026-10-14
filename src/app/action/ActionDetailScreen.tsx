@@ -1,4 +1,5 @@
 import CheckInModal from '@components/ui/checkin/CheckInModal';
+import CheckInResultModal from '@components/ui/checkin/CheckInResultModal';
 import { useActionDetail } from '@hooks/action/useActionDetail';
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
@@ -36,6 +37,7 @@ export default function ActionDetailScreen() {
         checkInPhoto, checkingIn,
         handleCheckInPress, handleCheckInSubmit,
         handleModalClose, handlePhotoPress,
+        checkInResult, handleResultClose,
     } = useActionDetail(Number(actionId));
 
     if (loading) {
@@ -213,6 +215,12 @@ export default function ActionDetailScreen() {
                     </Animated.View>
                 )}
             </Screen>
+
+            <CheckInResultModal
+                visible={!!checkInResult}
+                {...(checkInResult ?? {})}
+                onClose={handleResultClose}
+            />
         </>
     );
 }
