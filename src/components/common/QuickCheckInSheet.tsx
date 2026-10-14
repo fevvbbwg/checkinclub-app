@@ -134,7 +134,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
     const [checkingIn, setCheckingIn] = useState(false);
     const [result, setResult] = useState<{
         aiFeedback?: string; currentStreak?: number; distanceEarned?: number;
-        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string;
+        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; goalCompletionRate?: number; actionTitle?: string;
     } | null>(null);
 
     useEffect(() => {
@@ -237,6 +237,9 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                 isVehicleUpgraded: res.isVehicleUpgraded,
                 newVehicleLevel: res.newVehicleLevel,
                 newVehicleName: res.newVehicleName,
+                remainingTodayTasks: res.remainingTodayTasks,
+                goalCompletionRate: res.goalCompletionRate,
+                actionTitle: res.actionTitle,
             });
         } catch (e: any) {
             Alert.alert('알림', e?.response?.data?.message || '체크인 중 오류가 발생했어요');
@@ -444,6 +447,9 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                 isVehicleUpgraded={result?.isVehicleUpgraded}
                 newVehicleLevel={result?.newVehicleLevel}
                 newVehicleName={result?.newVehicleName}
+                remainingTodayTasks={result?.remainingTodayTasks}
+                goalCompletionRate={result?.goalCompletionRate}
+                actionTitle={result?.actionTitle}
                 onClose={() => setResult(null)}
             />
         </>

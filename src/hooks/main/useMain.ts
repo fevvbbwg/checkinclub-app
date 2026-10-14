@@ -26,7 +26,7 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
     const [checkingIn, setCheckingIn] = useState(false);
     const [checkInResult, setCheckInResult] = useState<{
         aiFeedback?: string; currentStreak?: number; distanceEarned?: number;
-        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string;
+        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; goalCompletionRate?: number; actionTitle?: string;
     } | null>(null);
     const [currentDate, setCurrentDate] = useState('');
 
@@ -161,6 +161,9 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
                 isVehicleUpgraded: result.isVehicleUpgraded,
                 newVehicleLevel: result.newVehicleLevel,
                 newVehicleName: result.newVehicleName,
+                remainingTodayTasks: result.remainingTodayTasks,
+                goalCompletionRate: result.goalCompletionRate,
+                actionTitle: result.actionTitle,
             });
         } catch (error: any) {
             Alert.alert('알림', error?.response?.data?.message || '체크인 중 오류가 발생했어요');
