@@ -340,6 +340,13 @@ export default function HomeV4View(props: any) {
                                     divider
                                     onPress={() => router.push('/checkin/CheckInFeedScreen' as any)}
                                 />
+                                <LinkRow
+                                    icon="document-text-outline"
+                                    label="퍼스널 리포트"
+                                    desc="나의 유형 · 강점 · 약점 · 처방"
+                                    divider
+                                    onPress={() => router.push('/report' as any)}
+                                />
                             </Card>
                             <ActivityPanel />
                         </>
