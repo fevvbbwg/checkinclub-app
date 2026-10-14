@@ -33,6 +33,10 @@ export const useActionDetail = (actionId: number) => {
     );
 
     const handleCheckInPress = () => {
+        if (!detail?.todayTaskId) {
+            Alert.alert('알림', '오늘 이 액션에 체크인할 할 일이 없어요.');
+            return;
+        }
         setCheckInNote('');
         setCheckInPhoto(null);
         setModalVisible(true);
@@ -55,11 +59,12 @@ export const useActionDetail = (actionId: number) => {
     };
 
     const handleCheckInSubmit = async () => {
-        if (!detail) return;
+        if (!detail?.todayTaskId) return;
         setCheckingIn(true);
         try {
+            // 체크인은 액션이 아니라 오늘의 할 일(task) ID 로 한다
             const result = await checkInService.checkInWithPhoto(
-                detail.actionId,
+                detail.todayTaskId,
                 checkInNote,
                 checkInPhoto
             );

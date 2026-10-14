@@ -60,7 +60,7 @@ export default function ActionDetailScreen() {
             <CheckInModal
                 visible={modalVisible}
                 action={detail.isDoneToday ? null : {
-                    taskId: 0,
+                    taskId: detail.todayTaskId ?? 0,
                     actionId: detail.actionId,
                     goalId: detail.goalId,
                     goalTitle: detail.goalTitle,

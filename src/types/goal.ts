@@ -241,6 +241,8 @@ export interface ActionDetail {
     completionRate: number;
     nextCheckinDue: string;
     isDoneToday: boolean;
+    /** 오늘 체크인할 할 일 ID — 오늘 할 일이 없거나 이미 끝냈으면 null */
+    todayTaskId?: number | null;
     checkInHistory: CheckInHistory[];
     sequenceOrder?: number;
     milestoneName?: string;
