@@ -1,6 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ActionSheetIOS, Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated, {
+    FadeInDown,
+    LinearTransition,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withRepeat,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useReports } from '@hooks/report/useReports';
@@ -13,7 +22,7 @@ import Aura from '@components/v4/Aura';
 import IconButton from '@components/v4/IconButton';
 import Supervisor from '@components/supervisor/Supervisor';
 import { useSupervisor } from '@/context/SupervisorContext';
-import { R4, T, V4 } from '@/constants/v4';
+import { Ease, R4, Spring, T, V4 } from '@/constants/v4';
 
 const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
 
@@ -38,6 +47,31 @@ function todayKst() {
     return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+/** 막대가 바닥에서 자라 오른다 */
+function TrendFill({ rate, index, on }: { rate: number; index: number; on: boolean }) {
+    const g = useSharedValue(0);
+    useEffect(() => {
+        g.value = withDelay(250 + index * 80, withSpring(1, Spring.bouncy));
+    }, [g, index]);
+    const anim = useAnimatedStyle(() => ({ height: `${Math.max(4, Math.min(rate, 100)) * g.value}%` }));
+    return <Animated.View style={[styles.trendFill, on && { backgroundColor: V4.red }, anim]} />;
+}
+
+/** 안 읽은 리포트 — 빨간 점이 숨 쉬듯 번진다 */
+function UnreadDot() {
+    const s = useSharedValue(0);
+    useEffect(() => {
+        s.value = withRepeat(withTiming(1, { duration: 1400, easing: Ease.out }), -1);
+    }, [s]);
+    const halo = useAnimatedStyle(() => ({ opacity: 0.5 * (1 - s.value), transform: [{ scale: 1 + s.value * 1.8 }] }));
+    return (
+        <View style={styles.unread}>
+            <Animated.View style={[styles.unreadHalo, halo]} />
+            <View style={styles.unreadCore} />
+        </View>
+    );
+}
+
 /** 주간 리포트들의 달성률 — 오래된 것부터 왼쪽에. 지금 진행 중인 주만 빨강 */
 function Trend({ reports }: { reports: ReportSummary[] }) {
     const weeks = reports
@@ -53,7 +87,10 @@ function Trend({ reports }: { reports: ReportSummary[] }) {
     return (
         <Card padding={18}>
             <View style={styles.trendHead}>
-                <Text style={styles.trendLabel}>주간 달성률 흐름</Text>
+                <View style={styles.trendTitle}>
+                    <Ionicons name="analytics" size={16} color={V4.red} />
+                    <Text style={styles.trendLabel}>주간 달성률 흐름</Text>
+                </View>
                 <Text style={[styles.trendDelta, delta > 0 && { color: V4.red }]}>
                     {delta > 0 ? '▲' : delta < 0 ? '▼' : '–'} {Math.abs(delta)}%p
                 </Text>
@@ -64,13 +101,7 @@ function Trend({ reports }: { reports: ReportSummary[] }) {
                     return (
                         <View key={w.reportId} style={styles.trendCol}>
                             <View style={styles.trendTrack}>
-                                <View
-                                    style={[
-                                        styles.trendFill,
-                                        { height: `${Math.max(4, Math.min(w.completionRate, 100))}%` },
-                                        on && { backgroundColor: V4.red },
-                                    ]}
-                                />
+                                <TrendFill rate={w.completionRate} index={i} on={on} />
                             </View>
                             <Text style={[styles.trendX, on && { color: V4.ink }]}>{fmt(w.periodStart)}</Text>
                         </View>
@@ -97,15 +128,14 @@ function ReportCard({
         <Animated.View entering={rise(index)} layout={LinearTransition.springify().damping(18)}>
             <Card onPress={() => router.push({ pathname: '/report/[reportId]', params: { reportId: String(report.reportId) } })}>
                 <View style={styles.cardHead}>
-                    <View style={[styles.disc, race && styles.discRed]}>
-                        <Ionicons name={race ? 'flag' : 'sparkles'} size={17} color={race ? V4.red : V4.ink2} />
+                    <View style={[styles.disc, race ? styles.discRed : styles.discInk]}>
+                        <Ionicons name={race ? 'trophy' : 'sparkles'} size={20} color={race ? V4.red : V4.onRed} />
                     </View>
                     <View style={styles.flex}>
                         <View style={styles.metaRow}>
                             <Text style={styles.meta}>
                                 {race ? '완주 리포트' : '주간 리포트'} · {fmt(report.periodStart)} – {fmt(report.periodEnd)}
                             </Text>
-                            {live && <Text style={styles.live}>진행 중</Text>}
                         </View>
                         <View style={styles.titleRow}>
                             {report.pinned && <Ionicons name="pin" size={13} color={V4.red} />}
@@ -119,15 +149,29 @@ function ReportCard({
                     <IconButton icon="ellipsis-horizontal" size={32} color={V4.ink3} onPress={() => onMore(report)} />
                 </View>
 
-                {!!report.personaName && (
-                    <View style={styles.persona}>
-                        <Text style={styles.personaText}>{report.personaName}</Text>
+                {(!!report.personaName || live) && (
+                    <View style={styles.chipRow}>
+                        {!!report.personaName && (
+                            <View style={styles.persona}>
+                                <Ionicons name="finger-print" size={13} color={V4.red} />
+                                <Text style={styles.personaText}>{report.personaName}</Text>
+                            </View>
+                        )}
+                        {live && (
+                            <View style={styles.liveChip}>
+                                <View style={styles.liveDot} />
+                                <Text style={styles.liveText}>진행 중</Text>
+                            </View>
+                        )}
                     </View>
                 )}
                 {!!report.headline && (
-                    <Text style={styles.headline} numberOfLines={2}>{report.headline}</Text>
+                    <View style={styles.headlineRow}>
+                        <Ionicons name="chatbubble-ellipses-outline" size={15} color={V4.ink3} />
+                        <Text style={styles.headline} numberOfLines={2}>{report.headline}</Text>
+                    </View>
                 )}
-                {!report.read && <View style={styles.unread} />}
+                {!report.read && <UnreadDot />}
             </Card>
         </Animated.View>
     );
@@ -295,9 +339,10 @@ const styles = StyleSheet.create({
     heroBtn: { marginTop: 18 },
 
     trendHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    trendLabel: { ...T.small, color: V4.ink3 },
-    trendDelta: { ...T.caption, color: V4.ink3 },
-    trendBars: { flexDirection: 'row', gap: 8, marginTop: 14, height: 96 },
+    trendTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    trendLabel: { ...T.bodyB, color: V4.ink },
+    trendDelta: { ...T.bodyB, fontSize: 14, color: V4.ink3 },
+    trendBars: { flexDirection: 'row', gap: 8, marginTop: 16, height: 120 },
     trendCol: { flex: 1, alignItems: 'center', gap: 6 },
     trendTrack: {
         flex: 1, width: '100%', maxWidth: 22, borderRadius: R4.sm,
@@ -309,36 +354,40 @@ const styles = StyleSheet.create({
     filterScroll: { marginHorizontal: -20 },
     filterRow: { paddingHorizontal: 20, gap: 8 },
 
-    section: { ...T.h, color: V4.ink, marginTop: 6 },
+    section: { ...T.title, fontSize: 21, lineHeight: 27, color: V4.ink, marginTop: 10 },
 
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     disc: {
-        width: 40, height: 40, borderRadius: 20, backgroundColor: V4.surface,
+        width: 46, height: 46, borderRadius: 23, backgroundColor: V4.surface,
         alignItems: 'center', justifyContent: 'center',
     },
     discRed: { backgroundColor: V4.redSoft },
+    discInk: { backgroundColor: V4.ink },
     metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    meta: { ...T.caption, color: V4.ink3 },
-    live: {
-        ...T.caption, fontSize: 10, color: V4.red, backgroundColor: V4.redSoft,
-        borderRadius: R4.full, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden',
-    },
+    meta: { ...T.caption, fontSize: 12, color: V4.ink3 },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-    cardTitle: { ...T.bodyB, color: V4.ink },
+    cardTitle: { ...T.h, fontSize: 17, color: V4.ink },
     rateBox: { flexDirection: 'row', alignItems: 'baseline' },
-    rate: { ...T.num, fontSize: 22, lineHeight: 26, color: V4.ink },
+    rate: { ...T.num, fontSize: 28, lineHeight: 32, color: V4.ink },
     rateUnit: { ...T.small, color: V4.ink3, marginLeft: 1 },
 
+    chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
+    liveChip: {
+        flexDirection: 'row', alignItems: 'center', gap: 5,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 5,
+    },
+    liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: V4.ok },
+    liveText: { ...T.caption, fontSize: 12, color: V4.ink2 },
     persona: {
-        alignSelf: 'flex-start', marginTop: 12,
-        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4,
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 11, paddingVertical: 5,
     },
-    personaText: { ...T.caption, color: V4.ink2 },
-    headline: { ...T.small, color: V4.ink2, marginTop: 8 },
-    unread: {
-        position: 'absolute', top: 14, left: 14,
-        width: 8, height: 8, borderRadius: 4, backgroundColor: V4.red,
-    },
+    personaText: { ...T.bodyB, fontSize: 14, color: V4.red },
+    headlineRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: 10 },
+    headline: { ...T.body, fontSize: 15, color: V4.ink2, flex: 1 },
+    unread: { position: 'absolute', top: 12, left: 12, width: 10, height: 10 },
+    unreadHalo: { ...StyleSheet.absoluteFillObject, borderRadius: 5, backgroundColor: V4.red },
+    unreadCore: { ...StyleSheet.absoluteFillObject, borderRadius: 5, backgroundColor: V4.red },
 
     empty: { alignItems: 'center', gap: 8, paddingVertical: 36 },
     emptyTitle: { ...T.bodyB, color: V4.ink, marginTop: 4 },
