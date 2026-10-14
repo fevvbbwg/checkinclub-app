@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
     Extrapolation,
     interpolate,
+    SharedValue,
     useAnimatedScrollHandler,
     useAnimatedStyle,
     useSharedValue,
@@ -17,6 +18,10 @@ import { L4, R4, T, V4 } from '@/constants/v4';
 import IconButton from './IconButton';
 
 const BAR = 52;
+
+/** 화면 안쪽 요소가 스크롤 위치를 읽을 수 있게 — 스크롤해서 보일 때 나타나는 Reveal 이 쓴다 */
+const ScrollCtx = React.createContext<{ y: SharedValue<number>; top: number } | null>(null);
+export const useScreenScroll = () => React.useContext(ScrollCtx);
 
 /**
  * v4 화면 껍데기 — 큰 제목이 스크롤을 따라 줄어들며 사라지고,
@@ -118,7 +123,9 @@ export default function Screen({
                         {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
                     </Animated.View>
                 )}
-                <View style={styles.body}>{children}</View>
+                <ScrollCtx.Provider value={{ y, top }}>
+                    <View style={styles.body}>{children}</View>
+                </ScrollCtx.Provider>
             </Animated.ScrollView>
 
             <View style={[styles.bar, { height: top, paddingTop: insets.top }]} pointerEvents="box-none">
