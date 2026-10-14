@@ -16,6 +16,7 @@ import { RedesignAlertModal } from '@components/ui/goal/RedesignAlertModal';
 import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
 import crewService from '@services/CrewService';
 import actionService from '@services/ActionService';
+import reportService from '@services/reportService';
 import { R4, T, V4 } from '@/constants/v4';
 
 export default function GoalRaceScreen() {
@@ -51,12 +52,26 @@ export default function GoalRaceScreen() {
     const { report, loading: reportLoading, loadRaceResult } = useRaceResult(parsedGoalId);
 
     const [postmortemVisible, setPostmortemVisible] = useState(false);
+    const [openingReport, setOpeningReport] = useState(false);
     const [redesignAlertVisible, setRedesignAlertVisible] = useState(false);
     const [goalRedesignVisible, setGoalRedesignVisible] = useState(false);
     const [redesignAlertShown, setRedesignAlertShown] = useState(false);
     const [redesignLoading, setRedesignLoading] = useState(false);
 
     const isLoading = feedLoading || heatmapLoading;
+
+    const openRaceReport = useCallback(async () => {
+        try {
+            setOpeningReport(true);
+            const detail = await reportService.generateRace(parsedGoalId);
+            setPostmortemVisible(false);
+            router.push({ pathname: '/report/[reportId]', params: { reportId: String(detail.summary.reportId) } });
+        } catch {
+            // 실패하면 모달에 그대로 남는다 — 기존 결과 화면은 계속 볼 수 있다
+        } finally {
+            setOpeningReport(false);
+        }
+    }, [parsedGoalId]);
 
     const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const isRaceOver =
@@ -201,6 +216,8 @@ export default function GoalRaceScreen() {
                 report={report}
                 loading={reportLoading}
                 onClose={() => setPostmortemVisible(false)}
+                onOpenReport={isReadOnly ? undefined : openRaceReport}
+                openingReport={openingReport}
             />
 
             <RedesignAlertModal

@@ -19,6 +19,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const profileOptions: { label: string; href: string; icon: IconName }[] = [
     { label: '내 감독관', href: '/supervisor', icon: 'sparkles-outline' },
+    { label: '퍼스널 리포트', href: '/report', icon: 'document-text-outline' },
     { label: '프로필 편집', href: '/profile/profile-edit', icon: 'create-outline' },
     { label: '내 레이스 현황', href: '/profile/race-records', icon: 'speedometer-outline' },
     { label: '체크인 기록', href: '/checkin/CheckInHistoryScreen', icon: 'receipt-outline' },

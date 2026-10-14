@@ -21,6 +21,9 @@ interface Props {
     report: RaceResultReport | null;
     loading: boolean;
     onClose: () => void;
+    /** 있으면 아래에 '퍼스널 리포트' 버튼이 붙는다 — 내 레이스일 때만 */
+    onOpenReport?: () => void;
+    openingReport?: boolean;
 }
 
 const rise = (i: number) => FadeInDown.delay(80 + i * 70).springify().damping(18).stiffness(170);
@@ -54,7 +57,7 @@ function Tile({ label, value, unit, hot }: { label: string; value: string | numb
 }
 
 /** 레이스가 끝난 뒤의 회고. 숫자가 먼저 굴러 들어오고, AI 의 정리는 그 뒤에 흘러나온다 */
-export function RacePostmortemModal({ visible, report, loading, onClose }: Props) {
+export function RacePostmortemModal({ visible, report, loading, onClose, onOpenReport, openingReport }: Props) {
     const insets = useSafeAreaInsets();
     const rate = report ? Math.round(report.finalCompletionRate) : 0;
 
@@ -163,7 +166,21 @@ export function RacePostmortemModal({ visible, report, loading, onClose }: Props
                         </ScrollView>
 
                         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-                            <Button label="다음 레이스 준비하기" icon="arrow-forward" onPress={onClose} />
+                            {onOpenReport && (
+                                <Button
+                                    label={openingReport ? 'AI가 리포트를 쓰는 중...' : '퍼스널 완주 리포트 보기'}
+                                    icon={openingReport ? undefined : 'document-text-outline'}
+                                    loading={openingReport}
+                                    onPress={onOpenReport}
+                                    style={styles.reportBtn}
+                                />
+                            )}
+                            <Button
+                                label="다음 레이스 준비하기"
+                                icon="arrow-forward"
+                                variant={onOpenReport ? 'secondary' : 'primary'}
+                                onPress={onClose}
+                            />
                         </View>
                     </>
                 )}
@@ -231,6 +248,8 @@ const styles = StyleSheet.create({
     aiText: { ...T.body, color: V4.ink },
 
     encourage: { ...T.body, color: V4.ink3, textAlign: 'center', paddingHorizontal: 8 },
+
+    reportBtn: { marginBottom: 10 },
 
     footer: {
         paddingHorizontal: L4.pad, paddingTop: 12,
