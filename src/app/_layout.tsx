@@ -7,36 +7,15 @@ import { SupervisorProvider } from "@/context/SupervisorContext";
 import { V4 } from '@/constants/v4';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-
-SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-    const [loaded] = useFonts({
-        '이서윤체': require('../../assets/font/이서윤체.ttf'),
-        'SB어그로M': require('../../assets/font/SB 어그로 M.ttf'),
-        'SUIT': require('../../assets/font/SUIT-Regular.ttf'),
-        'SUIT-Medium': require('../../assets/font/SUIT-Medium.ttf'),
-        'SUIT-SemiBold': require('../../assets/font/SUIT-SemiBold.ttf'),
-        'SUIT-Bold': require('../../assets/font/SUIT-Bold.ttf'),
-        'Maru': require('../../assets/font/x12y12pxMaruMinyaHangul.ttf'),
+    useFonts({
         'Mona': require('../../assets/font/mona/Mona12TextKR.ttf'),
-        'Pretendard': require('../../assets/font/Pretendard-Regular.ttf'),
-        'Pretendard-Medium': require('../../assets/font/Pretendard-Medium.ttf'),
-        'Pretendard-SemiBold': require('../../assets/font/Pretendard-SemiBold.ttf'),
-        'Pretendard-Bold': require('../../assets/font/Pretendard-Bold.ttf'),
         'WantedSans': require('../../assets/font/wanted/WantedSans-Regular.ttf'),
         'WantedSans-Medium': require('../../assets/font/wanted/WantedSans-Medium.ttf'),
         'WantedSans-SemiBold': require('../../assets/font/wanted/WantedSans-SemiBold.ttf'),
         'WantedSans-Bold': require('../../assets/font/wanted/WantedSans-Bold.ttf'),
     });
-
-    useEffect(() => {
-        if (loaded) SplashScreen.hideAsync();
-    }, [loaded]);
-
-    if (!loaded) return null;
 
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>

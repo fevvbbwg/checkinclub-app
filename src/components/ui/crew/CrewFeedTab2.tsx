@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import Card from '@components/v4/Card';
+import ReportModal from './ReportModal';
 import Press from '@components/v4/Press';
 import { R4, T, V4 } from '@/constants/v4';
 
@@ -23,6 +24,7 @@ function timeAgo(iso?: string) {
 }
 
 export default function CrewFeedTab2(props: any) {
+    const [reportId, setReportId] = useState<number | null>(null);
     const feeds = props.feeds ?? [];
     const { getFullImageUrl, onToggleLike, onToggleReaction, onOpenComments } = props;
 
@@ -123,12 +125,17 @@ export default function CrewFeedTab2(props: any) {
                                             );
                                         })}
                                     </View>
+                                    <Press style={styles.report} onPress={() => setReportId(f.checkInId)} accessibilityLabel={`${f.nickname}의 피드 신고`}>
+                                        <Ionicons name="flag-outline" size={14} color={V4.ink4} />
+                                        <Text style={styles.reportText}>신고</Text>
+                                    </Press>
                                 </View>
                             </Card>
                         </Animated.View>
                     );
                 })
             )}
+            <ReportModal visible={reportId !== null} targetType="CHECKIN" targetId={reportId ?? 0} onClose={() => setReportId(null)} />
         </View>
     );
 }
@@ -167,6 +174,8 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line, paddingTop: 12,
     },
     fBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    report: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+    reportText: { ...T.caption, color: V4.ink4 },
     fCount: { ...T.caption, color: V4.ink3 },
     fCountOn: { color: V4.red },
     reactionRow: { flexDirection: 'row', gap: 6, marginLeft: 'auto' },

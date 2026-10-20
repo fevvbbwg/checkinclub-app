@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "971445155778",
+    "project_id": "checkinclub-push"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:971445155778:android:33913179b3bd8e311a485b",
+        "android_client_info": {
+          "package_name": "com.youngseojjang.CheckInClubFrontApp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0wUJL6VJeMPoKvTVh1jEBKE9giTh0U_8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

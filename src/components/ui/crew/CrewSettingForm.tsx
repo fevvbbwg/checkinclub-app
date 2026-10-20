@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '@/services/api';
 import React, { useState } from 'react';
 import { Image, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -55,9 +56,8 @@ export default function CrewSettingsForm({
         if (!url) return null;
         // 절대 주소엔 업로드 당시의 랜 IP 가 박혀 있어서 지금 호스트로 갈아끼운다
         if (url.startsWith('http')) return resolveImageUrl(url);
-        const baseUrl = process.env.EXPO_PUBLIC_API_URL || '';
-        let path = url.startsWith('/') ? url : `/images/checkins/${url}`;
-        path = path.replace(/^\/uploads\//, '/images/');
+        const baseUrl = API_BASE_URL;
+        const path = url.startsWith('/') ? url : `/images/checkins/${url}`;
         return `${baseUrl}${path}`;
     };
 

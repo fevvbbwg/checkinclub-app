@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '@/services/api';
 import apiClient from './api';
 
 export interface TrackThemeOption {
@@ -88,7 +89,7 @@ export interface CrewNotice {
     updatedAt: string;
 }
 
-const SERVER_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
+const SERVER_BASE_URL = API_BASE_URL;
 
 const crewService = {
     uploadCrewImage: async (photoUri: string): Promise<string> => {

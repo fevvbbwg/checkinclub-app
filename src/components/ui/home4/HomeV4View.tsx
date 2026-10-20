@@ -154,6 +154,16 @@ export default function HomeV4View(props: any) {
         );
     }
 
+    if (!dashboard && props.loadError) {
+        return (
+            <View style={styles.loadError}>
+                <Ionicons name="cloud-offline-outline" size={30} color={V4.ink3} />
+                <Text style={styles.loadErrorText}>{props.loadError}</Text>
+                <Button label="다시 불러오기" icon="refresh" onPress={props.loadDashboard} />
+            </View>
+        );
+    }
+
     return (
         <>
             <CheckInModal
@@ -371,6 +381,8 @@ export default function HomeV4View(props: any) {
 
 const styles = StyleSheet.create({
     loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.bg },
+    loadError: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 28, backgroundColor: V4.bg },
+    loadErrorText: { ...T.body, color: V4.ink3, textAlign: 'center' },
     flex: { flex: 1 },
     pane: { gap: 12 },
 

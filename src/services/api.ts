@@ -1,11 +1,16 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
 import tokenStorage from '../types/tokenStorage';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+export const API_BASE_URL = Platform.OS === 'web'
+    ? (process.env.EXPO_PUBLIC_API_WEB_URL || (typeof (globalThis as any).location !== 'undefined'
+        ? `${(globalThis as any).location.protocol}//${(globalThis as any).location.hostname}:8082`
+        : 'http://localhost:8082'))
+    : (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:8082');
 const API_TIMEOUT = parseInt(process.env.EXPO_PUBLIC_API_TIMEOUT || '15000', 10);
 
 const apiClient = axios.create({
-    baseURL: BASE_URL,
+    baseURL: API_BASE_URL,
     timeout: API_TIMEOUT,
     headers: { 'Content-Type': 'application/json' },
 });
@@ -15,17 +20,9 @@ apiClient.interceptors.request.use(
         const token = await tokenStorage.getItem('token');
         const isPublicUrl = ['/users/signup', '/users/login'].includes(config.url || '');
 
-        console.log('[Stored Token]', token);
-        console.log('[Request URL]', config.url);
-        console.log('[Is Public URL]', isPublicUrl);
-
         if (token && !isPublicUrl) {
             config.headers.Authorization = `Bearer ${token}`;
         }
-
-        const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
-        console.log(`[API Request] ${config.method?.toUpperCase()} ${fullUrl}`);
-        console.log('[Authorization Header]', config.headers.Authorization);
 
         return config;
     },
