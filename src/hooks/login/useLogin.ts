@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { Alert, Platform } from "react-native";
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import * as SecureStore from 'expo-secure-store';
+import tokenStorage from '@/types/tokenStorage';
+import { API_BASE_URL } from '@/services/api';
 
 export const useLogin = () => {
     const [userId, setUserId] = useState('');
@@ -14,28 +15,18 @@ export const useLogin = () => {
 
     useEffect(() => {
         const handleDeepLink = async (url: string) => {
-            console.log("받은 딥링크 URL:", url);
             const parsed = Linking.parse(url);
             const token = parsed.queryParams?.token as string;
 
             if (token) {
                 try {
-                    if (Platform.OS === 'web') {
-                        localStorage.setItem('userToken', token);
-                    } else {
-                        await SecureStore.setItemAsync('userToken', token);
-                    }
+                    await tokenStorage.setItem('token', token);
 
                     if (Platform.OS !== 'web') {
                         await WebBrowser.dismissBrowser();
                     }
 
-                    console.log("토큰 저장 성공, 파라미터와 함께 메인으로 이동");
-
-                    router.replace({
-                        pathname: '/main/MainScreen',
-                        params: { token: token }
-                    });
+                    router.replace('/main/MainScreen');
 
                 } catch (error) {
                     console.error("토큰 처리 중 오류 발생:", error);
@@ -75,7 +66,7 @@ export const useLogin = () => {
 
     const handleGoogleLogin = async () => {
         try {
-            const authUrl = "http://localhost:8082/oauth2/authorization/google?prompt=select_account";
+            const authUrl = `${API_BASE_URL}/oauth2/authorization/google?prompt=select_account`;
             await WebBrowser.openBrowserAsync(authUrl);
         } catch (error) {
             Alert.alert('오류', '구글 로그인 창을 열 수 없습니다.');
@@ -84,7 +75,7 @@ export const useLogin = () => {
 
     const handleKakaoLogin = async () => {
         try {
-            const authUrl = "http://10.0.2.2:8082/oauth2/authorization/kakao?prompt=login";
+            const authUrl = `${API_BASE_URL}/oauth2/authorization/kakao?prompt=login`;
             await WebBrowser.openBrowserAsync(authUrl);
         } catch (error) {
             Alert.alert('오류', '카카오 로그인 창을 열 수 없습니다.');

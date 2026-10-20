@@ -1,7 +1,8 @@
+import { API_BASE_URL } from '@/services/api';
 import api from './api';
 import { FeedActivity, ProfileResponse } from '../types/profile';
 
-const SERVER_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
+const SERVER_BASE_URL = API_BASE_URL;
 
 const getMyProfile = async (): Promise<ProfileResponse> => {
     try {

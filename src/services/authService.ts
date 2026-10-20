@@ -30,7 +30,6 @@ const authService = {
         const response = await apiClient.post('/users/login', data);
         const token = response.data.accessToken;
 
-        console.log('새 accessToken:', token);
         if (token) {
             await tokenStorage.setItem('token', token);
         }

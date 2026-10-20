@@ -12,13 +12,18 @@
       "bundleIdentifier": "com.youngseojjang.CheckInClub-Front-App"
     },
     "android": {
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#F4EDDF",
         "foregroundImage": "./assets/images/app-icon/android/adaptive-foreground.png",
         "backgroundImage": "./assets/images/app-icon/android/adaptive-background.png",
         "monochromeImage": "./assets/images/app-icon/android/adaptive-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.youngseojjang.CheckInClubFrontApp",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
@@ -39,6 +44,12 @@
         }
       ],
       "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "default"
+        }
+      ],
       "@react-native-community/datetimepicker",
       "expo-font",
       "expo-secure-store"
@@ -46,6 +57,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9b396d7f-dfc3-47dd-8f3f-fc7d03bd341d"
+      }
+    },
+    "owner": "lej022s-team"
   }
 }

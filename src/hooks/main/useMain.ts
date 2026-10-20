@@ -14,6 +14,7 @@ interface UseMainProps {
 export const useMain = ({isLoaded, } : UseMainProps) => {
     const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
 
     const [modalVisible, setModalVisible] = useState(false);
     const [selectedTask, setSelectedTask] = useState<TodayTask | null>(null);
@@ -42,12 +43,10 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
             setLoading(true);
             const data = await homeService.getDashboard();
             setDashboard(data);
+            setLoadError(null);
         } catch (error: any) {
             console.log('home load error', error);
-            Alert.alert(
-                '오류',
-                error?.response?.data?.message || '대시보드 데이터를 불러오지 못했습니다.'
-            );
+            setLoadError(error?.response?.data?.message || '대시보드 데이터를 불러오지 못했습니다.');
         } finally {
             setLoading(false);
         }
@@ -55,8 +54,8 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
 
     useFocusEffect(
         useCallback(() => {
-            loadDashboard();
-        }, [loadDashboard])
+            if (isLoaded) void loadDashboard();
+        }, [isLoaded, loadDashboard])
     );
 
     const resetCheckInForm = () => {
@@ -203,6 +202,7 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
             todayTotalCount: totalCount,
         } : null,
         loading,
+        loadError,
         completionPercent,
         loadDashboard,
         getGaugeWidth: (percent: number) => `${Math.min(Number(percent), 100)}%` as any,

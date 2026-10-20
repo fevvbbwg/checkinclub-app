@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '@/services/api';
 import React, { useMemo, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -66,9 +67,9 @@ interface Props {
 const toFullUrl = (url?: string | null) => {
     if (!url) return null;
     if (url.startsWith('http')) return resolveImageUrl(url);
-    const base = process.env.EXPO_PUBLIC_API_URL ?? '';
+    const base = API_BASE_URL;
     const path = url.startsWith('/') ? url : `/images/checkins/${url}`;
-    return base + path.replace(/^\/uploads\//, '/images/');
+    return base + path;
 };
 
 function TrackFork() {

@@ -77,12 +77,7 @@ export default function ProfileView({
         ]);
     };
 
-    const handleDeleteAccount = () => {
-        Alert.alert('회원 탈퇴', '탈퇴 시 모든 데이터가 삭제되며 복구할 수 없습니다. 정말 탈퇴하시겠습니까?', [
-            { text: '취소', style: 'cancel' },
-            { text: '탈퇴하기', style: 'destructive', onPress: () => console.log('회원 탈퇴 API 호출 필요') },
-        ]);
-    };
+    const handleDeleteAccount = () => router.push('/profile/privacy-settings' as any);
 
     if (loading) {
         return (
@@ -245,7 +240,7 @@ export default function ProfileView({
             </Press>
 
             <Press scale={0.96} haptic="none" onPress={handleDeleteAccount} style={styles.danger}>
-                <Text style={styles.dangerText}>회원 탈퇴를 원하시나요?</Text>
+                <Text style={styles.dangerText}>회원 탈퇴 요청</Text>
             </Press>
         </Screen>
     );
