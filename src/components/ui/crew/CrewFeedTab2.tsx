@@ -36,7 +36,7 @@ function timeAgo(iso?: string) {
 export default function CrewFeedTab2(props: CrewFeedTabProps) {
     const [reportId, setReportId] = useState<number | null>(null);
     const feeds = props.feeds ?? [];
-    const { getFullImageUrl, onToggleLike, onToggleReaction, onOpenComments } = props;
+    const { currentUserId, enableReporting = false, getFullImageUrl, onToggleLike, onToggleReaction, onOpenComments } = props;
 
     return (
         <View style={styles.root}>
@@ -63,7 +63,10 @@ export default function CrewFeedTab2(props: CrewFeedTabProps) {
                         && Number.isFinite(f.checkInId)
                         && f.checkInId > 0
                         && currentUserId != null
-                        && Number.isFinite(authorId)
+                        && Number.isSafeInteger(currentUserId)
+                        && currentUserId > 0
+                        && Number.isSafeInteger(authorId)
+                        && authorId > 0
                         && !isOwnPost;
                     return (
                         <Animated.View key={f.checkInId} entering={rise(i + 1)}>
