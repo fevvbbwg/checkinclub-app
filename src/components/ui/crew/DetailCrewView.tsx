@@ -146,6 +146,8 @@ export default function DetailCrewView(props: CrewViewProps) {
                 return (
                     <CrewFeedTab
                         feeds={feeds}
+                        currentUserId={myProfile?.userId}
+                        enableReporting
                         getFullImageUrl={getFullImageUrl}
                         onToggleLike={handleToggleLike}
                         onToggleReaction={handleToggleReaction}
