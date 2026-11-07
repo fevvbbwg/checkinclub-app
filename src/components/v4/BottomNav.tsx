@@ -104,7 +104,7 @@ export default function BottomNav({ currentTab }: { currentTab: NavTab }) {
                 visible={actionsVisible}
                 onClose={() => setActionsVisible(false)}
                 actions={[
-                    { key: 'goal', label: '새 목표 만들기', desc: 'AI 가 루틴까지 짜 드려요', icon: 'flag-outline', onPress: () => router.push('/goal/create/CreateGoalScreen' as any) },
+                    { key: 'goal', label: '새 목표 만들기', desc: 'AI가 루틴까지 짜 드려요', icon: 'flag-outline', onPress: () => router.push('/goal/create/CreateGoalScreen' as any) },
                     { key: 'ai', label: 'AI 코치에게 묻기', desc: '지금 고민을 바로 털어놓기', icon: 'sparkles-outline', onPress: () => router.push('/aiChat/AIChattingScreen' as any) },
                     { key: 'checkin', label: '빠른 체크인', desc: '오늘 할 일 바로 인증', icon: 'checkmark-circle-outline', onPress: () => setQuickVisible(true) },
                 ]}
