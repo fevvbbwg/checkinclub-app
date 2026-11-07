@@ -10,6 +10,16 @@ import { R4, T, V4 } from '@/constants/v4';
 
 const QUICK_REACTIONS = ['🔥', '👏', '💪'];
 
+interface CrewFeedTabProps {
+    feeds?: any[];
+    currentUserId?: number;
+    enableReporting?: boolean;
+    getFullImageUrl?: (url?: string) => string | null;
+    onToggleLike?: (checkInId: number, isLiked: boolean) => void;
+    onToggleReaction?: (checkInId: number, emoji: string) => void;
+    onOpenComments?: (checkInId: number) => void;
+}
+
 const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 6) * 60).springify().damping(18).stiffness(170);
 
 function timeAgo(iso?: string) {
@@ -23,10 +33,10 @@ function timeAgo(iso?: string) {
     return `${Math.floor(diff / 86400)}일 전`;
 }
 
-export default function CrewFeedTab2(props: any) {
+export default function CrewFeedTab2(props: CrewFeedTabProps) {
     const [reportId, setReportId] = useState<number | null>(null);
     const feeds = props.feeds ?? [];
-    const { getFullImageUrl, onToggleLike, onToggleReaction, onOpenComments } = props;
+    const { currentUserId, enableReporting = false, getFullImageUrl, onToggleLike, onToggleReaction, onOpenComments } = props;
 
     return (
         <View style={styles.root}>
@@ -47,6 +57,17 @@ export default function CrewFeedTab2(props: any) {
                     const avatar = getFullImageUrl?.(f.profileImageUrl);
                     const proof = getFullImageUrl?.(f.proofImageUrl);
                     const myReactions: string[] = f.myReactions ?? [];
+                    const authorId = Number(f.userId);
+                    const isOwnPost = Number.isFinite(authorId) && currentUserId != null && authorId === currentUserId;
+                    const canReport = enableReporting === true
+                        && Number.isFinite(f.checkInId)
+                        && f.checkInId > 0
+                        && currentUserId != null
+                        && Number.isSafeInteger(currentUserId)
+                        && currentUserId > 0
+                        && Number.isSafeInteger(authorId)
+                        && authorId > 0
+                        && !isOwnPost;
                     return (
                         <Animated.View key={f.checkInId} entering={rise(i + 1)}>
                             <Card>
@@ -125,10 +146,12 @@ export default function CrewFeedTab2(props: any) {
                                             );
                                         })}
                                     </View>
-                                    <Press style={styles.report} onPress={() => setReportId(f.checkInId)} accessibilityLabel={`${f.nickname}의 피드 신고`}>
-                                        <Ionicons name="flag-outline" size={14} color={V4.ink4} />
-                                        <Text style={styles.reportText}>신고</Text>
-                                    </Press>
+                                    {canReport && (
+                                        <Press style={styles.report} onPress={() => setReportId(f.checkInId)} accessibilityLabel={`${f.nickname}의 피드 신고`}>
+                                            <Ionicons name="flag-outline" size={14} color={V4.ink4} />
+                                            <Text style={styles.reportText}>신고</Text>
+                                        </Press>
+                                    )}
                                 </View>
                             </Card>
                         </Animated.View>
