@@ -5,6 +5,7 @@ import actionService from '../../services/ActionService';
 import goalService from '../../services/goalService';
 import { CandidateGroup, GoalResponse, GoalValidationResponse } from '../../types/goal';
 import apiClient from '@services/api';
+import { goalDraft } from '@utils/goalDraft';
 
 export const SURVEY_OPTIONS = {
     lifestyle: [
@@ -76,6 +77,14 @@ export const useCreateGoal = () => {
     const [experienceLevel, setExperienceLevel] = useState('');
     const [pastAttempt, setPastAttempt] = useState('');
     const [motivation, setMotivation] = useState('');
+
+    useEffect(() => {
+        goalDraft.load().then((d) => {
+            if (!d) return;
+            setCategory((c) => c || d.category);
+            setAvailableTime((t) => t || d.availableTime);
+        });
+    }, []);
 
     const [additionalQuestions, setAdditionalQuestions] = useState<AdditionalQuestion[]>([]);
     const [additionalAnswers, setAdditionalAnswers] = useState<Record<string, string>>({});
@@ -236,6 +245,7 @@ export const useCreateGoal = () => {
 
         setGoal(createdGoal);
         setLastContext(fullContext);
+        void goalDraft.clear();
 
         const generatedCandidates = await actionService.generateCandidates(createdGoal.goalId, fullContext || undefined);
         setCandidates(generatedCandidates);
@@ -285,8 +295,13 @@ export const useCreateGoal = () => {
 
     const handleSelectCandidates = async (candidateGroupId: number) => {
         if (!goal) return;
-        await actionService.selectCandidates(goal.goalId, candidateGroupId);
-        router.replace('/main/MainScreen');
+        try {
+            await actionService.selectCandidates(goal.goalId, candidateGroupId);
+            router.replace('/main/MainScreen');
+        } catch (error: any) {
+            // 캘린더 자동 등록이 켜져 있으면 실행 시간이 비거나 겹칠 때 확정이 거절된다
+            Alert.alert('오류', error.response?.data?.message || '코스를 확정하지 못했어요. 다시 시도해주세요.');
+        }
     };
 
     const handleRegenerateCandidates = async () => {
@@ -295,8 +310,8 @@ export const useCreateGoal = () => {
         try {
             const fresh = await actionService.generateCandidates(goal.goalId, lastContext || undefined);
             setCandidates(fresh);
-        } catch {
-            Alert.alert('오류', '코스 재추천 중 문제가 발생했어요. 다시 시도해주세요.');
+        } catch (error: any) {
+            Alert.alert('오류', error.response?.data?.message || '코스 재추천 중 문제가 발생했어요. 다시 시도해주세요.');
         } finally {
             setLoadingCandidates(false);
         }

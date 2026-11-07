@@ -468,7 +468,7 @@ export default function CreateCrewForm(props: any) {
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    root: { flex: 1, backgroundColor: V4.page },
     flex: { flex: 1 },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
@@ -491,13 +491,13 @@ const styles = StyleSheet.create({
 
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     label: { ...T.bodyB, color: V4.ink },
-    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
+    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.bg },
     needOn: { backgroundColor: V4.redSoft },
     needText: { ...T.caption, fontSize: 11, color: V4.ink3 },
     needTextOn: { color: V4.red },
 
     field: {
-        borderRadius: R4.md, backgroundColor: V4.surface,
+        borderRadius: R4.md, backgroundColor: V4.bg,
         borderWidth: 1.5, borderColor: 'transparent',
         paddingHorizontal: 16, paddingVertical: 14,
     },
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
 
     photoBox: {
         height: 168, borderRadius: R4.card,
-        backgroundColor: V4.surface,
+        backgroundColor: V4.bg,
         alignItems: 'center', justifyContent: 'center', gap: 10,
         overflow: 'hidden',
     },
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     },
     smartBtnText: { ...T.caption, color: V4.red },
     off: { opacity: 0.5 },
-    smartPanel: { backgroundColor: V4.surface, borderRadius: R4.md, padding: 16, gap: 8 },
+    smartPanel: { backgroundColor: V4.bg, borderRadius: R4.md, padding: 16, gap: 8 },
     smartScoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     smartLabel: { ...T.caption, color: V4.ink3 },
     smartScoreWrap: { flexDirection: 'row', alignItems: 'flex-end', gap: 1 },
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
     chip: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
         paddingHorizontal: 16, paddingVertical: 10, borderRadius: R4.full,
-        backgroundColor: V4.surface, borderWidth: 1.5, borderColor: 'transparent',
+        backgroundColor: V4.bg, borderWidth: 1.5, borderColor: 'transparent',
     },
     chipOn: { backgroundColor: V4.redSoft, borderColor: V4.redTint },
     chipText: { ...T.small, color: V4.ink2 },
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
 
     dateRow: {
         flexDirection: 'row', alignItems: 'center', gap: 12,
-        backgroundColor: V4.surface, borderRadius: R4.md, padding: 14,
+        backgroundColor: V4.bg, borderRadius: R4.md, padding: 14,
     },
     dateIcon: {
         width: 38, height: 38, borderRadius: 19, backgroundColor: V4.bg,
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
 
     info: {
         flexDirection: 'row', alignItems: 'center', gap: 8,
-        backgroundColor: V4.surface, borderRadius: R4.md,
+        backgroundColor: V4.bg, borderRadius: R4.md,
         paddingHorizontal: 16, paddingVertical: 12,
     },
     infoText: { flex: 1, ...T.small, color: V4.ink2 },

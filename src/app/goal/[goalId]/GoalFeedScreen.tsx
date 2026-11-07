@@ -109,7 +109,7 @@ export default function GoalFeedScreen() {
 
     const parsedGoalId = Number(goalId);
     const [isCheckInModalVisible, setIsCheckInModalVisible] = useState(false);
-    const [checkInResult, setCheckInResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number; expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; goalCompletionRate?: number; actionTitle?: string; } | null>(null);
+    const [checkInResult, setCheckInResult] = useState<{ aiFeedback?: string; currentStreak?: number; distanceEarned?: number; expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; paceDown?: boolean; goalCompletionRate?: number; actionTitle?: string; } | null>(null);
     const [selectedTask, setSelectedTask] = useState<any | null>(null);
     const [note, setNote] = useState('');
     const [valueReported, setValueReported] = useState('');
@@ -327,6 +327,7 @@ export default function GoalFeedScreen() {
                 newVehicleLevel: res.newVehicleLevel,
                 newVehicleName: res.newVehicleName,
                 remainingTodayTasks: res.remainingTodayTasks,
+                paceDown: res.paceDown,
                 goalCompletionRate: res.goalCompletionRate,
                 actionTitle: res.actionTitle,
             });
@@ -1022,6 +1023,7 @@ export default function GoalFeedScreen() {
                 newVehicleLevel={checkInResult?.newVehicleLevel}
                 newVehicleName={checkInResult?.newVehicleName}
                 remainingTodayTasks={checkInResult?.remainingTodayTasks}
+                paceDown={checkInResult?.paceDown}
                 goalCompletionRate={checkInResult?.goalCompletionRate}
                 actionTitle={checkInResult?.actionTitle}
                 onClose={() => setCheckInResult(null)}

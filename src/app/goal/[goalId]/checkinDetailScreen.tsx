@@ -12,6 +12,7 @@ import { R4, T, V4 } from '@/constants/v4';
 const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
 
 const DONE = ['COMPLETED', 'SUCCESS', 'VERIFIED'];
+const TASK_STATUS: Record<string, string> = { PENDING: '대기', COMPLETED: '완료', SKIPPED: '건너뜀', MISSED: '놓침' };
 
 export default function GoalCheckinsScreen() {
     const { goalId } = useLocalSearchParams<{ goalId: string }>();
@@ -71,7 +72,7 @@ export default function GoalCheckinsScreen() {
                                         <View style={styles.box} />
                                     )}
                                     <Text style={[styles.taskTitle, done && styles.taskDone]} numberOfLines={1}>{task.title}</Text>
-                                    <Text style={styles.taskStatus}>{task.status}</Text>
+                                    <Text style={styles.taskStatus}>{TASK_STATUS[task.status] ?? task.status}</Text>
                                 </View>
                             );
                         })

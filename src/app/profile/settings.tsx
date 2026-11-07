@@ -17,7 +17,7 @@ export default function SettingsScreen() {
     const router = useRouter();
 
     return (
-        <Screen showBack aura title="설정" subtitle="알림 · 개인정보 · 계정 · 앱 환경">
+        <Screen showBack aura title="설정" subtitle="알림 · 개인정보 · 캘린더 · 계정 · 앱 환경">
             <Animated.View entering={rise(0)}>
                 <Card padding={0}>
                     <SettingItem
@@ -32,6 +32,13 @@ export default function SettingsScreen() {
                         subTitle="프라이버시 관리"
                         divider
                         onPress={() => router.push('/profile/privacy-settings')}
+                    />
+                    <SettingItem
+                        icon="calendar-outline"
+                        title="캘린더 연동"
+                        subTitle="Google 캘린더 연결 및 일정 등록"
+                        divider
+                        onPress={() => router.push('/profile/calendar-settings')}
                     />
                     <SettingItem
                         icon="person-outline"
@@ -52,9 +59,9 @@ export default function SettingsScreen() {
 
             {/* 앱 정보 — 눌러서 할 일이 없으니 카드가 아니라 회색 면으로 물러나 있는다 */}
             <Animated.View entering={rise(1)} style={styles.info}>
-                <Text style={styles.infoTitle}>레이스 챌린지 앱</Text>
+                <Text style={styles.infoTitle}>체크인클럽</Text>
                 <Text style={styles.infoSub}>버전 1.0.0</Text>
-                <Text style={styles.copyright}>© 2026 Race Challenge. All rights reserved.</Text>
+                <Text style={styles.copyright}>© 2026 CheckInClub. All rights reserved.</Text>
             </Animated.View>
         </Screen>
     );

@@ -179,7 +179,7 @@ export default function ProfileEditScreen() {
 const AVATAR = 104;
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    root: { flex: 1, backgroundColor: V4.page },
     flex: { flex: 1 },
     center: { alignItems: 'center', justifyContent: 'center' },
 
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
 
     photo: { alignItems: 'center', gap: 12, paddingVertical: 8 },
     avatarWrap: { width: AVATAR, height: AVATAR },
-    avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: V4.surface },
+    avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: V4.bg },
     avatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: V4.redSoft },
     avatarLetter: { ...T.hero, fontSize: 40, lineHeight: 46, color: V4.red },
     cameraBadge: {
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     block: { gap: 10 },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     label: { ...T.bodyB, color: V4.ink },
-    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
+    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.bg },
     needOn: { backgroundColor: V4.redSoft },
     needText: { ...T.caption, fontSize: 11, color: V4.ink3 },
     needTextOn: { color: V4.red },
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     field: {
         flexDirection: 'row', alignItems: 'center', gap: 10,
         height: 54, paddingHorizontal: 16,
-        borderRadius: R4.md, backgroundColor: V4.surface,
+        borderRadius: R4.md, backgroundColor: V4.bg,
         borderWidth: 1.5, borderColor: 'transparent',
     },
     // 입력 중인 칸만 흰 면으로 떠오르며 빨간 테두리가 생긴다

@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import Aura from '@components/v4/Aura';
+import SupervisorSays from '@components/supervisor/SupervisorSays';
 import Button from '@components/v4/Button';
 import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
 import { R4, T, V4 } from '@/constants/v4';
 
 const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
+
+const GEN_LINES = ['답변을 읽고 있어요', '목표를 단계로 나누고 있어요', '매일 할 일을 고르고 있어요', '거의 다 됐어요'];
 
 function Pill({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
     return (
@@ -53,6 +56,14 @@ export default function GoalAdditionalStep({
 
     const busy = loading || loadingAdditional;
 
+    // 코스 설계는 수십 초 걸린다 — 멈춘 게 아니라 일하는 중이라는 걸 말로 보여 준다
+    const [genLine, setGenLine] = useState(0);
+    useEffect(() => {
+        if (!loading) { setGenLine(0); return; }
+        const t = setInterval(() => setGenLine((n) => Math.min(n + 1, GEN_LINES.length - 1)), 6000);
+        return () => clearInterval(t);
+    }, [loading]);
+
     return (
         <View>
             <Press scale={0.94} onPress={handleBack} style={styles.backRow} hitSlop={8}>
@@ -60,12 +71,8 @@ export default function GoalAdditionalStep({
                 <Text style={styles.backText}>이전으로</Text>
             </Press>
 
-            <Animated.View entering={rise(0)} style={styles.hero}>
-                <View style={styles.heroIcon}>
-                    <Ionicons name="sparkles" size={24} color={V4.onRed} />
-                </View>
-                <Text style={styles.heroTitle}>조금만 더 알려주세요</Text>
-                <Text style={styles.heroSub}>더 정확한 코스 설계를 위해 몇 가지만 더 물어볼게요.</Text>
+            <Animated.View entering={rise(0)} style={styles.says}>
+                <SupervisorSays title="조금만 더 알려주세요" subtitle="답할수록 내 상황에 맞는 코스가 나와요." />
             </Animated.View>
 
             <Animated.View entering={rise(1)}>
@@ -113,7 +120,7 @@ export default function GoalAdditionalStep({
                     <View style={styles.genCard}>
                         <Aura height={140} strength={1.2} fade={null} glow />
                         <ActivityIndicator color={V4.red} />
-                        <Text style={styles.genText}>AI 감독관이 코스를 설계하는 중...</Text>
+                        <Text style={styles.genText}>{GEN_LINES[genLine]}</Text>
                     </View>
                 ) : (
                     <Button
@@ -136,13 +143,7 @@ const styles = StyleSheet.create({
     backRow: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingVertical: 4 },
     backText: { ...T.small, color: V4.ink2 },
 
-    hero: { alignItems: 'center', paddingTop: 14, paddingBottom: 6 },
-    heroIcon: {
-        width: 56, height: 56, borderRadius: 28, backgroundColor: V4.red,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    heroTitle: { ...T.title, color: V4.ink, marginTop: 14, textAlign: 'center' },
-    heroSub: { ...T.body, color: V4.ink3, marginTop: 6, textAlign: 'center' },
+    says: { marginTop: 8 },
 
     goalCard: { marginTop: 18, marginBottom: 6 },
     goalLabel: { ...T.caption, color: V4.ink3 },
@@ -150,21 +151,21 @@ const styles = StyleSheet.create({
 
     section: { marginTop: 24 },
     qHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-    qNo: { ...T.caption, color: V4.ink3, backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
+    qNo: { ...T.caption, color: V4.ink3, backgroundColor: V4.bg, borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
     qNoOn: { color: V4.red, backgroundColor: V4.redSoft },
     qText: { flex: 1, ...T.bodyB, color: V4.ink },
     pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     pill: {
         flexDirection: 'row', alignItems: 'center', gap: 6,
         paddingHorizontal: 14, paddingVertical: 10, borderRadius: R4.full,
-        backgroundColor: V4.surface, borderWidth: 1.5, borderColor: 'transparent',
+        backgroundColor: V4.bg, borderWidth: 1.5, borderColor: 'transparent',
     },
     pillOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
     pillText: { ...T.small, color: V4.ink2 },
     pillTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
     input: {
         ...T.body, color: V4.ink, marginTop: 10,
-        backgroundColor: V4.surface, borderRadius: R4.md, borderWidth: 1.5, borderColor: 'transparent',
+        backgroundColor: V4.bg, borderRadius: R4.md, borderWidth: 1.5, borderColor: 'transparent',
         paddingHorizontal: 16, paddingVertical: 12,
     },
     inputFocus: { backgroundColor: V4.bg, borderColor: V4.red },

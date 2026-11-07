@@ -75,12 +75,12 @@ export const useMyCrew = () => {
     const crewStatus: string = crewDetail?.status ?? 'RECRUITING';
 
     const crewInfo = {
-        title: crewDetail?.name || '로딩 중...',
+        title: crewDetail?.name || '',
         crewGoal: crewDetail?.crewGoal || crewDetail?.name || '',
         description: crewDetail?.description || '설명을 불러오는 중입니다.',
         rule: '매일 오전 6시~8시, 1개 이상 Action 인증',
         myName: myProfile?.nickname || myProfile?.username || '나',
-        myLevel: `Lv.${myProfile?.vehicleLevel ?? 1}`,
+        myLevel: `LV ${Math.min(10, myProfile?.vehicleLevel ?? 1)}`,
         consecutiveDays: myProfile?.currentStreak ?? 0,
         coverImageUrl: crewDetail?.coverImageUrl,
     };
