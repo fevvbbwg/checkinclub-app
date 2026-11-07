@@ -14,7 +14,7 @@ import { R4, Spring, T, V4 } from '@/constants/v4';
 
 const STEPS = ['목표', '설문', 'AI 질문', '코스'];
 
-const STEP_TITLES = ['목표 정하기', '나에 대해 알려주기', 'AI 추가 질문', '코스 확인'];
+const STEP_TITLES = ['어떤 목표인가요?', '나에 대해 알려주기', 'AI 추가 질문', '코스 확인'];
 
 function stepIndex(step: string) {
     if (step === 'survey') return 1;
@@ -203,11 +203,18 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
 
     const current = stepIndex(props.step);
 
+    // 위쪽 뒤로가기는 앞 단계로 돌아간다 — 흐름을 통째로 나가면 답한 내용이 사라진다
+    const back = () => {
+        if (props.loading || props.step === 'generating') return;
+        if (props.step === 'validate' || props.step === 'survey') props.handleBackToInput();
+        else if (props.step === 'additional') props.handleBackToSurvey();
+        else router.back();
+    };
+
     return (
         <Screen
             showBack
-            onBack={() => router.back()}
-            aura
+            onBack={back}
             eyebrow={`${current + 1} / ${STEPS.length} 단계`}
             title={STEP_TITLES[current]}
         >

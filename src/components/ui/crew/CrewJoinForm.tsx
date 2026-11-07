@@ -238,7 +238,7 @@ export default function CrewJoinForm(props: any) {
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    root: { flex: 1, backgroundColor: V4.page },
     flex: { flex: 1 },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.bg },
 
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     chip: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
         paddingHorizontal: 16, paddingVertical: 10, borderRadius: R4.full,
-        backgroundColor: V4.surface, borderWidth: 1.5, borderColor: 'transparent',
+        backgroundColor: V4.bg, borderWidth: 1.5, borderColor: 'transparent',
     },
     chipOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
     chipText: { ...T.small, color: V4.ink2 },

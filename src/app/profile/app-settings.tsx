@@ -99,7 +99,7 @@ export default function AppSettingsScreen() {
                 </Card>
             </Animated.View>
 
-            <Text style={styles.copyright}>레이스 챌린지 앱{"\n"}© 2026 Race Challenge. All rights reserved.</Text>
+            <Text style={styles.copyright}>체크인클럽{"\n"}© 2026 CheckInClub. All rights reserved.</Text>
         </Screen>
     );
 }

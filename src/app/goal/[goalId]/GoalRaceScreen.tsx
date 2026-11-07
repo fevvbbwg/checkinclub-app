@@ -10,7 +10,9 @@ import { useGoalFeed } from '@hooks/goal/useGoalFeed';
 import { useGoalHeatmap } from '@hooks/goal/useGoalHeatmap';
 import { useGoalAIHistory } from '@hooks/goal/useGoalAIHistory';
 import { useRaceResult } from '@hooks/goal/useRaceResult';
+import { useGoalSchedules } from '@hooks/calendar/useGoalSchedules';
 import { GoalRaceProgressCard } from '@components/ui/goal/GoalRaceProgressCard';
+import { GoalScheduleCard } from '@components/ui/goal/GoalScheduleCard';
 import { RacePostmortemModal } from '@components/ui/goal/RacePostmortemModal';
 import { RedesignAlertModal } from '@components/ui/goal/RedesignAlertModal';
 import GoalRedesignModal from '@components/ui/goal/GoalRedesignModal';
@@ -50,6 +52,9 @@ export default function GoalRaceScreen() {
     const { heatmap, loading: heatmapLoading, loadHeatmap } = useGoalHeatmap(parsedGoalId);
     const { history: aiHistory, loadHistory: loadAIHistory } = useGoalAIHistory(parsedGoalId);
     const { report, loading: reportLoading, loadRaceResult } = useRaceResult(parsedGoalId);
+    // 캘린더 일정은 본인 목표만 조회된다 — 관람 모드에선 부르지 않는다
+    const { schedules, retrying, reload: loadSchedules, retry: retrySchedules } =
+        useGoalSchedules(isReadOnly ? 0 : parsedGoalId);
 
     const [postmortemVisible, setPostmortemVisible] = useState(false);
     const [openingReport, setOpeningReport] = useState(false);
@@ -107,7 +112,8 @@ export default function GoalRaceScreen() {
         loadFeed('ALL');
         loadHeatmap();
         loadAIHistory();
-    }, [loadFeed, loadHeatmap, loadAIHistory]);
+        loadSchedules();
+    }, [loadFeed, loadHeatmap, loadAIHistory, loadSchedules]);
 
     if (isReadOnly && resolvedGoalId === null && !resolveError) {
         return (
@@ -199,6 +205,10 @@ export default function GoalRaceScreen() {
                         <Ionicons name="flag-outline" size={32} color={V4.ink4} />
                         <Text style={styles.centerText}>목표 데이터를 불러오지 못했어요</Text>
                     </View>
+                )}
+
+                {!isReadOnly && !isRaceOver && (
+                    <GoalScheduleCard schedules={schedules} retrying={retrying} onRetry={retrySchedules} />
                 )}
 
                 {!isReadOnly && !isRaceOver && (

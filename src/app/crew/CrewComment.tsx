@@ -154,7 +154,7 @@ export default function CrewComments() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: V4.bg },
+    container: { flex: 1, backgroundColor: V4.page },
     flex: { flex: 1 },
 
     header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 10 },
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     input: {
         flex: 1, ...T.body, color: V4.ink,
         minHeight: 44, maxHeight: 110,
-        backgroundColor: V4.surface, borderRadius: 22, borderWidth: 1.5, borderColor: 'transparent',
+        backgroundColor: V4.bg, borderRadius: 22, borderWidth: 1.5, borderColor: 'transparent',
         paddingHorizontal: 18, paddingTop: 11, paddingBottom: 11,
     },
     inputFocus: { backgroundColor: V4.bg, borderColor: V4.red },

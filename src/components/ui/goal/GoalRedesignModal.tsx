@@ -168,7 +168,7 @@ export default function GoalRedesignModal({ visible, goalId, goalTitle, onClose,
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    root: { flex: 1, backgroundColor: V4.page },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
     iconSlot: { width: 40 },

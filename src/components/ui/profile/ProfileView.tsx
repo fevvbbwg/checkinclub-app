@@ -1,4 +1,6 @@
-import React from 'react';
+import dashboardService from '@services/dashboardService';
+import { VEHICLE_LEVELS } from '@/constants/vehicle';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +16,7 @@ import MorphText from '@components/v4/MorphText';
 import { FeedActivity, ProfileResponse, Crew as ProfileCrew, Stat as ProfileStatItem } from '../../../types/profile';
 import { R4, T, V4 } from '@/constants/v4';
 import IconButton from '@components/v4/IconButton';
+import { clampLevel } from '@components/race/carShapes';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -22,6 +25,7 @@ const profileOptions: { label: string; href: string; icon: IconName }[] = [
     { label: '퍼스널 리포트', href: '/report', icon: 'document-text-outline' },
     { label: '프로필 편집', href: '/profile/profile-edit', icon: 'create-outline' },
     { label: '내 레이스 현황', href: '/profile/race-records', icon: 'speedometer-outline' },
+    { label: '내 차고', href: '/profile/garage', icon: 'car-sport-outline' },
     { label: '체크인 기록', href: '/checkin/CheckInHistoryScreen', icon: 'receipt-outline' },
     { label: '내 크루 목록', href: '/profile/my-crews', icon: 'people-outline' },
     { label: '설정', href: '/profile/settings', icon: 'settings-outline' },
@@ -56,11 +60,21 @@ export default function ProfileView({
     error,
     loadProfile,
 }: ProfileViewProps) {
+    const [exp, setExp] = useState<number | null>(null);
+    const [photoFailed, setPhotoFailed] = useState(false);
+    useEffect(() => {
+        dashboardService.getDashboard().then((d) => setExp(d.exp ?? 0)).catch(() => {});
+    }, []);
+
     const router = useRouter();
 
     const crews = profile.crews ?? [];
     const avatarLetter = (profile.nickname?.trim().charAt(0) || 'P').toUpperCase();
-    const xpPct = Math.min(((profile.currentXp ?? 0) / (profile.maxXp ?? 1000)) * 100, 100);
+    const carNow = VEHICLE_LEVELS[clampLevel(profile.vehicleLevel) - 1];
+    const carNext = VEHICLE_LEVELS[clampLevel(profile.vehicleLevel)];
+    const xpPct = carNext && exp !== null
+        ? Math.max(0, Math.min(((exp - carNow.requiredExp) / (carNext.requiredExp - carNow.requiredExp)) * 100, 100))
+        : 100;
     const stats = (profile.stats ?? []) as ProfileStatItem[];
 
     const handleLogout = () => {
@@ -118,8 +132,8 @@ export default function ProfileView({
                 <Card padding={20}>
                     <View style={styles.meRow}>
                         <Press scale={0.94} onPress={() => router.push('/profile/profile-edit' as any)} style={styles.avatar}>
-                            {profile.profileImageUrl ? (
-                                <Image source={{ uri: resolveImageUrl(profile.profileImageUrl) }} style={styles.avatarImg} />
+                            {profile.profileImageUrl && !photoFailed ? (
+                                <Image onError={() => setPhotoFailed(true)} source={{ uri: resolveImageUrl(profile.profileImageUrl) }} style={styles.avatarImg} />
                             ) : (
                                 <Text style={styles.avatarText}>{avatarLetter}</Text>
                             )}
@@ -129,14 +143,14 @@ export default function ProfileView({
                             <Text style={styles.handle}>{profile.userHandle || '@guest'}</Text>
                         </View>
                         <View style={styles.lv}>
-                            <Text style={styles.lvText}>LV {profile.vehicleLevel ?? 1}</Text>
+                            <Text style={styles.lvText}>LV {clampLevel(profile.vehicleLevel)}</Text>
                         </View>
                     </View>
 
                     <View style={styles.xpRow}>
                         <Text style={styles.xpLabel}>다음 레벨까지</Text>
                         <Text style={styles.xpValue}>
-                            <Text style={styles.xpNow}>{profile.currentXp ?? 0}</Text> / {profile.maxXp ?? 1000} XP
+                            <Text style={styles.xpNow}>{exp ?? 0}</Text>{carNext ? ` / ${carNext.requiredExp} EXP` : ' EXP'}
                         </Text>
                     </View>
                     <Progress percent={xpPct} height={8} delay={200} />

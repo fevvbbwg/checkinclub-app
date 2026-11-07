@@ -297,7 +297,7 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    root: { flex: 1, backgroundColor: V4.page },
     flex: { flex: 1 },
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },

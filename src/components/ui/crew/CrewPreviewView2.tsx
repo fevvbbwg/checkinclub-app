@@ -137,7 +137,7 @@ export default function CrewPreviewView2(props: any) {
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    root: { flex: 1, backgroundColor: V4.page },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.bg },
 
     infoCard: { overflow: 'hidden' },

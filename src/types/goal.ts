@@ -155,6 +155,7 @@ export interface CheckInResponse {
     newVehicleName: string;
     /** 오늘 남은 할 일 수 — 0 이면 오늘 몫 완주 */
     remainingTodayTasks?: number;
+    paceDown?: boolean;
 }
 
 export interface TodayAction {

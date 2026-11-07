@@ -402,12 +402,12 @@ const styles = StyleSheet.create({
 
     search: {
         flexDirection: 'row', alignItems: 'center', gap: 10,
-        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 16, height: 50,
+        backgroundColor: V4.bg, borderRadius: R4.full, paddingHorizontal: 16, height: 50,
     },
     searchInput: { flex: 1, ...T.body, color: V4.ink, padding: 0 },
     invite: {
         flexDirection: 'row', alignItems: 'center', gap: 10,
-        backgroundColor: V4.surface, borderRadius: R4.full, paddingLeft: 16, paddingRight: 6, height: 50,
+        backgroundColor: V4.bg, borderRadius: R4.full, paddingLeft: 16, paddingRight: 6, height: 50,
     },
     inviteBtn: { backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 18, paddingVertical: 10 },
     inviteBtnText: { ...T.caption, color: V4.onRed },

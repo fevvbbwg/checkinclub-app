@@ -28,6 +28,7 @@ export default function GoalValidateStep({ validation, title, setTitle, applyRef
     const refined = validation.refinedGoal;
     const score = validation.score ?? 0;
     const [focus, setFocus] = useState(false);
+    const applied = !!refined?.title && title.trim() === refined.title.trim();
 
     return (
         <View style={styles.wrap}>
@@ -38,6 +39,45 @@ export default function GoalValidateStep({ validation, title, setTitle, applyRef
                     subtitle={valid ? '좋아요! 객관적으로 측정 가능한 목표예요.' : '조금 더 구체적으로 다듬으면 완주 확률이 올라가요.'}
                 />
             </Animated.View>
+
+            {refined ? (
+                <Animated.View entering={rise(3)}>
+                    <Card tone="red" padding={18} style={styles.refined}>
+                        <Aura height={180} strength={0.7} fade={null} />
+                        <View style={styles.refinedHead}>
+                            <Text style={styles.refinedTitle}>AI가 제안한 구체적인 목표</Text>
+                        </View>
+
+                        {!!refined.title && !applied && <Text style={styles.refinedText}>{refined.title}</Text>}
+
+                        <View style={styles.chipRow}>
+                            {refined.metric ? <View style={styles.chip}><Text style={styles.chipText}>지표 · {refined.metric}</Text></View> : null}
+                            {refined.targetValue != null ? (
+                                <View style={styles.chip}><Text style={styles.chipText}>목표 · {refined.targetValue}{refined.unit ?? ''}</Text></View>
+                            ) : null}
+                            {refined.durationDays != null ? <View style={styles.chip}><Text style={styles.chipText}>기간 · {refined.durationDays}일</Text></View> : null}
+                        </View>
+
+                        {refined.rationale ? <Text style={styles.rationale}>{refined.rationale}</Text> : null}
+
+                        {!!refined.title && !applied && (
+                            <Button label="이 문장으로 바꾸기" onPress={applyRefinedGoal} style={styles.applyBtn} />
+                        )}
+
+                        <Text style={styles.editLabel}>{applied ? '바꾼 목표 — 더 고쳐도 돼요' : '내 목표 — 직접 고쳐도 돼요'}</Text>
+                        <TextInput
+                            style={[styles.input, focus && styles.inputFocus]}
+                            value={title}
+                            onChangeText={setTitle}
+                            placeholder="목표를 입력하세요"
+                            placeholderTextColor={V4.ink4}
+                            multiline
+                            onFocus={() => setFocus(true)}
+                            onBlur={() => setFocus(false)}
+                        />
+                    </Card>
+                </Animated.View>
+            ) : null}
 
             <Animated.View entering={rise(1)}>
                 <Card padding={0}>
@@ -67,41 +107,6 @@ export default function GoalValidateStep({ validation, title, setTitle, applyRef
                     ))}
                 </Card>
             </Animated.View>
-
-            {refined ? (
-                <Animated.View entering={rise(3)}>
-                    <Card tone="red" padding={18} style={styles.refined}>
-                        <Aura height={180} strength={0.7} fade={null} />
-                        <View style={styles.refinedHead}>
-                            <Ionicons name="sparkles" size={14} color={V4.red} />
-                            <Text style={styles.refinedTitle}>AI가 제안한 구체적인 목표</Text>
-                        </View>
-
-                        <TextInput
-                            style={[styles.input, focus && styles.inputFocus]}
-                            value={title}
-                            onChangeText={setTitle}
-                            placeholder="목표를 입력하세요"
-                            placeholderTextColor={V4.ink4}
-                            multiline
-                            onFocus={() => setFocus(true)}
-                            onBlur={() => setFocus(false)}
-                        />
-
-                        <View style={styles.chipRow}>
-                            {refined.metric ? <View style={styles.chip}><Text style={styles.chipText}>지표 · {refined.metric}</Text></View> : null}
-                            {refined.targetValue != null ? (
-                                <View style={styles.chip}><Text style={styles.chipText}>목표 · {refined.targetValue}{refined.unit ?? ''}</Text></View>
-                            ) : null}
-                            {refined.durationDays != null ? <View style={styles.chip}><Text style={styles.chipText}>기간 · {refined.durationDays}일</Text></View> : null}
-                        </View>
-
-                        {refined.rationale ? <Text style={styles.rationale}>{refined.rationale}</Text> : null}
-
-                        <Button label="AI 제안 적용하기" icon="sparkles" onPress={applyRefinedGoal} style={styles.applyBtn} />
-                    </Card>
-                </Animated.View>
-            ) : null}
 
             {validation.clarifyingQuestion ? (
                 <Animated.View entering={rise(4)} style={styles.note}>
@@ -140,6 +145,8 @@ const styles = StyleSheet.create({
     refined: { overflow: 'hidden', gap: 12 },
     refinedHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     refinedTitle: { ...T.caption, color: V4.red },
+    refinedText: { ...T.h, color: V4.ink },
+    editLabel: { ...T.caption, color: V4.ink3, marginTop: 4 },
     input: {
         ...T.body, color: V4.ink,
         backgroundColor: V4.bg, borderRadius: R4.md,
@@ -157,7 +164,7 @@ const styles = StyleSheet.create({
 
     note: {
         flexDirection: 'row', alignItems: 'center', gap: 8,
-        backgroundColor: V4.surface, borderRadius: R4.md, padding: 14,
+        backgroundColor: V4.bg, borderRadius: R4.md, padding: 14,
     },
     noteText: { flex: 1, ...T.small, color: V4.ink2 },
 

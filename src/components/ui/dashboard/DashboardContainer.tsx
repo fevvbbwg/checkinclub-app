@@ -1,3 +1,4 @@
+import { clampLevel } from '@components/race/carShapes';
 import React, { FC, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -69,8 +70,7 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
     return (
         <Screen
             aura
-            eyebrow="Check-In Club"
-            title="내 차고"
+            title="내 레이스 분석"
             subtitle={dashboard.recentComment}
             refreshing={loading}
             onRefresh={refetch}
@@ -82,7 +82,7 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
                         <Supervisor config={supervisor} size={76} glow={0.5} />
                         <View style={styles.flex}>
                             <View style={styles.lv}>
-                                <Text style={styles.lvText}>Lv.{dashboard.vehicleLevel ?? 1}</Text>
+                                <Text style={styles.lvText}>LV {clampLevel(dashboard.vehicleLevel)}</Text>
                             </View>
                             <Text style={styles.vehicleName}>{dashboard.vehicleName ?? '낡은 카트'}</Text>
                         </View>
