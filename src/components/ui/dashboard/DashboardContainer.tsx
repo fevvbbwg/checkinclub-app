@@ -1,17 +1,17 @@
 import { clampLevel } from '@components/race/carShapes';
 import React, { FC, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
     FadeIn,
     FadeInDown,
     useAnimatedStyle,
+    useReducedMotion,
     useSharedValue,
     withDelay,
     withSpring,
 } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Ionicons } from '@expo/vector-icons';
-import { DashboardAnalysisResponse, GoalRateDto } from '../../../types/dashboard';
+import { DashboardAnalysisResponse, GoalRateDto, WeeklyCheckinDto } from '../../../types/dashboard';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Button from '@components/v4/Button';
@@ -20,6 +20,8 @@ import Segment from '@components/v4/Segment';
 import MorphText from '@components/v4/MorphText';
 import Supervisor from '@components/supervisor/Supervisor';
 import { useSupervisor } from '@/context/SupervisorContext';
+import { CardHead, CoachCard, KeyRow } from '@components/ui/checkin/recordKit';
+import { VEHICLE_LEVELS } from '@/constants/vehicle';
 import { R4, Spring, T, V4 } from '@/constants/v4';
 
 interface DashboardContainerProps {
@@ -31,6 +33,19 @@ interface DashboardContainerProps {
 const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
 
 const BAR_H = 110;
+
+/** 누적 경험치 → 다음 차의 필요 경험치. 마지막 단계면 그 단계 값 */
+function expGoal(exp: number) {
+    const next = VEHICLE_LEVELS.find((lv) => lv.requiredExp > exp);
+    return next?.requiredExp ?? VEHICLE_LEVELS[VEHICLE_LEVELS.length - 1].requiredExp;
+}
+
+/** '수요일' 같은 요일 이름으로 이번 주 그날의 성공률을 찾는다 */
+function rateOfDay(weekly: WeeklyCheckinDto[], day?: string) {
+    if (!day) return null;
+    const hit = weekly.find((w) => (w.day && w.day === day) || (!!w.label && day.startsWith(w.label)));
+    return hit ? hit.rate : null;
+}
 
 const DashboardContainer: FC<DashboardContainerProps> = ({
                                                              dashboard,
@@ -64,8 +79,12 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
         );
     }
 
-    const maxCount = Math.max(...weeklyChartData.map((v) => v.doneCount), 1);
-    const expPct = Math.min(((dashboard.exp ?? 0) / 1000) * 100, 100);
+    const exp = dashboard.exp ?? 0;
+    const goalExp = expGoal(exp);
+    const values = weeklyChartData.map((v) => (chartTab === 'count' ? v.doneCount : v.rate));
+    const peak = Math.max(...values, 0);
+    const bestRate = rateOfDay(weeklyChartData, dashboard.pattern.bestDay);
+    const worstRate = rateOfDay(weeklyChartData, dashboard.pattern.worstDay);
 
     return (
         <Screen
@@ -79,7 +98,7 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
             <Animated.View entering={rise(0)}>
                 <Card padding={20}>
                     <View style={styles.vehicleRow}>
-                        <Supervisor config={supervisor} size={76} glow={0.5} />
+                        <Supervisor config={supervisor} size={64} glow={0.5} />
                         <View style={styles.flex}>
                             <View style={styles.lv}>
                                 <Text style={styles.lvText}>LV {clampLevel(dashboard.vehicleLevel)}</Text>
@@ -88,40 +107,43 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
                         </View>
                     </View>
                     <View style={styles.expHead}>
-                        <Text style={styles.caption}>성장 진행도 (누적 EXP)</Text>
-                        <MorphText value={dashboard.exp ?? 0} style={styles.expValue} />
+                        <Text style={styles.expLabel}>성장 진행도</Text>
+                        <Text style={styles.expValue}>
+                            {exp.toLocaleString('ko-KR')} / {goalExp.toLocaleString('ko-KR')} EXP
+                        </Text>
                     </View>
-                    <Progress percent={expPct} height={10} delay={200} />
+                    <Progress percent={(exp / Math.max(goalExp, 1)) * 100} height={10} delay={200} />
                 </Card>
             </Animated.View>
 
             <Animated.View entering={rise(1)} style={styles.grid}>
-                <Stat title="현재 스트릭" value={dashboard.currentStreak} unit="일" sub="지금 페이스" hot />
-                <Stat title="이번 주 성공률" value={dashboard.weekSuccessRate} unit="%" sub="이번 주 기준" />
-                <Stat title="총 체크인" value={dashboard.totalCheckins} unit="회" sub="누적 기록" />
-                <Stat title="최고 기록" value={dashboard.bestStreak} unit="일" sub="최고 페이스" />
+                <Stat value={dashboard.currentStreak} unit="일" label="현재 연속" />
+                <Stat value={dashboard.weekSuccessRate} unit="%" label="이번 주 성공률" />
+                <Stat value={dashboard.totalCheckins} unit="회" label="총 체크인" />
+                <Stat value={dashboard.bestStreak} unit="일" label="최고 기록" />
             </Animated.View>
 
-            {/* 체크인 추이 */}
-            <Animated.View entering={rise(2)} style={styles.section}>
-                <Text style={styles.sectionTitle}>체크인 추이</Text>
-                <Segment
-                    tabs={['체크인 수', '성공률']}
-                    active={chartTab === 'count' ? 0 : 1}
-                    onChange={(i) => setChartTab(i === 0 ? 'count' : 'rate')}
-                />
+            {/* 체크인 추이 — 가장 높은 막대만 빨강 */}
+            <Animated.View entering={rise(2)}>
                 <Card>
+                    <Text style={styles.cardTitle}>체크인 추이</Text>
+                    <Segment
+                        tabs={['체크인 수', '성공률']}
+                        active={chartTab === 'count' ? 0 : 1}
+                        onChange={(i) => setChartTab(i === 0 ? 'count' : 'rate')}
+                        style={styles.segment}
+                    />
                     <Animated.View key={chartTab} entering={FadeIn.duration(200)} style={styles.bars}>
                         {weeklyChartData.map((item, index) => {
-                            const value = chartTab === 'count' ? item.doneCount : item.rate;
-                            const maxValue = chartTab === 'count' ? maxCount : 100;
-                            const heightPercent = Math.max((value / maxValue) * 100, value > 0 ? 12 : 4);
+                            const value = values[index];
+                            const maxValue = chartTab === 'count' ? Math.max(peak, 1) : 100;
                             return (
                                 <ChartBar
                                     key={`${item.label}-${index}`}
                                     label={item.label}
                                     valueText={chartTab === 'count' ? String(item.doneCount) : `${item.rate}%`}
-                                    percent={heightPercent}
+                                    percent={value > 0 ? Math.max((value / maxValue) * 100, 8) : 3}
+                                    hot={value > 0 && value === peak}
                                     delay={index * 50}
                                     id={`dash-${chartTab}-${index}`}
                                 />
@@ -129,17 +151,17 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
                         })}
                     </Animated.View>
                     <Text style={styles.chartNote}>
-                        성공 {dashboard.successCount}회 · 실패 {dashboard.failCount}회
+                        성공 {dashboard.successCount}회 · 실패 {dashboard.failCount}회 · 막대를 누르면 값이 보여요
                     </Text>
                 </Card>
             </Animated.View>
 
             {/* 패턴 */}
-            <Animated.View entering={rise(3)} style={styles.section}>
-                <Text style={styles.sectionTitle}>패턴 분석</Text>
+            <Animated.View entering={rise(3)}>
                 <Card padding={0}>
-                    <PatternRow label="가장 잘 지키는 요일" value={dashboard.pattern.bestDay} />
-                    <PatternRow label="가장 자주 놓치는 요일" value={dashboard.pattern.worstDay} divider />
+                    <Text style={[styles.cardTitle, styles.patternTitle]}>패턴 분석</Text>
+                    <PatternRow label="가장 잘 지키는 요일" value={dashboard.pattern.bestDay} pill={bestRate} hot />
+                    <PatternRow label="가장 자주 놓치는 요일" value={dashboard.pattern.worstDay} pill={worstRate} divider />
                     <PatternRow label="강한 시간대" value={dashboard.pattern.bestTimeRange} divider />
                     <PatternRow label="약한 시간대" value={dashboard.pattern.worstTimeRange} divider />
                     <PatternRow label="최근 2주 평균 달성률" value={`${dashboard.pattern.recentTwoWeekRate}%`} divider />
@@ -147,35 +169,29 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
                 </Card>
             </Animated.View>
 
-            {/* AI 감독관 리포트 */}
-            <Animated.View entering={rise(4)} style={styles.section}>
-                <Text style={styles.sectionTitle}>AI 감독관 리포트</Text>
-                <Card tone="red" padding={18} style={styles.aiCard}>
-                    <View style={styles.aiHead}>
-                        <Ionicons name="sparkles" size={14} color={V4.red} />
-                        <Text style={styles.aiLabel}>AI 감독관</Text>
+            {/* 감독관 리포트 */}
+            <Animated.View entering={rise(4)}>
+                <CoachCard label={`${supervisor.name} 리포트`} line={dashboard.recentComment || '이번 주 흐름을 읽었어요.'} mood="happy">
+                    <View>
+                        {!!dashboard.aiGoodPoint && <KeyRow k="잘한 점" v={dashboard.aiGoodPoint} />}
+                        {!!dashboard.aiBadPoint && <KeyRow k="개선" v={dashboard.aiBadPoint} />}
+                        {!!dashboard.aiStrategy && <KeyRow k="다음" v={dashboard.aiStrategy} />}
                     </View>
-                    <AiBlock title="잘한 점" content={dashboard.aiGoodPoint} />
-                    <AiBlock title="개선 포인트" content={dashboard.aiBadPoint} />
-                    <AiBlock title="다음 전략" content={dashboard.aiStrategy} last />
-                </Card>
+                </CoachCard>
             </Animated.View>
 
             {/* 세부 통계 */}
-            <Animated.View entering={rise(5)} style={styles.section}>
-                <Text style={styles.sectionTitle}>세부 통계</Text>
-                <View style={styles.grid}>
-                    <Stat title="성공 수" value={dashboard.successCount} unit="회" sub="완료 체크인" hot />
-                    <Stat title="실패 수" value={dashboard.failCount} unit="회" sub="누락 체크인" />
-                    <Stat title="지각 수" value={dashboard.lateCount} unit="회" sub="늦은 체크인" />
-                    <Stat title="총 주행거리" value={dashboard.totalDistance} unit="km" sub="누적 거리" />
-                </View>
+            <Animated.View entering={rise(5)} style={styles.grid}>
+                <Stat value={dashboard.successCount} unit="회" label="성공 수" />
+                <Stat value={dashboard.failCount} unit="회" label="실패 수" />
+                <Stat value={dashboard.lateCount} unit="회" label="지각 수" />
+                <Stat value={dashboard.totalDistance} unit="km" label="총 주행거리" />
             </Animated.View>
 
             {/* 목표별 달성률 */}
-            <Animated.View entering={rise(6)} style={styles.section}>
-                <Text style={styles.sectionTitle}>목표별 달성률</Text>
+            <Animated.View entering={rise(6)}>
                 <Card>
+                    <CardHead icon="trophy" color="#E8A400" title="목표별 달성률" />
                     {dashboard.goalRates.length === 0 ? (
                         <Text style={styles.empty}>아직 진행 중인 목표가 없어요.</Text>
                     ) : (
@@ -187,9 +203,9 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
             </Animated.View>
 
             {/* 히트맵 */}
-            <Animated.View entering={rise(7)} style={styles.section}>
-                <Text style={styles.sectionTitle}>활동 히트맵</Text>
+            <Animated.View entering={rise(7)}>
                 <Card>
+                    <CardHead icon="grid" color="#16A085" title="활동 히트맵" />
                     {dashboard.heatmap.map((week, weekIndex) => (
                         <Animated.View
                             key={`week-${weekIndex}`}
@@ -211,62 +227,68 @@ const DashboardContainer: FC<DashboardContainerProps> = ({
     );
 };
 
-function Stat({ title, value, unit, sub, hot }: { title: string; value: number; unit: string; sub: string; hot?: boolean }) {
+function Stat({ value, unit, label }: { value: number; unit: string; label: string }) {
     return (
-        <Card tone="soft" padding={16} style={styles.stat}>
-            <Text style={styles.caption}>{title}</Text>
+        <Card padding={16} style={styles.stat}>
             <View style={styles.statRow}>
-                <MorphText value={value ?? 0} style={[styles.statValue, hot && { color: V4.red }]} />
-                <Text style={styles.statUnit}>{unit}</Text>
+                <MorphText value={value ?? 0} style={styles.statValue} />
+                <Text style={styles.statValue}>{unit}</Text>
             </View>
-            <Text style={styles.statSub}>{sub}</Text>
+            <Text style={styles.statLabel}>{label}</Text>
         </Card>
     );
 }
 
-/** 막대 하나. 빨강에서 산호로 번지는 기둥이 바닥에서 스프링으로 솟는다 */
-function ChartBar({ label, valueText, percent, delay, id }: { label: string; valueText: string; percent: number; delay: number; id: string }) {
-    const h = useSharedValue(0);
+/** 막대 하나. 회색 기둥이 바닥에서 스프링으로 솟고, 가장 높은 막대만 빨강 → 산호로 번진다 */
+function ChartBar({ label, valueText, percent, hot, delay, id }: {
+    label: string; valueText: string; percent: number; hot: boolean; delay: number; id: string;
+}) {
+    const reduced = useReducedMotion();
+    const [shown, setShown] = useState(false);
+    const target = (BAR_H * percent) / 100;
+    const h = useSharedValue(reduced ? target : 0);
     useEffect(() => {
-        h.value = withDelay(delay, withSpring((BAR_H * percent) / 100, Spring.gentle));
-    }, [percent, delay, h]);
+        h.value = reduced ? target : withDelay(delay, withSpring(target, Spring.gentle));
+    }, [target, delay, reduced, h]);
     const fill = useAnimatedStyle(() => ({ height: Math.max(0, h.value) }));
 
     return (
-        <View style={styles.barItem}>
-            <Text style={styles.barValue}>{valueText}</Text>
+        <Pressable style={styles.barItem} onPress={() => setShown((v) => !v)} accessibilityLabel={`${label} ${valueText}`}>
+            <Text style={[styles.barValue, (hot || shown) && styles.barValueOn]}>{hot || shown ? valueText : ' '}</Text>
             <View style={styles.barTrack}>
-                <Animated.View style={[styles.barFill, fill]}>
-                    <Svg width="100%" height={BAR_H} style={styles.barSvg}>
-                        <Defs>
-                            <LinearGradient id={id} x1="0" y1="1" x2="0" y2="0">
-                                <Stop offset="0" stopColor={V4.red} />
-                                <Stop offset="1" stopColor={V4.coral} />
-                            </LinearGradient>
-                        </Defs>
-                        <Rect width="100%" height={BAR_H} fill={`url(#${id})`} />
-                    </Svg>
+                <Animated.View style={[styles.barFill, !hot && styles.barFillOff, fill]}>
+                    {hot && (
+                        <Svg width="100%" height={BAR_H} style={styles.barSvg}>
+                            <Defs>
+                                <LinearGradient id={id} x1="0" y1="1" x2="0" y2="0">
+                                    <Stop offset="0" stopColor={V4.red} />
+                                    <Stop offset="1" stopColor={V4.coral} />
+                                </LinearGradient>
+                            </Defs>
+                            <Rect width="100%" height={BAR_H} fill={`url(#${id})`} />
+                        </Svg>
+                    )}
                 </Animated.View>
             </View>
             <Text style={styles.barLabel}>{label}</Text>
-        </View>
+        </Pressable>
     );
 }
 
-function PatternRow({ label, value, divider }: { label: string; value: string; divider?: boolean }) {
+function PatternRow({ label, value, pill, hot, divider }: {
+    label: string; value: string; pill?: number | null; hot?: boolean; divider?: boolean;
+}) {
     return (
         <View style={[styles.patternRow, divider && styles.divider]}>
-            <Text style={styles.patternLabel}>{label}</Text>
-            <Text style={styles.patternValue}>{value}</Text>
-        </View>
-    );
-}
-
-function AiBlock({ title, content, last }: { title: string; content: string; last?: boolean }) {
-    return (
-        <View style={[styles.aiBlock, last && styles.aiBlockLast]}>
-            <Text style={styles.aiTitle}>{title}</Text>
-            <Text style={styles.aiText}>{content}</Text>
+            <View style={styles.flex}>
+                <Text style={styles.patternLabel}>{label}</Text>
+                <Text style={styles.patternValue}>{value || '아직 몰라요'}</Text>
+            </View>
+            {pill != null && (
+                <View style={[styles.pill, hot && styles.pillHot]}>
+                    <Text style={[styles.pillText, hot && styles.pillTextHot]}>{pill}%</Text>
+                </View>
+            )}
         </View>
     );
 }
@@ -279,64 +301,58 @@ function GoalRateBar({ goal, index }: { goal: GoalRateDto; index: number }) {
                 <Text style={styles.goalPct}>{goal.rate}%</Text>
             </View>
             <Progress percent={Math.max(0, Math.min(goal.rate, 100))} height={8} delay={120 + index * 70} />
-            <Text style={styles.statSub}>{goal.goalType ?? '타입 없음'}</Text>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1 },
-    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: V4.bg, padding: 24 },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: V4.page, padding: 24 },
     centerText: { ...T.small, color: V4.ink3 },
     emptyTitle: { ...T.h, color: V4.ink, textAlign: 'center' },
     retry: { width: 160 },
 
-    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    lv: { alignSelf: 'flex-start', backgroundColor: V4.ink, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
-    lvText: { ...T.caption, color: V4.bg },
+    vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    lv: { alignSelf: 'flex-start', backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
+    lvText: { ...T.caption, color: V4.red },
     vehicleName: { ...T.h, color: V4.ink, marginTop: 6 },
-    expHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 18, marginBottom: 8 },
-    expValue: { ...T.bodyB, color: V4.red },
-    caption: { ...T.caption, color: V4.ink3 },
+    expHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 18, marginBottom: 10 },
+    expLabel: { ...T.bodyB, color: V4.ink },
+    expValue: { ...T.bodyB, color: V4.ink, fontVariant: ['tabular-nums'] },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    stat: { width: '48%', flexGrow: 1, gap: 4 },
-    statRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
-    statValue: { ...T.num, color: V4.ink },
-    statUnit: { ...T.small, color: V4.ink3, marginBottom: 3 },
-    statSub: { ...T.caption, color: V4.ink4, marginTop: 4 },
+    stat: { width: '47%', flexGrow: 1, gap: 2 },
+    statRow: { flexDirection: 'row', alignItems: 'flex-end' },
+    statValue: { ...T.num, fontSize: 22, lineHeight: 28, color: V4.ink },
+    statLabel: { ...T.small, color: V4.ink2 },
 
-    section: { gap: 10, marginTop: 8 },
-    sectionTitle: { ...T.h, color: V4.ink },
+    cardTitle: { ...T.h, color: V4.ink },
+    segment: { marginTop: 12, marginBottom: 16 },
 
-    bars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: BAR_H + 52 },
+    bars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: BAR_H + 48 },
     barItem: { flex: 1, alignItems: 'center' },
-    barValue: { ...T.caption, color: V4.ink3, marginBottom: 6 },
-    barTrack: {
-        width: 22, height: BAR_H, borderRadius: R4.full, overflow: 'hidden',
-        backgroundColor: V4.surface2, justifyContent: 'flex-end',
-    },
-    barFill: { width: '100%', borderRadius: R4.full, overflow: 'hidden' },
+    barValue: { ...T.caption, color: V4.ink3, marginBottom: 6, fontVariant: ['tabular-nums'] },
+    barValueOn: { color: V4.red },
+    barTrack: { width: '68%', maxWidth: 30, height: BAR_H, justifyContent: 'flex-end' },
+    barFill: { width: '100%', borderRadius: 8, overflow: 'hidden' },
+    barFillOff: { backgroundColor: V4.surface2 },
     barSvg: { position: 'absolute', bottom: 0 },
     barLabel: { ...T.caption, color: V4.ink3, marginTop: 8 },
     chartNote: { ...T.small, color: V4.ink3, marginTop: 12 },
 
-    patternRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingHorizontal: 18, paddingVertical: 13 },
+    patternTitle: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6 },
+    patternRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 13 },
     divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
-    patternLabel: { ...T.small, color: V4.ink3 },
-    patternValue: { ...T.bodyB, fontSize: 14, color: V4.ink },
-
-    aiCard: { gap: 2 },
-    aiHead: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 10 },
-    aiLabel: { ...T.caption, color: V4.red },
-    aiBlock: { marginBottom: 14 },
-    aiBlockLast: { marginBottom: 0 },
-    aiTitle: { ...T.bodyB, color: V4.red, marginBottom: 4 },
-    aiText: { ...T.small, fontSize: 14, lineHeight: 21, color: V4.ink2 },
+    patternLabel: { ...T.bodyB, color: V4.ink },
+    patternValue: { ...T.small, color: V4.ink3, marginTop: 2 },
+    pill: { borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: V4.surface },
+    pillHot: { backgroundColor: V4.redSoft },
+    pillText: { ...T.caption, color: V4.ink2 },
+    pillTextHot: { color: V4.red },
 
     empty: { ...T.body, color: V4.ink3 },
     goalItem: { gap: 8 },
-    goalGap: { marginTop: 18 },
+    goalGap: { marginTop: 16 },
     goalHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     goalTitle: { flex: 1, ...T.bodyB, color: V4.ink },
     goalPct: { ...T.bodyB, color: V4.ink },
