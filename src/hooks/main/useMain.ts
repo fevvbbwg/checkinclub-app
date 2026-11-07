@@ -26,7 +26,7 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
     const [checkingIn, setCheckingIn] = useState(false);
     const [checkInResult, setCheckInResult] = useState<{
         aiFeedback?: string; currentStreak?: number; distanceEarned?: number;
-        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; goalCompletionRate?: number; actionTitle?: string;
+        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; paceDown?: boolean; goalCompletionRate?: number; actionTitle?: string;
     } | null>(null);
     const [currentDate, setCurrentDate] = useState('');
 
@@ -162,6 +162,7 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
                 newVehicleLevel: result.newVehicleLevel,
                 newVehicleName: result.newVehicleName,
                 remainingTodayTasks: result.remainingTodayTasks,
+                paceDown: result.paceDown,
                 goalCompletionRate: result.goalCompletionRate,
                 actionTitle: result.actionTitle,
             });
