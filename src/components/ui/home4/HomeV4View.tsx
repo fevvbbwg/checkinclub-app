@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,11 +12,18 @@ import Press from '@components/v4/Press';
 import MorphText from '@components/v4/MorphText';
 import CheckInModal from '@components/ui/checkin/CheckInModal';
 import CheckInResultModal from '@components/ui/checkin/CheckInResultModal';
+import EmptyState from '@components/v4/state/EmptyState';
+import ErrorState from '@components/v4/state/ErrorState';
+import { HomeSkeleton } from '@components/v4/state/Skeleton';
+import Aura from '@components/v4/Aura';
 import ActivityPanel from './ActivityPanel';
 import HomeShortcuts from './HomeShortcuts';
 import GoalCarousel from './GoalCarousel';
 import { clampLevel } from '@components/race/carShapes';
 import Supervisor from '@components/supervisor/Supervisor';
+import StreakFlameCard from '@components/signature/StreakFlame';
+import DaySkyCard from '@components/signature/DaySky';
+import LiveChiki from '@components/signature/LiveChiki';
 import { moodFromRecord } from '@components/supervisor/config';
 import { useSupervisor } from '@/context/SupervisorContext';
 import DayAgendaCard from '@components/ui/calendar/DayAgendaCard';
@@ -62,15 +69,30 @@ function Check({ done }: { done: boolean }) {
     );
 }
 
-function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+function SectionHead({ title, action, onAction, onAdd, addLabel }: {
+    title: string;
+    action?: string;
+    onAction?: () => void;
+    /** 제목 옆 더하기 — 새로 만들기 */
+    onAdd?: () => void;
+    addLabel?: string;
+}) {
     return (
         <View style={styles.sectionHead}>
             <Text style={styles.sectionTitle}>{title}</Text>
-            {!!action && (
-                <Press scale={0.96} onPress={onAction} hitSlop={10}>
-                    <Text style={styles.sectionAction}>{action}</Text>
-                </Press>
-            )}
+            <View style={styles.sectionActions}>
+                {!!onAdd && (
+                    <Press scale={0.9} onPress={onAdd} hitSlop={10} style={styles.addBtn} accessibilityLabel={addLabel}>
+                        <Ionicons name="add" size={18} color={V4.red} />
+                    </Press>
+                )}
+                {!!action && (
+                    <Press scale={0.96} onPress={onAction} hitSlop={10} style={styles.sectionActionRow}>
+                        <Text style={styles.sectionAction}>{action}</Text>
+                        <Ionicons name="chevron-forward" size={14} color={V4.red} />
+                    </Press>
+                )}
+            </View>
         </View>
     );
 }
@@ -169,20 +191,19 @@ export default function HomeV4View(props: any) {
         return `${remaining}개 남았어요. 같이 가요!`;
     })();
 
-    if (loading && !dashboard) {
-        return (
-            <View style={styles.loading}>
-                <ActivityIndicator color={V4.red} />
-            </View>
-        );
-    }
+    // 처음 받는 동안은 홈 모양 뼈대를 먼저 깐다
+    if (loading && !dashboard) return <HomeSkeleton />;
 
     if (!dashboard && props.loadError) {
         return (
             <View style={styles.loadError}>
-                <Ionicons name="cloud-offline-outline" size={30} color={V4.ink3} />
-                <Text style={styles.loadErrorText}>{props.loadError}</Text>
-                <Button label="다시 불러오기" icon="refresh" onPress={props.loadDashboard} />
+                <Aura height={360} />
+                <ErrorState
+                    fill
+                    title="홈을 불러오지 못했어요"
+                    body={props.loadError}
+                    onRetry={props.loadDashboard}
+                />
             </View>
         );
     }
@@ -212,10 +233,14 @@ export default function HomeV4View(props: any) {
             <Screen
                 showBell
                 eyebrow={todayLabel()}
-                title={headline(name, remaining, total, goals.length > 0)}
                 refreshing={loading}
                 onRefresh={props.loadDashboard}
             >
+                <DaySkyCard
+                    title={headline(name, remaining, total, goals.length > 0)}
+                    level={clampLevel(dashboard?.vehicleLevel)}
+                    driver={supervisor}
+                />
                 <Press scale={0.98} onPress={() => router.push('/aiChat/AIChattingScreen' as any)} style={styles.bubbleRow}>
                     <Supervisor config={supervisor} size={50} mood={mood} fluff={fluff} glow={glow} interactive={false} />
                     <View style={styles.bubble}>
@@ -254,13 +279,20 @@ export default function HomeV4View(props: any) {
                     </Press>
                 )}
 
-                <SectionHead title="지금 달리는 목표" action="새 목표" onAction={() => router.push('/goal/create/CreateGoalScreen' as any)} />
+                <SectionHead
+                    title="지금 달리는 목표"
+                    action="내 목표"
+                    onAction={() => router.push('/goal/MyGoalsScreen' as any)}
+                    onAdd={goals.length > 0 ? () => router.push('/goal/create/CreateGoalScreen' as any) : undefined}
+                    addLabel="새 목표 만들기"
+                />
                 {goals.length === 0 ? (
-                    <Card style={styles.emptyCard}>
-                        <Ionicons name="flag-outline" size={26} color={V4.ink4} />
-                        <Text style={styles.emptyText}>아직 달리는 레이스가 없어요.</Text>
-                        <Button label="첫 목표 세우기" icon="flag-outline" onPress={() => router.push('/goal/create/CreateGoalScreen' as any)} />
-                    </Card>
+                    <EmptyState
+                        title="아직 달릴 코스가 없어요"
+                        body="목표를 한 문장 알려 주면 코스를 그려 드릴게요."
+                        action={{ label: '첫 목표 만들기', onPress: () => router.push('/goal/create/CreateGoalScreen' as any) }}
+                        style={styles.empty}
+                    />
                 ) : (
                     <GoalCarousel goals={goals} tasks={tasks} level={dashboard?.vehicleLevel} onCheckIn={openCheckIn} />
                 )}
@@ -319,17 +351,15 @@ export default function HomeV4View(props: any) {
                     </Card>
                 )}
 
+                {total > 0 && (
+                    <Card>
+                        <LiveChiki done={done} total={total} size={200} />
+                    </Card>
+                )}
+
                 {/* 이번 주 */}
+                <StreakFlameCard streak={streak} best={dashboard?.longestStreak} />
                 <Card padding={18}>
-                    <View style={styles.streakRow}>
-                        <View style={styles.streakNumRow}>
-                            <MorphText value={streak} style={styles.streakNum} />
-                            <Text style={styles.streakUnit}>일 연속</Text>
-                        </View>
-                        {!!dashboard?.longestStreak && (
-                            <Text style={styles.rowSub}>최장 {dashboard.longestStreak}일</Text>
-                        )}
-                    </View>
                     <WeekStrip items={history} />
                 </Card>
 
@@ -357,9 +387,7 @@ export default function HomeV4View(props: any) {
 }
 
 const styles = StyleSheet.create({
-    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.page },
-    loadError: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 28, backgroundColor: V4.page },
-    loadErrorText: { ...T.body, color: V4.ink3, textAlign: 'center' },
+    loadError: { flex: 1, backgroundColor: V4.page, overflow: 'hidden' },
     flex: { flex: 1 },
 
     bubbleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -378,6 +406,9 @@ const styles = StyleSheet.create({
     sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
     sectionTitle: { ...T.h, color: V4.ink },
     sectionAction: { ...T.bodyB, color: V4.red },
+    sectionActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    sectionActionRow: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32 },
+    addBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: V4.redSoft, alignItems: 'center', justifyContent: 'center' },
 
     todayHead: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 14, gap: 12 },
     todayTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -414,8 +445,7 @@ const styles = StyleSheet.create({
     weekDotOn: { backgroundColor: V4.red },
     weekDotToday: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: V4.red },
 
-    emptyCard: { alignItems: 'center', gap: 6, paddingVertical: 28 },
-    emptyText: { ...T.bodyB, color: V4.ink2 },
+    empty: { paddingTop: 16 },
 
     quoteWrap: { paddingHorizontal: 8, paddingTop: 14 },
     quote: { ...T.body, color: V4.ink2 },
