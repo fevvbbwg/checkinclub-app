@@ -40,6 +40,20 @@ export function useReports() {
         }
     }, [reload]);
 
+    // 캘린더 플랜은 연결 전이면 서버가 이유를 알려 준다 — 그 문장을 그대로 띄운다
+    const generateCalendar = useCallback(async (): Promise<ReportDetail | string> => {
+        try {
+            setGenerating(true);
+            const detail = await reportService.generateCalendar();
+            await reload();
+            return detail;
+        } catch (error: any) {
+            return error?.response?.data?.message || '잠시 후 다시 시도해 주세요.';
+        } finally {
+            setGenerating(false);
+        }
+    }, [reload]);
+
     const togglePin = useCallback(async (reportId: number) => {
         setReports((prev) => prev.map((r) => (r.reportId === reportId ? { ...r, pinned: !r.pinned } : r)));
         try {
@@ -58,5 +72,5 @@ export function useReports() {
         }
     }, [reload]);
 
-    return { reports, loading, generating, reload, generateWeekly, togglePin, remove };
+    return { reports, loading, generating, reload, generateWeekly, generateCalendar, togglePin, remove };
 }

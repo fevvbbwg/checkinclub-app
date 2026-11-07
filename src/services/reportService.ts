@@ -18,6 +18,8 @@ export async function submitDataRequest(requestType: 'EXPORT' | 'DELETE', reason
 // AI 가 리포트를 쓰는 동안은 기본 타임아웃보다 오래 기다린다
 const GENERATE_TIMEOUT = 60000;
 
+const loaded = new Map<number, ReportDetail>();
+
 const reportService = {
     getMyReports: async (): Promise<ReportSummary[]> => {
         const response = await apiClient.get('/reports');
@@ -31,14 +33,23 @@ const reportService = {
 
     getReport: async (reportId: number): Promise<ReportDetail> => {
         const response = await apiClient.get(`/reports/${reportId}`);
+        loaded.set(reportId, response.data.data);
         return response.data.data;
     },
+
+    /** 이미 받아 둔 리포트. 새로 요청하지 않는다 */
+    peek: (reportId: number): ReportDetail | undefined => loaded.get(reportId),
 
     generateWeekly: async (scope: 'current' | 'last' = 'current'): Promise<ReportDetail> => {
         const response = await apiClient.post('/reports/weekly', null, {
             params: { scope },
             timeout: GENERATE_TIMEOUT,
         });
+        return response.data.data;
+    },
+
+    generateCalendar: async (): Promise<ReportDetail> => {
+        const response = await apiClient.post('/reports/calendar', null, { timeout: GENERATE_TIMEOUT });
         return response.data.data;
     },
 

@@ -26,12 +26,13 @@ import { Ease, R4, Spring, T, V4 } from '@/constants/v4';
 
 const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
 
-type Filter = 'ALL' | 'WEEKLY' | 'RACE' | 'PINNED';
+type Filter = 'ALL' | 'WEEKLY' | 'RACE' | 'CALENDAR' | 'PINNED';
 
 const FILTERS: { key: Filter; label: string }[] = [
     { key: 'ALL', label: '전체' },
     { key: 'WEEKLY', label: '주간' },
     { key: 'RACE', label: '완주' },
+    { key: 'CALENDAR', label: '캘린더' },
     { key: 'PINNED', label: '고정' },
 ];
 
@@ -122,19 +123,20 @@ function ReportCard({
     onMore: (r: ReportSummary) => void;
 }) {
     const race = report.type === 'RACE';
+    const plan = report.type === 'CALENDAR';
     const live = !race && report.periodEnd >= todayKst();
 
     return (
         <Animated.View entering={rise(index)} layout={LinearTransition.springify().damping(18)}>
             <Card onPress={() => router.push({ pathname: '/report/[reportId]', params: { reportId: String(report.reportId) } })}>
                 <View style={styles.cardHead}>
-                    <View style={[styles.disc, race ? styles.discRed : styles.discInk]}>
-                        <Ionicons name={race ? 'trophy' : 'sparkles'} size={20} color={race ? V4.red : V4.onRed} />
+                    <View style={[styles.disc, race || plan ? styles.discRed : styles.discInk]}>
+                        <Ionicons name={race ? 'trophy' : plan ? 'calendar' : 'sparkles'} size={20} color={race || plan ? V4.red : V4.onRed} />
                     </View>
                     <View style={styles.flex}>
                         <View style={styles.metaRow}>
                             <Text style={styles.meta}>
-                                {race ? '완주 리포트' : '주간 리포트'} · {fmt(report.periodStart)} – {fmt(report.periodEnd)}
+                                {race ? '완주 리포트' : plan ? '캘린더 플랜' : '주간 리포트'} · {fmt(report.periodStart)} – {fmt(report.periodEnd)}
                             </Text>
                         </View>
                         <View style={styles.titleRow}>
@@ -144,7 +146,7 @@ function ReportCard({
                     </View>
                     <View style={styles.rateBox}>
                         <Text style={styles.rate}>{report.completionRate}</Text>
-                        <Text style={styles.rateUnit}>%</Text>
+                        <Text style={styles.rateUnit}>{plan ? '% 바쁨' : '%'}</Text>
                     </View>
                     <IconButton icon="ellipsis-horizontal" size={32} color={V4.ink3} onPress={() => onMore(report)} />
                 </View>
@@ -178,7 +180,7 @@ function ReportCard({
 }
 
 export default function ReportArchiveScreen() {
-    const { reports, loading, generating, reload, generateWeekly, togglePin, remove } = useReports();
+    const { reports, loading, generating, reload, generateWeekly, generateCalendar, togglePin, remove } = useReports();
     const { supervisor } = useSupervisor();
     const [filter, setFilter] = useState<Filter>('ALL');
 
@@ -187,6 +189,7 @@ export default function ReportArchiveScreen() {
         ALL: reports.length,
         WEEKLY: reports.filter((r) => r.type === 'WEEKLY').length,
         RACE: reports.filter((r) => r.type === 'RACE').length,
+        CALENDAR: reports.filter((r) => r.type === 'CALENDAR').length,
         PINNED: reports.filter((r) => r.pinned).length,
     };
 
@@ -212,6 +215,15 @@ export default function ReportArchiveScreen() {
         } else {
             Alert.alert('리포트를 만들지 못했어요', '잠시 후 다시 시도해 주세요.');
         }
+    };
+
+    const onGenerateCalendar = async () => {
+        const result = await generateCalendar();
+        if (typeof result === 'string') {
+            Alert.alert('캘린더 플랜을 만들지 못했어요', result);
+            return;
+        }
+        router.push({ pathname: '/report/[reportId]', params: { reportId: String(result.summary.reportId) } });
     };
 
     const onMore = (r: ReportSummary) => {
@@ -273,6 +285,14 @@ export default function ReportArchiveScreen() {
                         loading={generating}
                         onPress={onGenerate}
                         style={styles.heroBtn}
+                    />
+                    <Button
+                        label="캘린더 보고 이번 주 플랜 받기"
+                        icon="calendar-outline"
+                        variant="secondary"
+                        disabled={generating}
+                        onPress={onGenerateCalendar}
+                        style={styles.heroBtnNext}
                     />
                 </Card>
             </Animated.View>
@@ -337,6 +357,7 @@ const styles = StyleSheet.create({
     heroTitle: { ...T.title, fontSize: 24, lineHeight: 31, color: V4.ink, marginTop: 10 },
     heroSub: { ...T.small, color: V4.ink2, marginTop: 8 },
     heroBtn: { marginTop: 18 },
+    heroBtnNext: { marginTop: 10 },
 
     trendHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     trendTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -386,8 +407,8 @@ const styles = StyleSheet.create({
     headlineRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: 10 },
     headline: { ...T.body, fontSize: 15, color: V4.ink2, flex: 1 },
     unread: { position: 'absolute', top: 12, left: 12, width: 10, height: 10 },
-    unreadHalo: { ...StyleSheet.absoluteFillObject, borderRadius: 5, backgroundColor: V4.red },
-    unreadCore: { ...StyleSheet.absoluteFillObject, borderRadius: 5, backgroundColor: V4.red },
+    unreadHalo: { ...StyleSheet.absoluteFill, borderRadius: 5, backgroundColor: V4.red },
+    unreadCore: { ...StyleSheet.absoluteFill, borderRadius: 5, backgroundColor: V4.red },
 
     empty: { alignItems: 'center', gap: 8, paddingVertical: 36 },
     emptyTitle: { ...T.bodyB, color: V4.ink, marginTop: 4 },

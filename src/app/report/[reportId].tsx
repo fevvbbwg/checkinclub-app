@@ -26,6 +26,7 @@ import Press, { haptic } from '@components/v4/Press';
 import Progress from '@components/v4/Progress';
 import Reveal, { useReveal } from '@components/v4/Reveal';
 import Supervisor from '@components/supervisor/Supervisor';
+import CalendarPlanView from '@components/ui/report/CalendarPlanView';
 import SupervisorSays from '@components/supervisor/SupervisorSays';
 import type { Mood } from '@components/supervisor/config';
 import { useSupervisor } from '@/context/SupervisorContext';
@@ -418,6 +419,7 @@ export default function ReportDetailScreen() {
     }
 
     const { summary: s, content: c } = detail;
+    if (s.type === 'CALENDAR' && c.plan) return <CalendarPlanView detail={detail} togglePin={togglePin} />;
     const st = c.stats;
     const race = c.race;
     const delta = st.prevCompletionRate == null ? null : st.completionRate - st.prevCompletionRate;
