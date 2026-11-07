@@ -3,8 +3,8 @@ import reportService from '@services/reportService';
 import { ReportDetail } from '@/types/report';
 
 export function useReportDetail(reportId: number) {
-    const [detail, setDetail] = useState<ReportDetail | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [detail, setDetail] = useState<ReportDetail | null>(() => reportService.peek(reportId) ?? null);
+    const [loading, setLoading] = useState(() => !reportService.peek(reportId));
 
     const load = useCallback(async () => {
         if (!reportId || Number.isNaN(reportId)) {
@@ -12,10 +12,10 @@ export function useReportDetail(reportId: number) {
             return;
         }
         try {
-            setLoading(true);
+            if (!reportService.peek(reportId)) setLoading(true);
             setDetail(await reportService.getReport(reportId));
         } catch {
-            setDetail(null);
+            setDetail(reportService.peek(reportId) ?? null);
         } finally {
             setLoading(false);
         }
