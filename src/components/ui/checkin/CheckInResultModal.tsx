@@ -22,6 +22,7 @@ import Progress from '@components/v4/Progress';
 import StreamText from '@components/v4/StreamText';
 import { haptic } from '@components/v4/Press';
 import Supervisor from '@components/supervisor/Supervisor';
+import CarEvolution from '@components/race/CarEvolution';
 import { useSupervisor } from '@/context/SupervisorContext';
 import { Ease, R4, S4, Spring, T, V4 } from '@/constants/v4';
 
@@ -39,6 +40,8 @@ interface Props {
     newVehicleName?: string;
     /** 0 이면 오늘 몫을 다 끝낸 것 — 축하를 한 단계 키운다 */
     remainingTodayTasks?: number;
+    /** 캘린더가 꽉 찬 날 — 워밍업만으로 오늘 몫이 채워졌다 */
+    paceDown?: boolean;
     goalCompletionRate?: number;
     actionTitle?: string;
 }
@@ -75,7 +78,8 @@ function momentOf(p: Props): Moment {
         return { tier: 'big', title: `${streak}일 연속!`, sub: '흐름이 완전히 붙었어요', icon: 'flame' };
     }
     if (p.remainingTodayTasks === 0) {
-        return { tier: 'big', title: '오늘 몫 완주!', sub: '오늘 할 일을 전부 끝냈어요', icon: 'flag' };
+        const sub = p.paceDown ? '바쁜 날이라 워밍업만으로 충분해요' : '오늘 할 일을 전부 끝냈어요';
+        return { tier: 'big', title: '오늘 몫 완주!', sub, icon: 'flag' };
     }
     const left = p.remainingTodayTasks;
     return {
@@ -398,13 +402,9 @@ function Result(props: Props) {
 
                             {isVehicleUpgraded && (
                                 <Animated.View entering={rise(3)} style={styles.upgrade}>
-                                    <View style={styles.upgradeIcon}>
-                                        <Ionicons name="car-sport" size={20} color={V4.red} />
-                                    </View>
-                                    <View style={styles.flex}>
-                                        <Text style={styles.upgradeLabel}>차량 진화 · LV {newVehicleLevel}</Text>
-                                        <Text style={styles.upgradeName} numberOfLines={1}>{newVehicleName}(으)로 업그레이드됐어요</Text>
-                                    </View>
+                                    <CarEvolution level={newVehicleLevel ?? 1} width={170} delay={900} />
+                                    <Text style={styles.upgradeLabel}>차량 진화 · LV {newVehicleLevel}</Text>
+                                    <Text style={styles.upgradeName} numberOfLines={1}>{newVehicleName}(으)로 업그레이드됐어요</Text>
                                 </Animated.View>
                             )}
 
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
         position: 'absolute', alignSelf: 'center',
         width: SEED, height: SEED, alignItems: 'center', justifyContent: 'center',
     },
-    shout: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+    shout: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
     shoutIcon: {
         width: 116, height: 116, borderRadius: 58, backgroundColor: V4.onRed,
         alignItems: 'center', justifyContent: 'center',
@@ -488,12 +488,8 @@ const styles = StyleSheet.create({
     goalValue: { ...T.h, color: V4.ink },
 
     upgrade: {
-        alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12,
+        alignSelf: 'stretch', alignItems: 'center',
         backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 14, marginTop: 14,
-    },
-    upgradeIcon: {
-        width: 40, height: 40, borderRadius: 20, backgroundColor: V4.bg,
-        alignItems: 'center', justifyContent: 'center',
     },
     upgradeLabel: { ...T.bodyB, color: V4.red },
     upgradeName: { ...T.small, color: V4.ink2, marginTop: 1 },
