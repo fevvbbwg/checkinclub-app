@@ -27,6 +27,7 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
     const [checkInResult, setCheckInResult] = useState<{
         aiFeedback?: string; currentStreak?: number; distanceEarned?: number;
         expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; paceDown?: boolean; goalCompletionRate?: number; actionTitle?: string;
+        totalExp?: number; checkInId?: number; todayDone?: number; todayTotal?: number;
     } | null>(null);
     const [currentDate, setCurrentDate] = useState('');
 
@@ -46,7 +47,7 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
             setLoadError(null);
         } catch (error: any) {
             console.log('home load error', error);
-            setLoadError(error?.response?.data?.message || '대시보드 데이터를 불러오지 못했습니다.');
+            setLoadError(error?.response?.data?.message || '잠시 후 다시 시도해 주세요.');
         } finally {
             setLoading(false);
         }
@@ -151,6 +152,11 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
                 parsedValue
             );
 
+            // 오늘 진행은 홈이 이미 받아 둔 오늘 할 일 목록에 방금 보낸 한 건을 더해 센다
+            const list = dashboard?.todayTasks ?? [];
+            const sentId = selectedTask.taskId;
+            const todayDone = list.filter(t => t.status === 'COMPLETED' || t.taskId === sentId).length;
+
             setModalVisible(false);
             resetCheckInForm();
             setCheckInResult({
@@ -165,6 +171,10 @@ export const useMain = ({isLoaded, } : UseMainProps) => {
                 paceDown: result.paceDown,
                 goalCompletionRate: result.goalCompletionRate,
                 actionTitle: result.actionTitle,
+                totalExp: result.totalExp,
+                checkInId: result.checkInId,
+                todayDone: list.length > 0 ? todayDone : undefined,
+                todayTotal: list.length > 0 ? list.length : undefined,
             });
         } catch (error: any) {
             Alert.alert('알림', error?.response?.data?.message || '체크인 중 오류가 발생했어요');
