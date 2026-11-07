@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import {
     Blur,
@@ -10,6 +10,7 @@ import {
     Group,
     ImageShader,
     Line,
+    LinearGradient,
     Oval,
     Path,
     PathOp,
@@ -20,9 +21,11 @@ import {
     vec,
 } from '@shopify/react-native-skia';
 import {
+    cancelAnimation,
     Easing,
     runOnJS,
     useDerivedValue,
+    useReducedMotion,
     useSharedValue,
     withDelay,
     withRepeat,
@@ -31,6 +34,7 @@ import {
     withTiming,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '@components/v4/Press';
 import { SHAPES, ShapeDef } from './shapes';
 import { INFLATE, MATERIAL, bakeHeight, rgb } from './inflate';
@@ -48,6 +52,12 @@ function mix(hex: string, to: string, t: number) {
     return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
 const lighten = (c: string, t: number) => mix(c, '#FFFFFF', t);
+
+// 살아 있는 모드 — 몸 안에 차오르는 물결 두 겹과 쓰다듬으면 떠오르는 하트
+const WAVE_A = Skia.Path.MakeFromSVGString('M-200 0q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V220H-200z')!;
+const WAVE_B = Skia.Path.MakeFromSVGString('M-200 6q25 12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V220H-200z')!;
+const HEART = Skia.Path.MakeFromSVGString('M0 3C-1.5-1-7-1.2-7 3.2-7 6.6-2.6 9.4 0 11.4 2.6 9.4 7 6.6 7 3.2 7-1.2 1.5-1 0 3Z')!;
+const HEARTS = [{ x: 78, d: 0 }, { x: 118, d: 0.07 }, { x: 96, d: 0.14 }, { x: 132, d: 0.21 }, { x: 70, d: 0.28 }];
 const darken = (c: string, t: number) => mix(c, '#000000', t);
 
 /** 같은 감독관은 매번 같은 털 모양이어야 한다 — 시드 고정 난수 */
@@ -124,6 +134,8 @@ export default function Supervisor({
     glow = 0.3,
     interactive = true,
     still = false,
+    alive = false,
+    fill,
     style,
 }: {
     config: SupervisorConfig;
@@ -136,8 +148,14 @@ export default function Supervisor({
     interactive?: boolean;
     /** 목록 속 작은 미리보기 — 숨쉬기 · 깜빡임 · 두리번을 끄고 정지 화면만 그린다 */
     still?: boolean;
+    /** 켜면 눈이 끄는 쪽을 따라보고, 톡 치면 하트가 떠오르며 웃는다. 기본은 꺼짐 */
+    alive?: boolean;
+    /** 0~1. 주면 그만큼 몸 안에 물결이 차오른다 — 오늘 달성률 */
+    fill?: number;
     style?: StyleProp<ViewStyle>;
 }) {
+    const reduced = useReducedMotion();
+    const [petting, setPetting] = useState(false);
     const shape = SHAPES[config.shape] ?? SHAPES.round;
     const body = config.color || '#EFE8DF';
     // 어두운 몸에선 검은 눈이 묻힌다 — 밝기를 보고 눈 · 입 색을 뒤집는다
@@ -150,7 +168,7 @@ export default function Supervisor({
     const texture = config.texture;
     const fur = texture === 'fur';
     const sleepy = mood === 'sleepy';
-    const happy = mood === 'happy' || mood === 'cheer';
+    const happy = mood === 'happy' || mood === 'cheer' || petting;
     const grad = bodyGradient(texture, body);
 
     const skPath = useMemo(() => buildShape(shape), [shape]);
@@ -169,6 +187,30 @@ export default function Supervisor({
     const look = useSharedValue(0);
     const dragX = useSharedValue(0);
     const dragY = useSharedValue(0);
+    const level = useSharedValue(fill ?? 0);
+    const wave = useSharedValue(0);
+    const hearts = useSharedValue(0);
+    const hasFill = fill != null;
+
+    // 달성률이 바뀌면 물이 출렁이며 그 높이로 차오른다
+    useEffect(() => {
+        if (fill == null) return;
+        const to = Math.max(0, Math.min(1, fill));
+        level.value = reduced || still ? to : withSpring(to, { damping: 14, stiffness: 70 });
+    }, [fill, reduced, still, level]);
+
+    useEffect(() => {
+        if (!hasFill || still || reduced) return;
+        wave.value = 0;
+        wave.value = withRepeat(withTiming(1, { duration: 2600, easing: Easing.linear }), -1, false);
+        return () => cancelAnimation(wave);
+    }, [hasFill, still, reduced, wave]);
+
+    useEffect(() => {
+        if (!petting) return;
+        const t = setTimeout(() => setPetting(false), 900);
+        return () => clearTimeout(t);
+    }, [petting]);
 
     useEffect(() => {
         if (still) return;
@@ -259,6 +301,21 @@ export default function Supervisor({
         { translateY: pitch.value * 3 },
     ]);
     const eyeTransform = useDerivedValue(() => [{ scaleY: blink.value }]);
+    // 살아 있는 모드에선 눈동자가 끄는 쪽으로 한 번 더 따라간다
+    const pupilTransform = useDerivedValue(() => (alive ? [{ translateX: dragX.value * 5 }, { translateY: dragY.value * 4 }] : []));
+
+    const bounds = useMemo(() => skPath.getBounds(), [skPath]);
+    const fillTop = bounds.y + 6;
+    const fillBottom = bounds.y + bounds.height;
+    const waveA = useDerivedValue(() => [
+        { translateX: wave.value * 100 },
+        { translateY: fillBottom + 12 - level.value * (fillBottom - fillTop + 12) },
+    ]);
+    const waveB = useDerivedValue(() => [
+        { translateX: -((wave.value * 1.45) % 1) * 100 },
+        { translateY: fillBottom + 12 - level.value * (fillBottom - fillTop + 12) },
+    ]);
+    const heartOpacity = useDerivedValue(() => (hearts.value > 0 && hearts.value < 1 ? 1 : 0));
 
     // 고개를 돌리면 빛이 표면 위를 미끄러진다 — 몸은 돌고 조명은 제자리에 있으니까
     const uniforms = useDerivedValue(() => ({
@@ -331,6 +388,20 @@ export default function Supervisor({
                     </Path>
 
                     <Group clip={skPath}>
+                        {hasFill && (
+                            <>
+                                <Group transform={waveA} opacity={0.5}>
+                                    <Path path={WAVE_A}>
+                                        <LinearGradient start={vec(0, 0)} end={vec(0, 200)} colors={['#FF7A50', '#F5264A']} />
+                                    </Path>
+                                </Group>
+                                <Group transform={waveB} opacity={0.85}>
+                                    <Path path={WAVE_B}>
+                                        <LinearGradient start={vec(0, 0)} end={vec(0, 200)} colors={['#FF7A50', '#F5264A']} />
+                                    </Path>
+                                </Group>
+                            </>
+                        )}
                         {fur && (
                             <Fill blendMode="softLight" opacity={0.35}>
                                 <FractalNoise freqX={0.32} freqY={0.18} octaves={4} />
@@ -397,8 +468,10 @@ export default function Supervisor({
                             </>
                         ) : (
                             <Group origin={vec(100, fy)} transform={eyeTransform}>
-                                <Eye cx={100 - ex} cy={fy} ink={ink} socket={clay ? mix(body, tint, 0.5) : null} />
-                                <Eye cx={100 + ex} cy={fy} ink={ink} socket={clay ? mix(body, tint, 0.5) : null} />
+                                <Group transform={pupilTransform}>
+                                    <Eye cx={100 - ex} cy={fy} ink={ink} socket={clay ? mix(body, tint, 0.5) : null} />
+                                    <Eye cx={100 + ex} cy={fy} ink={ink} socket={clay ? mix(body, tint, 0.5) : null} />
+                                </Group>
                             </Group>
                         )}
 
@@ -424,6 +497,12 @@ export default function Supervisor({
                         <Hat hat={config.hat} top={shape.top} />
                     </Group>
                 </Group>
+
+                {alive && (
+                    <Group opacity={heartOpacity}>
+                        {HEARTS.map((h) => <Heart key={h.x} x={h.x} delay={h.d} p={hearts} top={shape.top} />)}
+                    </Group>
+                )}
             </Group>
         </Canvas>
     );
@@ -444,12 +523,34 @@ export default function Supervisor({
     const tap = Gesture.Tap().onEnd(() => {
         runOnJS(haptic)('light');
         jump(30);
+        if (alive) {
+            hearts.value = 0;
+            hearts.value = withTiming(1, { duration: 1300, easing: Easing.out(Easing.quad) });
+            scheduleOnRN(setPetting, true);
+        }
     });
 
     return (
         <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
             <View style={style}>{canvas}</View>
         </GestureDetector>
+    );
+}
+
+/** 쓰다듬으면 머리 위로 떠올랐다 사라지는 하트 하나 */
+function Heart({ x, delay, p, top }: { x: number; delay: number; p: { value: number }; top: number }) {
+    const transform = useDerivedValue(() => {
+        const t = Math.max(0, Math.min(1, (p.value - delay) / (1 - delay)));
+        return [{ translateX: x }, { translateY: top + 70 - t * 90 }, { scale: 0.6 + t * 0.7 }];
+    });
+    const opacity = useDerivedValue(() => {
+        const t = Math.max(0, Math.min(1, (p.value - delay) / (1 - delay)));
+        return t < 0.2 ? t * 5 : 1 - (t - 0.2) / 0.8;
+    });
+    return (
+        <Group transform={transform} opacity={opacity}>
+            <Path path={HEART} color={CHECK_RED} />
+        </Group>
     );
 }
 
