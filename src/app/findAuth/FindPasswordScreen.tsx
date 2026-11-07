@@ -39,11 +39,10 @@ export default function FindPasswordScreen() {
     return (
         <AuthScaffold
             title="비밀번호 재설정"
-            subtitle={'아이디와 전화번호 확인 후\n새 비밀번호를 설정해주세요.'}
+            heading="새 비밀번호를 정해요"
             showBack
         >
             <AuthInput
-                icon="profile"
                 label="아이디"
                 placeholder="가입 시 사용한 아이디"
                 value={userId}
@@ -52,7 +51,6 @@ export default function FindPasswordScreen() {
             />
 
             <AuthInput
-                icon="phone"
                 label="전화번호"
                 placeholder="- 없이 입력"
                 keyboardType="phone-pad"
@@ -61,7 +59,6 @@ export default function FindPasswordScreen() {
             />
 
             <AuthInput
-                icon="lock"
                 label="새 비밀번호"
                 placeholder="변경할 새 비밀번호"
                 secureTextEntry

@@ -33,7 +33,7 @@ const ICON: Record<string, IconName> = {
 };
 
 /**
- * 계정 화면의 입력 칸. 평소엔 회색 알약이다가 입력 중에만 흰 바탕에 빨간 테두리로 떠오른다.
+ * 계정 화면의 입력 칸. 바탕 위 흰 칸이고, 입력 중에만 빨간 테두리가 둘린다.
  * 비밀번호 칸엔 눈 버튼이 붙는다.
  */
 export default function AuthInput({ label, icon, containerStyle, onFocus, onBlur, secureTextEntry, ...rest }: AuthInputProps) {
@@ -69,10 +69,10 @@ export default function AuthInput({ label, icon, containerStyle, onFocus, onBlur
 }
 
 const styles = StyleSheet.create({
-    wrap: { marginBottom: 14 },
-    label: { ...T.small, color: V4.ink2, marginBottom: 8, marginLeft: 4 },
+    wrap: { marginBottom: 16 },
+    label: { ...T.small, fontFamily: 'WantedSans-SemiBold', color: V4.ink, marginBottom: 7, marginLeft: 2 },
     box: {
-        height: 54, borderRadius: R4.full, paddingHorizontal: 18,
+        height: 54, borderRadius: R4.md + 4, borderCurve: 'continuous', paddingHorizontal: 18,
         flexDirection: 'row', alignItems: 'center', gap: 10,
         backgroundColor: V4.bg, borderWidth: 1.5, borderColor: 'transparent',
     },

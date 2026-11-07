@@ -10,22 +10,24 @@ import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
 import Progress from '@components/v4/Progress';
 import MorphText from '@components/v4/MorphText';
-import { R4, T, V4 } from '@/constants/v4';
+import Kart from '@components/race/Kart';
+import { clampLevel } from '@components/race/carShapes';
+import dashboardService from '@services/dashboardService';
+import { useSupervisor } from '@/context/SupervisorContext';
+import { T, V4 } from '@/constants/v4';
 
 const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
-
-function fmt(s?: string) {
-    if (!s) return '';
-    return s.slice(0, 10).replace(/-/g, '.');
-}
 
 export default function RaceRecordsScreen() {
     const [loading, setLoading] = useState(true);
     const [active, setActive] = useState<GoalResponse[]>([]);
     const [archived, setArchived] = useState<GoalResponse[]>([]);
+    const [level, setLevel] = useState(1);
+    const { supervisor } = useSupervisor();
 
     useEffect(() => {
         let alive = true;
+        dashboardService.getDashboard().then((d) => alive && setLevel(clampLevel(d.vehicleLevel))).catch(() => {});
         (async () => {
             try {
                 const [a, ar] = await Promise.all([
@@ -65,9 +67,8 @@ export default function RaceRecordsScreen() {
                 </View>
             ) : (
                 <>
-                    {/* 진행 중만 빨강 — 지금 달리고 있는 것 */}
                     <Animated.View entering={rise(0)} style={styles.summary}>
-                        <Summary n={ongoing.length} label="진행 중" hot />
+                        <Summary n={ongoing.length} label="진행 중" />
                         <Summary n={completed.length} label="완료" />
                         <Summary n={avg} label="평균 달성률" suffix="%" />
                     </Animated.View>
@@ -81,33 +82,31 @@ export default function RaceRecordsScreen() {
                             </Card>
                         </Animated.View>
                     ) : (
-                        ongoing.map((g, i) => {
-                            const pct = Math.max(0, Math.min(100, Math.round(g.completionRate ?? 0)));
-                            return (
-                                <Animated.View key={g.goalId} entering={rise(i + 1)}>
-                                    <Card onPress={() => open(g.goalId)}>
-                                        <View style={styles.rowBetween}>
-                                            <Text style={styles.cat} numberOfLines={1}>{g.category || '진행 중'}</Text>
-                                            <View style={styles.chip}>
-                                                <Text style={styles.chipText}>{g.dDayLabel || `D-${g.daysRemaining}`}</Text>
+                        <Animated.View entering={rise(1)}>
+                            {/* 레이스마다 내 감독관이 내 차에 타고 달린다 */}
+                            <Card padding={8}>
+                                {ongoing.map((g, i) => {
+                                    const pct = Math.max(0, Math.min(100, Math.round(g.completionRate ?? 0)));
+                                    const dday = g.dDayLabel || (g.daysRemaining != null && g.daysRemaining >= 0 ? `D-${g.daysRemaining}` : '진행 중');
+                                    return (
+                                        <Press key={g.goalId} scale={0.98} onPress={() => open(g.goalId)} style={styles.raceRow}>
+                                            <Kart driver={supervisor} level={level} width={84} still delay={i * 80} />
+                                            <View style={styles.flex}>
+                                                <Text style={styles.goalTitle} numberOfLines={1}>{g.title}</Text>
+                                                <Text style={styles.date}>{dday}</Text>
+                                                <Progress percent={pct} height={6} delay={160 + Math.min(i, 8) * 70} style={styles.bar} />
                                             </View>
-                                        </View>
-                                        <Text style={styles.goalTitle} numberOfLines={2}>{g.title}</Text>
-                                        <Text style={styles.date}>{fmt(g.startDate)} ~ {fmt(g.targetDate)}</Text>
-                                        <View style={styles.barRow}>
-                                            <Progress percent={pct} height={6} delay={120 + Math.min(i, 8) * 70} style={styles.flex} />
-                                            <Text style={styles.barPct}>{pct}%</Text>
-                                        </View>
-                                    </Card>
-                                </Animated.View>
-                            );
-                        })
+                                        </Press>
+                                    );
+                                })}
+                            </Card>
+                        </Animated.View>
                     )}
 
                     {past.length > 0 && (
                         <>
                             <Text style={[styles.section, styles.sectionGap]}>지난 레이스</Text>
-                            <Animated.View entering={rise(ongoing.length + 1)}>
+                            <Animated.View entering={rise(2)}>
                                 <Card padding={0}>
                                     {past.map((g, i) => {
                                         const done = g.status === 'COMPLETED' || (g.checkInRate ?? 0) >= 100;
@@ -118,22 +117,13 @@ export default function RaceRecordsScreen() {
                                                 onPress={() => open(g.goalId)}
                                                 style={[styles.pastRow, i > 0 && styles.divider]}
                                             >
-                                                <View style={[styles.pastDot, done && styles.pastDotDone]}>
-                                                    <Ionicons
-                                                        name={done ? 'trophy' : 'flag-outline'}
-                                                        size={15}
-                                                        color={done ? V4.red : V4.ink3}
-                                                    />
-                                                </View>
                                                 <View style={styles.flex}>
                                                     <Text style={styles.pastTitle} numberOfLines={1}>{g.title}</Text>
                                                     <Text style={styles.date}>
-                                                        {fmt(g.targetDate)} · {Math.round(g.completionRate ?? 0)}% 달성
+                                                        {`${done ? '완주' : '레이스 종료'} · ${Math.round(g.completionRate ?? 0)}%`}
                                                     </Text>
                                                 </View>
-                                                <Text style={[styles.pastBadge, done && styles.pastBadgeDone]}>
-                                                    {done ? '완주' : '레이스 종료'}
-                                                </Text>
+                                                <Ionicons name="chevron-forward" size={16} color={V4.ink4} />
                                             </Press>
                                         );
                                     })}
@@ -147,15 +137,15 @@ export default function RaceRecordsScreen() {
     );
 }
 
-function Summary({ n, label, suffix, hot }: { n: number; label: string; suffix?: string; hot?: boolean }) {
+function Summary({ n, label, suffix }: { n: number; label: string; suffix?: string }) {
     return (
-        <View style={styles.summaryItem}>
+        <Card padding={14} style={styles.summaryItem}>
             <View style={styles.summaryValue}>
-                <MorphText value={n} style={[styles.summaryNum, hot && { color: V4.red }]} />
+                <MorphText value={n} style={styles.summaryNum} />
                 {!!suffix && <Text style={styles.summaryUnit}>{suffix}</Text>}
             </View>
             <Text style={styles.summaryLabel}>{label}</Text>
-        </View>
+        </Card>
     );
 }
 
@@ -164,38 +154,24 @@ const styles = StyleSheet.create({
     center: { alignItems: 'center', paddingVertical: 60 },
 
     summary: { flexDirection: 'row', gap: 10 },
-    summaryItem: {
-        flex: 1, alignItems: 'center', gap: 2,
-        backgroundColor: V4.surface, borderRadius: R4.md, paddingVertical: 16,
-    },
+    summaryItem: { flex: 1, gap: 2 },
     summaryValue: { flexDirection: 'row', alignItems: 'flex-end', gap: 1 },
-    summaryNum: { ...T.num, fontSize: 26, lineHeight: 30, color: V4.ink },
-    summaryUnit: { ...T.small, color: V4.ink3, marginBottom: 3 },
+    summaryNum: { ...T.num, fontSize: 22, lineHeight: 27, color: V4.ink },
+    summaryUnit: { ...T.bodyB, color: V4.ink, marginBottom: 2 },
     summaryLabel: { ...T.caption, color: V4.ink3 },
 
     section: { ...T.h, color: V4.ink, marginTop: 10 },
-    sectionGap: { marginTop: 18 },
+    sectionGap: { marginTop: 14 },
 
     empty: { alignItems: 'center', gap: 10, paddingVertical: 30 },
     emptyText: { ...T.body, color: V4.ink3 },
 
-    rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-    cat: { flex: 1, ...T.caption, color: V4.ink3 },
-    chip: { backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
-    chipText: { ...T.caption, color: V4.red },
-    goalTitle: { ...T.h, color: V4.ink, marginTop: 8 },
-    date: { ...T.caption, color: V4.ink3, marginTop: 4 },
-    barRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
-    barPct: { ...T.bodyB, color: V4.ink, minWidth: 40, textAlign: 'right' },
+    raceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 8 },
+    goalTitle: { ...T.bodyB, color: V4.ink },
+    date: { ...T.small, color: V4.ink3, marginTop: 2 },
+    bar: { marginTop: 8 },
 
     divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
-    pastRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
-    pastDot: {
-        width: 34, height: 34, borderRadius: 17, backgroundColor: V4.surface,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    pastDotDone: { backgroundColor: V4.redSoft },
+    pastRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 16 },
     pastTitle: { ...T.bodyB, color: V4.ink },
-    pastBadge: { ...T.caption, color: V4.ink3 },
-    pastBadgeDone: { color: V4.red },
 });

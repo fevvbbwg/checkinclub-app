@@ -8,13 +8,13 @@ import Button from '@components/v4/Button';
 import Press from '@components/v4/Press';
 import { R4, T, V4 } from '@/constants/v4';
 
-/** 입력하는 동안 바로 보이는 조건 한 줄. 맞으면 빨간 체크가 튀어나온다 */
+/** 입력하는 동안 바로 보이는 조건 한 줄. 맞으면 초록 체크가 튀어나온다 */
 function Rule({ ok, label }: { ok: boolean; label: string }) {
     return (
         <View style={styles.rule}>
             {ok ? (
                 <Animated.View entering={ZoomIn.springify().damping(12)}>
-                    <Ionicons name="checkmark-circle" size={14} color={V4.red} />
+                    <Ionicons name="checkmark-circle" size={14} color={V4.ok} />
                 </Animated.View>
             ) : (
                 <Ionicons name="ellipse-outline" size={14} color={V4.ink4} />
@@ -31,7 +31,6 @@ export default function SignupForm(props: any) {
     return (
         <View>
             <AuthInput
-                icon="profile"
                 label="아이디"
                 placeholder="사용할 아이디"
                 value={props.userId}
@@ -40,7 +39,6 @@ export default function SignupForm(props: any) {
             />
 
             <AuthInput
-                icon="lock"
                 label="비밀번호"
                 placeholder="8자 이상"
                 secureTextEntry
@@ -57,7 +55,6 @@ export default function SignupForm(props: any) {
             )}
 
             <AuthInput
-                icon="key"
                 label="비밀번호 확인"
                 placeholder="비밀번호 재입력"
                 secureTextEntry
@@ -73,29 +70,23 @@ export default function SignupForm(props: any) {
                 </Animated.View>
             )}
 
-            <View style={styles.row}>
-                <AuthInput
-                    icon="profile"
-                    label="이름"
-                    placeholder="실명"
-                    value={props.userName}
-                    onChangeText={props.setUserName}
-                    containerStyle={styles.nameCol}
-                />
-                <AuthInput
-                    label="전화번호"
-                    placeholder="010-0000-0000"
-                    value={props.phone}
-                    onChangeText={props.setPhone}
-                    keyboardType="phone-pad"
-                    containerStyle={styles.phoneCol}
-                />
-            </View>
+            <AuthInput
+                label="이름"
+                placeholder="실명"
+                value={props.userName}
+                onChangeText={props.setUserName}
+            />
+            <AuthInput
+                label="전화번호"
+                placeholder="- 없이 입력"
+                value={props.phone}
+                onChangeText={props.setPhone}
+                keyboardType="phone-pad"
+            />
 
             <AuthInput
-                icon="mail"
                 label="이메일"
-                placeholder="example@email.com"
+                placeholder="name@example.com"
                 value={props.email}
                 onChangeText={props.setEmail}
                 keyboardType="email-address"
@@ -123,10 +114,10 @@ export default function SignupForm(props: any) {
             )}
 
             {Platform.OS === 'ios' && props.showDatePicker && (
-                <Button label="완료" variant="secondary" onPress={props.onCloseDatePicker} style={styles.iosDone} />
+                <Button label="날짜 정하기" variant="secondary" onPress={props.onCloseDatePicker} style={styles.iosDone} />
             )}
 
-            <Button label="회원가입" onPress={props.onSubmit} style={styles.submit} />
+            <Button label="완료" onPress={props.onSubmit} style={styles.submit} />
 
             <Press scale={0.96} haptic="none" onPress={props.moveToLogin} style={styles.loginLink}>
                 <Text style={styles.loginText}>
@@ -143,18 +134,14 @@ const styles = StyleSheet.create({
     rules: { flexDirection: 'row', gap: 12, marginLeft: 6, marginBottom: 14 },
     rule: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     ruleText: { ...T.caption, color: V4.ink3 },
-    ruleTextOn: { color: V4.red },
-
-    row: { flexDirection: 'row', gap: 8 },
-    nameCol: { flex: 1 },
-    phoneCol: { flex: 1.6 },
+    ruleTextOn: { color: V4.ok },
 
     dateField: { marginBottom: 16 },
-    label: { ...T.small, color: V4.ink2, marginBottom: 8, marginLeft: 4 },
+    label: { ...T.small, fontFamily: 'WantedSans-SemiBold', color: V4.ink, marginBottom: 7, marginLeft: 2 },
     dateBox: {
-        height: 54, borderRadius: R4.full, paddingHorizontal: 18,
+        height: 54, borderRadius: R4.md + 4, borderCurve: 'continuous', paddingHorizontal: 18,
         flexDirection: 'row', alignItems: 'center', gap: 10,
-        backgroundColor: V4.surface,
+        backgroundColor: V4.bg,
     },
     dateText: { flex: 1, ...T.body, color: V4.ink },
     datePlaceholder: { color: V4.ink4 },

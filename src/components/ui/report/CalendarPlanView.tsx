@@ -1,46 +1,388 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import React, { useEffect, useState } from 'react';
+import { LayoutChangeEvent, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+    AnimatedRef,
+    Extrapolation,
+    FadeIn,
+    FadeInDown,
+    interpolate,
+    LinearTransition,
+    SharedValue,
+    useAnimatedReaction,
+    useAnimatedRef,
+    useAnimatedScrollHandler,
+    useAnimatedStyle,
+    useReducedMotion,
+    useSharedValue,
+    withDelay,
+    withRepeat,
+    withSequence,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { BlurView } from 'expo-blur';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Screen from '@components/v4/Screen';
-import Card from '@components/v4/Card';
 import Aura from '@components/v4/Aura';
+import Card from '@components/v4/Card';
 import IconButton from '@components/v4/IconButton';
-import Progress from '@components/v4/Progress';
-import Reveal from '@components/v4/Reveal';
-import Supervisor from '@components/supervisor/Supervisor';
-import { useSupervisor } from '@/context/SupervisorContext';
+import Press, { haptic } from '@components/v4/Press';
+import { storage } from '@utils/storage';
 import { PlanLevel, ReportDetail, ReportPlanDay } from '@/types/report';
-import { R4, T, V4 } from '@/constants/v4';
+import { Ease, R4, S4, Spring, T, V4 } from '@/constants/v4';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
+const BAR = 52;
 
-const rise = (i: number) => FadeInDown.delay(80 + Math.min(i, 10) * 70).springify().damping(18).stiffness(170);
+/* ───────── 리포트 화면 공용 껍데기 ───────── */
 
-// 막대 길이는 07:00~23:00 16시간 기준 — 서버가 바쁨을 재는 구간과 같다
-const ACTIVE_MINUTES = 16 * 60;
+type ShellValue = { y: SharedValue<number>; top: number; reduced: boolean };
+const ShellCtx = React.createContext<ShellValue | null>(null);
+export const useShell = () => React.useContext(ShellCtx);
 
-const LEVEL: Record<PlanLevel, { color: string; bg: string; icon: IconName }> = {
-    빡빡: { color: V4.red, bg: V4.redSoft, icon: 'speedometer-outline' },
-    보통: { color: V4.ink, bg: V4.surface, icon: 'walk-outline' },
-    여유: { color: V4.ok, bg: '#E8F7EF', icon: 'leaf-outline' },
+const ShownCtx = React.createContext<SharedValue<number> | null>(null);
+/** Rise 안쪽에서 나타남 진행도(0→1)를 읽는다. 막대가 이 값을 따라 자란다 */
+export const useShown = () => React.useContext(ShownCtx);
+
+/**
+ * 리포트 전문의 껍데기. 위쪽 바는 늘 떠 있고, 스크롤하면 유리 바탕과 작은 제목이 나타난다.
+ * 목차처럼 화면에 고정되는 요소는 overlay 로 받는다.
+ */
+export function ReportShell({
+    barTitle,
+    barTitleFixed = false,
+    right,
+    aura = true,
+    scrollRef,
+    overlay,
+    children,
+}: {
+    barTitle?: string;
+    /** 처음부터 위쪽 바에 제목을 보인다 */
+    barTitleFixed?: boolean;
+    right?: React.ReactNode;
+    aura?: boolean;
+    scrollRef?: AnimatedRef<Animated.ScrollView>;
+    overlay?: React.ReactNode;
+    children: React.ReactNode;
+}) {
+    const insets = useSafeAreaInsets();
+    const reduced = useReducedMotion();
+    const y = useSharedValue(0);
+    const ownRef = useAnimatedRef<Animated.ScrollView>();
+    const top = insets.top + BAR;
+
+    const onScroll = useAnimatedScrollHandler((e) => {
+        y.value = e.contentOffset.y;
+    });
+
+    const barBg = useAnimatedStyle(() => ({
+        opacity: interpolate(y.value, [20, 70], [0, 1], Extrapolation.CLAMP),
+    }));
+    const titleStyle = useAnimatedStyle(() => ({
+        opacity: barTitleFixed ? 1 : interpolate(y.value, [60, 100], [0, 1], Extrapolation.CLAMP),
+        transform: [{ translateY: barTitleFixed ? 0 : interpolate(y.value, [60, 100], [8, 0], Extrapolation.CLAMP) }],
+    }));
+    const auraStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: y.value > 0 ? -y.value * 0.45 : 0 }],
+    }));
+
+    const back = () => (router.canGoBack() ? router.back() : router.replace('/report/shelf' as any));
+
+    return (
+        <ShellCtx.Provider value={{ y, top, reduced }}>
+            <View style={shell.root}>
+                {aura && (
+                    <Animated.View style={[StyleSheet.absoluteFill, auraStyle]} pointerEvents="none">
+                        <Aura height={top + 300} />
+                    </Animated.View>
+                )}
+                <Animated.ScrollView
+                    ref={scrollRef ?? ownRef}
+                    onScroll={onScroll}
+                    scrollEventThrottle={16}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={[shell.scroll, { paddingTop: top, paddingBottom: insets.bottom + 48 }]}
+                >
+                    {children}
+                </Animated.ScrollView>
+
+                {overlay}
+
+                <View style={[shell.bar, { height: top, paddingTop: insets.top }]} pointerEvents="box-none">
+                    <Animated.View style={[StyleSheet.absoluteFill, barBg]} pointerEvents="none">
+                        <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
+                        <View style={shell.barTint} />
+                        <View style={shell.barLine} />
+                    </Animated.View>
+                    <View style={shell.side}>
+                        <IconButton icon="chevron-back" onPress={back} />
+                    </View>
+                    <Animated.Text style={[shell.barTitle, titleStyle]} numberOfLines={1}>{barTitle}</Animated.Text>
+                    <View style={[shell.side, shell.sideRight]}>{right}</View>
+                </View>
+            </View>
+        </ShellCtx.Provider>
+    );
+}
+
+/**
+ * 스크롤해서 화면에 들어올 때 한 번 떠오른다. ReportShell 본문의 바로 아래 자식이어야 위치가 맞는다.
+ * onY 로 본문 기준 위치를 알려 준다 — 목차가 이 값으로 이동한다.
+ */
+export function Rise({
+    children,
+    delay = 0,
+    onY,
+    style,
+}: {
+    children: React.ReactNode;
+    delay?: number;
+    onY?: (y: number) => void;
+    style?: StyleProp<ViewStyle>;
+}) {
+    const ctx = useShell();
+    const { height } = useWindowDimensions();
+    const at = useSharedValue(-1);
+    const p = useSharedValue(ctx?.reduced ? 1 : 0);
+
+    useAnimatedReaction(
+        () => {
+            if (at.value < 0) return false;
+            if (!ctx) return true;
+            return ctx.y.value + height * 0.9 > at.value + ctx.top;
+        },
+        (show, prev) => {
+            if (show && !prev && p.value === 0) p.value = withDelay(delay, withSpring(1, Spring.gentle));
+        },
+    );
+
+    const anim = useAnimatedStyle(() => ({
+        opacity: Math.min(1, p.value * 1.4),
+        transform: [{ translateY: (1 - p.value) * 28 }],
+    }));
+
+    const onLayout = (e: LayoutChangeEvent) => {
+        at.value = e.nativeEvent.layout.y;
+        onY?.(e.nativeEvent.layout.y);
+    };
+
+    return (
+        <ShownCtx.Provider value={p}>
+            <Animated.View onLayout={onLayout} style={[style, anim]}>{children}</Animated.View>
+        </ShownCtx.Provider>
+    );
+}
+
+let gradSeq = 0;
+
+/** AI 가 쓴 카드 — 위쪽에 연한 빨강이 번지고, 빛 한 덩이가 천천히 떠다닌다 */
+export function AiCard({ label, children, style }: { label: string; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+    const ctx = useShell();
+    const id = React.useMemo(() => `rpai${gradSeq++}`, []);
+    const drift = useSharedValue(0);
+
+    useEffect(() => {
+        if (ctx?.reduced) return;
+        drift.value = withRepeat(withSequence(
+            withTiming(1, { duration: 3500, easing: Ease.out }),
+            withTiming(0, { duration: 3500, easing: Ease.out }),
+        ), -1);
+    }, [drift, ctx?.reduced]);
+
+    const orb = useAnimatedStyle(() => ({
+        transform: [{ translateX: drift.value * 26 }, { translateY: drift.value * 14 }],
+    }));
+
+    return (
+        <Card padding={18} style={[ai.card, style]}>
+            <View style={ai.wash} pointerEvents="none">
+                <Svg width="100%" height="100%">
+                    <Defs>
+                        <LinearGradient id={`${id}l`} x1="0" y1="0" x2="0" y2="1">
+                            <Stop offset="0" stopColor={V4.redTint} />
+                            <Stop offset="1" stopColor={V4.bg} />
+                        </LinearGradient>
+                    </Defs>
+                    <Rect width="100%" height="100%" fill={`url(#${id}l)`} />
+                </Svg>
+            </View>
+            <Animated.View style={[ai.orb, orb]} pointerEvents="none">
+                <Svg width={200} height={200}>
+                    <Defs>
+                        <RadialGradient id={`${id}r`} cx="50%" cy="50%" r="50%">
+                            <Stop offset="0" stopColor={V4.rose} stopOpacity={0.32} />
+                            <Stop offset="1" stopColor={V4.rose} stopOpacity={0} />
+                        </RadialGradient>
+                    </Defs>
+                    <Rect width={200} height={200} fill={`url(#${id}r)`} />
+                </Svg>
+            </Animated.View>
+            <Text style={ai.label}>{label}</Text>
+            {children}
+        </Card>
+    );
+}
+
+/** 회색 칸 숫자 하나 */
+export function Stat({ value, label, onPage }: { value: string; label: string; onPage?: boolean }) {
+    return (
+        <View style={[statS.box, onPage && statS.onPage]}>
+            <Text style={statS.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+            <Text style={statS.label} numberOfLines={1}>{label}</Text>
+        </View>
+    );
+}
+
+/** 왼쪽 이름, 오른쪽 값 한 줄 */
+export function Pair({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
+    return (
+        <View style={pair.row}>
+            <Text style={[pair.k, wide && pair.kWide]}>{k}</Text>
+            <Text style={[pair.v, wide && pair.vWide]}>{v}</Text>
+        </View>
+    );
+}
+
+/** 체크 원. 누르면 튀어 오르며 빨갛게 찬다 */
+export function CheckRow({ text, done, onToggle, first }: { text: string; done: boolean; onToggle: () => void; first?: boolean }) {
+    const s = useSharedValue(done ? 1 : 0);
+    useEffect(() => {
+        s.value = withSpring(done ? 1 : 0, Spring.bouncy);
+    }, [done, s]);
+    const mark = useAnimatedStyle(() => ({ transform: [{ scale: 0.4 + s.value * 0.6 }], opacity: s.value }));
+    return (
+        <Press
+            scale={0.98}
+            haptic="none"
+            onPress={onToggle}
+            style={[check.row, !first && check.divider]}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: done }}
+        >
+            <View style={[check.box, done && check.boxOn]}>
+                <Animated.View style={mark}>
+                    <Ionicons name="checkmark" size={14} color={V4.onRed} />
+                </Animated.View>
+            </View>
+            <Text style={[check.text, done && check.textDone]}>{text}</Text>
+        </Press>
+    );
+}
+
+/** 마지막 한마디 — 가운데 따옴표 한 줄 */
+export function Closing({ text }: { text: string }) {
+    if (!text) return null;
+    return <Text style={closingS.text}>“{text}”</Text>;
+}
+
+/** 'yyyy-mm-dd' 두 개를 '10월 26일~11월 1일' 로 */
+export function periodKo(a: string, b: string) {
+    const m1 = Number(a.slice(5, 7));
+    const d1 = Number(a.slice(8, 10));
+    const m2 = Number(b.slice(5, 7));
+    const d2 = Number(b.slice(8, 10));
+    return m1 === m2 ? `${m1}월 ${d1}일~${d2}일` : `${m1}월 ${d1}일~${m2}월 ${d2}일`;
+}
+
+const shell = StyleSheet.create({
+    root: { flex: 1, backgroundColor: V4.page },
+    scroll: { flexGrow: 1, paddingHorizontal: 16, gap: 14 },
+    bar: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
+    barTint: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255,255,255,0.72)' },
+    barLine: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: V4.line },
+    side: { width: 96, flexDirection: 'row', alignItems: 'center', gap: 8 },
+    sideRight: { justifyContent: 'flex-end' },
+    barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
+});
+
+const ai = StyleSheet.create({
+    card: { overflow: 'hidden', gap: 8, ...S4.card, shadowColor: V4.red, shadowOpacity: 0.14 },
+    wash: { position: 'absolute', left: 0, right: 0, top: 0, height: 150 },
+    orb: { position: 'absolute', left: -50, top: -110 },
+    label: { ...T.caption, fontSize: 12, color: V4.red },
+});
+
+const statS = StyleSheet.create({
+    box: {
+        flex: 1, minWidth: 0, backgroundColor: V4.surface, borderRadius: 18, borderCurve: 'continuous',
+        paddingHorizontal: 12, paddingVertical: 11,
+    },
+    onPage: { backgroundColor: V4.bg, ...S4.card },
+    value: { ...T.num, fontSize: 21, lineHeight: 27, letterSpacing: -0.9, color: V4.ink, fontVariant: ['tabular-nums'] },
+    label: { ...T.caption, fontFamily: 'WantedSans-Medium', fontSize: 11.5, color: V4.ink2, marginTop: 1 },
+});
+
+const pair = StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, paddingVertical: 3 },
+    k: { ...T.body, fontSize: 13.5, color: V4.ink2 },
+    kWide: { ...T.caption, fontSize: 12.5, color: V4.ink3, width: 64 },
+    v: { ...T.bodyB, fontSize: 13.5, color: V4.ink, textAlign: 'right', flexShrink: 1 },
+    vWide: { flex: 1, textAlign: 'left', fontFamily: 'WantedSans' },
+});
+
+const check = StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingVertical: 6 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    box: {
+        width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: V4.ink3,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    boxOn: { backgroundColor: V4.red, borderColor: V4.red },
+    text: { flex: 1, ...T.body, fontSize: 14, color: V4.ink },
+    textDone: { color: V4.ink3, textDecorationLine: 'line-through' },
+});
+
+const closingS = StyleSheet.create({
+    text: { ...T.bodyB, fontSize: 15, lineHeight: 22, color: V4.ink, textAlign: 'center', marginVertical: 6, paddingHorizontal: 12 },
+});
+
+/* ───────── 캘린더 플랜 ───────── */
+
+const LEVEL: Record<PlanLevel, { color: string; bg: string }> = {
+    빡빡: { color: V4.red, bg: V4.redSoft },
+    보통: { color: V4.ink2, bg: V4.surface },
+    여유: { color: V4.ok, bg: V4.surface },
 };
 
-const fmt = (s: string) => s.slice(0, 10).replace(/-/g, '.');
-const md = (s: string) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
+const FIRST_DAYS = 5;
+
+const dateKo = (s: string) => `${Number(s.slice(5, 7))}월 ${Number(s.slice(8, 10))}일`;
 const hours = (m: number) => (m === 0 ? '0시간' : m % 60 === 0 ? `${m / 60}시간` : `${(m / 60).toFixed(1)}시간`);
 
 export default function CalendarPlanView({ detail, togglePin }: { detail: ReportDetail; togglePin: () => void }) {
-    const { supervisor } = useSupervisor();
     const { summary: s, content: c } = detail;
     const plan = c.plan!;
+    const [open, setOpen] = useState<string | null>(plan.days[0]?.date ?? null);
+    const [all, setAll] = useState(plan.days.length <= FIRST_DAYS);
+    const [done, setDone] = useState<Record<string, boolean>>({});
+    const key = `report.plan.${s.reportId}`;
+
+    useEffect(() => {
+        storage.getItem(key).then((v) => {
+            if (!v) return;
+            try {
+                setDone(JSON.parse(v));
+            } catch {
+                // 망가진 값이면 처음부터
+            }
+        });
+    }, [key]);
+
+    const toggle = (id: string) => {
+        const next = { ...done, [id]: !done[id] };
+        haptic(next[id] ? 'medium' : 'select');
+        setDone(next);
+        storage.setItem(key, JSON.stringify(next)).catch(() => {});
+    };
+
+    const days = all ? plan.days : plan.days.slice(0, FIRST_DAYS);
 
     return (
-        <Screen
-            showBack
-            aura
-            eyebrow={`캘린더 플랜 · ${fmt(s.periodStart)} – ${fmt(s.periodEnd)}`}
-            title={s.title}
+        <ReportShell
+            barTitle="캘린더 플랜"
+            barTitleFixed
             right={
                 <IconButton
                     icon={s.pinned ? 'pin' : 'pin-outline'}
@@ -50,210 +392,155 @@ export default function CalendarPlanView({ detail, togglePin }: { detail: Report
                 />
             }
         >
-            {/* 표지 — 감독관이 이번 주를 한마디로 */}
-            <Animated.View entering={rise(0)}>
-                <Card tone="red" padding={22} style={styles.cover}>
-                    <Aura height={240} strength={0.9} fade={null} glow />
-                    <View style={styles.coverTop}>
-                        <Animated.View entering={ZoomIn.delay(150).springify().damping(10).stiffness(200)}>
-                            <Supervisor config={supervisor} size={96} mood={plan.heavyCount > 0 ? 'idle' : 'happy'} glow={0.8} />
-                        </Animated.View>
-                        <View style={styles.flex}>
-                            <View style={styles.eyebrowRow}>
-                                <Ionicons name="calendar" size={13} color={V4.red} />
-                                <Text style={styles.eyebrow}>캘린더로 본 이번 주</Text>
-                            </View>
-                            <Text style={styles.coverName}>{c.persona.name}</Text>
-                            <Text style={styles.coverTagline}>{c.persona.tagline}</Text>
-                        </View>
-                    </View>
-                    <Text style={styles.coverDesc}>{c.persona.description}</Text>
-                    <View style={styles.traits}>
-                        {c.persona.traits.map((t, i) => (
-                            <Animated.View key={t} entering={ZoomIn.delay(500 + i * 90).springify().damping(12)} style={styles.trait}>
-                                <Ionicons name="pricetag" size={11} color={V4.red} />
-                                <Text style={styles.traitText}>{t}</Text>
-                            </Animated.View>
-                        ))}
-                    </View>
-                </Card>
+            <View style={cal.head}>
+                <Text style={cal.eyebrow}>{dateKo(s.periodStart)}부터 {plan.days.length}일</Text>
+                <Text style={cal.title}>{c.headline || s.title}</Text>
+            </View>
+
+            <Animated.View entering={FadeInDown.delay(60).springify().damping(18)} style={cal.stats}>
+                <Stat onPage value={`${plan.busyPercent}%`} label="바쁨" />
+                <Stat onPage value={`${plan.heavyCount}일`} label="빡빡한 날" />
+                <Stat onPage value={plan.bestDay ? `${plan.bestDay}요일` : '–'} label="가장 좋은 날" />
             </Animated.View>
 
-            <Animated.View entering={FadeIn.delay(600).duration(500)} style={styles.headlineWrap}>
-                <Ionicons name="chatbubble-ellipses" size={20} color={V4.red} />
-                <Text style={styles.headline}>{c.headline}</Text>
-            </Animated.View>
+            {!!c.prescription?.title && (
+                <Animated.View entering={FadeInDown.delay(120).springify().damping(18)}>
+                    <AiCard label={c.aiGenerated ? 'AI 처방' : '처방'}>
+                        <Text style={cal.rxTitle}>{c.prescription.title}</Text>
+                        {!!c.prescription.detail && <Text style={cal.body}>{c.prescription.detail}</Text>}
+                    </AiCard>
+                </Animated.View>
+            )}
 
-            {/* 한눈에 — 날마다 개인 일정이 얼마나 찼는지 */}
-            <Reveal style={styles.block}>
-                <Text style={styles.section}>다음 7일 한눈에</Text>
-                <Card padding={18}>
-                    <View style={styles.bars}>
-                        {plan.days.map((d) => (
-                            <View key={d.date} style={styles.barCol}>
-                                <View style={styles.barTrack}>
-                                    <View
-                                        style={[
-                                            styles.barFill,
-                                            {
-                                                height: `${Math.max(4, Math.min(100, (d.busyMinutes / ACTIVE_MINUTES) * 100))}%`,
-                                                backgroundColor: LEVEL[d.level].color,
-                                            },
-                                        ]}
-                                    />
-                                </View>
-                                <Text style={[styles.barDay, d.day === plan.bestDay && styles.barBest]}>{d.day}</Text>
-                            </View>
-                        ))}
-                    </View>
-                    <View style={styles.legend}>
-                        {(['여유', '보통', '빡빡'] as PlanLevel[]).map((l) => (
-                            <View key={l} style={styles.legendItem}>
-                                <View style={[styles.legendDot, { backgroundColor: LEVEL[l].color }]} />
-                                <Text style={styles.legendText}>{l}</Text>
-                            </View>
-                        ))}
-                        <Text style={[styles.legendText, styles.flex, styles.right]}>평균 바쁨 {plan.busyPercent}%</Text>
-                    </View>
+            <Animated.View entering={FadeInDown.delay(180).springify().damping(18)}>
+                <Card padding={18} style={cal.planCard}>
+                    <Text style={cal.sec}>요일별 계획</Text>
+                    {days.map((d, i) => (
+                        <DayRow
+                            key={d.date}
+                            d={d}
+                            first={i === 0}
+                            open={open === d.date}
+                            onToggle={() => setOpen(open === d.date ? null : d.date)}
+                            done={done}
+                            onCheck={toggle}
+                        />
+                    ))}
+                    {!all && (
+                        <Press haptic="select" onPress={() => setAll(true)} style={cal.more}>
+                            <Text style={cal.moreText}>{plan.days.length - FIRST_DAYS}일 더 보기</Text>
+                        </Press>
+                    )}
                 </Card>
-            </Reveal>
-
-            {/* 날짜별 추천 */}
-            <Reveal style={styles.block}>
-                <Text style={styles.section}>날짜별 추천</Text>
-                {plan.days.map((d, i) => (
-                    <Animated.View key={d.date} entering={rise(i)}>
-                        <DayCard d={d} best={d.day === plan.bestDay} />
-                    </Animated.View>
-                ))}
-            </Reveal>
+            </Animated.View>
 
             {c.missions.length > 0 && (
-                <Reveal style={styles.block}>
-                    <Text style={styles.section}>이번 주 미션</Text>
-                    <Card padding={0}>
+                <Animated.View entering={FadeInDown.delay(240).springify().damping(18)}>
+                    <Card padding={18}>
+                        <Text style={cal.sec}>이번 주 미션</Text>
                         {c.missions.map((m, i) => (
-                            <View key={m} style={[styles.mission, i > 0 && styles.divider]}>
-                                <View style={styles.missionNo}>
-                                    <Text style={styles.missionNoText}>{i + 1}</Text>
-                                </View>
-                                <Text style={[styles.missionText, styles.flex]}>{m}</Text>
-                            </View>
+                            <CheckRow key={m} first={i === 0} text={m} done={!!done[`m${i}`]} onToggle={() => toggle(`m${i}`)} />
                         ))}
                     </Card>
-                </Reveal>
+                </Animated.View>
             )}
 
-            <Reveal style={styles.block}>
-                <Card tone="soft" padding={18}>
-                    <Text style={styles.closing}>{c.closing}</Text>
-                    <Text style={styles.source}>
-                        {c.aiGenerated ? 'AI 감독관이 바쁜 시간 · 빈 시간만 보고 썼어요. 일정 제목은 읽지 않아요.' : '규칙으로 정리한 플랜이에요.'}
-                    </Text>
-                </Card>
-            </Reveal>
-        </Screen>
+            <Animated.View entering={FadeIn.delay(300)}>
+                <Closing text={c.closing} />
+                <Text style={cal.source}>
+                    {c.aiGenerated ? '바쁜 시간 · 빈 시간만 보고 썼어요. 일정 제목은 읽지 않아요' : '규칙으로 정리한 플랜이에요'}
+                </Text>
+            </Animated.View>
+        </ReportShell>
     );
 }
 
-function DayCard({ d, best }: { d: ReportPlanDay; best: boolean }) {
+/** 하루 한 줄. 누르면 펼쳐져 팁과 할 일이 보인다 */
+function DayRow({ d, first, open, onToggle, done, onCheck }: {
+    d: ReportPlanDay;
+    first: boolean;
+    open: boolean;
+    onToggle: () => void;
+    done: Record<string, boolean>;
+    onCheck: (id: string) => void;
+}) {
     const lv = LEVEL[d.level];
+    const r = useSharedValue(open ? 1 : 0);
+    useEffect(() => {
+        r.value = withSpring(open ? 1 : 0, Spring.snappy);
+    }, [open, r]);
+    const chev = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value * 180}deg` }] }));
+
     return (
-        <Card padding={16} style={styles.day}>
-            <View style={styles.dayHead}>
-                <View style={styles.dayDate}>
-                    <Text style={styles.dayName}>{d.day}</Text>
-                    <Text style={styles.dayMd}>{md(d.date)}</Text>
+        <Animated.View layout={LinearTransition.springify().damping(20)} style={!first && cal.divider}>
+            <Press
+                scale={0.985}
+                haptic="select"
+                onPress={onToggle}
+                style={cal.dayHead}
+                accessibilityState={{ expanded: open }}
+                accessibilityLabel={`${dateKo(d.date)} ${d.day}요일, ${d.level}`}
+            >
+                <View style={cal.dayDot}>
+                    <Text style={cal.dayDotText}>{d.day}</Text>
                 </View>
-                <View style={styles.flex}>
-                    <View style={styles.dayMeta}>
-                        <View style={[styles.level, { backgroundColor: lv.bg }]}>
-                            <Ionicons name={lv.icon} size={12} color={lv.color} />
-                            <Text style={[styles.levelText, { color: lv.color }]}>{d.level} · {d.focus}</Text>
-                        </View>
-                        {best && <Text style={styles.best}>가장 여유</Text>}
-                    </View>
-                    <Text style={styles.dayBusy}>
+                <View style={cal.flex}>
+                    <Text style={cal.dayDate}>{dateKo(d.date)}</Text>
+                    {!!d.focus && <Text style={cal.dayFocus} numberOfLines={1}>{d.focus}</Text>}
+                </View>
+                <View style={[cal.pill, { backgroundColor: lv.bg }]}>
+                    <Text style={[cal.pillText, { color: lv.color }]}>{d.level}</Text>
+                </View>
+                <Animated.View style={chev}>
+                    <Ionicons name="chevron-down" size={16} color={V4.ink3} />
+                </Animated.View>
+            </Press>
+            {open && (
+                <Animated.View entering={FadeInDown.duration(220)} style={cal.dayBody}>
+                    {!!d.tip && <Text style={cal.tip}>{d.tip}</Text>}
+                    <Text style={cal.busy}>
                         개인 일정 {hours(d.busyMinutes)}{d.freeWindow ? ` · 빈 시간 ${d.freeWindow.replace('-', '–')}` : ''}
                     </Text>
-                </View>
-            </View>
-            <Progress percent={Math.min(100, (d.busyMinutes / ACTIVE_MINUTES) * 100)} height={6} style={styles.dayBar} />
-            <Text style={styles.tip}>{d.tip}</Text>
-            {d.actions.length > 0 && (
-                <View style={styles.actions}>
-                    {d.actions.map((a) => (
-                        <View key={a} style={styles.action}>
-                            <Ionicons name="checkmark-circle-outline" size={13} color={V4.ink3} />
-                            <Text style={styles.actionText} numberOfLines={1}>{a}</Text>
-                        </View>
+                    {d.actions.map((a, i) => (
+                        <CheckRow
+                            key={`${a}-${i}`}
+                            first={false}
+                            text={a}
+                            done={!!done[`${d.date}:${i}`]}
+                            onToggle={() => onCheck(`${d.date}:${i}`)}
+                        />
                     ))}
-                </View>
+                </Animated.View>
             )}
-        </Card>
+        </Animated.View>
     );
 }
 
-const styles = StyleSheet.create({
+const cal = StyleSheet.create({
     flex: { flex: 1 },
-    right: { textAlign: 'right' },
-
-    cover: { overflow: 'hidden' },
-    coverTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    eyebrow: { ...T.caption, color: V4.red },
-    coverName: { ...T.title, color: V4.ink, marginTop: 4 },
-    coverTagline: { ...T.small, color: V4.ink2, marginTop: 2 },
-    coverDesc: { ...T.body, color: V4.ink, marginTop: 16 },
-    traits: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 },
-    trait: {
-        flexDirection: 'row', alignItems: 'center', gap: 4,
-        backgroundColor: V4.bg, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 5,
-    },
-    traitText: { ...T.caption, color: V4.ink },
-
-    headlineWrap: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingHorizontal: 4 },
-    headline: { ...T.h, color: V4.ink, flex: 1 },
-
-    block: { gap: 10 },
-    section: { ...T.caption, color: V4.ink3, marginLeft: 4 },
-
-    bars: { flexDirection: 'row', justifyContent: 'space-between', height: 120, alignItems: 'flex-end' },
-    barCol: { alignItems: 'center', gap: 6, flex: 1 },
-    barTrack: { width: 18, height: 96, borderRadius: 9, backgroundColor: V4.surface, justifyContent: 'flex-end', overflow: 'hidden' },
-    barFill: { width: '100%', borderRadius: 9 },
-    barDay: { ...T.caption, color: V4.ink3 },
-    barBest: { color: V4.ok },
-    legend: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
-    legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    legendDot: { width: 8, height: 8, borderRadius: 4 },
-    legendText: { ...T.caption, color: V4.ink3 },
-
-    day: { gap: 10 },
-    dayHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    dayDate: {
-        width: 48, height: 48, borderRadius: 24, backgroundColor: V4.surface,
+    head: { paddingHorizontal: 4, paddingTop: 8, paddingBottom: 2, gap: 6 },
+    eyebrow: { ...T.bodyB, fontSize: 13, color: V4.ink2 },
+    title: { ...T.title, color: V4.ink },
+    stats: { flexDirection: 'row', gap: 8 },
+    rxTitle: { ...T.h, fontFamily: 'WantedSans-Bold', fontSize: 18, lineHeight: 25, color: V4.ink },
+    body: { ...T.body, color: V4.ink2 },
+    planCard: { paddingBottom: 8 },
+    sec: { ...T.h, fontFamily: 'WantedSans-Bold', color: V4.ink, marginBottom: 6 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    dayHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60 },
+    dayDot: {
+        width: 28, height: 28, borderRadius: 14, backgroundColor: V4.red,
         alignItems: 'center', justifyContent: 'center',
     },
-    dayName: { ...T.bodyB, color: V4.ink },
-    dayMd: { ...T.caption, color: V4.ink3 },
-    dayMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    level: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
-    levelText: { ...T.caption },
-    best: { ...T.caption, color: V4.ok },
-    dayBusy: { ...T.small, color: V4.ink3, marginTop: 4 },
-    dayBar: { marginTop: 2 },
-    tip: { ...T.body, color: V4.ink },
-    actions: { gap: 6 },
-    action: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    actionText: { ...T.small, color: V4.ink2, flex: 1 },
-
-    mission: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
-    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
-    missionNo: { width: 26, height: 26, borderRadius: 13, backgroundColor: V4.redSoft, alignItems: 'center', justifyContent: 'center' },
-    missionNoText: { ...T.caption, color: V4.red },
-    missionText: { ...T.bodyB, color: V4.ink },
-
-    closing: { ...T.bodyB, color: V4.ink },
-    source: { ...T.caption, color: V4.ink3, marginTop: 8 },
+    dayDotText: { ...T.caption, fontSize: 12, color: V4.onRed },
+    dayDate: { ...T.bodyB, color: V4.ink },
+    dayFocus: { ...T.small, color: V4.ink3, marginTop: 1 },
+    pill: { borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
+    pillText: { ...T.caption, fontSize: 12 },
+    dayBody: { paddingBottom: 8, gap: 2 },
+    tip: { ...T.body, fontSize: 13.5, color: V4.ink2 },
+    busy: { ...T.small, color: V4.ink3, marginBottom: 4 },
+    more: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    moreText: { ...T.bodyB, fontSize: 13, color: V4.ink },
+    source: { ...T.caption, color: V4.ink3, textAlign: 'center', marginTop: 4 },
 });

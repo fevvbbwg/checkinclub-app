@@ -9,10 +9,10 @@ import IconButton from '@components/v4/IconButton';
 import { T, V4 } from '@/constants/v4';
 
 interface AuthScaffoldProps {
-    /** 예전 픽셀 캐릭터 이름 — 지금은 감독관이 대신 나와서 쓰지 않는다 */
-    character?: string;
-    discColor?: string;
+    /** 위쪽 바 가운데 작은 제목 */
     title?: string;
+    /** 본문 맨 위 큰 제목. 비우면 title 을 쓴다 */
+    heading?: string;
     subtitle?: string;
     showBack?: boolean;
     logoHero?: boolean;
@@ -25,10 +25,12 @@ const SW = Dimensions.get('window').width;
 
 /**
  * 로그인 · 회원가입 · 계정 찾기의 공통 틀.
- * 첫 화면(logoHero)은 체크가 그어지는 배지와 그 둘레를 도는 점, 나머지는 제목 옆에 작은 배지 하나.
+ * 첫 화면(logoHero)은 체크가 그어지는 배지와 그 둘레를 도는 점,
+ * 나머지는 위쪽 바(뒤로 + 작은 제목) 아래 큰 제목과 오른쪽 배지 하나.
  */
 export default function AuthScaffold({
     title,
+    heading,
     subtitle,
     showBack,
     logoHero,
@@ -37,20 +39,26 @@ export default function AuthScaffold({
     children,
 }: AuthScaffoldProps) {
     const insets = useSafeAreaInsets();
+    const big = heading ?? title;
 
     return (
         <View style={styles.root}>
             <Aura height={insets.top + (logoHero ? 400 : 300)} />
             <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                {!logoHero && (
+                    <View style={[styles.bar, { paddingTop: insets.top + 4 }]}>
+                        <View style={styles.barSide}>
+                            {showBack && <IconButton icon="chevron-back" onPress={() => router.back()} />}
+                        </View>
+                        <Text style={styles.barTitle} numberOfLines={1}>{title}</Text>
+                        <View style={styles.barSide} />
+                    </View>
+                )}
                 <ScrollView
-                    contentContainerStyle={[styles.scroll, { paddingTop: insets.top + (showBack ? 8 : 28) }]}
+                    contentContainerStyle={[styles.scroll, { paddingTop: logoHero ? insets.top + 28 : 12 }]}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
-                    {showBack && (
-                        <IconButton icon="chevron-back" onPress={() => router.back()} style={styles.back} />
-                    )}
-
                     {logoHero ? (
                         <Animated.View entering={FadeInUp.springify().damping(18)} style={styles.hero}>
                             <AuthMark hero size={Math.min(SW * 0.5, 200)} />
@@ -63,10 +71,10 @@ export default function AuthScaffold({
                     ) : (
                         <Animated.View entering={FadeInUp.springify().damping(18)} style={styles.head}>
                             <View style={styles.flex}>
-                                {!!title && <Text style={styles.title}>{title}</Text>}
+                                {!!big && <Text style={styles.title}>{big}</Text>}
                                 {!!subtitle && <Text style={styles.sub}>{subtitle}</Text>}
                             </View>
-                            <AuthMark size={56} />
+                            <AuthMark size={64} />
                         </Animated.View>
                     )}
 
@@ -84,16 +92,18 @@ export default function AuthScaffold({
 const styles = StyleSheet.create({
     root: { flex: 1, backgroundColor: V4.page },
     flex: { flex: 1 },
-    scroll: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 48 },
+    scroll: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: 48 },
 
-    back: { alignSelf: 'flex-start', marginLeft: -8, marginBottom: 6 },
+    bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4, minHeight: 52 },
+    barSide: { width: 56 },
+    barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, fontSize: 15, color: V4.ink },
 
-    hero: { alignItems: 'center', marginTop: 24, marginBottom: 30 },
-    wordmark: { ...T.hero, color: V4.ink, marginTop: 18 },
-    heroSub: { ...T.body, color: V4.ink2, textAlign: 'center', marginTop: 8 },
+    hero: { alignItems: 'center', marginTop: 16, marginBottom: 22 },
+    wordmark: { ...T.hero, fontSize: 34, lineHeight: 42, letterSpacing: -1.4, color: V4.ink, marginTop: 14 },
+    heroSub: { ...T.body, color: V4.ink2, textAlign: 'center', marginTop: 6 },
 
-    head: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 22 },
-    title: { ...T.hero, color: V4.ink },
+    head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 14, marginBottom: 22 },
+    title: { ...T.title, fontSize: 25, lineHeight: 33, color: V4.ink, marginTop: 6 },
     sub: { ...T.body, color: V4.ink2, marginTop: 8 },
 
     footer: { ...T.caption, color: V4.ink4, textAlign: 'center', marginTop: 28 },
