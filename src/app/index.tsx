@@ -8,6 +8,8 @@ type RouteTarget = '/onboarding' | '/login/LoginScreen' | '/main/MainScreen' | n
 
 export default function Index() {
     const [target, setTarget] = useState<RouteTarget>(null);
+    // 카트가 깃발에 닿은 뒤에 넘어간다 — 갈 곳이 정해지기 전에는 깃발 앞에서 기다린다
+    const [arrived, setArrived] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -27,5 +29,6 @@ export default function Index() {
         return () => { cancelled = true; };
     }, []);
 
-    return target ? <Redirect href={target} /> : <AppLoadingScreen />;
+    if (target && arrived) return <Redirect href={target} />;
+    return <AppLoadingScreen variant="splash" ready={!!target} onFinish={() => setArrived(true)} />;
 }
