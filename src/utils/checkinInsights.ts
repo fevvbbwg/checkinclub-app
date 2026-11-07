@@ -119,3 +119,79 @@ export function computeInsights(all: CheckInFeedItem[], now = new Date()): Insig
         line,
     };
 }
+
+/* ------------------------------------------------------------ 통계 차트용 집계 */
+
+export const TIME_BANDS = ['새벽', '오전', '오후', '저녁', '심야'] as const;
+
+/** 0~5시 새벽 · 6~11시 오전 · 12~17시 오후 · 18~21시 저녁 · 22~23시 심야 */
+function bandOf(hour: number) {
+    if (hour < 6) return 0;
+    if (hour < 12) return 1;
+    if (hour < 18) return 2;
+    if (hour < 22) return 3;
+    return 4;
+}
+
+export interface ChartStats {
+    /** 그해 끝낸 체크인 수 */
+    yearTotal: number;
+    /** 그해 달별 체크인 수 (1월 = 0) */
+    months: number[];
+    /** 요일별 체크인 수 (월 = 0) */
+    byDow: number[];
+    /** [시간대][요일] 체크인 수 */
+    matrix: number[][];
+    /** 그해 1월 1일부터 오늘까지 주마다 쌓인 누적 수 */
+    cumulative: number[];
+    /** 누적 주행거리(km) */
+    distance: number;
+}
+
+export function chartStats(all: CheckInFeedItem[], now = new Date()): ChartStats {
+    const year = now.getFullYear();
+    const items = all.filter(isDone);
+    const months = new Array(12).fill(0) as number[];
+    const byDow = [0, 0, 0, 0, 0, 0, 0];
+    const matrix = TIME_BANDS.map(() => [0, 0, 0, 0, 0, 0, 0]);
+    const perDay = new Map<string, number>();
+    let yearTotal = 0;
+    let distance = 0;
+
+    items.forEach((it) => {
+        distance += it.distanceEarned ?? 0;
+        const key = dayOf(it);
+        const [y, m, d] = key.split('-').map(Number);
+        if (!y || !m || !d) return;
+        const dow = dowIndex(new Date(y, m - 1, d));
+        byDow[dow] += 1;
+        const hour = Number((it.checkinTime || '').slice(11, 13));
+        if (!Number.isNaN(hour) && (it.checkinTime || '').length >= 13) matrix[bandOf(hour)][dow] += 1;
+        if (y === year) {
+            yearTotal += 1;
+            months[m - 1] += 1;
+            perDay.set(key, (perDay.get(key) ?? 0) + 1);
+        }
+    });
+
+    const cumulative: number[] = [];
+    let run = 0;
+    const start = new Date(year, 0, 1);
+    const today = startOfDay(now);
+    for (let t = start.getTime(), i = 0; t <= today.getTime(); t += DAY, i += 1) {
+        run += perDay.get(ymdLocal(new Date(t))) ?? 0;
+        if (i % 7 === 6 || t + DAY > today.getTime()) cumulative.push(run);
+    }
+
+    return { yearTotal, months, byDow, matrix, cumulative, distance: Math.round(distance * 10) / 10 };
+}
+
+/** 목표별 체크인 수, 많은 순서 */
+export function goalCounts(all: CheckInFeedItem[]) {
+    const map = new Map<string, number>();
+    all.filter(isDone).forEach((it) => {
+        const t = it.goalTitle || it.actionTitle || '기타';
+        map.set(t, (map.get(t) ?? 0) + 1);
+    });
+    return Array.from(map.entries()).map(([title, n]) => ({ title, n })).sort((a, b) => b.n - a.n);
+}

@@ -1,38 +1,37 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, ScrollView, type ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import Animated, {
-    Extrapolation,
+    Easing,
     FadeInDown,
-    interpolate,
-    SharedValue,
-    useAnimatedScrollHandler,
     useAnimatedStyle,
+    useReducedMotion,
     useSharedValue,
+    withDelay,
+    withSpring,
+    withTiming,
     ZoomIn,
 } from 'react-native-reanimated';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
-import { resolveImageUrl } from '@utils/image';
-import { CheckInFeedItem } from '@/types/goal';
+import { CheckInFeedItem, GoalResponse } from '@/types/goal';
 import Card from '@components/v4/Card';
-import Press from '@components/v4/Press';
-import MorphText from '@components/v4/MorphText';
-import Supervisor from '@components/supervisor/Supervisor';
-import { useSupervisor } from '@/context/SupervisorContext';
-import { R4, T, V4 } from '@/constants/v4';
 import Chip from '@components/v4/Chip';
-import CheckInInsights from './CheckInInsights';
+import MorphText from '@components/v4/MorphText';
+import Press from '@components/v4/Press';
+import Progress from '@components/v4/Progress';
+import { chartStats, computeInsights, DOW_LABELS, goalCounts, TIME_BANDS } from '@utils/checkinInsights';
+import { streakRuns } from '@utils/checkinSummary';
+import { Spring, T, V4 } from '@/constants/v4';
+import { CardHead, CoachCard, EmptyCard } from './recordKit';
 
 const INK = V4.ink;
-const INK_2 = V4.ink2;
 const MUTED = V4.ink2;
 const FAINT = V4.ink3;
 const ACCENT = V4.red;
 const GROOVE = V4.surface2;
 const LINE = V4.line;
 
-/** 필름 아래 트랙을 달리는 건 이제 자동차가 아니라 내 감독관 */
-const CAR_W = 40;
-const FLAG_W = 22;
 /** 히트맵 단계 — 목표 히트맵과 같은 5단 빨강 */
 const HEAT = [V4.surface2, V4.redTint, '#FF9AA6', V4.coral, V4.red];
 
@@ -40,6 +39,11 @@ const LANE_DAYS = 35;
 const HEAT_WEEKS = 52;
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 const MON = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+
+const rise = (i: number) => FadeInDown.delay(40 + Math.min(i, 8) * 60).springify().damping(18);
+
+let gid = 0;
+const useGradientId = (p: string) => useMemo(() => `${p}${gid++}`, [p]);
 
 function ymd(d: Date) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -75,6 +79,7 @@ export function goalsOf(items: CheckInFeedItem[]) {
         .map(([title, n]) => ({ title, n }));
 }
 
+/** 목표 칩 — 맨 앞 '전체'(null)부터. 줄이 넘치면 다음 줄로 흐른다 */
 export function GoalChips({
     items,
     value,
@@ -82,15 +87,10 @@ export function GoalChips({
 }: {
     items: CheckInFeedItem[];
     value: string | null;
-    onChange: (v: string) => void;
+    onChange: (v: string | null) => void;
 }) {
     const goals = useMemo(() => goalsOf(items), [items]);
-
-    useEffect(() => {
-        if (!value && goals.length > 0) onChange(goals[0].title);
-    }, [value, goals]);
-
-    if (goals.length === 0) return null;
+    if (goals.length < 2) return null;
 
     return (
         <ScrollView
@@ -99,12 +99,10 @@ export function GoalChips({
             contentContainerStyle={styles.chipRow}
             style={styles.chipScroll}
         >
-            {goals.map((g) => {
-                const on = g.title === value;
-                return (
-                    <Chip key={g.title} label={g.title} count={g.n} active={on} onPress={() => onChange(g.title)} />
-                );
-            })}
+            <Chip label="전체" active={value === null} onPress={() => onChange(null)} />
+            {goals.map((g) => (
+                <Chip key={g.title} label={g.title} active={g.title === value} onPress={() => onChange(g.title)} />
+            ))}
         </ScrollView>
     );
 }
@@ -165,11 +163,7 @@ function LapChart({ items }: { items: CheckInFeedItem[] }) {
         <Card style={styles.card}>
             <SectionLabel sub={rangeLabel}>랩 차트</SectionLabel>
             {lanes.map((lane, li) => (
-                <Animated.View
-                    key={lane.title}
-                    entering={FadeInDown.delay(Math.min(li, 6) * 60).springify().damping(18)}
-                    style={[styles.lane, li > 0 && styles.laneDivider]}
-                >
+                <View key={lane.title} style={[styles.lane, li > 0 && styles.laneDivider]}>
                     <View style={styles.laneHead}>
                         <Text style={styles.laneName} numberOfLines={1}>{lane.title}</Text>
                         <Text style={styles.laneLap}>LAP {lane.done} / {LANE_DAYS}</Text>
@@ -197,7 +191,7 @@ function LapChart({ items }: { items: CheckInFeedItem[] }) {
                             ? <Text style={styles.streak}>{lane.streak}일 연속</Text>
                             : '연속 끊김'}
                     </Text>
-                </Animated.View>
+                </View>
             ))}
         </Card>
     );
@@ -339,475 +333,367 @@ export function YearHeatmap({ items }: { items: CheckInFeedItem[] }) {
     );
 }
 
-/* ------------------------------------------------------------- 필름 스트립 */
+/* ----------------------------------------------------------- 통계 차트 조각 */
 
-function Polaroid({
-    item,
-    index,
-    scrollX,
-    page,
-    card,
-}: {
-    item: CheckInFeedItem;
-    index: number;
-    scrollX: SharedValue<number>;
-    page: number;
-    card: number;
-}) {
-    const anim = useAnimatedStyle(() => {
-        const range = [(index - 1) * page, index * page, (index + 1) * page];
-        return {
-            transform: [
-                { perspective: 900 },
-                { translateX: interpolate(scrollX.value, range, [page * 0.14, 0, -page * 0.14], Extrapolation.CLAMP) },
-                { rotateY: `${interpolate(scrollX.value, range, [26, 0, -26], Extrapolation.CLAMP)}deg` },
-                { rotateZ: `${interpolate(scrollX.value, range, [3.5, 0, -3.5], Extrapolation.CLAMP)}deg` },
-                { scale: interpolate(scrollX.value, range, [0.86, 1, 0.86], Extrapolation.CLAMP) },
-            ],
-            opacity: interpolate(scrollX.value, range, [0.45, 1, 0.45], Extrapolation.CLAMP),
-        };
-    });
-
+/** 빨강에서 산호로 번지는 큰 숫자 — 글자 폭을 먼저 재고 그 크기로 그린다 */
+function GradientNumber({ value }: { value: number }) {
+    const id = useGradientId('statNum');
+    const [w, setW] = useState(0);
+    const text = value.toLocaleString('ko-KR');
     return (
-        <View style={[styles.page, { width: page }]}>
-            <Animated.View style={[styles.polaroid, { width: card }, anim]}>
-                <View style={styles.polaroidShot}>
-                    <Image
-                        source={{ uri: resolveImageUrl(item.proofImageUrl) }}
-                        style={styles.shotImg}
-                        resizeMode="cover"
-                    />
-                </View>
-                <View style={styles.polaroidCaption}>
-                    <Text style={styles.frameDate}>
-                        {dayKey(item).slice(5).replace('-', '.')}
-                        {'  '}
-                        <Text style={styles.frameTime}>{(item.checkinTime || '').slice(11, 16)}</Text>
-                    </Text>
-                    <Text style={styles.frameGoal} numberOfLines={1}>{item.actionTitle}</Text>
-                    {!!item.note && (
-                        <Text style={styles.frameNote} numberOfLines={2}>{item.note}</Text>
-                    )}
-                </View>
-            </Animated.View>
+        <View style={styles.bigWrap}>
+            <Text style={[styles.bigNum, styles.measure]} onLayout={(e) => setW(Math.ceil(e.nativeEvent.layout.width))}>
+                {text}
+            </Text>
+            {w > 0 && (
+                <Animated.View entering={ZoomIn.springify().damping(14)}>
+                    <Svg width={w + 4} height={70}>
+                        <Defs>
+                            <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0.3">
+                                <Stop offset="0" stopColor={V4.redDeep} />
+                                <Stop offset="0.55" stopColor={V4.red} />
+                                <Stop offset="1" stopColor={V4.coral} />
+                            </LinearGradient>
+                        </Defs>
+                        <SvgText
+                            x={(w + 4) / 2}
+                            y={56}
+                            textAnchor="middle"
+                            fill={`url(#${id})`}
+                            fontFamily="WantedSans-Bold"
+                            fontSize={58}
+                            letterSpacing={-2.4}
+                        >
+                            {text}
+                        </SvgText>
+                    </Svg>
+                </Animated.View>
+            )}
         </View>
     );
 }
 
-export function CheckInFilmTab({ items, goal }: { items: CheckInFeedItem[]; goal: string | null }) {
-    const { supervisor } = useSupervisor();
-    const shots = useMemo(
-        () =>
-            items.filter(
-                (it) =>
-                    !!it.proofImageUrl &&
-                    (!goal || (it.goalTitle || it.actionTitle || '기타') === goal),
-            ),
-        [items, goal],
+/** 바닥에서 스프링으로 솟는 기둥 하나 */
+function Bar({ height, delay, dim }: { height: number; delay: number; dim?: boolean }) {
+    const reduced = useReducedMotion();
+    const id = useGradientId('statBar');
+    const h = useSharedValue(reduced ? height : 0);
+    useEffect(() => {
+        h.value = reduced ? height : withDelay(delay, withSpring(height, Spring.gentle));
+    }, [height, delay, reduced, h]);
+    const style = useAnimatedStyle(() => ({ height: Math.max(0, h.value) }));
+    return (
+        <Animated.View style={[styles.bar, dim && styles.barDim, style]}>
+            <Svg width="100%" height={Math.max(height, 1)} style={styles.barSvg}>
+                <Defs>
+                    <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                        <Stop offset="0" stopColor={V4.coral} />
+                        <Stop offset="1" stopColor={V4.red} />
+                    </LinearGradient>
+                </Defs>
+                <Rect width="100%" height={Math.max(height, 1)} fill={`url(#${id})`} />
+            </Svg>
+        </Animated.View>
     );
-    const { width } = useWindowDimensions();
-    const page = Math.round(width - 36);
-    const card = Math.round(page * 0.74);
+}
 
-    const scrollX = useSharedValue(0);
-    const [current, setCurrent] = useState(0);
-    const [trackW, setTrackW] = useState(0);
+/** 막대를 누르면 아래 줄에 그 값이 뜬다. 고른 막대 말고는 살짝 흐려진다 */
+function BarChart({
+    data,
+    plot,
+    hint,
+    unit = '회',
+}: {
+    data: { label: string; value: number; tip: string }[];
+    plot: number;
+    hint: string;
+    unit?: string;
+}) {
+    const [picked, setPicked] = useState<number | null>(null);
+    const max = Math.max(1, ...data.map((d) => d.value));
+    return (
+        <View>
+            <View style={styles.bars} accessibilityLabel={data.map((d) => `${d.tip} ${d.value}${unit}`).join(', ')}>
+                {data.map((d, i) => (
+                    <Pressable
+                        key={d.label}
+                        style={styles.barCol}
+                        onPress={() => setPicked((p) => (p === i ? null : i))}
+                    >
+                        <Text style={[styles.barValue, picked === i && styles.barValueOn]}>{d.value}</Text>
+                        <View style={[styles.barPlot, { height: plot }]}>
+                            <Bar
+                                height={d.value === 0 ? 3 : Math.max(5, (d.value / max) * plot)}
+                                delay={80 + i * 40}
+                                dim={picked !== null && picked !== i}
+                            />
+                        </View>
+                        <Text style={[styles.barLabel, picked === i && styles.barLabelOn]} numberOfLines={1}>{d.label}</Text>
+                    </Pressable>
+                ))}
+            </View>
+            <Text style={styles.note} accessibilityLiveRegion="polite">
+                {picked !== null ? `${data[picked].tip} · ${data[picked].value}${unit}` : hint}
+            </Text>
+        </View>
+    );
+}
+
+/** 올해 누적 체크인 — 주마다 쌓인 수를 선으로, 아래는 연한 빨강 면. 왼쪽부터 그려진다 */
+function CumulativeChart({ series, total }: { series: number[]; total: number }) {
+    const reduced = useReducedMotion();
+    const id = useGradientId('statArea');
+    const [w, setW] = useState(0);
+    const reveal = useSharedValue(reduced ? 1 : 0);
+    const H = 116;
+    const PAD_T = 24;
 
     useEffect(() => {
-        setCurrent(0);
-        scrollX.value = 0;
-    }, [goal]);
+        if (w > 0 && !reduced) reveal.value = withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) });
+    }, [w, reduced, reveal]);
+    const clip = useAnimatedStyle(() => ({ width: w * reveal.value }));
 
-    const onScroll = useAnimatedScrollHandler((e) => {
-        scrollX.value = e.contentOffset.x;
-    });
-
-    const lastPage = Math.max(shots.length - 1, 1) * page;
-    const runway = Math.max(trackW - CAR_W - FLAG_W, 0);
-
-    const carStyle = useAnimatedStyle(() => {
-        const x = interpolate(scrollX.value, [0, lastPage], [0, runway], Extrapolation.CLAMP);
-        // 넘길 때마다 살짝 튀어오르게
-        const hop = Math.abs(Math.sin((scrollX.value / page) * Math.PI)) * -5;
-        return { transform: [{ translateX: x }, { translateY: hop }] };
-    });
-
-    const tailStyle = useAnimatedStyle(() => ({
-        transform: [
-            {
-                translateX: interpolate(
-                    scrollX.value,
-                    [0, lastPage],
-                    [CAR_W / 2 - 7, runway + CAR_W / 2 - 7],
-                    Extrapolation.CLAMP,
-                ),
-            },
-            { rotate: '45deg' },
-        ],
+    const n = Math.max(series.length, 2);
+    const max = Math.max(1, ...series);
+    const pts = (series.length === 1 ? [series[0], series[0]] : series).map((v, i) => ({
+        x: (i / (n - 1)) * (w - 8) + 4,
+        y: H - 4 - (v / max) * (H - PAD_T - 4),
     }));
-
-    const shot = shots[current];
-    const feedback =
-        shot?.aiFeedback?.trim() ||
-        shot?.note?.trim() ||
-        '이 랩은 AI 코멘트가 없어요. 사진만 남겼습니다.';
-
-    if (shots.length === 0) {
-        return (
-            <Card style={[styles.card, styles.empty]}>
-                <Ionicons name="camera-outline" size={30} color={V4.ink4} />
-                <Text style={styles.emptyText}>아직 사진 인증이 없어요</Text>
-                <Text style={styles.emptySub}>사진으로 인증하면 여기에 쌓입니다</Text>
-            </Card>
-        );
-    }
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const area = `${line} L${pts[pts.length - 1].x.toFixed(1)} ${H} L${pts[0].x.toFixed(1)} ${H} Z`;
+    const end = pts[pts.length - 1];
+    // 한 해를 52주로 펴서 분기 첫 달의 자리를 잡는다
+    const ticks = [0, 3, 6, 9].map((m) => ({ m, at: Math.round((new Date(new Date().getFullYear(), m, 1).getTime() - new Date(new Date().getFullYear(), 0, 1).getTime()) / (7 * 86400000)) }))
+        .filter((t) => t.at < series.length);
 
     return (
-        <View style={styles.filmWrap}>
-            <View style={styles.filmHead}>
-                <Text style={styles.sectionLabel}>필름 스트립</Text>
-                <Text style={styles.sectionSub}>{current + 1} / {shots.length}</Text>
+        <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+            <View style={{ height: H }}>
+                {w > 0 && (
+                    <Animated.View style={[styles.lineClip, clip]}>
+                        <Svg width={w} height={H}>
+                            <Defs>
+                                <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                                    <Stop offset="0" stopColor={V4.red} stopOpacity={0.22} />
+                                    <Stop offset="1" stopColor={V4.red} stopOpacity={0.03} />
+                                </LinearGradient>
+                            </Defs>
+                            <Path d={area} fill={`url(#${id})`} />
+                            <Path d={line} stroke={V4.red} strokeWidth={2.2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+                            <Circle cx={end.x} cy={end.y} r={4.5} fill={V4.red} />
+                        </Svg>
+                    </Animated.View>
+                )}
+                {w > 0 && (
+                    <Text style={[styles.lineTotal, { right: Math.max(0, w - end.x - 4), top: Math.max(0, end.y - 24) }]}>
+                        {total}회
+                    </Text>
+                )}
             </View>
-
-            <View style={styles.deck}>
-                <Animated.ScrollView
-                    horizontal
-                    pagingEnabled
-                    showsHorizontalScrollIndicator={false}
-                    decelerationRate="fast"
-                    snapToInterval={page}
-                    disableIntervalMomentum
-                    onScroll={onScroll}
-                    scrollEventThrottle={16}
-                    onMomentumScrollEnd={(e) =>
-                        setCurrent(Math.round(e.nativeEvent.contentOffset.x / page))
-                    }
-                    style={{ marginHorizontal: -18 }}
-                    contentContainerStyle={{ paddingHorizontal: 18 }}
-                >
-                    {shots.map((it, i) => (
-                        <Polaroid
-                            key={it.checkInId}
-                            item={it}
-                            index={i}
-                            scrollX={scrollX}
-                            page={page}
-                            card={card}
-                        />
-                    ))}
-                </Animated.ScrollView>
-            </View>
-
-            <Animated.View
-                    key={current}
-                    entering={FadeInDown.duration(300).springify().damping(16)}
-                    style={styles.bubbleWrap}
-                >
-                    <View style={styles.bubble}>
-                        <View style={styles.bubbleHead}>
-                            <Ionicons name="sparkles" size={14} color={V4.red} />
-                            <Text style={styles.bubbleLabel}>AI 피드백</Text>
-                        </View>
-                        <Text style={styles.bubbleText} numberOfLines={4}>{feedback}</Text>
-                    </View>
-                <Animated.View style={[styles.tail, tailStyle]} />
-            </Animated.View>
-
-            <View style={styles.track} onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}>
-                <View style={styles.trackLine} pointerEvents="none" />
-                <View style={styles.finish} pointerEvents="none">
-                    <Ionicons name="flag" size={20} color={V4.ink} />
-                </View>
-                <Animated.View style={[styles.car, carStyle]} pointerEvents="none">
-                    <Supervisor config={supervisor} size={CAR_W} still interactive={false} />
-                </Animated.View>
-            </View>
-
-            <Text style={styles.filmHint}>옆으로 넘겨보세요</Text>
-        </View>
-    );
-}
-
-/* ----------------------------------------------------------------- 타임라인 */
-
-const TIMELINE_DAYS = 90;
-
-type DayStatus = 'done' | 'missed' | 'today' | 'future';
-
-interface TimelineDay {
-    date: string;
-    status: DayStatus;
-    checkIns: CheckInFeedItem[];
-    streakEnd: number;
-    monthMark?: string;
-}
-
-function TrackNode({ status }: { status: DayStatus }) {
-    if (status === 'done') {
-        return (
-            <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.nodeDone}>
-                <Ionicons name="checkmark" size={12} color={V4.onRed} />
-            </Animated.View>
-        );
-    }
-    if (status === 'missed') {
-        return (
-            <View style={styles.nodeMissed}>
-                <Ionicons name="close" size={10} color={V4.ink4} />
-            </View>
-        );
-    }
-    if (status === 'today') return <View style={styles.nodeToday} />;
-    return <View style={styles.nodeFuture} />;
-}
-
-function TimelineRow({ day, isLast }: { day: TimelineDay; isLast: boolean }) {
-    const [open, setOpen] = useState(false);
-    const shots = day.checkIns.filter((c) => !!c.proofImageUrl);
-    const advices = day.checkIns.filter((c) => !!c.aiFeedback?.trim());
-
-    return (
-        <View>
-            {!!day.monthMark && (
-                <View style={styles.monthDivider}>
-                    <Text style={styles.monthDividerText}>{day.monthMark}</Text>
-                    <View style={styles.monthDividerLine} />
-                </View>
-            )}
-
-            <Press
-                scale={day.checkIns.length ? 0.98 : 1}
-                haptic={day.checkIns.length ? 'select' : 'none'}
-                onPress={() => day.checkIns.length && setOpen((v) => !v)}
-                style={styles.tlRow}
-            >
-                <Text style={[styles.tlDate, day.status === 'today' && styles.tlDateToday]}>
-                    {day.date.slice(5).replace('-', '/')}
-                </Text>
-
-                <View style={styles.tlRail}>
-                    <View style={[styles.railLine, day.status === 'done' && styles.railLineOn, isLast && styles.railLineEnd]} />
-                    <TrackNode status={day.status} />
-                </View>
-
-                <View style={styles.tlBody}>
-                    {day.checkIns.length === 0 ? (
-                        day.status === 'missed' ? (
-                            <Text style={styles.tlMissed}>미완주</Text>
-                        ) : null
-                    ) : (
-                        <>
-                            <View style={styles.tlHeadRow}>
-                                <Text style={styles.tlTitle} numberOfLines={1}>
-                                    {day.checkIns[0].actionTitle}
-                                    {day.checkIns.length > 1 ? ` 외 ${day.checkIns.length - 1}건` : ''}
-                                </Text>
-                                <Text style={styles.tlTime}>
-                                    {(day.checkIns[0].checkinTime || '').slice(11, 16)}
-                                </Text>
-                            </View>
-
-                            {day.streakEnd >= 3 && (
-                                <Text style={styles.tlStreak}>{day.streakEnd}일 연속</Text>
-                            )}
-
-                            {!open && advices.length > 0 && (
-                                <View style={styles.tlAiPeek}>
-                                    <Ionicons name="sparkles" size={13} color={V4.red} />
-                                    <Text style={styles.tlAiPeekText} numberOfLines={1}>
-                                        {advices[0].aiFeedback!.trim()}
-                                    </Text>
-                                    {advices.length > 1 && (
-                                        <Text style={styles.tlAiPeekMore}>+{advices.length - 1}</Text>
-                                    )}
-                                </View>
-                            )}
-
-                            {shots.length > 0 && (
-                                <View style={styles.tlShots}>
-                                    {shots.slice(0, open ? shots.length : 3).map((c) => (
-                                        <Image
-                                            key={c.checkInId}
-                                            source={{ uri: resolveImageUrl(c.proofImageUrl) }}
-                                            style={styles.tlShot}
-                                            resizeMode="cover"
-                                        />
-                                    ))}
-                                </View>
-                            )}
-
-                            {open && (
-                                <View style={styles.tlDetail}>
-                                    {day.checkIns.map((c) => (
-                                        <View key={c.checkInId} style={styles.tlDetailRow}>
-                                            <Text style={styles.tlDetailTime}>
-                                                {(c.checkinTime || '').slice(11, 16)}
-                                            </Text>
-                                            <View style={{ flex: 1, gap: 3 }}>
-                                                <Text style={styles.tlDetailTitle}>{c.actionTitle}</Text>
-                                                {!!c.note && (
-                                                    <Text style={styles.tlDetailNote}>{c.note}</Text>
-                                                )}
-                                                {!!c.aiFeedback?.trim() && (
-                                                    <View style={styles.tlAiCard}>
-                                                        <View style={styles.tlAiHead}>
-                                                            <Ionicons name="sparkles" size={13} color={V4.red} />
-                                                            <Text style={styles.tlAiLabel}>AI 조언</Text>
-                                                        </View>
-                                                        <Text style={styles.tlAiText}>
-                                                            {c.aiFeedback!.trim()}
-                                                        </Text>
-                                                    </View>
-                                                )}
-                                            </View>
-                                        </View>
-                                    ))}
-                                </View>
-                            )}
-                        </>
-                    )}
-                </View>
-            </Press>
-        </View>
-    );
-}
-
-export function CheckInTimelineTab({ items, goal }: { items: CheckInFeedItem[]; goal: string | null }) {
-    const scoped = useMemo(
-        () => (goal ? items.filter((it) => (it.goalTitle || it.actionTitle || '기타') === goal) : items),
-        [items, goal],
-    );
-
-    const { days, range, doneCount } = useMemo(() => {
-        const byDay = new Map<string, CheckInFeedItem[]>();
-        scoped.forEach((it) => {
-            const k = dayKey(it);
-            if (!k) return;
-            if (!byDay.has(k)) byDay.set(k, []);
-            byDay.get(k)!.push(it);
-        });
-
-        const today = new Date();
-        const keys = Array.from(byDay.keys()).sort();
-        const latestKey = keys[keys.length - 1];
-        const firstKey = keys[0];
-        const anchor = latestKey && latestKey < ymd(today) ? new Date(latestKey) : today;
-
-        // 목표가 선택되면 그 목표의 첫 체크인 ~ 마지막 체크인 구간을 그린다
-        let span = TIMELINE_DAYS;
-        if (goal && firstKey && latestKey) {
-            const diff = Math.round(
-                (new Date(latestKey).getTime() - new Date(firstKey).getTime()) / 86400000,
-            );
-            span = Math.min(Math.max(diff + 3, 7), 180);
-        }
-
-        const out: TimelineDay[] = [];
-        let lastMonth = -1;
-        let run = 0;
-        const todayKey = ymd(today);
-
-        for (let i = span - 1; i >= 0; i--) {
-            const d = new Date(anchor);
-            d.setDate(anchor.getDate() - i);
-            const key = ymd(d);
-            const checkIns = (byDay.get(key) ?? []).sort((a, b) =>
-                (a.checkinTime ?? '').localeCompare(b.checkinTime ?? ''),
-            );
-
-            let status: DayStatus;
-            if (checkIns.length > 0) status = 'done';
-            else if (key === todayKey) status = 'today';
-            else if (key > todayKey) status = 'future';
-            else status = 'missed';
-
-            run = status === 'done' ? run + 1 : 0;
-
-            const m = d.getMonth();
-            const monthMark = m !== lastMonth ? MON[m] : undefined;
-            lastMonth = m;
-
-            out.push({ date: key, status, checkIns, streakEnd: run, monthMark });
-        }
-
-        // 연속 배지는 구간의 마지막 날에만
-        for (let i = 0; i < out.length - 1; i++) {
-            if (out[i + 1].status === 'done') out[i].streakEnd = 0;
-        }
-
-        return {
-            days: out,
-            range: `${out[0].date.slice(5).replace('-', '.')} ~ ${out[out.length - 1].date.slice(5).replace('-', '.')}`,
-            doneCount: out.filter((d) => d.status === 'done').length,
-        };
-    }, [scoped, goal]);
-
-    if (scoped.length === 0) {
-        return (
-            <Card style={[styles.card, styles.empty]}>
-                <Ionicons name="calendar-outline" size={30} color={V4.ink4} />
-                <Text style={styles.emptyText}>아직 체크인 기록이 없어요</Text>
-                <Text style={styles.emptySub}>오늘의 체크인을 시작하면 쌓입니다</Text>
-            </Card>
-        );
-    }
-
-    return (
-        <View>
-            <View style={styles.filmHead}>
-                <Text style={styles.sectionLabel}>타임라인</Text>
-                <Text style={styles.sectionSub}>{range} · {doneCount}일 달림</Text>
-            </View>
-
-            <Card style={[styles.card, { marginTop: 12, paddingHorizontal: 12 }]}>
-                <View style={styles.tlCap}>
-                    <View style={styles.tlCapRail} />
-                    <View style={styles.capNode}>
-                        <Ionicons name="flag" size={12} color={V4.onRed} />
-                    </View>
-                    <Text style={styles.capLabel}>START</Text>
-                </View>
-
-                {days.map((d, i) => (
-                    <TimelineRow key={d.date} day={d} isLast={i === days.length - 1} />
+            <View style={styles.lineAxis}>
+                {w > 0 && ticks.map((t) => (
+                    <Text key={t.m} style={[styles.axisLabel, { left: (t.at / (n - 1)) * (w - 8) }]}>{t.m + 1}월</Text>
                 ))}
+            </View>
+        </View>
+    );
+}
 
-                <View style={styles.tlCap}>
-                    <View style={styles.tlCapRailTop} />
-                    <View style={styles.capNodeInk}>
-                        <Ionicons name="flag" size={12} color={V4.bg} />
-                    </View>
-                    <Text style={styles.capLabel}>NOW</Text>
+/** 요일 × 시간대 — 진할수록 많이 한 칸 */
+function DowTimeMatrix({ matrix }: { matrix: number[][] }) {
+    const max = Math.max(1, ...matrix.flat());
+    const lv = (n: number) => (n === 0 ? 0 : Math.min(4, Math.ceil((n / max) * 4)));
+    return (
+        <View style={styles.mx}>
+            <View style={styles.mxRow}>
+                <View style={styles.mxLabel} />
+                {DOW_LABELS.map((d) => <Text key={d} style={styles.mxHead}>{d}</Text>)}
+            </View>
+            {matrix.map((row, r) => (
+                <View key={TIME_BANDS[r]} style={styles.mxRow}>
+                    <Text style={[styles.mxLabel, styles.mxLabelText]}>{TIME_BANDS[r]}</Text>
+                    {row.map((n, c) => {
+                        const l = lv(n);
+                        return (
+                            <View
+                                key={c}
+                                style={[styles.mxCell, { backgroundColor: HEAT[l] }]}
+                                accessibilityLabel={`${DOW_LABELS[c]}요일 ${TIME_BANDS[r]} ${n}회`}
+                            >
+                                {n > 0 && <Text style={[styles.mxNum, l >= 3 && styles.mxNumOn]}>{n}</Text>}
+                            </View>
+                        );
+                    })}
                 </View>
-            </Card>
+            ))}
+            <View style={styles.legend}>
+                <Text style={styles.note}>진할수록 체크인이 많아요</Text>
+                <View style={styles.flex} />
+                <Text style={styles.legendText}>적게</Text>
+                {HEAT.map((c) => <View key={c} style={[styles.legendCell, { backgroundColor: c }]} />)}
+                <Text style={styles.legendText}>많이</Text>
+            </View>
+        </View>
+    );
+}
+
+function HBars({ rows, unit }: { rows: { title: string; value: number }[]; unit: string }) {
+    const max = Math.max(1, ...rows.map((r) => r.value));
+    return (
+        <View style={styles.hb}>
+            {rows.map((r, i) => (
+                <View key={r.title} style={styles.hbRow}>
+                    <View style={styles.hbHead}>
+                        <Text style={styles.hbTitle} numberOfLines={1}>{r.title}</Text>
+                        <Text style={styles.hbValue}>{r.value}{unit}</Text>
+                    </View>
+                    <Progress percent={unit === '%' ? r.value : (r.value / max) * 100} height={8} delay={100 + i * 60} />
+                </View>
+            ))}
         </View>
     );
 }
 
 /* ------------------------------------------------------------------- 탭 */
 
-export default function CheckInStatsTab({ items }: { items: CheckInFeedItem[] }) {
+/**
+ * 통계 — 감독관의 한 문단 · 올해 큰 숫자 · 쌓인 선 · 달 · 요일 · 시간대 · 목표 순서로.
+ * 숫자는 모두 체크인 기록에서 규칙으로 센다. 달성률만 목표 목록에서 가져온다.
+ */
+export default function CheckInStatsTab({
+    items,
+    goals,
+    goal,
+}: {
+    items: CheckInFeedItem[];
+    goals?: GoalResponse[] | null;
+    goal?: string | null;
+}) {
+    const year = new Date().getFullYear();
+    const s = useMemo(() => computeInsights(items), [items]);
+    const c = useMemo(() => chartStats(items), [items]);
+    const longest = useMemo(() => streakRuns(items)[0]?.days ?? 0, [items]);
+    const byGoal = useMemo(() => goalCounts(items).slice(0, 6), [items]);
+    const rates = useMemo(
+        () => (goals ?? [])
+            .filter((g) => !goal || g.title === goal)
+            .map((g) => ({ title: g.title, value: Math.round(g.completionRate ?? 0) }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 6),
+        [goals, goal],
+    );
+
     if (items.length === 0) {
-        return (
-            <Card style={[styles.card, styles.empty]}>
-                <Ionicons name="stats-chart-outline" size={30} color={V4.ink4} />
-                <Text style={styles.emptyText}>아직 통계를 낼 기록이 없어요</Text>
-                <Text style={styles.emptySub}>체크인이 쌓이면 여기에 그려집니다</Text>
-            </Card>
-        );
+        return <EmptyCard icon="stats-chart-outline" title="아직 통계를 낼 기록이 없어요" sub="체크인이 쌓이면 여기에 그려져요" />;
     }
+
+    const firstMonth = c.months.findIndex((n) => n > 0);
+    const thisMonth = new Date().getMonth();
+    const monthData = c.months
+        .slice(firstMonth < 0 ? thisMonth : firstMonth, thisMonth + 1)
+        .map((n, i) => {
+            const m = (firstMonth < 0 ? thisMonth : firstMonth) + i;
+            return { label: `${m + 1}월`, value: n, tip: `${m + 1}월` };
+        });
+    const dowData = DOW_LABELS.map((d, i) => ({ label: d, value: c.byDow[i], tip: `${d}요일` }));
+    const dowMax = Math.max(...c.byDow);
+    const dowMin = Math.min(...c.byDow);
+    const dowHint = dowMax === 0
+        ? '아직 요일별 기록이 없어요'
+        : dowMax - dowMin <= Math.max(2, dowMax * 0.2)
+            ? '요일별로 고르게 체크인했어요'
+            : `${DOW_LABELS[c.byDow.indexOf(dowMax)]}요일에 가장 많이 체크인했어요`;
 
     return (
         <View style={styles.stack}>
-            <CheckInInsights items={items} />
+            <Animated.View entering={rise(0)}>
+                <CoachCard
+                    line={s.line}
+                    mood={s.thisWeek > 0 ? 'happy' : 'idle'}
+                    action="감독관과 상의하기"
+                    onAction={() => router.push('/aiChat/AIChattingScreen' as any)}
+                />
+            </Animated.View>
+
+            <Animated.View entering={rise(1)} style={styles.hero}>
+                <GradientNumber value={c.yearTotal} />
+                <Text style={styles.heroLabel}>{year}년 누적 체크인</Text>
+            </Animated.View>
+
+            <Animated.View entering={rise(2)} style={styles.tiles}>
+                {[
+                    { n: `${s.streak}일`, l: '현재 연속' },
+                    { n: `${longest}일`, l: '최장 연속' },
+                    { n: `${c.distance}km`, l: '누적 거리' },
+                ].map((t) => (
+                    <View key={t.l} style={styles.tile}>
+                        <Text style={styles.tileNum} numberOfLines={1} adjustsFontSizeToFit>{t.n}</Text>
+                        <Text style={styles.tileLabel}>{t.l}</Text>
+                    </View>
+                ))}
+            </Animated.View>
+
+            <Animated.View entering={rise(3)}>
+                <Card>
+                    <CardHead icon="arrow-up-circle" color="#16A085" title="누적 체크인" />
+                    <CumulativeChart series={c.cumulative} total={c.yearTotal} />
+                </Card>
+            </Animated.View>
+
+            <Animated.View entering={rise(4)}>
+                <Card>
+                    <CardHead icon="bar-chart" color="#4D8DFF" title="월별 체크인" />
+                    <BarChart data={monthData} plot={96} hint="막대를 누르면 값이 보여요" />
+                </Card>
+            </Animated.View>
+
+            <Animated.View entering={rise(5)}>
+                <Card>
+                    <CardHead icon="calendar" color="#B05CE0" title="요일별 체크인" />
+                    <BarChart data={dowData} plot={80} hint={dowHint} />
+                </Card>
+            </Animated.View>
+
+            <Animated.View entering={rise(6)}>
+                <Card>
+                    <CardHead icon="time" color={V4.coral} title="요일 × 시간대" />
+                    <DowTimeMatrix matrix={c.matrix} />
+                </Card>
+            </Animated.View>
+
+            {!goal && byGoal.length > 1 && (
+                <Animated.View entering={rise(7)}>
+                    <Card>
+                        <CardHead icon="flag" color={V4.red} title="목표별 체크인" />
+                        <HBars rows={byGoal.map((g) => ({ title: g.title, value: g.n }))} unit="회" />
+                        <Text style={styles.note}>누적 체크인이 많은 순서예요</Text>
+                    </Card>
+                </Animated.View>
+            )}
+
+            {rates.length > 0 && (
+                <Animated.View entering={rise(8)}>
+                    <Card>
+                        <CardHead icon="trophy" color="#E8A400" title="목표별 달성률" />
+                        <HBars rows={rates} unit="%" />
+                    </Card>
+                </Animated.View>
+            )}
+
             <LapChart items={items} />
-            <YearHeatmap items={items} />
+
+            <Press scale={0.98} onPress={() => router.push('/report' as any)} style={styles.report}>
+                <Ionicons name="document-text-outline" size={18} color={V4.ink2} />
+                <Text style={styles.reportText}>퍼스널 리포트에서 자세히 보기</Text>
+                <Ionicons name="chevron-forward" size={16} color={V4.ink4} />
+            </Press>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    stack: { gap: 12 },
+    flex: { flex: 1 },
+    stack: { gap: 14 },
 
     card: { paddingVertical: 16, paddingHorizontal: 16 },
 
@@ -821,6 +707,53 @@ const styles = StyleSheet.create({
     sectionSub: { ...T.caption, color: FAINT },
     totalRow: { flexDirection: 'row', alignItems: 'flex-end' },
     totalNum: { ...T.bodyB, color: ACCENT },
+
+    /* 큰 숫자 · 타일 */
+    hero: { alignItems: 'center', marginTop: 4 },
+    bigWrap: { height: 70, alignItems: 'center', justifyContent: 'center' },
+    bigNum: { fontFamily: 'WantedSans-Bold', fontSize: 58, letterSpacing: -2.4 },
+    measure: { position: 'absolute', opacity: 0 },
+    heroLabel: { ...T.small, color: MUTED, marginTop: 2 },
+    tiles: { flexDirection: 'row', gap: 8 },
+    tile: { flex: 1, backgroundColor: V4.bg, borderRadius: 16, borderCurve: 'continuous', padding: 12, gap: 2 },
+    tileNum: { ...T.num, fontSize: 20, lineHeight: 25, color: INK, fontVariant: ['tabular-nums'] },
+    tileLabel: { ...T.small, color: MUTED },
+
+    /* 누적 선 */
+    lineClip: { position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' },
+    lineTotal: { position: 'absolute', ...T.caption, color: INK },
+    lineAxis: { height: 18, marginTop: 6 },
+    axisLabel: { position: 'absolute', ...T.caption, fontSize: 11, color: FAINT },
+
+    /* 막대 */
+    bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
+    barCol: { flex: 1, alignItems: 'center', gap: 4 },
+    barPlot: { alignSelf: 'stretch', justifyContent: 'flex-end', alignItems: 'center' },
+    bar: { width: '70%', maxWidth: 22, borderTopLeftRadius: 6, borderTopRightRadius: 6, overflow: 'hidden' },
+    barDim: { opacity: 0.35 },
+    barSvg: { position: 'absolute', bottom: 0 },
+    barValue: { ...T.caption, color: INK, fontVariant: ['tabular-nums'] },
+    barValueOn: { color: ACCENT },
+    barLabel: { ...T.caption, fontSize: 11, color: FAINT },
+    barLabelOn: { color: INK },
+    note: { ...T.small, color: MUTED, marginTop: 10 },
+
+    /* 요일 × 시간대 */
+    mx: { gap: 4 },
+    mxRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    mxLabel: { width: 30 },
+    mxLabelText: { ...T.caption, fontSize: 11, color: FAINT },
+    mxHead: { flex: 1, textAlign: 'center', ...T.caption, fontSize: 11, color: FAINT },
+    mxCell: { flex: 1, height: 30, borderRadius: 8, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+    mxNum: { ...T.caption, color: INK, fontVariant: ['tabular-nums'] },
+    mxNumOn: { color: V4.onRed },
+
+    /* 가로 막대 */
+    hb: { gap: 14 },
+    hbRow: { gap: 7 },
+    hbHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+    hbTitle: { flex: 1, ...T.bodyB, color: INK },
+    hbValue: { ...T.bodyB, color: INK, fontVariant: ['tabular-nums'] },
 
     /* 랩 차트 */
     lane: { gap: 9, paddingVertical: 12 },
@@ -859,148 +792,13 @@ const styles = StyleSheet.create({
     dowBarLow: { backgroundColor: V4.redTint },
     dowName: { ...T.caption, color: MUTED },
 
-    /* 필름 스트립 */
-    filmWrap: { gap: 14 },
-    filmHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 },
-    deck: { position: 'relative', paddingVertical: 6 },
-
-    bubbleWrap: { marginTop: 4 },
-    bubble: {
-        borderRadius: R4.md,
-        paddingVertical: 13,
-        paddingHorizontal: 15,
-        gap: 8,
-        backgroundColor: V4.redSoft,
-    },
-    bubbleHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    bubbleLabel: { ...T.caption, color: ACCENT },
-    bubbleText: { ...T.small, color: INK_2 },
-    tail: {
-        width: 14,
-        height: 14,
-        marginTop: -7,
-        backgroundColor: V4.redSoft,
-    },
-
-    track: { height: 48, justifyContent: 'center', marginTop: 10 },
-    trackLine: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        height: 3,
-        borderRadius: 2,
-        backgroundColor: GROOVE,
-    },
-    finish: { position: 'absolute', right: 0 },
-    car: { position: 'absolute', left: 0 },
-    page: { alignItems: 'center', justifyContent: 'center' },
-    polaroid: {
-        backgroundColor: V4.bg,
-        borderRadius: R4.md,
-        padding: 11,
-        paddingBottom: 14,
-        gap: 11,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: LINE,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.12,
-        shadowRadius: 24,
-        elevation: 6,
-    },
-    polaroidShot: { aspectRatio: 1, borderRadius: R4.sm, overflow: 'hidden', backgroundColor: GROOVE },
-    polaroidCaption: { gap: 4, paddingHorizontal: 2 },
-    shotImg: { width: '100%', height: '100%' },
-    frameDate: { ...T.bodyB, fontSize: 14, color: INK },
-    frameTime: { color: FAINT },
-    frameGoal: { ...T.small, color: MUTED },
-    frameNote: { ...T.small, color: FAINT },
-    filmHint: { ...T.caption, color: FAINT, textAlign: 'center' },
-
     /* 목표 칩 */
-    chipScroll: { marginHorizontal: -20 },
-    chipRow: { gap: 8, paddingHorizontal: 20 },
+    chipScroll: { marginHorizontal: -20, flexGrow: 0 },
+    chipRow: { gap: 6, paddingHorizontal: 20 },
 
-    /* 타임라인 */
-    tlRow: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 48 },
-    tlDate: { width: 46, ...T.caption, color: FAINT, paddingTop: 6, textAlign: 'right' },
-    tlDateToday: { color: ACCENT },
-    tlRail: { width: 34, alignItems: 'center', paddingTop: 4 },
-    railLine: {
-        position: 'absolute',
-        top: 0,
-        bottom: -4,
-        width: 2,
-        backgroundColor: GROOVE,
+    report: {
+        flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52,
+        paddingHorizontal: 16, borderRadius: 16, borderCurve: 'continuous', backgroundColor: V4.bg,
     },
-    railLineOn: { backgroundColor: V4.redTint },
-    railLineEnd: { bottom: 12 },
-    nodeDone: {
-        width: 20, height: 20, borderRadius: 10, backgroundColor: ACCENT,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    nodeMissed: {
-        width: 18, height: 18, borderRadius: 9, marginTop: 1,
-        backgroundColor: V4.surface,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    nodeToday: {
-        width: 20, height: 20, borderRadius: 10,
-        borderWidth: 2.5, borderColor: ACCENT,
-        backgroundColor: V4.bg,
-    },
-    nodeFuture: {
-        width: 10, height: 10, borderRadius: 5, marginTop: 5,
-        backgroundColor: GROOVE,
-    },
-    tlBody: { flex: 1, paddingTop: 4, paddingBottom: 10, gap: 5 },
-    tlHeadRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-    tlTitle: { flex: 1, ...T.bodyB, fontSize: 14, color: INK },
-    tlTime: { ...T.caption, color: FAINT },
-    tlMissed: { ...T.caption, color: V4.ink4 },
-    tlStreak: { ...T.caption, color: ACCENT },
-    tlShots: { flexDirection: 'row', gap: 5, flexWrap: 'wrap' },
-    tlShot: { width: 44, height: 44, borderRadius: R4.sm, backgroundColor: GROOVE },
-    tlDetail: { gap: 8, marginTop: 4, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: LINE },
-    tlDetailRow: { flexDirection: 'row', gap: 10 },
-    tlDetailTime: { width: 40, ...T.caption, color: FAINT },
-    tlDetailTitle: { ...T.small, color: INK_2 },
-    tlDetailNote: { ...T.small, color: FAINT },
-
-    tlAiPeek: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-    tlAiPeekText: { flex: 1, ...T.small, color: INK_2 },
-    tlAiPeekMore: { ...T.caption, color: ACCENT },
-    tlAiCard: {
-        marginTop: 4,
-        borderRadius: R4.sm,
-        paddingVertical: 9,
-        paddingHorizontal: 11,
-        gap: 5,
-        backgroundColor: V4.redSoft,
-    },
-    tlAiHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-    tlAiLabel: { ...T.caption, color: ACCENT },
-    tlAiText: { ...T.small, color: INK_2 },
-
-    monthDivider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, marginBottom: 8, marginLeft: 52 },
-    monthDividerText: { ...T.caption, color: MUTED },
-    monthDividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: LINE },
-
-    tlCap: { flexDirection: 'row', alignItems: 'center', height: 34 },
-    tlCapRail: { position: 'absolute', left: 62, top: 17, bottom: -6, width: 2, backgroundColor: GROOVE },
-    tlCapRailTop: { position: 'absolute', left: 62, top: -6, height: 23, width: 2, backgroundColor: GROOVE },
-    capNode: {
-        marginLeft: 52, width: 24, height: 24, borderRadius: 12, backgroundColor: ACCENT,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    capNodeInk: {
-        marginLeft: 52, width: 24, height: 24, borderRadius: 12, backgroundColor: INK,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    capLabel: { marginLeft: 12, ...T.caption, color: MUTED, letterSpacing: 0.8 },
-
-    /* 빈 상태 */
-    empty: { alignItems: 'center', gap: 10, paddingVertical: 44 },
-    emptyText: { ...T.bodyB, color: INK_2 },
-    emptySub: { ...T.small, color: FAINT },
+    reportText: { flex: 1, ...T.bodyB, color: V4.ink },
 });

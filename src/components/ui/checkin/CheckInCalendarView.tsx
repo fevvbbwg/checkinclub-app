@@ -1,416 +1,255 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
-import { Calendar, LocaleConfig } from 'react-native-calendars';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
     FadeInDown,
     useAnimatedStyle,
+    useReducedMotion,
     useSharedValue,
     withSequence,
     withSpring,
     withTiming,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
-
 import Card from '@components/v4/Card';
-import DayAgendaCard from '@components/ui/calendar/DayAgendaCard';
+import IconButton from '@components/v4/IconButton';
 import Press from '@components/v4/Press';
-import MorphText from '@components/v4/MorphText';
-import { R4, Spring, T, V4 } from '@/constants/v4';
-import { CheckInFeedItem } from '@/types/goal';
-import { resolveImageUrl } from '@/utils/image';
-
-LocaleConfig.locales['ko'] = {
-    monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
-    monthNamesShort: ['1','2','3','4','5','6','7','8','9','10','11','12'],
-    dayNames: ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'],
-    dayNamesShort: ['일','월','화','수','목','금','토'],
-    today: '오늘',
-};
-LocaleConfig.defaultLocale = 'ko';
-
-interface Props {
-    loading: boolean;
-    loadHistory: () => void;
-    markedDates: Record<string, any>;
-    selectedDate: string;
-    setSelectedDate: (date: string) => void;
-    selectedItems: CheckInFeedItem[];
-    itemsByDate?: Record<string, CheckInFeedItem[]>;
-}
+import DayAgendaCard from '@components/ui/calendar/DayAgendaCard';
+import { ymdLocal } from '@utils/checkinInsights';
+import { Spring, T, V4 } from '@/constants/v4';
+import type { CheckInFeedItem } from '@/types/goal';
+import { CoachLine, dayOf, md, openFeedback, StatusTag, Thumb } from './recordKit';
 
 const WDAY = ['일', '월', '화', '수', '목', '금', '토'];
-const CELL = 38;
+/** 체크인 수 단계 — 통계 · 히트맵과 같은 5단 빨강 */
+const HEAT = [V4.surface, V4.redTint, '#FF9AA6', V4.coral, V4.red];
+const level = (n: number) => (n <= 0 ? 0 : Math.min(4, n));
 
-const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
+const rise = (i: number) => FadeInDown.delay(40 + Math.min(i, 8) * 60).springify().damping(18);
 
-function ymd(d: Date) {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function dateLabel(s: string) {
-    const d = new Date(s);
-    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WDAY[d.getDay()]})`;
-}
-
-/** 이번 주(일요일 시작) 체크인한 날 수 */
-function weekCount(dates: Set<string>) {
-    const now = new Date();
-    const start = new Date(now);
-    start.setDate(now.getDate() - now.getDay());
-    let n = 0;
-    for (let i = 0; i < 7; i += 1) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
-        if (dates.has(ymd(d))) n += 1;
-    }
-    return n;
-}
-
-/** 오늘(또는 어제)부터 거슬러 이어진 연속 일수 */
-function streakCount(dates: Set<string>) {
-    const cursor = new Date();
-    if (!dates.has(ymd(cursor))) cursor.setDate(cursor.getDate() - 1);
-    let n = 0;
-    while (dates.has(ymd(cursor))) {
-        n += 1;
-        cursor.setDate(cursor.getDate() - 1);
-    }
-    return n;
-}
-
-const CAL_THEME = {
-    calendarBackground: 'transparent',
-    textSectionTitleColor: V4.ink3,
-    monthTextColor: V4.ink,
-    textMonthFontFamily: 'WantedSans-Bold',
-    textMonthFontSize: 18,
-    textDayHeaderFontFamily: 'WantedSans-SemiBold',
-    textDayHeaderFontSize: 12,
-} as const;
-
-type DayKind = 'done' | 'partial' | 'none';
-
-/**
- * 날짜 한 칸. 다 끝낸 날은 빨갛게 채우고, 일부만 한 날은 연한 빨강.
- * 고른 날은 스프링으로 한 번 튀어 오른다.
- */
-function DayCell({
-    dateString,
-    day,
-    kind,
-    disabled,
-    today,
-    selected,
-    onPress,
-}: {
-    dateString: string;
+/** 날짜 한 칸. 많이 한 날일수록 진한 빨강, 고른 날은 먹색 테두리가 한 번 튄다 */
+function DayCell({ date, day, count, selected, future, today, onPress }: {
+    date: string;
     day: number;
-    kind: DayKind;
-    disabled: boolean;
-    today: boolean;
+    count: number;
     selected: boolean;
+    future: boolean;
+    today: boolean;
     onPress: (d: string) => void;
 }) {
     const s = useSharedValue(1);
     const first = useRef(true);
-
     useEffect(() => {
         if (first.current) { first.current = false; return; }
-        if (selected) s.value = withSequence(withTiming(1.18, { duration: 90 }), withSpring(1, Spring.bouncy));
+        if (selected) s.value = withSequence(withTiming(1.12, { duration: 90 }), withSpring(1, Spring.bouncy));
     }, [selected, s]);
-
-    const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+    const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+    const lv = level(count);
 
     return (
-        <Press scale={0.88} haptic="select" onPress={() => onPress(dateString)} style={styles.dayHit}>
+        <Press
+            scale={0.9}
+            haptic="select"
+            onPress={() => onPress(date)}
+            style={styles.cellHit}
+            accessibilityLabel={`${md(date)} 체크인 ${count}회`}
+        >
             <Animated.View
                 style={[
-                    styles.day,
-                    kind === 'done' && styles.dayDone,
-                    kind === 'partial' && styles.dayPartial,
-                    today && styles.dayToday,
-                    selected && styles.daySelected,
-                    style,
+                    styles.cell,
+                    { backgroundColor: lv > 0 || today ? HEAT[lv] : 'transparent' },
+                    selected && styles.cellSelected,
+                    anim,
                 ]}
             >
-                <Text
-                    style={[
-                        styles.dayText,
-                        disabled && styles.dayTextOff,
-                        kind === 'partial' && styles.dayTextPartial,
-                        kind === 'done' && styles.dayTextDone,
-                    ]}
-                >
-                    {day}
-                </Text>
+                <Text style={[styles.cellText, lv >= 3 && styles.cellTextOn, future && styles.cellTextOff]}>{day}</Text>
             </Animated.View>
         </Press>
     );
 }
 
-function RecordRow({ item, last, index }: { item: CheckInFeedItem; last: boolean; index: number }) {
-    const ok = item.status === 'COMPLETED';
-    const missed = item.status === 'MISSED';
-    const image = resolveImageUrl(item.proofImageUrl);
-
-    return (
-        <Animated.View entering={rise(index)} style={[styles.recRow, !last && styles.recDivider]}>
-            <View style={[styles.recDot, missed && styles.recDotMissed, !ok && !missed && styles.recDotPending]}>
-                <Ionicons name={ok ? 'checkmark' : missed ? 'close' : 'ellipse'} size={13} color={ok ? V4.onRed : missed ? V4.ink3 : V4.red} />
-            </View>
-
-            <View style={styles.flex}>
-                <Text style={styles.recDate}>{dateLabel(item.checkinDate)}</Text>
-                <Text style={styles.recTitle} numberOfLines={1}>{item.actionTitle}</Text>
-                {!!item.note && <Text style={styles.recNote} numberOfLines={1}>{item.note}</Text>}
-                {!!item.aiFeedback && (
-                    <View style={styles.ai}>
-                        <View style={styles.aiHead}>
-                            <Ionicons name="sparkles" size={11} color={V4.red} />
-                            <Text style={styles.aiLabel}>AI 감독관</Text>
-                        </View>
-                        <Text style={styles.aiText} numberOfLines={3}>{item.aiFeedback}</Text>
-                    </View>
-                )}
-            </View>
-
-            {image ? <Image source={{ uri: image }} style={styles.recThumb} /> : null}
-        </Animated.View>
-    );
+/** 이 달의 흐름을 한 문장으로 — 숫자에서만 만든다 */
+function monthLine(dates: Set<string>, y: number, m: number, now: Date) {
+    const isNow = y === now.getFullYear() && m === now.getMonth();
+    const name = isNow ? '이번 달' : `${m + 1}월`;
+    const last = isNow ? now.getDate() : new Date(y, m + 1, 0).getDate();
+    let active = 0;
+    let run = 0;
+    let best = 0;
+    let fromFirst = 0;
+    for (let d = 1; d <= last; d += 1) {
+        const on = dates.has(ymdLocal(new Date(y, m, d)));
+        if (on) { active += 1; run += 1; best = Math.max(best, run); } else run = 0;
+        if (on && fromFirst === d - 1) fromFirst = d;
+    }
+    if (active === 0) return `${name}에는 아직 체크인이 없어요.`;
+    if (fromFirst >= 3) return `${name}은 ${fromFirst}일까지 하루도 빠지지 않았어요.`;
+    if (best >= 3) return `${name}에 ${active}일 체크인했어요. 가장 길게는 ${best}일 이어 갔어요.`;
+    return `${name}에 ${active}일 체크인했어요.`;
 }
 
-/** 나의 기록 — 달력 · 숫자 두 칸 · 기록 목록 · 감독관 한마디 */
-export default function CheckInCalendarView({
-    loading,
-    markedDates,
-    selectedDate,
-    setSelectedDate,
-    selectedItems,
-    itemsByDate = {},
-}: Props) {
-    const dates = useMemo(() => new Set(Object.keys(itemsByDate)), [itemsByDate]);
-    const week = useMemo(() => weekCount(dates), [dates]);
-    const streak = useMemo(() => streakCount(dates), [dates]);
-    const todayStr = ymd(new Date());
+/** 캘린더 — 달력 한 장 · 고른 날의 기록 · 감독관 한마디 */
+export default function CheckInCalendarView({ items }: { items: CheckInFeedItem[] }) {
+    const reduced = useReducedMotion();
+    const now = useMemo(() => new Date(), []);
+    const todayKey = ymdLocal(now);
+    const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() });
+    const [selected, setSelected] = useState(todayKey);
 
-    // 날짜마다 다 끝냈는지 · 일부만 했는지
-    const kindOf = useMemo(() => {
-        const map: Record<string, DayKind> = {};
-        for (const [d, items] of Object.entries(itemsByDate)) {
-            const done = items.filter((i) => i.status === 'COMPLETED').length;
-            map[d] = done === 0 ? 'none' : done === items.length ? 'done' : 'partial';
-        }
+    const byDate = useMemo(() => {
+        const map: Record<string, CheckInFeedItem[]> = {};
+        items.forEach((it) => {
+            const k = dayOf(it);
+            (map[k] ??= []).push(it);
+        });
+        Object.values(map).forEach((l) => l.sort((a, b) => (a.checkinTime ?? '').localeCompare(b.checkinTime ?? '')));
         return map;
-    }, [itemsByDate]);
+    }, [items]);
+    const dates = useMemo(() => new Set(Object.keys(byDate)), [byDate]);
 
-    const recent = useMemo(() => {
-        const all = Object.values(itemsByDate).flat();
-        return all
-            .sort((a, b) => `${b.checkinDate}${b.checkinTime ?? ''}`.localeCompare(`${a.checkinDate}${a.checkinTime ?? ''}`))
-            .slice(0, 5);
-    }, [itemsByDate]);
+    const cells = useMemo(() => {
+        const first = new Date(cursor.y, cursor.m, 1).getDay();
+        const days = new Date(cursor.y, cursor.m + 1, 0).getDate();
+        const out: (null | { key: string; day: number })[] = Array.from({ length: first }, () => null);
+        for (let d = 1; d <= days; d += 1) out.push({ key: ymdLocal(new Date(cursor.y, cursor.m, d)), day: d });
+        while (out.length % 7) out.push(null);
+        return out;
+    }, [cursor]);
 
-    const list = selectedItems.length > 0 ? selectedItems : recent;
-    const listLabel = selectedItems.length > 0 ? `${dateLabel(selectedDate)} 기록` : '최근 기록';
-
-    const coachLine =
-        streak >= 3
-            ? `${streak}일 연속 멋져요!\n지금처럼 꾸준히 해봐요. 😊`
-            : week > 0
-                ? `이번 주 ${week}번 체크인했어요.\n한 번만 더 채워볼까요?`
-                : '아직 이번 주 기록이 없어요.\n오늘 하나만 시작해 봐요!';
-
-    // 달을 넘기면 달력 판이 넘긴 쪽에서 살짝 밀려 들어온다
+    // 달을 넘기면 판이 넘긴 쪽에서 살짝 밀려 들어온다
     const slide = useSharedValue(0);
     const fade = useSharedValue(1);
-    const lastMonth = useRef<number | null>(null);
-    const onMonthChange = (m: { year: number; month: number }) => {
-        const key = m.year * 12 + m.month;
-        const dir = lastMonth.current == null ? 0 : key > lastMonth.current ? 1 : -1;
-        lastMonth.current = key;
-        if (dir === 0) return;
-        slide.value = dir * 18;
-        fade.value = 0.3;
+    const move = (dir: 1 | -1) => {
+        setCursor((c) => {
+            const t = new Date(c.y, c.m + dir, 1);
+            return { y: t.getFullYear(), m: t.getMonth() };
+        });
+        if (reduced) return;
+        slide.value = dir * 22;
+        fade.value = 0.2;
         slide.value = withSpring(0, Spring.gentle);
         fade.value = withTiming(1, { duration: 260 });
     };
-    const calStyle = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ translateX: slide.value }] }));
+    const boardStyle = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ translateX: slide.value }] }));
 
-    if (loading && dates.size === 0) {
-        return (
-            <View style={styles.loading}>
-                <ActivityIndicator color={V4.red} />
-                <Text style={styles.loadingText}>기록을 불러오는 중...</Text>
-            </View>
-        );
-    }
+    const atNow = cursor.y === now.getFullYear() && cursor.m === now.getMonth();
+    const list = byDate[selected] ?? [];
+    const line = monthLine(dates, cursor.y, cursor.m, now);
 
     return (
         <View style={styles.wrap}>
-            <Animated.View entering={rise(0)}>
-                <Card padding={10}>
-                    <Animated.View style={calStyle}>
-                        <Calendar
-                            current={selectedDate || undefined}
-                            markedDates={markedDates}
-                            onDayPress={(day: any) => setSelectedDate(day.dateString)}
-                            onMonthChange={onMonthChange}
-                            theme={CAL_THEME as any}
-                            hideExtraDays
-                            enableSwipeMonths
-                            renderArrow={(direction: 'left' | 'right') => (
-                                <View style={styles.arrow}>
-                                    <Ionicons name={direction === 'left' ? 'chevron-back' : 'chevron-forward'} size={18} color={V4.ink} />
-                                </View>
-                            )}
-                            dayComponent={({ date, state }: any) => {
-                                if (!date) return <View style={styles.dayHit} />;
-                                const ds = date.dateString as string;
-                                return (
-                                    <DayCell
-                                        dateString={ds}
-                                        day={date.day}
-                                        kind={kindOf[ds] ?? 'none'}
-                                        disabled={state === 'disabled'}
-                                        today={ds === todayStr}
-                                        selected={!!markedDates?.[ds]?.selected}
-                                        onPress={setSelectedDate}
-                                    />
-                                );
-                            }}
-                        />
-                    </Animated.View>
-                    <View style={styles.legend}>
-                        <View style={[styles.legendDot, styles.dayDone]} />
-                        <Text style={styles.legendText}>모두 완료</Text>
-                        <View style={[styles.legendDot, styles.dayPartial]} />
-                        <Text style={styles.legendText}>일부 완료</Text>
-                    </View>
-                </Card>
+            <Animated.View entering={rise(0)} style={styles.monthRow}>
+                <Text style={styles.monthTitle}>{cursor.y}년 {cursor.m + 1}월</Text>
+                <View style={styles.arrows}>
+                    <IconButton icon="chevron-back" size={36} haptic="select" onPress={() => move(-1)} />
+                    <IconButton
+                        icon="chevron-forward"
+                        size={36}
+                        haptic="select"
+                        color={atNow ? V4.ink4 : V4.ink}
+                        onPress={atNow ? undefined : () => move(1)}
+                    />
+                </View>
             </Animated.View>
 
             <Animated.View entering={rise(1)}>
-                <DayAgendaCard date={selectedDate || todayStr} />
+                <Card padding={12}>
+                    <View style={styles.week}>
+                        {WDAY.map((d) => <Text key={d} style={styles.wday}>{d}</Text>)}
+                    </View>
+                    <Animated.View style={[styles.grid, boardStyle]}>
+                        {cells.map((c, i) => (c ? (
+                            <DayCell
+                                key={c.key}
+                                date={c.key}
+                                day={c.day}
+                                count={byDate[c.key]?.length ?? 0}
+                                selected={c.key === selected}
+                                future={c.key > todayKey}
+                                today={c.key === todayKey}
+                                onPress={setSelected}
+                            />
+                        ) : <View key={`e${i}`} style={styles.cellHit} />))}
+                    </Animated.View>
+                </Card>
             </Animated.View>
 
-            <Animated.View entering={rise(1)} style={styles.statRow}>
-                <Card tone="soft" style={styles.stat}>
-                    <Text style={styles.statLabel}>이번 주</Text>
-                    <View style={styles.statValueRow}>
-                        <MorphText value={week} style={styles.statNum} />
-                        <Text style={styles.statUnit}>회</Text>
-                    </View>
-                </Card>
-                <Card tone="soft" style={styles.stat}>
-                    <Text style={styles.statLabel}>연속</Text>
-                    <View style={styles.statValueRow}>
-                        <MorphText value={streak} style={[styles.statNum, styles.statNumRed]} />
-                        <Text style={styles.statUnit}>일</Text>
-                    </View>
-                </Card>
-            </Animated.View>
-
-            <Animated.View entering={rise(2)}>
-                <Card padding={0}>
-                    <View style={styles.listHead}>
-                        <Text style={styles.listTitle}>{listLabel}</Text>
-                        {selectedItems.length > 0 && (
-                            <Press scale={0.92} onPress={() => setSelectedDate('')}>
-                                <Text style={styles.listMore}>전체 보기</Text>
-                            </Press>
-                        )}
-                    </View>
-
-                    {list.length === 0 ? (
-                        <Text style={styles.empty}>아직 기록이 없어요. 오늘 첫 체크인을 남겨보세요.</Text>
-                    ) : (
-                        list.map((item, i) => (
-                            <RecordRow key={item.checkInId} item={item} index={i} last={i === list.length - 1} />
-                        ))
-                    )}
-                </Card>
+            <Animated.View entering={rise(2)} style={styles.metaRow}>
+                <Text style={styles.meta}>{md(selected)} · 체크인 {list.length}회</Text>
+                <View style={styles.legend}>
+                    <Text style={styles.legendText}>적게</Text>
+                    {HEAT.map((c) => <View key={c} style={[styles.legendCell, { backgroundColor: c }]} />)}
+                    <Text style={styles.legendText}>많이</Text>
+                </View>
             </Animated.View>
 
             <Animated.View entering={rise(3)}>
-                <Card tone="red" style={styles.coach}>
-                    <View style={styles.coachIcon}>
-                        <Ionicons name="sparkles" size={18} color={V4.red} />
-                    </View>
-                    <Text style={styles.coachText}>{coachLine}</Text>
+                <CoachLine line={line} mood={dates.size > 0 ? 'happy' : 'idle'} />
+            </Animated.View>
+
+            <Animated.View entering={rise(4)} style={styles.day}>
+                <Text style={styles.dayTitle}>{md(selected)}</Text>
+                <Card padding={0}>
+                    {list.length === 0 ? (
+                        <Text style={styles.empty}>이날은 체크인이 없어요.</Text>
+                    ) : list.map((it, i) => (
+                        <Press
+                            key={it.checkInId}
+                            scale={0.98}
+                            onPress={() => openFeedback(it)}
+                            style={[styles.row, i > 0 && styles.divider]}
+                        >
+                            <Thumb item={it} size={44} />
+                            <View style={styles.flex}>
+                                <Text style={styles.rowTitle} numberOfLines={1}>{it.actionTitle}</Text>
+                                {!!(it.note || it.valueReported != null) && (
+                                    <Text style={styles.rowSub} numberOfLines={1}>
+                                        {it.note || `측정값 ${it.valueReported}`}
+                                    </Text>
+                                )}
+                            </View>
+                            <StatusTag item={it} />
+                        </Press>
+                    ))}
                 </Card>
             </Animated.View>
+
+            <DayAgendaCard date={selected} />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    wrap: { gap: 12 },
+    wrap: { gap: 14 },
     flex: { flex: 1 },
-    loading: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
-    loadingText: { ...T.small, color: V4.ink3 },
 
-    arrow: {
-        width: 34, height: 34, borderRadius: R4.full, backgroundColor: V4.surface,
+    monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    monthTitle: { ...T.title, color: V4.ink },
+    arrows: { flexDirection: 'row', gap: 6 },
+
+    week: { flexDirection: 'row', marginBottom: 4 },
+    wday: { width: `${100 / 7}%`, textAlign: 'center', ...T.caption, color: V4.ink3, paddingVertical: 4 },
+    grid: { flexDirection: 'row', flexWrap: 'wrap' },
+    cellHit: { width: `${100 / 7}%`, aspectRatio: 1, padding: 3 },
+    cell: {
+        flex: 1, borderRadius: 10, borderCurve: 'continuous',
         alignItems: 'center', justifyContent: 'center',
+        borderWidth: 2, borderColor: 'transparent',
     },
+    cellSelected: { borderColor: V4.ink },
+    cellText: { ...T.bodyB, color: V4.ink, fontVariant: ['tabular-nums'] },
+    cellTextOn: { color: V4.onRed },
+    cellTextOff: { color: V4.ink4 },
 
-    dayHit: { width: CELL + 4, height: CELL + 2, alignItems: 'center', justifyContent: 'center' },
-    day: {
-        width: CELL, height: CELL, borderRadius: CELL / 2,
-        alignItems: 'center', justifyContent: 'center',
-        borderWidth: 1.5, borderColor: 'transparent',
-    },
-    dayDone: { backgroundColor: V4.red },
-    dayPartial: { backgroundColor: V4.redSoft },
-    dayToday: { borderColor: V4.ink },
-    daySelected: { borderColor: V4.red, borderWidth: 2 },
-    dayText: { ...T.small, fontFamily: 'WantedSans-SemiBold', color: V4.ink },
-    dayTextOff: { color: V4.ink4 },
-    dayTextPartial: { color: V4.red },
-    dayTextDone: { color: V4.onRed },
+    metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
+    meta: { ...T.small, color: V4.ink2 },
+    legend: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    legendText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    legendCell: { width: 11, height: 11, borderRadius: 3 },
 
-    legend: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingTop: 4, paddingBottom: 6 },
-    legendDot: { width: 10, height: 10, borderRadius: 5 },
-    legendText: { ...T.caption, color: V4.ink3, marginRight: 8 },
-
-    statRow: { flexDirection: 'row', gap: 10 },
-    stat: { flex: 1, gap: 4 },
-    statLabel: { ...T.caption, color: V4.ink3 },
-    statValueRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
-    statNum: { ...T.num, color: V4.ink },
-    statNumRed: { color: V4.red },
-    statUnit: { ...T.small, color: V4.ink3, marginBottom: 3 },
-
-    listHead: {
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8,
-    },
-    listTitle: { ...T.h, color: V4.ink },
-    listMore: { ...T.small, color: V4.ink3 },
-    empty: { ...T.body, color: V4.ink3, paddingHorizontal: 18, paddingBottom: 20 },
-
-    recRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
-    recDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: V4.line },
-    recDot: {
-        width: 26, height: 26, borderRadius: 13, backgroundColor: V4.red,
-        alignItems: 'center', justifyContent: 'center', marginTop: 2,
-    },
-    recDotMissed: { backgroundColor: V4.surface },
-    recDotPending: { backgroundColor: V4.redSoft },
-    recDate: { ...T.caption, color: V4.ink3 },
-    recTitle: { ...T.bodyB, color: V4.ink, marginTop: 2 },
-    recNote: { ...T.small, color: V4.ink3, marginTop: 2 },
-    recThumb: { width: 44, height: 44, borderRadius: R4.sm, backgroundColor: V4.surface },
-
-    ai: { backgroundColor: V4.redSoft, borderRadius: R4.sm, padding: 10, marginTop: 8, gap: 4 },
-    aiHead: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    aiLabel: { ...T.caption, fontSize: 11, color: V4.red },
-    aiText: { ...T.small, color: V4.ink2 },
-
-    coach: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    coachIcon: {
-        width: 38, height: 38, borderRadius: 19, backgroundColor: V4.bg,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    coachText: { flex: 1, ...T.small, color: V4.ink },
+    day: { gap: 10 },
+    dayTitle: { ...T.h, color: V4.ink },
+    empty: { ...T.body, color: V4.ink3, padding: 18 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    rowTitle: { ...T.bodyB, color: V4.ink },
+    rowSub: { ...T.small, color: V4.ink3, marginTop: 1 },
 });

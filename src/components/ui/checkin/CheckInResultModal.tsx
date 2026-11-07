@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
     Easing,
@@ -16,7 +18,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
-import Aura from '@components/v4/Aura';
 import Button from '@components/v4/Button';
 import Progress from '@components/v4/Progress';
 import StreamText from '@components/v4/StreamText';
@@ -24,7 +25,9 @@ import { haptic } from '@components/v4/Press';
 import Supervisor from '@components/supervisor/Supervisor';
 import CarEvolution from '@components/race/CarEvolution';
 import { useSupervisor } from '@/context/SupervisorContext';
+import { VEHICLE_LEVELS } from '@/constants/vehicle';
 import { Ease, R4, S4, Spring, T, V4 } from '@/constants/v4';
+import { cleanFeedback } from './recordKit';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -44,12 +47,22 @@ interface Props {
     paceDown?: boolean;
     goalCompletionRate?: number;
     actionTitle?: string;
+    /** 누적 경험치 — 있으면 다음 진화까지 남은 양을 보여 준다 */
+    totalExp?: number;
+    /** 있으면 'AI 피드백 자세히'로 이어진다 */
+    checkInId?: number;
+    /** 오늘 끝낸 수 · 전체 수 — 있으면 오늘 진행 막대를 그린다 */
+    todayDone?: number;
+    todayTotal?: number;
+    /** 다른 화면으로 떠날 때 부른다. 없으면 onClose 를 쓴다 — 이어서 체크인하는 흐름이 다음 할 일을 열지 않도록 */
+    onLeave?: () => void;
 }
 
 /** 입력창 버튼이 오므라든 동그라미와 같은 크기 · 같은 자리 */
 const SEED = 56;
 const { width: SW, height: SH } = Dimensions.get('window');
-const SPARKS = [V4.red, V4.coral, V4.rose, V4.red, V4.coral, V4.rose, V4.red, V4.coral, V4.rose, V4.red];
+// 빨간 띠 위에서 튀므로 흰빛 · 살구빛으로
+const SPARKS = [V4.onRed, '#FFD3C2', V4.onRed, '#FFE2A8', V4.onRed, '#FFD3C2', V4.onRed, '#FFE2A8', V4.onRed, '#FFD3C2'];
 const CONFETTI = [V4.red, V4.coral, V4.rose, '#FFC94D', V4.ink, '#FFFFFF'];
 const STREAK_MILESTONES = [3, 7, 14, 21, 30, 50, 100, 200, 365];
 
@@ -262,17 +275,6 @@ function CountUp({ to, prefix = '', delay = 0, style }: { to: number; prefix?: s
     return <Text style={style}>{prefix}{n}</Text>;
 }
 
-function Stat({ value, prefix, label, icon, hot, delay }: {
-    value: number; prefix?: string; label: string; icon: IconName; hot?: boolean; delay: number;
-}) {
-    return (
-        <View style={[styles.stat, hot && styles.statHot]}>
-            <Ionicons name={icon} size={18} color={hot ? V4.red : V4.ink3} />
-            <CountUp to={value} prefix={prefix} delay={delay} style={[styles.statValue, hot && { color: V4.red }]} />
-            <Text style={styles.statLabel}>{label}</Text>
-        </View>
-    );
-}
 
 /** 감독관이 체크를 받아 들고 깡충 — 큰 순간엔 더 높이, 계속 들썩인다 */
 function Hero({ tier }: { tier: Tier }) {
@@ -280,7 +282,7 @@ function Hero({ tier }: { tier: Tier }) {
     const s = useSharedValue(0);
     const y = useSharedValue(0);
     const loud = tier !== 'normal';
-    const size = tier === 'legend' ? 150 : loud ? 136 : 116;
+    const size = tier === 'legend' ? 112 : loud ? 104 : 92;
 
     useEffect(() => {
         s.value = withSequence(withSpring(1.15, Spring.bouncy), withSpring(1, Spring.gentle));
@@ -296,7 +298,7 @@ function Hero({ tier }: { tier: Tier }) {
     const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { scale: s.value }] }));
 
     return (
-        <View style={[styles.heroWrap, { height: size + 20 }]}>
+        <View style={[styles.heroWrap, { height: size + 16 }]}>
             <Ripple delay={60} size={size * 0.8} />
             <Ripple delay={280} size={size * 0.8} />
             {loud && <Ripple delay={500} size={size * 0.8} />}
@@ -308,11 +310,59 @@ function Hero({ tier }: { tier: Tier }) {
     );
 }
 
+/** 빨강에서 장미 · 연보라로 번지는 머리 띠. 오른쪽 위엔 산호빛이 한 덩이 */
+function Band({ height }: { height: number }) {
+    return (
+        <View pointerEvents="none" style={[styles.band, { height }]}>
+            <Svg width="100%" height="100%">
+                <Defs>
+                    <LinearGradient id="ciBand" x1="0" y1="0" x2="0.35" y2="1">
+                        <Stop offset="0" stopColor={V4.redDeep} />
+                        <Stop offset="0.5" stopColor={V4.rose} />
+                        <Stop offset="1" stopColor={V4.lavender} />
+                    </LinearGradient>
+                    <RadialGradient id="ciGlow" cx="0.92" cy="0.08" r="0.6">
+                        <Stop offset="0" stopColor={V4.coral} stopOpacity={0.95} />
+                        <Stop offset="1" stopColor={V4.coral} stopOpacity={0} />
+                    </RadialGradient>
+                </Defs>
+                <Rect width="100%" height="100%" fill="url(#ciBand)" />
+                <Rect width="100%" height="100%" fill="url(#ciGlow)" />
+            </Svg>
+        </View>
+    );
+}
+
+/** 현재 누적 경험치로 다음 차까지 얼마나 남았는지 */
+function nextEvolution(totalExp: number) {
+    let cur = VEHICLE_LEVELS[0];
+    for (const lv of VEHICLE_LEVELS) if (totalExp >= lv.requiredExp) cur = lv;
+    const next = VEHICLE_LEVELS.find((lv) => lv.level === cur.level + 1);
+    if (!next) return null;
+    const span = next.requiredExp - cur.requiredExp;
+    return { next, left: next.requiredExp - totalExp, pct: ((totalExp - cur.requiredExp) / span) * 100 };
+}
+
+function Tile({ icon, value, prefix, suffix, label, delay }: {
+    icon: IconName; value: number; prefix?: string; suffix?: string; label: string; delay: number;
+}) {
+    return (
+        <View style={[styles.tile, S4.card]}>
+            <Ionicons name={icon} size={18} color={V4.red} />
+            <View style={styles.tileRow}>
+                <CountUp to={value} prefix={prefix} delay={delay} style={styles.tileNum} />
+                {!!suffix && <Text style={styles.tileNum}>{suffix}</Text>}
+            </View>
+            <Text style={styles.tileLabel}>{label}</Text>
+        </View>
+    );
+}
+
 // ───────────────────────────── 화면
 
 /**
  * 체크인 직후 결과. 버튼 자리에서 빨간 원이 퍼져 화면을 덮고,
- * 걷히면 감독관이 깡충 · 숫자가 0 에서 올라오고 · AI 한마디가 흘러나온다.
+ * 걷히면 빨간 띠 위에서 감독관이 깡충 · 숫자가 0 에서 올라오고 · AI 한마디가 흘러나온다.
  * 어디든 누르면 인트로를 건너뛴다.
  */
 export default function CheckInResultModal(props: Props) {
@@ -326,13 +376,19 @@ export default function CheckInResultModal(props: Props) {
 
 function Result(props: Props) {
     const { onClose, aiFeedback, currentStreak, distanceEarned, expGained, isVehicleUpgraded,
-        newVehicleLevel, newVehicleName, goalCompletionRate, actionTitle } = props;
+        newVehicleLevel, newVehicleName, goalCompletionRate, actionTitle, totalExp, checkInId,
+        remainingTodayTasks, paceDown, todayDone, todayTotal } = props;
     const insets = useSafeAreaInsets();
+    const { supervisor } = useSupervisor();
     // 입력창 하단 버튼의 세로 중심과 맞춘다 (푸터 위 여백 12 + 안전 영역)
     const seedBottom = Math.max(insets.bottom, 16);
     const moment = useMemo(() => momentOf(props), [props]);
     const hold = HOLD[moment.tier];
     const loud = moment.tier !== 'normal';
+    const advice = cleanFeedback(aiFeedback);
+    const evo = totalExp != null ? nextEvolution(totalExp) : null;
+    const left = remainingTodayTasks;
+    const hasTotal = todayTotal != null && todayTotal > 0 && todayDone != null;
 
     const [phase, setPhase] = useState<'intro' | 'result'>('intro');
     const [skipped, setSkipped] = useState(false);
@@ -349,80 +405,130 @@ function Result(props: Props) {
         }
     };
 
+    const leave = props.onLeave ?? onClose;
+    const openDetail = () => {
+        leave();
+        router.push(`/checkin/feedback?checkInId=${checkInId}` as any);
+    };
+    const finishToday = () => {
+        leave();
+        router.navigate('/main/MainScreen' as any);
+    };
+
     const rise = (i: number) => FadeInDown.delay(180 + i * 90).springify().damping(16).stiffness(170);
+    const bandH = insets.top + 316;
+    const headline = loud ? moment.title : '오늘도 한 칸\n전진했어요';
+    const sub = loud ? moment.sub : actionTitle;
 
     return (
         <Pressable style={styles.root} onPress={skip}>
             {phase === 'result' && (
                 <>
-                    <Animated.View entering={FadeIn.duration(240)} style={[StyleSheet.absoluteFill, styles.bg]}>
-                        <View style={styles.glow}>
-                            <Aura height={620} fade={null} strength={loud ? 1.5 : 1.2} glow />
-                        </View>
-                    </Animated.View>
+                    <Animated.View entering={FadeIn.duration(240)} style={[StyleSheet.absoluteFill, styles.bg]} />
 
-                    <View style={[styles.body, { paddingTop: insets.top + 40, paddingBottom: Math.max(insets.bottom, 20) }]}>
-                        <View style={styles.center}>
-                            <Hero tier={moment.tier} />
-
-                            <Animated.View entering={rise(0)} style={styles.head}>
-                                <View style={styles.titleRow}>
-                                    {moment.tier !== 'normal' && <Ionicons name={moment.icon} size={30} color={V4.red} />}
-                                    <Text style={[styles.title, loud && styles.titleLoud]}>{moment.title}</Text>
-                                </View>
-                                <Text style={styles.sub}>{moment.sub}</Text>
-                                {!!actionTitle && (
-                                    <View style={styles.actionChip}>
-                                        <Ionicons name="checkmark-circle" size={14} color={V4.red} />
-                                        <Text style={styles.actionText} numberOfLines={1}>{actionTitle}</Text>
-                                    </View>
+                    <ScrollView
+                        style={styles.flex}
+                        contentContainerStyle={[styles.scroll, { paddingBottom: 24 }]}
+                        showsVerticalScrollIndicator={false}
+                    >
+                        <Animated.View entering={FadeIn.duration(320)}>
+                            <Band height={bandH} />
+                            <View style={[styles.bandBody, { paddingTop: insets.top + 28, height: bandH }]}>
+                                <Animated.Text entering={rise(0)} style={styles.eyebrow}>
+                                    {moment.tier === 'legend' ? 'Level up' : 'Well done'}
+                                </Animated.Text>
+                                <Animated.Text entering={rise(0)} style={styles.title}>{headline}</Animated.Text>
+                                {!!sub && (
+                                    <Animated.Text entering={rise(1)} style={styles.sub} numberOfLines={1}>{sub}</Animated.Text>
                                 )}
-                            </Animated.View>
-
-                            <Animated.View entering={rise(1)} style={styles.statRow}>
-                                <Stat value={currentStreak ?? 0} label="연속 일" icon="flame" hot delay={300} />
-                                {(distanceEarned ?? 0) > 0 && (
-                                    <Stat value={distanceEarned ?? 0} prefix="+" label="km" icon="speedometer" delay={420} />
-                                )}
-                                {(expGained ?? 0) > 0 && (
-                                    <Stat value={expGained ?? 0} prefix="+" label="EXP" icon="star" delay={540} />
-                                )}
-                            </Animated.View>
-
-                            {goalCompletionRate != null && (
-                                <Animated.View entering={rise(2)} style={styles.goal}>
-                                    <View style={styles.goalHead}>
-                                        <Ionicons name="trending-up" size={15} color={V4.ink2} />
-                                        <Text style={styles.goalLabel}>목표 진행률</Text>
-                                        <Text style={styles.goalValue}>{Math.round(goalCompletionRate)}%</Text>
-                                    </View>
-                                    <Progress percent={Math.min(100, goalCompletionRate)} height={10} delay={500} />
-                                </Animated.View>
-                            )}
-
-                            {isVehicleUpgraded && (
-                                <Animated.View entering={rise(3)} style={styles.upgrade}>
-                                    <CarEvolution level={newVehicleLevel ?? 1} width={170} delay={900} />
-                                    <Text style={styles.upgradeLabel}>차량 진화 · LV {newVehicleLevel}</Text>
-                                    <Text style={styles.upgradeName} numberOfLines={1}>{newVehicleName}(으)로 업그레이드됐어요</Text>
-                                </Animated.View>
-                            )}
-
-                            {!!aiFeedback && (
-                                <Animated.View entering={rise(4)} style={[styles.ai, S4.card]}>
-                                    <View style={styles.aiHead}>
-                                        <Ionicons name="sparkles" size={14} color={V4.red} />
-                                        <Text style={styles.aiLabel}>AI 감독관</Text>
-                                    </View>
-                                    <StreamText text={aiFeedback} style={styles.aiText} delay={700} maxDuration={1200} />
-                                </Animated.View>
-                            )}
-                        </View>
-
-                        <Animated.View entering={rise(5)}>
-                            <Button label={loud ? '좋아요!' : '계속하기'} icon={loud ? 'happy-outline' : undefined} onPress={onClose} />
+                                <Hero tier={moment.tier} />
+                            </View>
                         </Animated.View>
-                    </View>
+
+                        <View style={styles.body}>
+                            <Animated.View entering={rise(1)} style={styles.tiles}>
+                                <Tile icon="flame" value={currentStreak ?? 0} suffix="일" label="연속" delay={300} />
+                                <Tile icon="car-sport" value={distanceEarned ?? 0} prefix="+" label="거리" delay={420} />
+                                {goalCompletionRate != null ? (
+                                    <Tile icon="locate" value={Math.round(goalCompletionRate)} suffix="%" label="목표 진행" delay={540} />
+                                ) : (
+                                    <Tile icon="star" value={expGained ?? 0} prefix="+" label="EXP" delay={540} />
+                                )}
+                            </Animated.View>
+
+                            {left != null && (
+                                <Animated.View entering={rise(2)} style={[styles.card, S4.card]}>
+                                    <View style={styles.cardHead}>
+                                        <Ionicons name="sunny" size={18} color={V4.coral} />
+                                        <Text style={styles.cardTitle}>오늘 진행</Text>
+                                        {hasTotal && <Text style={styles.cardValue}>{todayDone} / {todayTotal}</Text>}
+                                    </View>
+                                    {hasTotal && <Progress percent={((todayDone ?? 0) / (todayTotal ?? 1)) * 100} height={8} delay={500} />}
+                                    <View style={styles.pill}>
+                                        <Text style={styles.pillText} numberOfLines={1}>
+                                            {left === 0
+                                                ? (paceDown ? '바쁜 날이라 워밍업만으로 충분해요' : '오늘 할 일을 전부 끝냈어요')
+                                                : `${left}개 남았어요`}
+                                        </Text>
+                                        <Text style={styles.pillSide}>오늘</Text>
+                                    </View>
+                                </Animated.View>
+                            )}
+
+                            {((expGained ?? 0) > 0 || isVehicleUpgraded) && (
+                                <Animated.View entering={rise(3)} style={[styles.card, S4.card]}>
+                                    <View style={styles.cardHead}>
+                                        <Ionicons name="flash" size={18} color="#FFB020" />
+                                        <Text style={styles.cardTitle}>경험치</Text>
+                                        <Text style={styles.cardValue}>+{expGained ?? 0} EXP</Text>
+                                    </View>
+                                    {evo && <Progress percent={evo.pct} height={8} delay={600} />}
+                                    {evo ? (
+                                        <Text style={styles.caption}>
+                                            다음 진화까지 {evo.left.toLocaleString('ko-KR')} EXP · {evo.next.name} LV {evo.next.level}
+                                        </Text>
+                                    ) : totalExp != null ? (
+                                        <Text style={styles.caption}>마지막 단계까지 왔어요</Text>
+                                    ) : null}
+                                    {isVehicleUpgraded && (
+                                        <View style={styles.upgrade}>
+                                            <CarEvolution level={newVehicleLevel ?? 1} width={170} delay={900} />
+                                            <Text style={styles.upgradeLabel}>차량 진화 · LV {newVehicleLevel}</Text>
+                                            <Text style={styles.upgradeName} numberOfLines={1}>{newVehicleName}(으)로 업그레이드됐어요</Text>
+                                        </View>
+                                    )}
+                                </Animated.View>
+                            )}
+
+                            {!!advice && (
+                                <Animated.View entering={rise(4)} style={[styles.card, styles.ai, S4.card]}>
+                                    <View style={styles.aiHead}>
+                                        <Supervisor config={supervisor} size={44} mood="happy" still interactive={false} />
+                                        <View style={styles.flex}>
+                                            <Text style={styles.aiLabel}>{supervisor.name} · AI 감독관</Text>
+                                            <StreamText text={advice} style={styles.aiText} delay={700} maxDuration={1200} />
+                                        </View>
+                                    </View>
+                                    {checkInId != null && (
+                                        <Pressable onPress={openDetail} hitSlop={8} style={styles.aiMore}>
+                                            <Text style={styles.aiMoreText}>피드백 자세히</Text>
+                                        </Pressable>
+                                    )}
+                                </Animated.View>
+                            )}
+                        </View>
+                    </ScrollView>
+
+                    <Animated.View entering={rise(5)} style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                        {left != null && left > 0 ? (
+                            <>
+                                <Button label="다음 할 일 이어서" onPress={onClose} />
+                                <Button label="오늘은 여기까지" variant="secondary" onPress={finishToday} />
+                            </>
+                        ) : (
+                            <Button label={loud ? '좋아요!' : '확인'} icon={loud ? 'happy-outline' : undefined} onPress={onClose} />
+                        )}
+                    </Animated.View>
 
                     {loud && <Confetti count={moment.tier === 'legend' ? 70 : 44} />}
                 </>
@@ -436,11 +542,8 @@ function Result(props: Props) {
 const styles = StyleSheet.create({
     root: { flex: 1 },
     flex: { flex: 1 },
-    bg: { backgroundColor: V4.bg },
-    glow: { position: 'absolute', left: 0, right: 0, top: 0, height: 680 },
-
-    body: { flex: 1, paddingHorizontal: 22, justifyContent: 'space-between' },
-    center: { alignItems: 'center' },
+    bg: { backgroundColor: V4.page },
+    scroll: { flexGrow: 1 },
 
     seed: {
         position: 'absolute', alignSelf: 'center',
@@ -458,47 +561,51 @@ const styles = StyleSheet.create({
     shoutTitle: { ...T.hero, fontSize: 46, lineHeight: 54, color: V4.onRed, marginTop: 22, textAlign: 'center' },
     shoutSub: { ...T.h, color: V4.onRed, opacity: 0.9, marginTop: 8, textAlign: 'center' },
 
-    heroWrap: { alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
-    ripple: { position: 'absolute', borderWidth: 2, borderColor: V4.red },
+    band: {
+        position: 'absolute', top: 0, left: 0, right: 0,
+        borderBottomLeftRadius: R4.sheet, borderBottomRightRadius: R4.sheet, overflow: 'hidden',
+    },
+    bandBody: { alignItems: 'center', paddingHorizontal: 24 },
+    eyebrow: { ...T.bodyB, color: V4.onRed, opacity: 0.92 },
+    title: { ...T.hero, fontSize: 32, lineHeight: 40, color: V4.onRed, textAlign: 'center', marginTop: 8 },
+    sub: { ...T.small, color: V4.onRed, opacity: 0.9, marginTop: 6, maxWidth: '90%' },
+
+    heroWrap: { alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', marginTop: 8 },
+    ripple: { position: 'absolute', borderWidth: 2, borderColor: V4.onRed },
     spark: { position: 'absolute', width: 9, height: 9, borderRadius: 5 },
 
-    head: { alignItems: 'center', marginTop: 16 },
-    titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    title: { ...T.hero, fontSize: 34, lineHeight: 41, color: V4.ink },
-    titleLoud: { fontSize: 40, lineHeight: 48, color: V4.red },
-    sub: { ...T.h, color: V4.ink2, marginTop: 6 },
-    actionChip: {
-        flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 12, maxWidth: '90%',
-        backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 12, paddingVertical: 6,
+    body: { paddingHorizontal: 18, gap: 12, marginTop: -44 },
+    tiles: { flexDirection: 'row', gap: 10 },
+    tile: {
+        flex: 1, gap: 6, backgroundColor: V4.bg, borderRadius: R4.card, borderCurve: 'continuous',
+        paddingHorizontal: 14, paddingVertical: 14,
     },
-    actionText: { ...T.bodyB, fontSize: 14, color: V4.red },
+    tileRow: { flexDirection: 'row', alignItems: 'baseline' },
+    tileNum: { ...T.num, fontSize: 22, lineHeight: 27, color: V4.ink, fontVariant: ['tabular-nums'] },
+    tileLabel: { ...T.small, color: V4.ink2 },
 
-    statRow: { flexDirection: 'row', gap: 10, marginTop: 24, alignSelf: 'stretch' },
-    stat: {
-        flex: 1, alignItems: 'center', gap: 4,
-        backgroundColor: V4.surface, borderRadius: R4.card, paddingVertical: 18,
+    card: { backgroundColor: V4.bg, borderRadius: R4.card, borderCurve: 'continuous', padding: 18, gap: 12 },
+    cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    cardTitle: { ...T.h, color: V4.ink, flex: 1 },
+    cardValue: { ...T.h, fontSize: 17, color: V4.ink, fontVariant: ['tabular-nums'] },
+    caption: { ...T.small, color: V4.ink2 },
+    pill: {
+        flexDirection: 'row', alignItems: 'center', gap: 8,
+        backgroundColor: V4.surface, borderRadius: R4.md, paddingHorizontal: 14, paddingVertical: 11,
     },
-    statHot: { backgroundColor: V4.redSoft },
-    statValue: { ...T.numLg, fontSize: 38, lineHeight: 44, color: V4.ink },
-    statLabel: { ...T.bodyB, fontSize: 13, color: V4.ink3 },
+    pillText: { ...T.small, color: V4.ink, flex: 1 },
+    pillSide: { ...T.caption, color: V4.ink3 },
 
-    goal: { alignSelf: 'stretch', marginTop: 14, gap: 8 },
-    goalHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    goalLabel: { ...T.bodyB, color: V4.ink2, flex: 1 },
-    goalValue: { ...T.h, color: V4.ink },
-
-    upgrade: {
-        alignSelf: 'stretch', alignItems: 'center',
-        backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 14, marginTop: 14,
-    },
+    upgrade: { alignItems: 'center', backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 14 },
     upgradeLabel: { ...T.bodyB, color: V4.red },
     upgradeName: { ...T.small, color: V4.ink2, marginTop: 1 },
 
-    ai: {
-        alignSelf: 'stretch', marginTop: 16, gap: 8,
-        backgroundColor: V4.bg, borderRadius: R4.card, padding: 16,
-    },
-    aiHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-    aiLabel: { ...T.caption, color: V4.red },
-    aiText: { ...T.body, fontSize: 15, lineHeight: 22, color: V4.ink2 },
+    ai: { backgroundColor: V4.redSoft },
+    aiHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+    aiLabel: { ...T.caption, color: V4.red, marginBottom: 3 },
+    aiText: { ...T.body, color: V4.ink },
+    aiMore: { alignSelf: 'center', paddingVertical: 4 },
+    aiMoreText: { ...T.btn, color: V4.ink },
+
+    footer: { paddingHorizontal: 18, paddingTop: 10, gap: 8, backgroundColor: V4.page },
 });
