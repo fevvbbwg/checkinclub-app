@@ -76,10 +76,11 @@ function buildShape(def: ShapeDef): SkPath {
  */
 function useFur(path: SkPath, key: string, fluff: number) {
     return useMemo(() => {
-        const light = Skia.Path.Make();
-        const mid = Skia.Path.Make();
-        const dark = Skia.Path.Make();
-        if (!path || fluff <= 0) return { light, mid, dark };
+        const light = Skia.PathBuilder.Make();
+        const mid = Skia.PathBuilder.Make();
+        const dark = Skia.PathBuilder.Make();
+        const built = () => ({ light: light.build(), mid: mid.build(), dark: dark.build() });
+        if (!path || fluff <= 0) return built();
         const it = Skia.ContourMeasureIter(path, true, 1);
         const r = rng(key.length * 31 + 7);
         // 길면 성게가 된다. 짧고 촘촘하게 — 실루엣만 보송하게 흐트러뜨린다
@@ -104,7 +105,7 @@ function useFur(path: SkPath, key: string, fluff: number) {
             }
             contour = it.next();
         }
-        return { light, mid, dark };
+        return built();
     }, [path, key, fluff]);
 }
 
