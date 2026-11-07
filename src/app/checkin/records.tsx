@@ -7,6 +7,7 @@ import { useCheckInHistory } from '@hooks/checkin/useCheckInHistory';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
+import Button from '@components/v4/Button';
 import { activeDates, streakRuns } from '@/utils/checkinSummary';
 import type { CheckInFeedItem } from '@/types/goal';
 import { T, V4 } from '@/constants/v4';
@@ -21,7 +22,7 @@ const VIEWS: { icon: IconName; label: string; color: string; tint: string; href:
     { icon: 'grid', label: '히스토리맵', color: '#16A085', tint: 'rgba(22,160,133,0.14)', href: `${HISTORY}?tab=map` },
     { icon: 'git-commit', label: '타임라인', color: '#B05CE0', tint: 'rgba(176,92,224,0.14)', href: `${HISTORY}?tab=timeline` },
     { icon: 'film', label: '필름', color: '#8B6CFF', tint: 'rgba(139,108,255,0.14)', href: `${HISTORY}?tab=film` },
-    { icon: 'calendar', label: '캘린더', color: '#3B9BE8', tint: 'rgba(59,155,232,0.14)', href: '/checkin/CheckInCalendarScreen' },
+    { icon: 'calendar', label: '캘린더', color: '#3B9BE8', tint: 'rgba(59,155,232,0.14)', href: `${HISTORY}?tab=calendar` },
     { icon: 'document-text', label: '기록', color: V4.red, tint: 'rgba(245,38,74,0.12)', href: `${HISTORY}?tab=log` },
 ];
 
@@ -67,7 +68,13 @@ export default function RecordsHomeScreen() {
                         ))}
                     </Animated.View>
 
-                    <Animated.View entering={rise(2)}>
+                    {list.length > 0 && (
+                        <Animated.View entering={rise(2)}>
+                            <Button label="올해 리캡 보기" icon="film" variant="secondary" onPress={() => router.push('/recap' as any)} />
+                        </Animated.View>
+                    )}
+
+                    <Animated.View entering={rise(3)}>
                         <Card>
                             <Text style={styles.title}>최근 기록</Text>
                             {list.length === 0 ? (

@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import Screen from '@components/v4/Screen';
-import Card from '@components/v4/Card';
+import Press from '@components/v4/Press';
 import CheckInFilter, { FilterType } from './CheckInFilter';
 import CheckInPostItem from './CheckInPostItem';
-import { T, V4 } from '@/constants/v4';
+import { EmptyCard } from './recordKit';
+import { R4, T, V4 } from '@/constants/v4';
 
 interface CheckInFeedFormProps {
     items: any[];
@@ -16,7 +16,8 @@ interface CheckInFeedFormProps {
     setFilter: (filter: FilterType) => void;
 }
 
-const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 6) * 60).springify().damping(18).stiffness(170);
+const PAGE = 15;
+const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
 
 export default function CheckInFeedView({
     items,
@@ -25,6 +26,8 @@ export default function CheckInFeedView({
     filter,
     setFilter,
 }: CheckInFeedFormProps) {
+    const [limit, setLimit] = useState(PAGE);
+
     if (loading && items.length === 0) {
         return (
             <View style={styles.loading}>
@@ -39,35 +42,39 @@ export default function CheckInFeedView({
             showBack
             aura
             title="체크인 피드"
-            subtitle="오늘까지 쌓인 인증 기록들이 게시글처럼 모여 있어요"
+            subtitle="오늘까지 쌓인 인증 기록을 게시글처럼 모았어요."
             refreshing={loading}
             onRefresh={() => loadFeed(filter)}
         >
-            <CheckInFilter filter={filter} onFilterChange={setFilter} />
+            <CheckInFilter filter={filter} onFilterChange={(f) => { setLimit(PAGE); setFilter(f); }} />
 
             {items.length === 0 ? (
                 <Animated.View entering={rise(0)}>
-                    <Card style={styles.empty}>
-                        <Ionicons name="images-outline" size={30} color={V4.ink4} />
-                        <Text style={styles.emptyText}>아직 올라온 인증 게시글이 없어요</Text>
-                        <Text style={styles.emptySub}>체크인을 시작하면 이곳에 게시글처럼 쌓여요</Text>
-                    </Card>
+                    <EmptyCard icon="images-outline" title="아직 올라온 인증 게시글이 없어요" sub="체크인을 시작하면 이곳에 게시글처럼 쌓여요" />
                 </Animated.View>
             ) : (
-                items.map((item, i) => (
-                    <Animated.View key={item.checkInId} entering={rise(i)}>
+                items.slice(0, limit).map((item, i) => (
+                    <Animated.View key={item.checkInId} entering={i < 8 ? rise(i) : undefined}>
                         <CheckInPostItem item={item} />
                     </Animated.View>
                 ))
+            )}
+
+            {items.length > limit && (
+                <Press scale={0.97} onPress={() => setLimit((n) => n + PAGE)} style={styles.more}>
+                    <Text style={styles.moreText}>이전 게시글 더 보기 · {items.length - limit}개</Text>
+                </Press>
             )}
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.bg },
+    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.page },
     loadingText: { ...T.small, color: V4.ink3 },
-    empty: { alignItems: 'center', gap: 8, paddingVertical: 36 },
-    emptyText: { ...T.bodyB, color: V4.ink2, marginTop: 4 },
-    emptySub: { ...T.small, color: V4.ink3 },
+    more: {
+        alignItems: 'center', justifyContent: 'center', minHeight: 46,
+        borderRadius: R4.full, backgroundColor: V4.bg,
+    },
+    moreText: { ...T.small, color: V4.ink2 },
 });

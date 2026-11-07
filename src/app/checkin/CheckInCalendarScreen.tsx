@@ -1,26 +1,9 @@
 import React from 'react';
-import { View } from 'react-native';
-import Screen from '@components/v4/Screen';
-import MainBottomNav from '@components/common/MainButtonNav';
-import { useCheckInCalendar } from '@hooks/checkin/useCheckInCalendar';
-import CheckInCalendarView from '@components/ui/checkin/CheckInCalendarView';
+import { useCheckInHistory } from '@hooks/checkin/useCheckInHistory';
+import CheckInHistoryView from '@components/ui/checkin/CheckInHistoryView';
 
+/** 캘린더는 체크인 기록의 한 탭이다 — 바로가기로 들어와도 같은 화면에서 캘린더 탭으로 연다 */
 export default function CheckInCalendarScreen() {
-    const calendarProps = useCheckInCalendar();
-
-    return (
-        <View style={{ flex: 1 }}>
-            <Screen
-                showBack
-                aura
-                title="나의 기록"
-                subtitle="작은 실천이 쌓이고 있어요."
-                refreshing={calendarProps.loading}
-                onRefresh={calendarProps.loadHistory}
-            >
-                <CheckInCalendarView {...calendarProps} />
-            </Screen>
-            <MainBottomNav currentTab="dashboard" />
-        </View>
-    );
+    const historyLogic = useCheckInHistory();
+    return <CheckInHistoryView {...historyLogic} initialTab="calendar" />;
 }
