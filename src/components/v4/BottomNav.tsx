@@ -17,7 +17,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const TABS: { key: NavTab; label: string; icon: IconName; iconOn: IconName; path: string }[] = [
     { key: 'home', label: '홈', icon: 'home-outline', iconOn: 'home', path: '/main/MainScreen' },
     { key: 'crew', label: '크루', icon: 'people-outline', iconOn: 'people', path: '/crew/FindCrewScreen' },
-    { key: 'ai', label: 'AI 코치', icon: 'sparkles-outline', iconOn: 'sparkles', path: '/aiChat/AIChattingScreen' },
+    { key: 'ai', label: 'AI 코치', icon: 'sparkles-outline', iconOn: 'sparkles', path: '/coach' },
     { key: 'profile', label: '프로필', icon: 'person-outline', iconOn: 'person', path: '/profile/ProfileScreen' },
 ];
 

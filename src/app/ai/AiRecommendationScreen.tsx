@@ -127,7 +127,12 @@ export default function AIRecommendationScreen() {
         handleReject,
         moveToMain,
         loadRecommendations,
+        loadPendingRecommendations,
     } = useAIRecommendation();
+
+    useEffect(() => {
+        if (!parsedGoalId) loadPendingRecommendations();
+    }, [parsedGoalId, loadPendingRecommendations]);
 
     useEffect(() => {
         if (phase !== 'analyzing' || !parsedGoalId) return;

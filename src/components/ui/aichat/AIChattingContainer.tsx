@@ -9,6 +9,8 @@ import {
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
+import { CoachTabs } from '@components/coach/CoachTabs';
 import Animated, {
     FadeIn,
     FadeInDown,
@@ -48,6 +50,11 @@ export default function AIChattingContainer() {
         loading, initialLoading, scrollRef,
         sendMessage, handleQuickReply,
     } = useAIChatting();
+    const { draft } = useLocalSearchParams<{ draft?: string }>();
+
+    useEffect(() => {
+        if (draft) setInput(draft);
+    }, [draft, setInput]);
 
     // 처음 불러온 기록은 그대로 보여주고, 그 뒤에 도착한 AI 답만 흘려 보낸다
     const seen = useRef<Set<string> | null>(null);
@@ -72,8 +79,9 @@ export default function AIChattingContainer() {
                         <Text style={styles.sub}>{supervisor.name} 감독관에게 무엇이든 물어보세요.</Text>
                     </View>
                     {/* 생각하는 동안은 신나서 깡충 — 답을 짜내는 중 */}
-                    <Supervisor config={supervisor} size={72} mood={loading ? 'cheer' : 'idle'} glow={0.6} />
+                    <Supervisor config={supervisor} size={52} mood={loading ? 'cheer' : 'idle'} glow={0.6} />
                 </View>
+                <View style={styles.tabs}><CoachTabs active={3} /></View>
 
                 <ScrollView
                     ref={scrollRef}
@@ -273,7 +281,8 @@ function Message({
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    tabs: { paddingHorizontal: 20, paddingBottom: 8 },
+    root: { flex: 1, backgroundColor: V4.page },
     flex: { flex: 1 },
     center: { alignItems: 'center', justifyContent: 'center' },
 
@@ -310,7 +319,7 @@ const styles = StyleSheet.create({
 
     typing: {
         flexDirection: 'row', alignItems: 'center', gap: 5,
-        backgroundColor: V4.surface, borderRadius: R4.full,
+        backgroundColor: V4.bg, borderRadius: R4.full,
         paddingHorizontal: 14, paddingVertical: 12, marginTop: 2,
     },
     dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: V4.red },
@@ -318,7 +327,7 @@ const styles = StyleSheet.create({
     inputArea: { paddingHorizontal: 16, paddingTop: 10, backgroundColor: 'transparent' },
     inputPill: {
         flexDirection: 'row', alignItems: 'flex-end', gap: 8,
-        backgroundColor: V4.surface, borderRadius: 26,
+        backgroundColor: V4.bg, borderRadius: 26,
         borderWidth: 1.5, borderColor: 'transparent',
         paddingLeft: 18, paddingRight: 6, paddingVertical: 6,
     },
