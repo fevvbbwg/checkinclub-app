@@ -1,4 +1,4 @@
-export type ReportType = 'WEEKLY' | 'RACE';
+export type ReportType = 'WEEKLY' | 'RACE' | 'CALENDAR';
 
 export interface ReportSummary {
     reportId: number;
@@ -60,6 +60,24 @@ export interface ReportProfile {
     surveyDone: boolean;
 }
 
+export type PlanLevel = '여유' | '보통' | '빡빡';
+export interface ReportPlanDay {
+    date: string;
+    day: string;
+    busyMinutes: number;
+    level: PlanLevel;
+    freeWindow: string | null;
+    focus: string;
+    actions: string[];
+    tip: string;
+}
+export interface ReportPlan {
+    busyPercent: number;
+    heavyCount: number;
+    bestDay: string | null;
+    days: ReportPlanDay[];
+}
+
 export interface ReportContent {
     enoughData: boolean;
     aiGenerated: boolean;
@@ -78,6 +96,8 @@ export interface ReportContent {
     race: ReportRace | null;
     /** 이 기능 이전에 만든 리포트엔 없다 */
     profile?: ReportProfile | null;
+    /** 캘린더 플랜(CALENDAR)에만 있다 */
+    plan?: ReportPlan | null;
 }
 
 export interface ReportDetail {
