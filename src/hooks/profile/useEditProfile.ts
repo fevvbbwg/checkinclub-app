@@ -8,6 +8,7 @@ import { resolveImageUrl } from '@utils/image';
 export const useEditProfile = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const [profile, setProfile] = useState<ProfileResponse | null>(null);
 
     const [nickname, setNickname] = useState('');
@@ -19,6 +20,7 @@ export const useEditProfile = () => {
     const loadProfile = useCallback(async () => {
         try {
             setLoading(true);
+            setError(null);
             const data = await profileService.getMyProfile();
             setProfile(data);
             setNickname(data.nickname ?? '');
@@ -26,7 +28,7 @@ export const useEditProfile = () => {
             setVehicleName(data.vehicleName ?? '');
             setExistingImageUrl(resolveImageUrl(data.profileImageUrl) || null);
         } catch {
-            Alert.alert('오류', '프로필을 불러오지 못했어요.');
+            setError('프로필을 불러오지 못했어요.');
         } finally {
             setLoading(false);
         }
@@ -101,6 +103,8 @@ export const useEditProfile = () => {
 
     return {
         loading,
+        error,
+        loadProfile,
         saving,
         nickname, setNickname,
         userHandle, setUserHandle,

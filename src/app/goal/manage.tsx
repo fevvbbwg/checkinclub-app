@@ -107,6 +107,8 @@ export default function GoalManageScreen() {
 
     const create = () => router.push(CREATE as any);
     const first = overdue[0];
+    // 불러오지 못했을 땐 0으로 채운 숫자를 보여 주지 않는다
+    const ready = !failed && !(loading && active.length === 0);
 
     return (
         <Screen
@@ -133,28 +135,30 @@ export default function GoalManageScreen() {
                         <Ionicons name="construct" size={18} color="#8B6CFF" />
                     </View>
                     <Text style={styles.halfTitle}>코스 재설계</Text>
-                    <Text style={styles.halfSub}>{pending > 0 ? `제안 ${pending}건` : '지금 페이스에 맞게'}</Text>
+                    <Text style={styles.halfSub}>{ready && pending > 0 ? `제안 ${pending}건` : '지금 페이스에 맞게'}</Text>
                 </Card>
                 <Card padding={14} style={styles.half} onPress={() => router.push('/goal/GoalArchiveScreen' as any)}>
                     <View style={[styles.tile, { backgroundColor: 'rgba(232,163,23,0.15)' }]}>
                         <Ionicons name="trophy" size={18} color="#E8A317" />
                     </View>
                     <Text style={styles.halfTitle}>지난 목표</Text>
-                    <Text style={styles.halfSub}>완주 {completed}개</Text>
+                    <Text style={styles.halfSub}>{ready ? `완주 ${completed}개` : '끝난 레이스'}</Text>
                 </Card>
             </Animated.View>
 
-            <Animated.View entering={rise(2)}>
-                <StatTiles
-                    items={[
-                        { value: `${ongoing.length}개`, label: '진행 중', icon: 'flame', color: V4.red },
-                        { value: `${completed}개`, label: '완주', icon: 'trophy', color: '#F59E0B' },
-                        { value: `${avg}%`, label: '평균 체크인률', icon: 'pulse', color: '#14B8A6' },
-                    ]}
-                />
-            </Animated.View>
+            {ready && (
+                <Animated.View entering={rise(2)}>
+                    <StatTiles
+                        items={[
+                            { value: `${ongoing.length}개`, label: '진행 중', icon: 'flame', color: V4.red },
+                            { value: `${completed}개`, label: '완주', icon: 'trophy', color: '#F59E0B' },
+                            { value: `${avg}%`, label: '평균 체크인률', icon: 'pulse', color: '#14B8A6' },
+                        ]}
+                    />
+                </Animated.View>
+            )}
 
-            {!!first && (
+            {ready && !!first && (
                 <Animated.View entering={rise(3)}>
                     <Press
                         scale={0.98}

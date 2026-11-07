@@ -9,7 +9,7 @@ const getMyProfile = async (): Promise<ProfileResponse> => {
         const response = await api.get('/profile/me');
         return response.data.data;
     } catch (error) {
-        console.error('프로필 정보를 불러오는데 실패했습니다:', error);
+        console.log('프로필 정보를 불러오는데 실패했습니다:', error);
         throw error;
     }
 };
@@ -52,7 +52,7 @@ const getMyFeed = async (): Promise<FeedActivity[]> => {
     try {
         return [];
     } catch (error) {
-        console.error('피드 정보를 불러오는데 실패했습니다:', error);
+        console.log('피드 정보를 불러오는데 실패했습니다:', error);
         throw error;
     }
 };

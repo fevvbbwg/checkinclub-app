@@ -17,7 +17,7 @@ export const useGoalDayTasks = (goalId: number, date: string | null) => {
             const result = await goalService.getGoalDayTasks(goalId, date);
             setData(result);
         } catch (error) {
-            console.error('goal day tasks load error', error);
+            console.log('goal day tasks load error', error);
             setData(null);
         } finally {
             setLoading(false);

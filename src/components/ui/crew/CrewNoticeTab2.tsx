@@ -7,12 +7,14 @@ import crewService, { CrewNotice } from '@/services/CrewService';
 import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
 import Button from '@components/v4/Button';
+import ErrorState from '@components/v4/state/ErrorState';
 import { R4, T, V4 } from '@/constants/v4';
 
 import { monthDay, rise } from './CrewKit';
 
 export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; isLeader: boolean }) {
     const [notices, setNotices] = useState<CrewNotice[]>([]);
+    const [loadError, setLoadError] = useState<string | null>(null);
     const [formOpen, setFormOpen] = useState(false);
     const [editTarget, setEditTarget] = useState<CrewNotice | null>(null);
     const [title, setTitle] = useState('');
@@ -23,12 +25,14 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
     const toggle = (id: number) => setOpenId((p) => (p === id ? null : id));
 
     const load = useCallback(async () => {
+        setLoadError(null);
         try {
             const data = await crewService.getNotices(crewId);
             setNotices([...data].sort((a, b) =>
                 Number(b.isPinned) - Number(a.isPinned) || String(b.createdAt).localeCompare(String(a.createdAt))));
         } catch (e: any) {
-            Alert.alert('오류', e?.response?.data?.message ?? '공지사항을 불러오지 못했습니다.');
+            console.log('crew notices error', e?.response?.data || e);
+            setLoadError('공지사항을 불러오지 못했어요.');
         }
     }, [crewId]);
 
@@ -132,7 +136,9 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
                 )
             )}
 
-            {notices.length === 0 ? (
+            {notices.length === 0 && loadError ? (
+                <ErrorState title="공지사항을 불러오지 못했어요" onRetry={load} />
+            ) : notices.length === 0 ? (
                 <Card style={styles.empty}>
                     <Ionicons name="megaphone-outline" size={30} color={V4.ink4} />
                     <Text style={styles.emptyText}>아직 공지가 없어요.</Text>

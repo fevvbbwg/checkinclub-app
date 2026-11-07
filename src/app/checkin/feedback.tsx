@@ -6,6 +6,7 @@ import { useCheckInHistory } from '@hooks/checkin/useCheckInHistory';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Button from '@components/v4/Button';
+import ErrorState from '@components/v4/state/ErrorState';
 import Aura from '@components/v4/Aura';
 import StreamText from '@components/v4/StreamText';
 import Supervisor from '@components/supervisor/Supervisor';
@@ -21,7 +22,7 @@ const rise = (i: number) => FadeInDown.delay(40 + i * 70).springify().damping(18
 export default function CheckInFeedbackScreen() {
     const { checkInId } = useLocalSearchParams<{ checkInId?: string }>();
     const { supervisor } = useSupervisor();
-    const { items, loading, loadHistory } = useCheckInHistory();
+    const { items, loading, error, loadHistory } = useCheckInHistory();
     const item = useMemo(
         () => (items as CheckInFeedItem[]).find((i) => String(i.checkInId) === String(checkInId)),
         [items, checkInId],
@@ -32,6 +33,8 @@ export default function CheckInFeedbackScreen() {
             <Screen showBack title="AI 피드백">
                 {loading ? (
                     <ActivityIndicator color={V4.red} style={styles.spinner} />
+                ) : error ? (
+                    <ErrorState title="체크인 기록을 불러오지 못했어요" onRetry={loadHistory} />
                 ) : (
                     <Card style={styles.missing}>
                         <Text style={styles.body}>이 체크인을 찾지 못했어요.</Text>

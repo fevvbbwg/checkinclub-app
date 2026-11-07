@@ -66,7 +66,7 @@ export const useMyCrew = () => {
                 setTodayTasks(null);
             }
         } catch (error) {
-            console.error('크루 데이터 로드 실패:', error);
+            console.log('크루 데이터 로드 실패:', error);
         } finally {
             setLoading(false);
         }

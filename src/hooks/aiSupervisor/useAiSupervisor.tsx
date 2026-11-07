@@ -16,7 +16,7 @@ export const useAIRecommendation = () => {
             const result = await aiService.getPendingRecommendations();
             setRecommendations(result);
         } catch (error) {
-            console.error('대기 중 AI 추천 조회 실패', error);
+            console.log('대기 중 AI 추천 조회 실패', error);
             setRecommendations([]);
         } finally {
             setLoading(false);

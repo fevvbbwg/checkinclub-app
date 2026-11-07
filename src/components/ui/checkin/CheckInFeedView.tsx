@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import Screen from '@components/v4/Screen';
 import Press from '@components/v4/Press';
+import ErrorState from '@components/v4/state/ErrorState';
 import CheckInFilter, { FilterType } from './CheckInFilter';
 import CheckInPostItem from './CheckInPostItem';
 import { EmptyCard } from './recordKit';
@@ -11,6 +12,7 @@ import { R4, T, V4 } from '@/constants/v4';
 interface CheckInFeedFormProps {
     items: any[];
     loading: boolean;
+    error?: string | null;
     loadFeed: (filter: FilterType) => void;
     filter: FilterType;
     setFilter: (filter: FilterType) => void;
@@ -22,6 +24,7 @@ const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18
 export default function CheckInFeedView({
     items,
     loading,
+    error,
     loadFeed,
     filter,
     setFilter,
@@ -48,7 +51,9 @@ export default function CheckInFeedView({
         >
             <CheckInFilter filter={filter} onFilterChange={(f) => { setLimit(PAGE); setFilter(f); }} />
 
-            {items.length === 0 ? (
+            {items.length === 0 && error ? (
+                <ErrorState title="체크인 피드를 불러오지 못했어요" onRetry={() => loadFeed(filter)} retrying={loading} />
+            ) : items.length === 0 ? (
                 <Animated.View entering={rise(0)}>
                     <EmptyCard icon="images-outline" title="아직 올라온 인증 게시글이 없어요" sub="체크인을 시작하면 이곳에 게시글처럼 쌓여요" />
                 </Animated.View>

@@ -8,6 +8,7 @@ import { ActionDetail, CheckInResponse } from '../../types/goal';
 export const useActionDetail = (actionId: number) => {
     const [detail, setDetail] = useState<ActionDetail | null>(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [modalVisible, setModalVisible] = useState(false);
     const [checkInResult, setCheckInResult] = useState<CheckInResponse | null>(null);
     const [checkInNote, setCheckInNote] = useState('');
@@ -17,10 +18,12 @@ export const useActionDetail = (actionId: number) => {
     const loadDetail = useCallback(async () => {
         try {
             setLoading(true);
+            setError(null);
             const data = await actionService.getActionDetail(actionId);
             setDetail(data);
-        } catch (error) {
-            Alert.alert('오류', '액션 정보를 불러오지 못했습니다.');
+        } catch (e: any) {
+            console.log('action detail error', e?.response?.data || e);
+            setError('액션 정보를 불러오지 못했어요.');
         } finally {
             setLoading(false);
         }
@@ -99,6 +102,7 @@ export const useActionDetail = (actionId: number) => {
         checkInResult,
         handleResultClose,
         loading,
+        error,
         loadDetail,
         modalVisible,
         checkInNote,

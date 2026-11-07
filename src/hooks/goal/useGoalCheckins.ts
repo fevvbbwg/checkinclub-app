@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import goalService from '@services/goalService';
 import { GoalCheckinsResponse } from '../../types/goal';
 
 export const useGoalCheckins = (goalId: number) => {
     const [data, setData] = useState<GoalCheckinsResponse | null>(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     const loadData = useCallback(async () => {
         try {
             setLoading(true);
+            setError(null);
             const result = await goalService.getGoalCheckins(goalId);
             setData(result);
         } catch (error: any) {
-            Alert.alert('오류', '목표별 체크인을 불러오지 못했어요');
+            console.log('goal checkins error', error?.response?.data || error);
+            setError('목표별 체크인을 불러오지 못했어요.');
         } finally {
             setLoading(false);
         }
@@ -26,6 +28,7 @@ export const useGoalCheckins = (goalId: number) => {
     return {
         data,
         loading,
+        error,
         loadData,
     };
 };

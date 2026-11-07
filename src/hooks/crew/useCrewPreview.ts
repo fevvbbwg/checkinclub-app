@@ -28,7 +28,7 @@ export const useCrewPreview = () => {
                 setCrewDetail(data);
                 setListItem((Array.isArray(all) ? all : []).find((c) => c.crewId === crewId) ?? null);
             } catch (error) {
-                console.error('크루 미리보기 조회 실패:', error);
+                console.log('크루 미리보기 조회 실패:', error);
             } finally {
                 setLoading(false);
             }
