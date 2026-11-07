@@ -23,6 +23,10 @@ interface CheckInPostItemProps {
 }
 
 /** 인증 게시글 한 장 — 크루 피드 카드와 같은 결로, 사진은 카드 폭을 꽉 채운다 */
+const STATUS: Record<string, string> = {
+    VERIFIED: '인증됨', COMPLETED: '완료', APPROVED: '승인됨', SUCCESS: '완료', PENDING: '확인 중', REJECTED: '반려됨',
+};
+
 export default function CheckInPostItem({ item }: CheckInPostItemProps) {
     const isMeasurement = item.actionKind === 'MEASUREMENT';
     const resolvedImageUrl = resolveImageUrl(item.proofImageUrl);
@@ -81,7 +85,7 @@ export default function CheckInPostItem({ item }: CheckInPostItemProps) {
                     <Ionicons name="map-outline" size={14} color={V4.red} />
                     <Text style={styles.distText}>+{item.distanceEarned}km</Text>
                 </View>
-                <Text style={styles.status}>{item.status}</Text>
+                <Text style={styles.status}>{STATUS[item.status] ?? item.status}</Text>
             </View>
         </Card>
     );

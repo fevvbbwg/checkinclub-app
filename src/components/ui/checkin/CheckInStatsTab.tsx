@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, ScrollView, type ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
     Extrapolation,
     FadeInDown,
@@ -20,6 +20,7 @@ import Supervisor from '@components/supervisor/Supervisor';
 import { useSupervisor } from '@/context/SupervisorContext';
 import { R4, T, V4 } from '@/constants/v4';
 import Chip from '@components/v4/Chip';
+import CheckInInsights from './CheckInInsights';
 
 const INK = V4.ink;
 const INK_2 = V4.ink2;
@@ -204,7 +205,7 @@ function LapChart({ items }: { items: CheckInFeedItem[] }) {
 
 /* -------------------------------------------------------------- 1년 히트맵 */
 
-function YearHeatmap({ items }: { items: CheckInFeedItem[] }) {
+export function YearHeatmap({ items }: { items: CheckInFeedItem[] }) {
     const { weeks, dowRate, total, monthMarks } = useMemo(() => {
         const counts = new Map<string, number>();
         items.forEach((it) => {
@@ -253,7 +254,7 @@ function YearHeatmap({ items }: { items: CheckInFeedItem[] }) {
         };
     }, [items]);
 
-    const heatRef = useRef<ScrollView>(null);
+    const heatRef = useRef<ScrollViewInstance>(null);
     const level = (c: number) => (c === 0 ? 0 : c === 1 ? 1 : c === 2 ? 2 : c === 3 ? 3 : 4);
     const lvStyle = HEAT.map((c) => ({ backgroundColor: c }));
     const best = Math.max(...dowRate);
@@ -798,6 +799,7 @@ export default function CheckInStatsTab({ items }: { items: CheckInFeedItem[] })
 
     return (
         <View style={styles.stack}>
+            <CheckInInsights items={items} />
             <LapChart items={items} />
             <YearHeatmap items={items} />
         </View>

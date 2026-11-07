@@ -25,6 +25,16 @@ interface CheckInHistoryItemProps {
 
 const DONE_ST = ['COMPLETED', 'VERIFIED', 'APPROVED', 'SUCCESS'];
 
+const STATUS_LABEL: Record<string, string> = {
+    COMPLETED: '완료',
+    VERIFIED: '인증됨',
+    APPROVED: '승인됨',
+    SUCCESS: '완료',
+    PENDING: '확인 중',
+    REJECTED: '반려됨',
+    FAILED: '실패',
+};
+
 /** 체크인 기록 한 장. 완료면 빨간 체크가 튀어나오고, 아니면 회색 × */
 export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
     const isMeasurement = item.actionKind === 'MEASUREMENT';
@@ -77,13 +87,13 @@ export default function CheckInHistoryItem({ item }: CheckInHistoryItemProps) {
                         <Ionicons name="sparkles" size={13} color={V4.red} />
                         <Text style={styles.aiLabel}>AI 감독관</Text>
                     </View>
-                    <Text style={styles.aiText}>AI 피드백: {item.aiFeedback}</Text>
+                    <Text style={styles.aiText}>{item.aiFeedback.replace(/^AI\s*피드백\s*:\s*/, '')}</Text>
                 </View>
             )}
 
             <View style={styles.foot}>
                 <Text style={styles.dist}>+{item.distanceEarned}km</Text>
-                <Text style={styles.status}>상태: {item.status}</Text>
+                <Text style={styles.status}>{STATUS_LABEL[item.status] ?? item.status}</Text>
             </View>
         </Card>
     );
