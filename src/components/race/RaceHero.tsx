@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Canvas, Group, Rect, RoundedRect } from '@shopify/react-native-skia';
 import { Easing, useDerivedValue, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import Kart from './Kart';
+import Kart, { kartGround } from './Kart';
 import CheckerFlag from './CheckerFlag';
 import { RACERS } from '@components/supervisor/config';
 
@@ -49,16 +49,15 @@ export default function RaceHero({ width = 340 }: { width?: number }) {
             <CheckerFlag size={62} style={styles.flag} />
 
             {/* 뒤 줄 카트가 먼저, 앞 줄 카트가 나중 — 겹치면 앞이 위로.
-                차선마다 바퀴 밑이 노면 위 그 줄에 닿도록 위치를 잡는다 (바퀴 밑 = 카트 높이의 118/126) */}
+                차선마다 바퀴 밑이 노면 위 그 줄에 닿도록 위치를 잡는다 */}
             {LANES.map((l, i) => {
                 const w = kartW * l.scale;
-                const wheelBottom = (118 / 160) * w;
+                const wheelBottom = kartGround(l.level, w);
                 return (
                     <Kart
                         key={i}
                         driver={RACERS[l.racer]}
-                        body={l.body}
-                        number={l.number}
+                        level={l.level}
                         width={w}
                         delay={l.delay}
                         style={[styles.kart, { left: width * l.x, top: roadTop + roadH * l.lane - wheelBottom }]}
@@ -70,9 +69,9 @@ export default function RaceHero({ width = 340 }: { width?: number }) {
 }
 
 const LANES = [
-    { racer: 1, body: '#5AA9FF', number: '#5AA9FF', scale: 0.84, x: 0.02, lane: 0.32, delay: 140 },
-    { racer: 2, body: '#FFB547', number: '#FF8A3D', scale: 0.92, x: 0.28, lane: 0.6, delay: 300 },
-    { racer: 0, body: '#F0283C', number: '#26262B', scale: 1, x: 0.48, lane: 0.9, delay: 0 },
+    { racer: 1, level: 5, scale: 0.84, x: 0.02, lane: 0.32, delay: 140 },
+    { racer: 2, level: 4, scale: 0.92, x: 0.28, lane: 0.6, delay: 300 },
+    { racer: 0, level: 6, scale: 1, x: 0.48, lane: 0.9, delay: 0 },
 ];
 
 const styles = StyleSheet.create({
