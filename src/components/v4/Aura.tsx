@@ -16,13 +16,13 @@ let seq = 0;
 
 /**
  * 화면 머리에 번지는 빛. Arc 의 그라디언트처럼 색이 면이 아니라 '빛'으로 보여야 한다.
- * 빨강 · 산호 · 장미 세 덩이가 아주 천천히 떠다니고, 아래쪽은 흰 바탕으로 사라진다.
+ * 빨강 · 살구 · 연보라 세 덩이가 아주 천천히 떠다니고, 아래쪽은 바탕으로 사라진다.
  * 글씨 뒤를 지나가므로 진하게 올리지 않는다.
  */
 export default function Aura({
     height = 360,
     strength = 1,
-    fade = V4.bg,
+    fade = V4.page,
     glow = false,
     style,
 }: {
@@ -50,7 +50,7 @@ export default function Aura({
             <Animated.View style={[StyleSheet.absoluteFill, boost]}>
                 <Blob color={V4.red} size={340} x={-90} y={-130} dx={36} dy={22} period={7000} opacity={0.30 * strength} />
                 <Blob color={V4.coral} size={300} x={170} y={-90} dx={-30} dy={28} period={8600} delay={600} opacity={0.26 * strength} />
-                <Blob color={V4.rose} size={260} x={60} y={30} dx={26} dy={-18} period={9800} delay={1200} opacity={0.16 * strength} />
+                <Blob color={V4.lavender} size={260} x={60} y={30} dx={26} dy={-18} period={9800} delay={1200} opacity={0.16 * strength} />
             </Animated.View>
             {fade && <Fade color={fade} />}
         </View>
@@ -112,7 +112,7 @@ function Blob({
     );
 }
 
-/** 아래쪽 절반을 흰 바탕으로 녹인다 — 빛이 어디서 끝나는지 보이면 안 된다 */
+/** 아래쪽 절반을 바탕으로 녹인다 — 빛이 어디서 끝나는지 보이면 안 된다 */
 function Fade({ color }: { color: string }) {
     const id = React.useMemo(() => `v4auraFade${seq++}`, []);
     return (

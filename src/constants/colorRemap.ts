@@ -24,9 +24,10 @@ export function isDarkPalette() {
 
 const MAP: Record<string, string> = {
     // 바탕 · 면 · 선
-    '#FEFEFE': '#0E0E10',
-    '#F5F5F7': '#1C1C1F',
-    '#EDEDF0': '#2A2A2F',
+    '#FEFEFE': '#18181B',
+    '#F6F4F8': '#0B0B0D',
+    '#F5F5F7': '#232327',
+    '#EDEDF0': '#2E2E33',
     '#ECECEF': '#2A2A2F',
     // 연한 빨강 면은 어두운 바탕 위에서 빨강을 얇게 깐 막으로
     '#FFF0F1': 'rgba(255, 77, 94, 0.16)',

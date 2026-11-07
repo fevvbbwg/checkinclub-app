@@ -77,9 +77,9 @@ function RedFill() {
         <View style={[StyleSheet.absoluteFill, styles.fill]} pointerEvents="none">
             <Svg width="100%" height="100%">
                 <Defs>
-                    <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-                        <Stop offset="0" stopColor={V4.red} />
-                        <Stop offset="0.65" stopColor={V4.red} />
+                    <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0.2">
+                        <Stop offset="0" stopColor={V4.redDeep} />
+                        <Stop offset="0.62" stopColor={V4.red} />
                         <Stop offset="1" stopColor={V4.coral} />
                     </LinearGradient>
                 </Defs>
@@ -91,7 +91,7 @@ function RedFill() {
 
 const styles = StyleSheet.create({
     btn: {
-        height: 56,
+        height: 50,
         borderRadius: R4.full,
         alignItems: 'center',
         justifyContent: 'center',

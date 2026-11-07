@@ -36,7 +36,7 @@ export default function Screen({
     onBack,
     showBell = false,
     right,
-    aura = false,
+    aura = true,
     glow = false,
     refreshing,
     onRefresh,
@@ -104,6 +104,8 @@ export default function Screen({
                 onScroll={onScroll}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="interactive"
                 contentContainerStyle={[styles.scroll, { paddingTop: top }]}
                 refreshControl={
                     onRefresh
@@ -157,7 +159,7 @@ export default function Screen({
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, backgroundColor: V4.bg },
+    root: { flex: 1, backgroundColor: V4.page },
     scroll: { flexGrow: 1, paddingBottom: L4.scrollBottom },
 
     hero: { paddingHorizontal: L4.pad, paddingTop: 4, paddingBottom: 20, transformOrigin: 'left top' },
@@ -172,7 +174,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center',
         paddingHorizontal: 12,
     },
-    barTint: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.72)' },
+    barTint: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255,255,255,0.72)' },
     barLine: {
         position: 'absolute', left: 0, right: 0, bottom: 0,
         height: StyleSheet.hairlineWidth, backgroundColor: V4.line,
