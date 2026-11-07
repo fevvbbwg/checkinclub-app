@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import crewService, { CrewNotice } from '@/services/CrewService';
 
@@ -9,12 +9,7 @@ import Press from '@components/v4/Press';
 import Button from '@components/v4/Button';
 import { R4, T, V4 } from '@/constants/v4';
 
-const rise = (i: number) => FadeInDown.delay(60 + i * 55).springify().damping(18).stiffness(170);
-
-function fmtDate(iso?: string) {
-    if (!iso) return '';
-    return iso.slice(0, 10).replace(/-/g, '.');
-}
+import { monthDay, rise } from './CrewKit';
 
 export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; isLeader: boolean }) {
     const [notices, setNotices] = useState<CrewNotice[]>([]);
@@ -24,17 +19,23 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
     const [content, setContent] = useState('');
     const [pinned, setPinned] = useState(false);
     const [focus, setFocus] = useState<'title' | 'content' | null>(null);
+    const [openId, setOpenId] = useState<number | null>(null);
+    const toggle = (id: number) => setOpenId((p) => (p === id ? null : id));
 
     const load = useCallback(async () => {
         try {
             const data = await crewService.getNotices(crewId);
-            setNotices([...data].sort((a, b) => Number(b.isPinned) - Number(a.isPinned)));
+            setNotices([...data].sort((a, b) =>
+                Number(b.isPinned) - Number(a.isPinned) || String(b.createdAt).localeCompare(String(a.createdAt))));
         } catch (e: any) {
             Alert.alert('오류', e?.response?.data?.message ?? '공지사항을 불러오지 못했습니다.');
         }
     }, [crewId]);
 
     useEffect(() => { load(); }, [load]);
+
+    const pinnedList = notices.filter((n) => n.isPinned);
+    const restList = notices.filter((n) => !n.isPinned);
 
     const resetForm = () => { setTitle(''); setContent(''); setPinned(false); setEditTarget(null); setFormOpen(false); };
 
@@ -126,7 +127,7 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
                     </Animated.View>
                 ) : (
                     <Animated.View key="write" entering={FadeIn.duration(180)}>
-                        <Button label="공지 작성" icon="add" onPress={() => setFormOpen(true)} />
+                        <Button label="공지 작성" icon="add" variant="secondary" onPress={() => setFormOpen(true)} style={styles.writeBtn} />
                     </Animated.View>
                 )
             )}
@@ -137,44 +138,88 @@ export default function CrewNoticeTab2({ crewId, isLeader }: { crewId: number; i
                     <Text style={styles.emptyText}>아직 공지가 없어요.</Text>
                 </Card>
             ) : (
-                notices.map((n, i) => (
-                    <Animated.View key={n.noticeId} entering={rise(i)}>
-                        {/* 고정 공지만 빨간 테두리로 앞에 선다 */}
-                        <Card tone={n.isPinned ? 'red' : 'white'} padding={18}>
-                            <View style={styles.noticeHead}>
-                                {n.isPinned ? (
-                                    <View style={styles.pinBadge}>
-                                        <Ionicons name="pin" size={11} color={V4.onRed} />
-                                        <Text style={styles.pinBadgeText}>고정</Text>
-                                    </View>
-                                ) : null}
-                                <Text style={styles.noticeTitle} numberOfLines={1}>{n.title}</Text>
-                            </View>
-                            <Text style={styles.noticeContent}>{n.content}</Text>
-                            <View style={styles.noticeFoot}>
-                                <Text style={styles.noticeMeta}>{n.authorNickname} · {fmtDate(n.createdAt)}</Text>
-                                {isLeader ? (
-                                    <View style={styles.noticeActions}>
-                                        <Press scale={0.85} onPress={() => startEdit(n)} hitSlop={8} style={styles.iconBtn}>
-                                            <Ionicons name="create-outline" size={16} color={V4.ink3} />
-                                        </Press>
-                                        <Press scale={0.85} onPress={() => del(n)} hitSlop={8} style={styles.iconBtn}>
-                                            <Ionicons name="trash-outline" size={16} color={V4.ink3} />
-                                        </Press>
-                                    </View>
-                                ) : null}
-                            </View>
-                        </Card>
-                    </Animated.View>
-                ))
+                <>
+                    {/* 고정 공지는 한 장씩 따로 앞에 선다 */}
+                    {pinnedList.map((n, i) => (
+                        <Animated.View key={n.noticeId} entering={rise(i)} layout={LinearTransition.springify().damping(20)}>
+                            <Card padding={18}>
+                                <NoticeRow
+                                    n={n}
+                                    first
+                                    pinned
+                                    open={openId === n.noticeId}
+                                    onToggle={() => toggle(n.noticeId)}
+                                    isLeader={isLeader}
+                                    onEdit={() => startEdit(n)}
+                                    onDelete={() => del(n)}
+                                />
+                            </Card>
+                        </Animated.View>
+                    ))}
+                    {restList.length > 0 && (
+                        <Animated.View entering={rise(pinnedList.length)} layout={LinearTransition.springify().damping(20)}>
+                            <Card padding={18} style={styles.listCard}>
+                                {restList.map((n, i) => (
+                                    <NoticeRow
+                                        key={n.noticeId}
+                                        n={n}
+                                        first={i === 0}
+                                        open={openId === n.noticeId}
+                                        onToggle={() => toggle(n.noticeId)}
+                                        isLeader={isLeader}
+                                        onEdit={() => startEdit(n)}
+                                        onDelete={() => del(n)}
+                                    />
+                                ))}
+                            </Card>
+                        </Animated.View>
+                    )}
+                </>
             )}
         </View>
     );
 }
 
-const styles = StyleSheet.create({
-    wrap: { gap: 10 },
+/** 공지 한 줄. 누르면 본문이 아래로 펼쳐진다 */
+function NoticeRow({ n, first, pinned, open, onToggle, isLeader, onEdit, onDelete }: {
+    n: CrewNotice; first?: boolean; pinned?: boolean; open: boolean; onToggle: () => void;
+    isLeader: boolean; onEdit: () => void; onDelete: () => void;
+}) {
+    return (
+        <View style={[styles.row, !first && styles.rowLine]}>
+            <Press scale={0.98} onPress={onToggle} style={styles.rowHead} accessibilityState={{ expanded: open }}>
+                <View style={styles.flex}>
+                    <Text style={styles.noticeTitle} numberOfLines={open ? undefined : 1}>{n.title}</Text>
+                    <Text style={styles.noticeMeta}>{[n.authorNickname, monthDay(n.createdAt)].filter(Boolean).join(' · ')}</Text>
+                </View>
+                {pinned ? <Ionicons name="pin" size={18} color={V4.ink} /> : null}
+            </Press>
+            {open ? (
+                <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(120)}>
+                    <Text style={styles.noticeContent}>{n.content}</Text>
+                    {isLeader ? (
+                        <View style={styles.noticeActions}>
+                            <Press scale={0.9} onPress={onEdit} hitSlop={8} style={styles.iconBtn} accessibilityLabel="공지 수정">
+                                <Ionicons name="create-outline" size={16} color={V4.ink2} />
+                                <Text style={styles.iconBtnText}>수정</Text>
+                            </Press>
+                            <Press scale={0.9} onPress={onDelete} hitSlop={8} style={styles.iconBtn} accessibilityLabel="공지 삭제">
+                                <Ionicons name="trash-outline" size={16} color={V4.ink2} />
+                                <Text style={styles.iconBtnText}>삭제</Text>
+                            </Press>
+                        </View>
+                    ) : null}
+                </Animated.View>
+            ) : null}
+        </View>
+    );
+}
 
+const styles = StyleSheet.create({
+    wrap: { gap: 14 },
+    flex: { flex: 1 },
+
+    writeBtn: { backgroundColor: V4.bg },
     formTitle: { ...T.h, color: V4.ink, marginBottom: 14 },
     input: {
         ...T.body, color: V4.ink,
@@ -192,21 +237,19 @@ const styles = StyleSheet.create({
     cancelBtn: { flex: 1, height: 50 },
     saveBtn: { flex: 1.6, height: 50 },
 
-    noticeHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    pinBadge: {
-        flexDirection: 'row', alignItems: 'center', gap: 3,
-        backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 3,
-    },
-    pinBadgeText: { ...T.caption, fontSize: 11, color: V4.onRed },
-    noticeTitle: { flex: 1, ...T.bodyB, color: V4.ink },
-    noticeContent: { ...T.body, fontSize: 14, lineHeight: 21, color: V4.ink2, marginTop: 10 },
-    noticeFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
-    noticeMeta: { ...T.caption, color: V4.ink3 },
-    noticeActions: { flexDirection: 'row', gap: 6 },
+    listCard: { paddingVertical: 8 },
+    row: { paddingVertical: 10 },
+    rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    rowHead: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
+    noticeTitle: { ...T.bodyB, fontSize: 15, lineHeight: 21, color: V4.ink },
+    noticeMeta: { ...T.small, fontSize: 13, color: V4.ink3, marginTop: 2 },
+    noticeContent: { ...T.body, lineHeight: 21, color: V4.ink2, marginTop: 10 },
+    noticeActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
     iconBtn: {
-        width: 32, height: 32, borderRadius: 16, backgroundColor: V4.surface,
-        alignItems: 'center', justifyContent: 'center',
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 12, paddingVertical: 7,
     },
+    iconBtnText: { ...T.caption, color: V4.ink2 },
 
     empty: { alignItems: 'center', gap: 10, paddingVertical: 30 },
     emptyText: { ...T.body, color: V4.ink3 },

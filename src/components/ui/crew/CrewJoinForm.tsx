@@ -7,74 +7,38 @@ import { SURVEY_OPTIONS } from '@hooks/goal/useCreateGoal';
 import { resolveImageUrl } from '@utils/image';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
-import Press from '@components/v4/Press';
 import Button from '@components/v4/Button';
+import { PickChip, SaysLine } from './CrewKit';
 import { R4, S4, T, V4 } from '@/constants/v4';
 
 const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
 
-function SurveyChip({
-    label,
-    selected,
-    onPress,
-}: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-}) {
-    return (
-        <Press
-            scale={0.94}
-            haptic="select"
-            onPress={onPress}
-            style={[styles.chip, selected && styles.chipOn]}
-        >
-            {selected && (
-                <Animated.View entering={ZoomIn.springify().damping(12).stiffness(280)}>
-                    <Ionicons name="checkmark" size={14} color={V4.red} />
-                </Animated.View>
-            )}
-            <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
-        </Press>
-    );
-}
-
-/** 질문 하나. 답을 고르면 번호 칩이 빨갛게 바뀐다 — 어디까지 했는지 훑어보면 보인다 */
+/** 질문 하나. 답을 고르면 번호가 빨갛게 바뀐다 — 어디까지 했는지 훑어보면 보인다 */
 function Question({
     n,
     title,
     options,
     value,
     onChange,
-    index,
 }: {
     n: number;
     title: string;
     options: { label: string; value: string }[];
     value: string;
     onChange: (v: string) => void;
-    index: number;
 }) {
-    const answered = !!value;
     return (
-        <Animated.View entering={rise(index)} style={styles.question}>
-            <View style={styles.qHead}>
-                <View style={[styles.qNum, answered && styles.qNumOn]}>
-                    <Text style={[styles.qNumText, answered && styles.qNumTextOn]}>Q{n}</Text>
-                </View>
-                <Text style={styles.qTitle}>{title}</Text>
-            </View>
+        <View style={styles.question}>
+            <Text style={styles.qTitle}>
+                <Text style={[styles.qNum, !!value && styles.qNumOn]}>Q{n}  </Text>
+                {title}
+            </Text>
             <View style={styles.chipRow}>
                 {options.map((opt) => (
-                    <SurveyChip
-                        key={opt.value}
-                        label={opt.label}
-                        selected={value === opt.value}
-                        onPress={() => onChange(opt.value)}
-                    />
+                    <PickChip key={opt.value} label={opt.label} active={value === opt.value} onPress={() => onChange(opt.value)} />
                 ))}
             </View>
-        </Animated.View>
+        </View>
     );
 }
 
@@ -208,20 +172,23 @@ export default function CrewJoinForm(props: any) {
                 </Animated.View>
 
                 <Animated.View entering={rise(1)}>
-                    <Text style={styles.section}>나의 상황을 알려주세요</Text>
+                    <SaysLine text="크루 목표에 맞게 내 상황을 알려 주세요. 답에 맞춰 코스를 짜 드려요." />
                 </Animated.View>
 
-                {questions.map((q, i) => (
-                    <Question
-                        key={q.title}
-                        n={i + 1}
-                        index={i + 2}
-                        title={q.title}
-                        options={q.options as any}
-                        value={q.value}
-                        onChange={q.set}
-                    />
-                ))}
+                <Animated.View entering={rise(2)}>
+                    <Card padding={18} style={styles.qCard}>
+                        {questions.map((q, i) => (
+                            <Question
+                                key={q.title}
+                                n={i + 1}
+                                title={q.title}
+                                options={q.options as any}
+                                value={q.value}
+                                onChange={q.set}
+                            />
+                        ))}
+                    </Card>
+                </Animated.View>
             </Screen>
 
             <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
@@ -254,22 +221,12 @@ const styles = StyleSheet.create({
 
     section: { ...T.h, color: V4.ink, marginTop: 6 },
 
-    question: { gap: 12, marginTop: 4 },
-    qHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    qNum: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
-    qNumOn: { backgroundColor: V4.red },
-    qNumText: { ...T.caption, fontSize: 11, color: V4.ink3 },
-    qNumTextOn: { color: V4.onRed },
-    qTitle: { flex: 1, ...T.bodyB, color: V4.ink },
+    qCard: { gap: 20 },
+    question: { gap: 10 },
+    qNum: { fontFamily: 'WantedSans-Bold', color: V4.ink3 },
+    qNumOn: { color: V4.red },
+    qTitle: { ...T.bodyB, fontSize: 15, lineHeight: 21, color: V4.ink },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    chip: {
-        flexDirection: 'row', alignItems: 'center', gap: 4,
-        paddingHorizontal: 16, paddingVertical: 10, borderRadius: R4.full,
-        backgroundColor: V4.bg, borderWidth: 1.5, borderColor: 'transparent',
-    },
-    chipOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
-    chipText: { ...T.small, color: V4.ink2 },
-    chipTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
 
     doneHero: { alignItems: 'center', paddingTop: 12, paddingBottom: 8 },
     doneBadge: {
@@ -302,7 +259,6 @@ const styles = StyleSheet.create({
     footer: {
         position: 'absolute', left: 0, right: 0, bottom: 0,
         paddingHorizontal: 20, paddingTop: 12,
-        backgroundColor: V4.bg,
-        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
+        backgroundColor: V4.page,
     },
 });
