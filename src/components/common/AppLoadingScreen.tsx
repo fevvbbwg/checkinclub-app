@@ -61,7 +61,7 @@ export default function AppLoadingScreen() {
             <Aura height={420} />
             <Animated.View style={tile}>
                 <CheckerFlag size={46} style={styles.flag} />
-                <Kart driver={RACERS[0]} width={170} />
+                <Kart driver={RACERS[0]} level={6} width={170} />
             </Animated.View>
             <Animated.View style={wordStyle}>
                 <Text style={styles.word}>
@@ -74,6 +74,6 @@ export default function AppLoadingScreen() {
 
 const styles = StyleSheet.create({
     flag: { position: 'absolute', right: -18, top: -24 },
-    root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.bg, gap: 22 },
+    root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: V4.page, gap: 22 },
     word: { ...T.title, color: V4.ink },
 });

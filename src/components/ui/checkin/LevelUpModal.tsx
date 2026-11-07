@@ -2,8 +2,7 @@ import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
-import Supervisor from '@components/supervisor/Supervisor';
-import { useSupervisor } from '@/context/SupervisorContext';
+import CarEvolution from '@components/race/CarEvolution';
 import Aura from '@components/v4/Aura';
 import Button from '@components/v4/Button';
 import MorphText from '@components/v4/MorphText';
@@ -18,10 +17,8 @@ interface Props {
 
 const rise = (i: number) => FadeInDown.delay(120 + i * 70).springify().damping(18).stiffness(170);
 
-/** 차량 진화 축하. 감독관이 깡충 뛰고, 새 레벨 숫자가 굴러 들어온다 */
+/** 차량 진화 축하. 타던 차가 새 차로 바뀌고, 새 레벨 숫자가 굴러 들어온다 */
 export default function LevelUpModal({ visible, level, vehicleName, onClose }: Props) {
-    const { supervisor } = useSupervisor();
-
     return (
         <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
             {visible && (
@@ -35,7 +32,7 @@ export default function LevelUpModal({ visible, level, vehicleName, onClose }: P
                     </Animated.View>
 
                     <Animated.View entering={FadeInDown.springify().damping(18).stiffness(180)} style={[styles.card, S4.float]}>
-                        <Supervisor config={supervisor} size={112} mood="cheer" glow={1} interactive={false} />
+                        <CarEvolution level={level} width={210} />
 
                         <Animated.View entering={rise(0)} style={styles.head}>
                             <Text style={styles.title}>피트 스탑 완료! 차량 진화</Text>
