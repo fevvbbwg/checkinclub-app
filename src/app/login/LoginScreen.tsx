@@ -10,7 +10,7 @@ export default function LoginScreen() {
 
     return (
         <View style={styles.root}>
-            <AuthScaffold logoHero footer subtitle={'AI 감독관이 목표 달성까지\n함께 달려요!'}>
+            <AuthScaffold logoHero subtitle="AI 감독관이 목표 달성까지 함께 달려요!">
                 <LoginForm {...login} onSubmit={login.handleLogin} />
             </AuthScaffold>
 

@@ -1,8 +1,7 @@
-import dashboardService from '@services/dashboardService';
 import { VEHICLE_LEVELS } from '@/constants/vehicle';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Image, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import authService from '@services/authService';
@@ -11,35 +10,34 @@ import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
 import Progress from '@components/v4/Progress';
-import Segment from '@components/v4/Segment';
 import MorphText from '@components/v4/MorphText';
-import { FeedActivity, ProfileResponse, Crew as ProfileCrew, Stat as ProfileStatItem } from '../../../types/profile';
-import { R4, T, V4 } from '@/constants/v4';
+import Segment from '@components/v4/Segment';
 import IconButton from '@components/v4/IconButton';
+import { CrewInitial, Pill } from '@components/ui/crew/CrewKit';
+import { statusLabel } from '@components/ui/checkin/recordKit';
+import { isDone } from '@utils/checkinInsights';
+import Supervisor from '@components/supervisor/Supervisor';
+import { BODY_COLORS } from '@components/supervisor/config';
+import { SHAPES } from '@components/supervisor/shapes';
+import { useSupervisor } from '@/context/SupervisorContext';
+import { FeedActivity, ProfileResponse } from '../../../types/profile';
+import { R4, T, V4 } from '@/constants/v4';
 import { clampLevel } from '@components/race/carShapes';
+import { MedalTier, useProfileExtras } from './useProfileExtras';
+import { useProfileCrews } from './useProfileCrews';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const profileOptions: { label: string; href: string; icon: IconName }[] = [
-    { label: '내 감독관', href: '/supervisor', icon: 'sparkles-outline' },
-    { label: '퍼스널 리포트', href: '/report', icon: 'document-text-outline' },
-    { label: '프로필 편집', href: '/profile/profile-edit', icon: 'create-outline' },
-    { label: '내 레이스 현황', href: '/profile/race-records', icon: 'speedometer-outline' },
-    { label: '내 차고', href: '/profile/garage', icon: 'car-sport-outline' },
-    { label: '체크인 기록', href: '/checkin/CheckInHistoryScreen', icon: 'receipt-outline' },
-    { label: '내 크루 목록', href: '/profile/my-crews', icon: 'people-outline' },
-    { label: '설정', href: '/profile/settings', icon: 'settings-outline' },
-];
+const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18);
+const num = (n: number) => n.toLocaleString('ko-KR');
 
-const STAT_ICON: IconName[] = ['flame', 'checkmark-circle', 'flag', 'trophy'];
-
-const rise = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(170);
-
-/** "45%" 같은 문자열 진행률을 숫자로 */
-function pctOf(v: unknown) {
-    const n = parseFloat(String(v ?? '0'));
-    return isNaN(n) ? 0 : n;
-}
+// 메달 색은 등급 자체를 뜻하므로 토큰 대신 금속색을 쓴다
+const MEDAL: Record<MedalTier, { label: string; color: string }> = {
+    PLATINUM: { label: '플래티넘', color: '#8E9BC4' },
+    GOLD: { label: '금메달', color: '#F2A91E' },
+    SILVER: { label: '은메달', color: '#A3AAB8' },
+    BRONZE: { label: '동메달', color: '#C77B45' },
+};
 
 interface ProfileViewProps {
     activeTab: 'crew' | 'feed';
@@ -51,37 +49,65 @@ interface ProfileViewProps {
     loadProfile?: () => void;
 }
 
-export default function ProfileView({
-    activeTab,
-    setActiveTab,
-    profile,
-    feedActivities,
-    loading,
-    error,
-    loadProfile,
-}: ProfileViewProps) {
-    const [exp, setExp] = useState<number | null>(null);
-    const [photoFailed, setPhotoFailed] = useState(false);
-    useEffect(() => {
-        dashboardService.getDashboard().then((d) => setExp(d.exp ?? 0)).catch(() => {});
-    }, []);
+/** "45%" 같은 문자열 진행률을 숫자로 */
+function pctOf(v: unknown) {
+    const n = parseFloat(String(v ?? '0'));
+    return Number.isNaN(n) ? 0 : n;
+}
 
+/** 프로필 — 감독관과 이름, 진화 바, 숫자 세 장, 내 크루 · 활동 피드, 메달, 이번 달, 바로가기 */
+export default function ProfileView({ activeTab, setActiveTab, profile, loading, error, loadProfile }: ProfileViewProps) {
     const router = useRouter();
+    const { supervisor } = useSupervisor();
+    const { exp, medals, history, unread, monthCheckins } = useProfileExtras();
+    const [photoFailed, setPhotoFailed] = useState(false);
 
-    const crews = profile.crews ?? [];
-    const avatarLetter = (profile.nickname?.trim().charAt(0) || 'P').toUpperCase();
-    const carNow = VEHICLE_LEVELS[clampLevel(profile.vehicleLevel) - 1];
-    const carNext = VEHICLE_LEVELS[clampLevel(profile.vehicleLevel)];
+    const level = clampLevel(profile.vehicleLevel);
+    const carNow = VEHICLE_LEVELS[level - 1];
+    const carNext = VEHICLE_LEVELS[level];
     const xpPct = carNext && exp !== null
         ? Math.max(0, Math.min(((exp - carNow.requiredExp) / (carNext.requiredExp - carNow.requiredExp)) * 100, 100))
-        : 100;
-    const stats = (profile.stats ?? []) as ProfileStatItem[];
+        : exp !== null ? 100 : 0;
+    const crews = profile.crews ?? [];
+    const crewSide = useProfileCrews(crews, profile.userId);
+    const handle = profile.userHandle || '@guest';
+    const photo = profile.profileImageUrl && !photoFailed ? resolveImageUrl(profile.profileImageUrl) : null;
+
+    const colorLabel = BODY_COLORS.find((c) => c.key.toLowerCase() === supervisor.color.toLowerCase())?.label;
+    const shapeLabel = SHAPES[supervisor.shape]?.label;
+    const supervisorSub = [supervisor.name, [colorLabel, shapeLabel].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+
+    const menu: { label: string; sub?: string; href: string; icon: IconName; color: string; tint: string }[] = [
+        { label: '내 감독관', sub: supervisorSub, href: '/supervisor', icon: 'sparkles', color: '#8B6CFF', tint: 'rgba(139,108,255,0.14)' },
+        { label: '내 차고', sub: `${carNow.name} · ${level} / ${VEHICLE_LEVELS.length}`, href: '/profile/garage', icon: 'car-sport', color: V4.red, tint: 'rgba(245,38,74,0.12)' },
+        { label: '퍼스널 리포트', sub: unread ? `새 리포트 ${unread}개` : undefined, href: '/report/shelf', icon: 'document-text', color: V4.red, tint: 'rgba(245,38,74,0.12)' },
+        { label: '프로필 편집', href: '/profile/profile-edit', icon: 'pencil', color: '#16A085', tint: 'rgba(22,160,133,0.14)' },
+        { label: '내 레이스 현황', sub: `진행 중 ${num(profile.activeGoalsCount ?? 0)}개`, href: '/profile/race-records', icon: 'flag', color: '#16A085', tint: 'rgba(22,160,133,0.14)' },
+        { label: '체크인 기록', sub: '통계 · 맵 · 타임라인 · 필름', href: '/checkin/records', icon: 'radio-button-on', color: V4.red, tint: 'rgba(245,38,74,0.12)' },
+        { label: '메달 · 배지 도감', sub: medals?.length ? `받은 메달 ${medals.length}개` : undefined, href: '/profile/medals', icon: 'medal', color: '#E8A317', tint: 'rgba(232,163,23,0.14)' },
+        { label: '올해 리캡', sub: `${new Date().getFullYear()}년 내 기록`, href: '/recap', icon: 'film', color: '#9B6BFF', tint: 'rgba(155,107,255,0.14)' },
+        { label: '내 크루 목록', sub: `${crews.length}개`, href: '/profile/my-crews', icon: 'people', color: '#4D8DFF', tint: 'rgba(77,141,255,0.14)' },
+        { label: '설정', href: '/profile/settings', icon: 'settings', color: '#4D8DFF', tint: 'rgba(77,141,255,0.14)' },
+    ];
+
+    // 받은 메달이 앞, 남는 칸은 최장 연속 · 누적 체크인으로 채운다
+    const earned = medals ?? [];
+    const medalCells: { key: string; icon: IconName; color: string; title: string; sub: string; on: boolean }[] = [
+        ...earned.slice(0, 2).map((m, i) => ({
+            key: `m${i}`, icon: 'medal' as IconName, color: MEDAL[m.tier].color, title: MEDAL[m.tier].label, sub: m.goalTitle, on: true,
+        })),
+        { key: 'streak', icon: 'flame', color: V4.coral, title: '최장 연속', sub: `${num(profile.longestStreak ?? 0)}일`, on: (profile.longestStreak ?? 0) > 0 },
+        { key: 'checkin', icon: 'radio-button-on', color: V4.red, title: '체크인', sub: `${num(profile.completedCheckinsCount ?? 0)}회`, on: (profile.completedCheckinsCount ?? 0) > 0 },
+    ];
+
+    const recent = (history ?? []).slice(0, 5);
 
     const handleLogout = () => {
-        Alert.alert('로그아웃', '정말 로그아웃 하시겠습니까?', [
+        Alert.alert('로그아웃할까요?', '다시 로그인하면 기록은 그대로 있어요.', [
             { text: '취소', style: 'cancel' },
             {
-                text: '확인',
+                text: '로그아웃',
+                style: 'destructive',
                 onPress: async () => {
                     try {
                         await authService.logout();
@@ -92,9 +118,10 @@ export default function ProfileView({
         ]);
     };
 
+    // 탈퇴는 개인정보 설정 화면에서 확인을 거쳐 요청한다
     const handleDeleteAccount = () => router.push('/profile/privacy-settings' as any);
 
-    if (loading) {
+    if (loading && !profile.userId) {
         return (
             <View style={styles.loading}>
                 <ActivityIndicator color={V4.red} />
@@ -106,11 +133,7 @@ export default function ProfileView({
     return (
         <Screen
             aura
-            title="프로필"
-            subtitle={profile.nickname ? `${profile.nickname}님의 레이스 기록` : '나의 레이스 기록'}
-            right={
-                <IconButton icon="settings-outline" onPress={() => router.push('/profile/settings' as any)} />
-            }
+            right={<IconButton icon="settings-outline" onPress={() => router.push('/profile/settings' as any)} />}
         >
             {error && (
                 <Animated.View entering={rise(0)}>
@@ -127,130 +150,192 @@ export default function ProfileView({
                 </Animated.View>
             )}
 
-            {/* 나 */}
-            <Animated.View entering={rise(1)}>
-                <Card padding={20}>
-                    <View style={styles.meRow}>
-                        <Press scale={0.94} onPress={() => router.push('/profile/profile-edit' as any)} style={styles.avatar}>
-                            {profile.profileImageUrl && !photoFailed ? (
-                                <Image onError={() => setPhotoFailed(true)} source={{ uri: resolveImageUrl(profile.profileImageUrl) }} style={styles.avatarImg} />
-                            ) : (
-                                <Text style={styles.avatarText}>{avatarLetter}</Text>
-                            )}
+            {/* 나 — 감독관이 얼굴 대신 앞에 선다 */}
+            <Animated.View entering={rise(0)} style={styles.me}>
+                <Press scale={0.94} onPress={() => router.push('/supervisor' as any)} accessibilityLabel="내 감독관">
+                    <Supervisor config={supervisor} mood="happy" size={104} interactive={false} />
+                    {!!photo && (
+                        <Press
+                            scale={0.9}
+                            onPress={() => router.push('/profile/profile-edit' as any)}
+                            style={styles.photoBadge}
+                            accessibilityLabel="프로필 사진"
+                        >
+                            <Image onError={() => setPhotoFailed(true)} source={{ uri: photo }} style={styles.photo} />
                         </Press>
-                        <View style={styles.flex}>
-                            <Text style={styles.nickname} numberOfLines={1}>{profile.nickname || '레이서'}</Text>
-                            <Text style={styles.handle}>{profile.userHandle || '@guest'}</Text>
-                        </View>
-                        <View style={styles.lv}>
-                            <Text style={styles.lvText}>LV {clampLevel(profile.vehicleLevel)}</Text>
-                        </View>
-                    </View>
+                    )}
+                </Press>
+                <Text style={styles.nickname} numberOfLines={1}>{profile.nickname || '레이서'}</Text>
+                <Text style={styles.handle} numberOfLines={1}>{`${handle} · LV ${level} · ${carNow.name}`}</Text>
+            </Animated.View>
 
-                    <View style={styles.xpRow}>
-                        <Text style={styles.xpLabel}>다음 레벨까지</Text>
-                        <Text style={styles.xpValue}>
-                            <Text style={styles.xpNow}>{exp ?? 0}</Text>{carNext ? ` / ${carNext.requiredExp} EXP` : ' EXP'}
-                        </Text>
+            <Animated.View entering={rise(1)}>
+                <Press scale={0.98} onPress={() => router.push('/profile/garage' as any)} accessibilityLabel="내 차고">
+                    <Progress percent={xpPct} height={8} delay={240} />
+                    <Text style={styles.xpText}>
+                        {exp === null
+                            ? ' '
+                            : carNext
+                                ? `다음 진화까지 ${num(Math.max(0, carNext.requiredExp - exp))} EXP`
+                                : `가장 높은 단계예요 · 누적 ${num(exp)} EXP`}
+                    </Text>
+                </Press>
+            </Animated.View>
+
+            {/* 숫자 세 장 */}
+            <Animated.View entering={rise(2)} style={styles.stats}>
+                {[
+                    { icon: 'flame' as IconName, n: profile.currentStreak ?? 0, unit: '일', l: '연속' },
+                    { icon: 'radio-button-on' as IconName, n: profile.completedCheckinsCount ?? 0, unit: '회', l: '체크인' },
+                    { icon: 'car-sport' as IconName, n: profile.totalDistance ?? 0, unit: 'km', l: '누적' },
+                ].map((s) => (
+                    <Card key={s.l} padding={14} style={styles.stat}>
+                        <Ionicons name={s.icon} size={16} color={V4.red} />
+                        <View style={styles.statValue}>
+                            <MorphText value={s.n} style={styles.statNum} />
+                            <Text style={styles.statUnit}>{s.unit}</Text>
+                        </View>
+                        <Text style={styles.statLabel}>{s.l}</Text>
+                    </Card>
+                ))}
+            </Animated.View>
+
+            {/* 내 크루 · 활동 피드 */}
+            <Animated.View entering={rise(3)}>
+                <Segment
+                    tabs={['내 크루', '활동 피드']}
+                    active={activeTab === 'crew' ? 0 : 1}
+                    onChange={(i) => setActiveTab(i === 0 ? 'crew' : 'feed')}
+                />
+            </Animated.View>
+
+            <Animated.View key={activeTab} entering={FadeIn.duration(220)}>
+                {activeTab === 'crew' ? (
+                    crews.length === 0 ? (
+                        <Card style={styles.empty}>
+                            <Ionicons name="people-outline" size={28} color={V4.ink4} />
+                            <Text style={styles.emptyText}>아직 참여 중인 크루가 없어요</Text>
+                            <Press scale={0.96} onPress={() => router.push('/crew/FindCrewScreen' as any)} style={styles.emptyCta}>
+                                <Text style={styles.emptyCtaText}>크루 둘러보기</Text>
+                            </Press>
+                        </Card>
+                    ) : (
+                        <Card padding={0}>
+                            {crews.map((crew, i) => {
+                                const side = crewSide[crew.crewId];
+                                const sub = [
+                                    `멤버 ${num(crew.currentMembersCount ?? 0)}`,
+                                    side?.rank ? `내 순위 ${side.rank}위` : null,
+                                ].filter(Boolean).join(' · ');
+                                return (
+                                    <Press
+                                        key={crew.crewId}
+                                        scale={0.98}
+                                        onPress={() => router.push({ pathname: '/crew/DetailCrewScreen', params: { id: String(crew.crewId) } } as any)}
+                                        style={[styles.crewRow, i > 0 && styles.divider]}
+                                    >
+                                        <CrewInitial name={crew.crewName} size={42} />
+                                        <View style={styles.flex}>
+                                            <Text style={styles.rowTitle} numberOfLines={1}>{crew.crewName}</Text>
+                                            <Text style={styles.rowSub} numberOfLines={1}>{sub}</Text>
+                                            <Progress percent={pctOf(crew.progress)} height={6} delay={120 + i * 70} style={styles.crewBar} />
+                                        </View>
+                                        {side?.today === 'done' && <Pill label="오늘 완료" tone="acc" />}
+                                        {side?.today === 'wait' && <Pill label="대기" />}
+                                    </Press>
+                                );
+                            })}
+                        </Card>
+                    )
+                ) : recent.length === 0 ? (
+                    <Card style={styles.empty}>
+                        <Ionicons name="pulse-outline" size={28} color={V4.ink4} />
+                        <Text style={styles.emptyText}>{history === null ? '활동을 불러오는 중이에요' : '아직 체크인한 기록이 없어요'}</Text>
+                    </Card>
+                ) : (
+                    <Card padding={0}>
+                        <Text style={[styles.secTitle, styles.feedTitle]}>활동 피드</Text>
+                        {recent.map((c, i) => (
+                            <Press
+                                key={c.checkInId ?? i}
+                                scale={0.98}
+                                onPress={() => router.push('/checkin/CheckInHistoryScreen?tab=log' as any)}
+                                style={[styles.feedRow, i > 0 && styles.divider]}
+                            >
+                                <View style={styles.flex}>
+                                    <Text style={styles.rowTitle} numberOfLines={1}>{c.actionTitle || '체크인'}</Text>
+                                    <Text style={styles.rowSub} numberOfLines={1}>
+                                        {[mdOf(c.checkinDate), c.goalTitle].filter(Boolean).join(' · ')}
+                                    </Text>
+                                </View>
+                                {!!c.status && <Pill label={statusLabel(c.status)} tone={isDone(c) ? 'acc' : 'plain'} />}
+                            </Press>
+                        ))}
+                    </Card>
+                )}
+            </Animated.View>
+
+            {/* 메달 — 목표가 끝나며 받은 실제 결과만 */}
+            <Animated.View entering={rise(4)}>
+                <Card>
+                    <View style={styles.secHead}>
+                        <View style={styles.secTitleRow}>
+                            <Ionicons name="medal" size={18} color={MEDAL.GOLD.color} />
+                            <Text style={styles.secTitle}>메달</Text>
+                        </View>
+                        {medals !== null && <Text style={styles.secValue}>{earned.length}개</Text>}
                     </View>
-                    <Progress percent={xpPct} height={8} delay={200} />
+                    <View style={styles.medals}>
+                        {medalCells.map((m, i) => (
+                            <Animated.View key={m.key} entering={ZoomIn.delay(260 + i * 70).springify().damping(12)} style={styles.medal}>
+                                <View style={[styles.medalIcon, { backgroundColor: m.on ? `${m.color}22` : V4.surface }]}>
+                                    <Ionicons name={m.icon} size={24} color={m.on ? m.color : V4.ink4} />
+                                </View>
+                                <Text style={styles.medalTitle} numberOfLines={1}>{m.title}</Text>
+                                <Text style={styles.medalSub} numberOfLines={1}>{m.sub}</Text>
+                            </Animated.View>
+                        ))}
+                    </View>
+                    {medals !== null && earned.length === 0 && (
+                        <Text style={styles.medalHint}>목표를 끝까지 달리면 결과에 따라 메달을 받아요</Text>
+                    )}
                 </Card>
             </Animated.View>
 
-            {/* 숫자 */}
-            {stats.length > 0 && (
-                <Animated.View entering={rise(2)} style={styles.statGrid}>
-                    {stats.map((stat, i) => (
-                        <Card key={i} tone="soft" padding={16} style={styles.stat}>
-                            <View style={styles.statHead}>
-                                <Ionicons name={STAT_ICON[i] ?? 'star'} size={14} color={i === 0 ? V4.red : V4.ink3} />
-                                <Text style={styles.statLabel}>{stat.label}</Text>
-                            </View>
-                            <MorphText value={stat.value} style={[styles.statValue, i === 0 && { color: V4.red }]} />
-                        </Card>
-                    ))}
-                </Animated.View>
-            )}
+            {/* 이번 달 */}
+            <Animated.View entering={rise(5)}>
+                <Card>
+                    <Text style={[styles.secTitle, styles.monthTitle]}>이번 달</Text>
+                    <MonthRow label="체크인" value={monthCheckins === null ? '–' : `${num(monthCheckins)}회`} />
+                    <MonthRow label="진행 중인 목표" value={`${num(profile.activeGoalsCount ?? 0)}개`} />
+                    <MonthRow label="새 리포트" value={unread === null ? '–' : `${num(unread)}개`} />
+                </Card>
+            </Animated.View>
 
-            {/* 메뉴 */}
-            <Animated.View entering={rise(3)}>
+            {/* 바로가기 */}
+            <Animated.View entering={rise(6)}>
                 <Card padding={0}>
-                    {profileOptions.map((option, i) => (
+                    {menu.map((m, i) => (
                         <Press
-                            key={option.href}
+                            key={m.href}
                             scale={0.98}
-                            onPress={() => router.push(option.href as any)}
+                            onPress={() => router.push(m.href as any)}
                             style={[styles.menuRow, i > 0 && styles.divider]}
                         >
-                            <View style={styles.menuIcon}>
-                                <Ionicons name={option.icon} size={18} color={V4.ink} />
+                            <View style={[styles.menuIcon, { backgroundColor: m.tint }]}>
+                                <Ionicons name={m.icon} size={18} color={m.color} />
                             </View>
-                            <Text style={styles.menuLabel}>{option.label}</Text>
+                            <View style={styles.flex}>
+                                <Text style={styles.rowTitle}>{m.label}</Text>
+                                {!!m.sub && <Text style={styles.rowSub} numberOfLines={1}>{m.sub}</Text>}
+                            </View>
                             <Ionicons name="chevron-forward" size={16} color={V4.ink4} />
                         </Press>
                     ))}
                 </Card>
             </Animated.View>
 
-            <Animated.View entering={rise(4)}>
-                <Segment
-                    tabs={['내 크루', '활동 피드']}
-                    active={activeTab === 'crew' ? 0 : 1}
-                    onChange={(i) => setActiveTab(i === 0 ? 'crew' : 'feed')}
-                    style={styles.segment}
-                />
-            </Animated.View>
-
-            <Animated.View key={activeTab} entering={FadeIn.duration(220)} style={styles.pane}>
-                {activeTab === 'crew' ? (
-                    crews.length === 0 ? (
-                        <Card style={styles.empty}>
-                            <Ionicons name="people-outline" size={28} color={V4.ink4} />
-                            <Text style={styles.emptyText}>아직 참여 중인 크루가 없어요</Text>
-                        </Card>
-                    ) : (
-                        crews.map((crew: ProfileCrew, i) => (
-                            <Animated.View key={crew.crewId} entering={rise(i)}>
-                                <Card onPress={() => router.push('/crew' as any)}>
-                                    <View style={styles.crewRow}>
-                                        <View style={styles.crewTile}>
-                                            <Text style={styles.crewTileText}>{String(crew.crewName ?? '?').slice(0, 1)}</Text>
-                                        </View>
-                                        <View style={styles.flex}>
-                                            <Text style={styles.rowTitle} numberOfLines={1}>{crew.crewName}</Text>
-                                            <Text style={styles.rowSub}>{crew.currentMembersCount}/{crew.maxMembers}명</Text>
-                                        </View>
-                                        <Text style={styles.crewPct}>{crew.progress}</Text>
-                                    </View>
-                                    <Progress percent={pctOf(crew.progress)} height={6} delay={120 + i * 70} style={styles.crewBar} />
-                                </Card>
-                            </Animated.View>
-                        ))
-                    )
-                ) : feedActivities.length === 0 ? (
-                    <Card style={styles.empty}>
-                        <Ionicons name="pulse-outline" size={28} color={V4.ink4} />
-                        <Text style={styles.emptyText}>표시할 활동 피드가 없어요</Text>
-                    </Card>
-                ) : (
-                    <Card padding={0}>
-                        {feedActivities.map((feed, i) => (
-                            <Animated.View key={i} entering={rise(i)} style={[styles.feedRow, i > 0 && styles.divider]}>
-                                <View style={styles.feedDot}>
-                                    <Ionicons name="checkmark" size={13} color={V4.onRed} />
-                                </View>
-                                <Text style={[styles.rowTitle, styles.flex]} numberOfLines={1}>{feed.actionTitle || '활동'}</Text>
-                                <Text style={styles.feedDate}>
-                                    {feed.checkinDate ? new Date(feed.checkinDate).toLocaleDateString() : ''}
-                                </Text>
-                            </Animated.View>
-                        ))}
-                    </Card>
-                )}
-            </Animated.View>
-
-            <Press scale={0.98} onPress={handleLogout} style={styles.logout}>
-                <Ionicons name="exit-outline" size={18} color={V4.red} />
+            <Press scale={0.96} onPress={handleLogout} style={styles.logout}>
                 <Text style={styles.logoutText}>로그아웃</Text>
             </Press>
 
@@ -261,78 +346,86 @@ export default function ProfileView({
     );
 }
 
+function mdOf(date?: string) {
+    const [, m, d] = (date ?? '').slice(0, 10).split('-').map(Number);
+    return m && d ? `${m}월 ${d}일` : '';
+}
+
+function MonthRow({ label, value }: { label: string; value: string }) {
+    return (
+        <View style={styles.monthRow}>
+            <Text style={styles.monthLabel}>{label}</Text>
+            <Text style={styles.monthValue}>{value}</Text>
+        </View>
+    );
+}
+
 const styles = StyleSheet.create({
     flex: { flex: 1 },
-    pane: { gap: 10 },
 
-    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.bg },
+    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: V4.page },
     loadingText: { ...T.small, color: V4.ink3 },
-
 
     errorCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     retry: { backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 8 },
     retryText: { ...T.caption, color: V4.onRed },
 
-    meRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    avatar: {
-        width: 64, height: 64, borderRadius: 32, overflow: 'hidden',
-        backgroundColor: V4.redSoft, alignItems: 'center', justifyContent: 'center',
+    me: { alignItems: 'center', paddingTop: 4 },
+    photoBadge: {
+        position: 'absolute', right: -4, bottom: 0,
+        width: 34, height: 34, borderRadius: 17, overflow: 'hidden',
+        borderWidth: 2, borderColor: V4.bg, backgroundColor: V4.surface,
     },
-    avatarImg: { width: '100%', height: '100%' },
-    avatarText: { ...T.title, color: V4.red },
-    nickname: { ...T.title, fontSize: 22, lineHeight: 28, color: V4.ink },
+    photo: { width: '100%', height: '100%' },
+    nickname: { ...T.title, color: V4.ink, marginTop: 10 },
     handle: { ...T.small, color: V4.ink3, marginTop: 2 },
-    lv: { backgroundColor: V4.ink, borderRadius: R4.full, paddingHorizontal: 12, paddingVertical: 6 },
-    lvText: { ...T.caption, color: V4.bg },
 
-    xpRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 20, marginBottom: 8 },
-    xpLabel: { ...T.caption, color: V4.ink3 },
-    xpValue: { ...T.small, color: V4.ink3 },
-    xpNow: { fontFamily: 'WantedSans-SemiBold', color: V4.ink },
+    xpText: { ...T.small, color: V4.ink3, textAlign: 'center', marginTop: 8 },
 
-    statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    stat: { width: '48%', flexGrow: 1, gap: 6 },
-    statHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    stats: { flexDirection: 'row', gap: 10 },
+    stat: { flex: 1, gap: 6 },
+    statValue: { flexDirection: 'row', alignItems: 'flex-end', gap: 1, marginTop: 2 },
+    statNum: { ...T.num, fontSize: 22, lineHeight: 27, color: V4.ink },
+    statUnit: { ...T.bodyB, color: V4.ink, marginBottom: 2 },
     statLabel: { ...T.caption, color: V4.ink3 },
-    statValue: { ...T.num, color: V4.ink },
+
+    secHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    secTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    secTitle: { ...T.h, color: V4.ink },
+    secValue: { ...T.h, color: V4.ink, fontVariant: ['tabular-nums'] },
+
+    medals: { flexDirection: 'row', marginTop: 16 },
+    medal: { flex: 1, alignItems: 'center', gap: 3, paddingHorizontal: 2 },
+    medalIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+    medalTitle: { ...T.caption, color: V4.ink },
+    medalSub: { ...T.caption, fontSize: 10, color: V4.ink3 },
+    medalHint: { ...T.small, color: V4.ink3, textAlign: 'center', marginTop: 14 },
+
+    monthTitle: { marginBottom: 10 },
+    monthRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
+    monthLabel: { ...T.body, color: V4.ink2 },
+    monthValue: { ...T.bodyB, color: V4.ink, fontVariant: ['tabular-nums'] },
 
     menuRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
-    menuIcon: {
-        width: 36, height: 36, borderRadius: 18, backgroundColor: V4.surface,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    menuLabel: { flex: 1, ...T.bodyB, color: V4.ink },
+    menuIcon: { width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
     divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
-
-    segment: { marginTop: 10 },
 
     rowTitle: { ...T.bodyB, color: V4.ink },
     rowSub: { ...T.small, color: V4.ink3, marginTop: 2 },
 
-    crewRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    crewTile: {
-        width: 44, height: 44, borderRadius: 14, backgroundColor: V4.redSoft,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    crewTileText: { ...T.h, color: V4.red },
-    crewPct: { ...T.bodyB, color: V4.ink },
-    crewBar: { marginTop: 12 },
+    feedTitle: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 4 },
+    feedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12 },
 
-    feedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
-    feedDot: {
-        width: 24, height: 24, borderRadius: 12, backgroundColor: V4.red,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    feedDate: { ...T.caption, color: V4.ink3 },
+    crewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
+    crewBar: { marginTop: 8 },
 
-    empty: { alignItems: 'center', gap: 10, paddingVertical: 30 },
+    empty: { alignItems: 'center', gap: 10, paddingVertical: 28 },
     emptyText: { ...T.body, color: V4.ink3 },
+    emptyCta: { backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 16, paddingVertical: 9, marginTop: 2 },
+    emptyCtaText: { ...T.bodyB, color: V4.ink },
 
-    logout: {
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-        borderRadius: R4.full, borderWidth: 1, borderColor: V4.line, paddingVertical: 15, marginTop: 10,
-    },
-    logoutText: { ...T.btn, color: V4.red },
-    danger: { alignItems: 'center', paddingVertical: 6 },
+    logout: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 10, marginTop: 4 },
+    logoutText: { ...T.bodyB, color: V4.ink2 },
+    danger: { alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 6 },
     dangerText: { ...T.small, color: V4.ink4, textDecorationLine: 'underline' },
 });

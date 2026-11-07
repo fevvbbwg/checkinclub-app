@@ -36,11 +36,10 @@ export default function FindIdScreen() {
     return (
         <AuthScaffold
             title="아이디 찾기"
-            subtitle={'가입 시 등록한 이름과\n전화번호를 입력해주세요.'}
+            heading="가입 정보를 알려 주세요"
             showBack
         >
             <AuthInput
-                icon="profile"
                 label="이름"
                 placeholder="가입 시 등록한 이름"
                 value={userName}
@@ -48,7 +47,6 @@ export default function FindIdScreen() {
             />
 
             <AuthInput
-                icon="phone"
                 label="전화번호"
                 placeholder="- 없이 입력"
                 keyboardType="phone-pad"

@@ -9,29 +9,22 @@ import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Button from '@components/v4/Button';
 import Press from '@components/v4/Press';
-import Progress from '@components/v4/Progress';
-import { R4, S4, T, V4 } from '@/constants/v4';
+import IconButton from '@components/v4/IconButton';
+import { R4, T, V4 } from '@/constants/v4';
 
-const STATUS: Record<string, { label: string; tone: 'red' | 'soft' | 'off' }> = {
-    RECRUITING: { label: '모집중', tone: 'soft' },
-    IN_PROGRESS: { label: '활동중', tone: 'red' },
+const STATUS: Record<string, { label: string; tone: 'ok' | 'red' | 'off' }> = {
+    RECRUITING: { label: '모집중', tone: 'red' },
+    IN_PROGRESS: { label: '활동중', tone: 'ok' },
     COMPLETED: { label: '종료', tone: 'off' },
 };
 
 const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 60).springify().damping(18).stiffness(170);
 
-function pct(p?: string) {
-    if (!p) return 0;
-    const n = parseInt(String(p).replace(/[^0-9]/g, ''), 10);
-    return isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
-}
-
 function StatusChip({ status }: { status?: string }) {
     const m = STATUS[status ?? 'RECRUITING'] ?? STATUS.RECRUITING;
     return (
-        <View style={[styles.status, m.tone === 'red' && styles.statusRed, m.tone === 'off' && styles.statusOff]}>
-            {m.tone === 'red' && <View style={styles.liveDot} />}
-            <Text style={[styles.statusText, m.tone === 'red' && styles.statusTextRed, m.tone === 'off' && styles.statusTextOff]}>
+        <View style={[styles.status, m.tone === 'ok' && styles.statusOk, m.tone === 'off' && styles.statusOff]}>
+            <Text style={[styles.statusText, m.tone === 'ok' && styles.statusTextOk, m.tone === 'off' && styles.statusTextOff]}>
                 {m.label}
             </Text>
         </View>
@@ -65,17 +58,7 @@ export default function MyCrewsScreen() {
             showBack
             aura
             title="내 크루 목록"
-            subtitle={!loading && crews.length > 0 ? `참여 중인 크루 ${crews.length}개` : undefined}
-            right={
-                <Press
-                    onPress={() => router.push('/crew/CreateCrewScreen' as any)}
-                    scale={0.88}
-                    haptic="medium"
-                    style={[styles.createBtn, S4.red]}
-                >
-                    <Ionicons name="add" size={22} color={V4.onRed} />
-                </Press>
-            }
+            right={<IconButton icon="add" onPress={() => router.push('/crew/CreateCrewScreen' as any)} />}
         >
             {loading ? (
                 <View style={styles.center}>
@@ -86,16 +69,23 @@ export default function MyCrewsScreen() {
                     <Card style={styles.empty}>
                         <Ionicons name="people-outline" size={30} color={V4.ink4} />
                         <Text style={styles.emptyText}>아직 참여 중인 크루가 없어요</Text>
-                        <Button label="크루 둘러보기" onPress={() => router.push('/crew' as any)} style={styles.emptyBtn} />
+                        <Button label="크루 둘러보기" onPress={() => router.push('/crew/FindCrewScreen' as any)} style={styles.emptyBtn} />
                     </Card>
                 </Animated.View>
             ) : (
-                crews.map((c, i) => {
-                    const fill = pct(c.progress);
-                    return (
-                        <Animated.View key={c.crewId} entering={rise(i)}>
-                            <Card onPress={() => open(c.crewId)}>
-                                <View style={styles.cardHead}>
+                <>
+                    <Animated.View entering={rise(0)}>
+                        <Text style={styles.eyebrow}>{`참여 중인 크루 ${crews.length}개`}</Text>
+                    </Animated.View>
+                    <Animated.View entering={rise(1)}>
+                        <Card padding={0}>
+                            {crews.map((c, i) => (
+                                <Press
+                                    key={c.crewId}
+                                    scale={0.98}
+                                    onPress={() => open(c.crewId)}
+                                    style={[styles.row, i > 0 && styles.divider]}
+                                >
                                     {c.coverImageUrl ? (
                                         <Image source={{ uri: resolveImageUrl(c.coverImageUrl) }} style={styles.cover} />
                                     ) : (
@@ -104,30 +94,23 @@ export default function MyCrewsScreen() {
                                         </View>
                                     )}
                                     <View style={styles.flex}>
-                                        <View style={styles.titleRow}>
-                                            <Text style={styles.crewName} numberOfLines={1}>{c.crewName}</Text>
-                                            {c.isLeader ? (
-                                                <View style={styles.leader}>
-                                                    <Ionicons name="star" size={10} color={V4.red} />
-                                                    <Text style={styles.leaderText}>리더</Text>
-                                                </View>
-                                            ) : null}
-                                        </View>
-                                        <Text style={styles.tags} numberOfLines={1}>
-                                            {c.trackTheme ? `#${c.trackTheme}  ` : ''}{c.currentMembersCount}/{c.maxMembers}명
+                                        <Text style={styles.crewName} numberOfLines={1}>{c.crewName}</Text>
+                                        <Text style={styles.sub} numberOfLines={1}>
+                                            {[c.isLeader ? '리더' : null, `멤버 ${c.currentMembersCount}`, c.progress ? `달성 ${c.progress}` : null]
+                                                .filter(Boolean).join(' · ')}
                                         </Text>
                                     </View>
                                     <StatusChip status={c.status} />
-                                </View>
-
-                                <View style={styles.barRow}>
-                                    <Progress percent={fill} height={6} delay={120 + Math.min(i, 8) * 70} style={styles.flex} />
-                                    <Text style={styles.barPct}>{c.progress || `${fill}%`}</Text>
-                                </View>
-                            </Card>
-                        </Animated.View>
-                    );
-                })
+                                </Press>
+                            ))}
+                        </Card>
+                    </Animated.View>
+                    <Animated.View entering={rise(2)}>
+                        <Press scale={0.96} onPress={() => router.push('/crew/FindCrewScreen' as any)} style={styles.browse}>
+                            <Text style={styles.browseText}>크루 둘러보기</Text>
+                        </Press>
+                    </Animated.View>
+                </>
             )}
         </Screen>
     );
@@ -137,39 +120,27 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
     center: { alignItems: 'center', paddingVertical: 60 },
 
-    createBtn: {
-        width: 40, height: 40, borderRadius: R4.full, backgroundColor: V4.red,
-        alignItems: 'center', justifyContent: 'center',
-    },
-
     empty: { alignItems: 'center', gap: 10, paddingVertical: 32 },
     emptyText: { ...T.body, color: V4.ink3 },
     emptyBtn: { marginTop: 8, alignSelf: 'stretch' },
 
-    cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    cover: { width: 48, height: 48, borderRadius: 16, backgroundColor: V4.surface },
-    coverEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: V4.redSoft },
-    coverText: { ...T.h, color: V4.red },
-    titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    crewName: { ...T.bodyB, fontSize: 16, color: V4.ink, flexShrink: 1 },
-    leader: {
-        flexDirection: 'row', alignItems: 'center', gap: 3,
-        backgroundColor: V4.redSoft, borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 2,
-    },
-    leaderText: { ...T.caption, fontSize: 11, color: V4.red },
-    tags: { ...T.small, color: V4.ink3, marginTop: 2 },
+    eyebrow: { ...T.bodyB, color: V4.ink2 },
 
-    status: {
-        flexDirection: 'row', alignItems: 'center', gap: 5,
-        borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: V4.redSoft,
-    },
-    statusRed: { backgroundColor: V4.red },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 16 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
+    cover: { width: 44, height: 44, borderRadius: 22, backgroundColor: V4.surface },
+    coverEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: V4.redSoft },
+    coverText: { ...T.bodyB, color: V4.red },
+    crewName: { ...T.h, color: V4.ink },
+    sub: { ...T.small, color: V4.ink3, marginTop: 2 },
+
+    status: { borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: V4.redSoft },
+    statusOk: { backgroundColor: 'rgba(31,175,98,0.12)' },
     statusOff: { backgroundColor: V4.surface },
-    liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: V4.bg },
-    statusText: { ...T.caption, fontSize: 11, color: V4.red },
-    statusTextRed: { color: V4.onRed },
+    statusText: { ...T.caption, color: V4.red },
+    statusTextOk: { color: V4.ok },
     statusTextOff: { color: V4.ink3 },
 
-    barRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 },
-    barPct: { ...T.caption, color: V4.ink2, minWidth: 38, textAlign: 'right' },
+    browse: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 10 },
+    browseText: { ...T.bodyB, color: V4.ink },
 });

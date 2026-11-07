@@ -12,14 +12,15 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEditProfile } from '@hooks/profile/useEditProfile';
 import Aura from '@components/v4/Aura';
 import Button from '@components/v4/Button';
 import Press from '@components/v4/Press';
-import { L4, R4, S4, T, V4 } from '@/constants/v4';
+import { L4, R4, T, V4 } from '@/constants/v4';
 import IconButton from '@components/v4/IconButton';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
 
 type Field = 'nickname' | 'handle' | 'vehicle' | null;
 
@@ -37,13 +38,14 @@ function Need({ required }: { required: boolean }) {
 export default function ProfileEditScreen() {
     const insets = useSafeAreaInsets();
     const [focus, setFocus] = useState<Field>(null);
+    const { supervisor } = useSupervisor();
 
     const {
         loading, saving,
         nickname, setNickname,
         userHandle, setUserHandle,
         vehicleName, setVehicleName,
-        displayImageUri, avatarLetter,
+        displayImageUri,
         hasChanges, pickImage, save,
     } = useEditProfile();
 
@@ -72,23 +74,20 @@ export default function ProfileEditScreen() {
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
-                    {/* 사진 — 새로 고르면 그 사진이 살짝 튀어 들어온다 */}
+                    {/* 사진 — 없으면 내 감독관이 대신 선다. 새로 고르면 살짝 튀어 들어온다 */}
                     <Animated.View entering={rise(0)} style={styles.photo}>
-                        <Press onPress={pickImage} scale={0.95} style={styles.avatarWrap}>
+                        <Press onPress={pickImage} scale={0.95} style={styles.avatarWrap} accessibilityLabel="사진 변경">
                             {displayImageUri ? (
                                 <Animated.View key={displayImageUri} entering={ZoomIn.springify().damping(14).stiffness(220)}>
                                     <Image source={{ uri: displayImageUri }} style={styles.avatar} />
                                 </Animated.View>
                             ) : (
-                                <View style={[styles.avatar, styles.avatarFallback]}>
-                                    <Text style={styles.avatarLetter}>{avatarLetter}</Text>
-                                </View>
+                                <Supervisor config={supervisor} size={AVATAR} interactive={false} />
                             )}
-                            <View style={[styles.cameraBadge, S4.red]}>
-                                <Ionicons name="camera" size={15} color={V4.onRed} />
-                            </View>
                         </Press>
-                        <Text style={styles.photoHint}>사진 변경</Text>
+                        <Press onPress={pickImage} scale={0.94} hitSlop={8}>
+                            <Text style={styles.photoHint}>사진 변경</Text>
+                        </Press>
                     </Animated.View>
 
                     <Animated.View entering={rise(1)} style={styles.block}>
@@ -97,26 +96,24 @@ export default function ProfileEditScreen() {
                             <Need required />
                         </View>
                         <View style={[styles.field, focus === 'nickname' && styles.fieldFocus]}>
-                            <Ionicons name="person-outline" size={17} color={V4.ink3} />
                             <TextInput
                                 style={styles.input}
                                 value={nickname}
                                 onChangeText={setNickname}
-                                placeholder="닉네임을 입력하세요"
+                                placeholder="닉네임을 입력해 주세요"
                                 placeholderTextColor={V4.ink4}
                                 maxLength={20}
                                 returnKeyType="next"
                                 onFocus={() => setFocus('nickname')}
                                 onBlur={() => setFocus(null)}
                             />
-                            <Text style={styles.counter}>{nickname.length}/20</Text>
+                            {focus === 'nickname' && <Text style={styles.counter}>{nickname.length}/20</Text>}
                         </View>
                     </Animated.View>
 
                     <Animated.View entering={rise(2)} style={styles.block}>
                         <View style={styles.labelRow}>
                             <Text style={styles.label}>핸들</Text>
-                            <Need required={false} />
                         </View>
                         <View style={[styles.field, focus === 'handle' && styles.fieldFocus]}>
                             <Text style={styles.at}>@</Text>
@@ -133,10 +130,9 @@ export default function ProfileEditScreen() {
                                 onBlur={() => setFocus(null)}
                             />
                         </View>
-                        <View style={styles.info}>
-                            <Ionicons name="information-circle-outline" size={14} color={V4.ink3} />
-                            <Text style={styles.infoText}>핸들은 영문, 숫자, 밑줄(_), 점(.)만 사용 가능해요.</Text>
-                        </View>
+                        {focus === 'handle' && (
+                            <Text style={styles.infoText}>영문, 숫자, 밑줄(_), 점(.)만 쓸 수 있어요.</Text>
+                        )}
                     </Animated.View>
 
                     <Animated.View entering={rise(3)} style={styles.block}>
@@ -145,19 +141,18 @@ export default function ProfileEditScreen() {
                             <Need required={false} />
                         </View>
                         <View style={[styles.field, focus === 'vehicle' && styles.fieldFocus]}>
-                            <Ionicons name="car-sport-outline" size={17} color={V4.ink3} />
                             <TextInput
                                 style={styles.input}
                                 value={vehicleName}
                                 onChangeText={setVehicleName}
-                                placeholder="내 차량 이름을 정해보세요"
+                                placeholder="내 차량 이름을 정해 보세요"
                                 placeholderTextColor={V4.ink4}
                                 maxLength={30}
                                 returnKeyType="done"
                                 onFocus={() => setFocus('vehicle')}
                                 onBlur={() => setFocus(null)}
                             />
-                            <Text style={styles.counter}>{vehicleName.length}/30</Text>
+                            {focus === 'vehicle' && <Text style={styles.counter}>{vehicleName.length}/30</Text>}
                         </View>
                     </Animated.View>
                 </ScrollView>
@@ -165,7 +160,6 @@ export default function ProfileEditScreen() {
                 <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
                     <Button
                         label="변경사항 저장"
-                        icon="checkmark"
                         loading={saving}
                         disabled={!hasChanges}
                         onPress={() => save(() => router.back())}
@@ -192,20 +186,12 @@ const styles = StyleSheet.create({
     photo: { alignItems: 'center', gap: 12, paddingVertical: 8 },
     avatarWrap: { width: AVATAR, height: AVATAR },
     avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: V4.bg },
-    avatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: V4.redSoft },
-    avatarLetter: { ...T.hero, fontSize: 40, lineHeight: 46, color: V4.red },
-    cameraBadge: {
-        position: 'absolute', right: 0, bottom: 0,
-        width: 34, height: 34, borderRadius: 17, backgroundColor: V4.red,
-        alignItems: 'center', justifyContent: 'center',
-        borderWidth: 3, borderColor: V4.bg,
-    },
-    photoHint: { ...T.small, color: V4.red },
+    photoHint: { ...T.bodyB, color: V4.ink },
 
     block: { gap: 10 },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     label: { ...T.bodyB, color: V4.ink },
-    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.bg },
+    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full },
     needOn: { backgroundColor: V4.redSoft },
     needText: { ...T.caption, fontSize: 11, color: V4.ink3 },
     needTextOn: { color: V4.red },
@@ -213,21 +199,16 @@ const styles = StyleSheet.create({
     field: {
         flexDirection: 'row', alignItems: 'center', gap: 10,
         height: 54, paddingHorizontal: 16,
-        borderRadius: R4.md, backgroundColor: V4.bg,
+        borderRadius: R4.md, borderCurve: 'continuous', backgroundColor: V4.bg,
         borderWidth: 1.5, borderColor: 'transparent',
     },
-    // 입력 중인 칸만 흰 면으로 떠오르며 빨간 테두리가 생긴다
-    fieldFocus: { backgroundColor: V4.bg, borderColor: V4.red },
-    at: { ...T.bodyB, color: V4.ink3 },
+    // 입력 중인 칸만 빨간 테두리가 생긴다
+    fieldFocus: { borderColor: V4.red },
+    at: { ...T.body, color: V4.ink, marginRight: -8 },
     input: { flex: 1, ...T.body, color: V4.ink, padding: 0 },
     counter: { ...T.caption, color: V4.ink4 },
 
-    info: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
-    infoText: { flex: 1, ...T.caption, color: V4.ink3 },
+    infoText: { ...T.caption, color: V4.ink3, paddingHorizontal: 4 },
 
-    footer: {
-        paddingHorizontal: L4.pad, paddingTop: 12,
-        backgroundColor: V4.bg,
-        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
-    },
+    footer: { paddingHorizontal: L4.pad, paddingTop: 12 },
 });
