@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import Card from '@components/v4/Card';
 import ReportModal from './ReportModal';
 import Press from '@components/v4/Press';
 import { R4, T, V4 } from '@/constants/v4';
+import { MemberFace, postTime, rise } from './CrewKit';
 
 const QUICK_REACTIONS = ['🔥', '👏', '💪'];
 
@@ -20,18 +21,6 @@ interface CrewFeedTabProps {
     onOpenComments?: (checkInId: number) => void;
 }
 
-const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 6) * 60).springify().damping(18).stiffness(170);
-
-function timeAgo(iso?: string) {
-    if (!iso) return '';
-    const t = new Date(iso).getTime();
-    if (Number.isNaN(t)) return '';
-    const diff = (Date.now() - t) / 1000;
-    if (diff < 60) return '방금 전';
-    if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
-    return `${Math.floor(diff / 86400)}일 전`;
-}
 
 export default function CrewFeedTab2(props: CrewFeedTabProps) {
     const [reportId, setReportId] = useState<number | null>(null);
@@ -40,16 +29,11 @@ export default function CrewFeedTab2(props: CrewFeedTabProps) {
 
     return (
         <View style={styles.root}>
-            <Animated.View entering={rise(0)} style={styles.prompt}>
-                <Ionicons name="flame" size={16} color={V4.red} />
-                <Text style={styles.promptText}>오늘의 성장을 크루와 공유해보세요</Text>
-            </Animated.View>
-
             {feeds.length === 0 ? (
-                <Animated.View entering={rise(1)}>
+                <Animated.View entering={rise(0)}>
                     <Card style={styles.empty}>
                         <Ionicons name="people-outline" size={28} color={V4.ink4} />
-                        <Text style={styles.emptyText}>아직 피드가 없어요.{'\n'}첫 체크인을 올려보세요.</Text>
+                        <Text style={styles.emptyText}>아직 소식이 없어요.{'\n'}첫 체크인을 올려 보세요.</Text>
                     </Card>
                 </Animated.View>
             ) : (
@@ -69,32 +53,25 @@ export default function CrewFeedTab2(props: CrewFeedTabProps) {
                         && authorId > 0
                         && !isOwnPost;
                     return (
-                        <Animated.View key={f.checkInId} entering={rise(i + 1)}>
-                            <Card>
+                        <Animated.View key={f.checkInId} entering={rise(i)}>
+                            <Card padding={18}>
                                 <View style={styles.head}>
-                                    {avatar ? (
-                                        <Image source={{ uri: avatar }} style={styles.avatar} />
-                                    ) : (
-                                        <View style={[styles.avatar, styles.avatarFallback]}>
-                                            <Text style={styles.avatarInitial}>{f.nickname?.slice(0, 1) ?? '?'}</Text>
-                                        </View>
-                                    )}
+                                    <MemberFace uri={avatar} seed={f.userId ?? f.nickname} me={isOwnPost} size={44} />
                                     <View style={styles.flex}>
-                                        <Text style={styles.name} numberOfLines={1}>{f.nickname}</Text>
-                                        <Text style={styles.time}>{timeAgo(f.checkinDate)}</Text>
+                                        <Text style={styles.name} numberOfLines={1}>{f.nickname ?? '멤버'}</Text>
+                                        <Text style={styles.time}>{postTime(f.checkinTime ?? f.checkinDate)}</Text>
                                     </View>
+                                    {f.actionTitle ? (
+                                        <View style={styles.actionChip}>
+                                            <Ionicons name="checkmark-circle" size={13} color={V4.red} />
+                                            <Text style={styles.actionText} numberOfLines={1}>{f.actionTitle}</Text>
+                                        </View>
+                                    ) : null}
                                 </View>
 
-                                {f.actionTitle ? (
-                                    <View style={styles.actionChip}>
-                                        <Ionicons name="checkmark-circle" size={13} color={V4.red} />
-                                        <Text style={styles.actionText} numberOfLines={1}>{f.actionTitle}</Text>
-                                    </View>
-                                ) : null}
+                                {proof ? <Image source={{ uri: proof }} style={styles.proof} resizeMode="cover" /> : null}
 
                                 {f.note ? <Text style={styles.note}>{f.note}</Text> : null}
-
-                                {proof ? <Image source={{ uri: proof }} style={styles.proof} resizeMode="cover" /> : null}
 
                                 {f.aiFeedback ? (
                                     <View style={styles.aiBox}>
@@ -106,10 +83,29 @@ export default function CrewFeedTab2(props: CrewFeedTabProps) {
                                     </View>
                                 ) : null}
 
+                                <View style={styles.reactionRow}>
+                                    {QUICK_REACTIONS.map((emoji) => {
+                                        const on = myReactions.includes(emoji);
+                                        const count = f.reactionCounts?.[emoji] ?? 0;
+                                        return (
+                                            <Press
+                                                key={emoji}
+                                                style={[styles.reaction, on && styles.reactionOn]}
+                                                scale={0.85}
+                                                haptic="select"
+                                                onPress={() => onToggleReaction?.(f.checkInId, emoji)}
+                                            >
+                                                <Text style={styles.reactionEmoji}>{emoji}</Text>
+                                                {count > 0 ? <Text style={[styles.reactionCount, on && styles.fCountOn]}>{count}</Text> : null}
+                                            </Press>
+                                        );
+                                    })}
+                                </View>
+
                                 <View style={styles.footer}>
                                     <Press
                                         style={styles.fBtn}
-                                        scale={0.85}
+                                        scale={0.88}
                                         haptic={f.isLikedByMe ? 'light' : 'medium'}
                                         onPress={() => onToggleLike?.(f.checkInId, f.isLikedByMe)}
                                     >
@@ -117,39 +113,20 @@ export default function CrewFeedTab2(props: CrewFeedTabProps) {
                                         <Animated.View key={f.isLikedByMe ? 'on' : 'off'} entering={f.isLikedByMe ? ZoomIn.springify().damping(10).stiffness(280) : undefined}>
                                             <Ionicons
                                                 name={f.isLikedByMe ? 'heart' : 'heart-outline'}
-                                                size={19}
-                                                color={f.isLikedByMe ? V4.red : V4.ink3}
+                                                size={17}
+                                                color={f.isLikedByMe ? V4.red : V4.ink2}
                                             />
                                         </Animated.View>
-                                        {f.likeCount > 0 ? <Text style={[styles.fCount, f.isLikedByMe && styles.fCountOn]}>{f.likeCount}</Text> : null}
+                                        <Text style={[styles.fText, f.isLikedByMe && styles.fCountOn]}>좋아요 {f.likeCount ?? 0}</Text>
                                     </Press>
-                                    <Press style={styles.fBtn} scale={0.85} onPress={() => onOpenComments?.(f.checkInId)}>
-                                        <Ionicons name="chatbubble-outline" size={17} color={V4.ink3} />
-                                        {f.commentCount > 0 ? <Text style={styles.fCount}>{f.commentCount}</Text> : null}
+                                    <Press style={styles.fBtn} scale={0.88} onPress={() => onOpenComments?.(f.checkInId)}>
+                                        <Ionicons name="chatbubble-outline" size={16} color={V4.ink2} />
+                                        <Text style={styles.fText}>댓글 {f.commentCount ?? 0}</Text>
                                     </Press>
-
-                                    <View style={styles.reactionRow}>
-                                        {QUICK_REACTIONS.map((emoji) => {
-                                            const on = myReactions.includes(emoji);
-                                            const count = f.reactionCounts?.[emoji] ?? 0;
-                                            return (
-                                                <Press
-                                                    key={emoji}
-                                                    style={[styles.reaction, on && styles.reactionOn]}
-                                                    scale={0.85}
-                                                    haptic="select"
-                                                    onPress={() => onToggleReaction?.(f.checkInId, emoji)}
-                                                >
-                                                    <Text style={styles.reactionEmoji}>{emoji}</Text>
-                                                    {count > 0 ? <Text style={[styles.reactionCount, on && styles.fCountOn]}>{count}</Text> : null}
-                                                </Press>
-                                            );
-                                        })}
-                                    </View>
                                     {canReport && (
-                                        <Press style={styles.report} onPress={() => setReportId(f.checkInId)} accessibilityLabel={`${f.nickname}의 피드 신고`}>
-                                            <Ionicons name="flag-outline" size={14} color={V4.ink4} />
-                                            <Text style={styles.reportText}>신고</Text>
+                                        <Press style={styles.fBtn} scale={0.88} onPress={() => setReportId(f.checkInId)} accessibilityLabel={`${f.nickname}의 피드 신고`}>
+                                            <Ionicons name="flag-outline" size={15} color={V4.ink3} />
+                                            <Text style={[styles.fText, styles.fTextMuted]}>신고하기</Text>
                                         </Press>
                                     )}
                                 </View>
@@ -164,44 +141,26 @@ export default function CrewFeedTab2(props: CrewFeedTabProps) {
 }
 
 const styles = StyleSheet.create({
-    root: { gap: 12 },
+    root: { gap: 14 },
     flex: { flex: 1 },
 
-    prompt: {
-        flexDirection: 'row', alignItems: 'center', gap: 8,
-        backgroundColor: V4.redSoft, borderRadius: R4.md, paddingHorizontal: 14, paddingVertical: 12,
-    },
-    promptText: { ...T.small, color: V4.red },
-
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    avatar: { width: 40, height: 40, borderRadius: 20 },
-    avatarFallback: { backgroundColor: V4.surface, alignItems: 'center', justifyContent: 'center' },
-    avatarInitial: { ...T.bodyB, color: V4.ink2 },
-    name: { ...T.bodyB, color: V4.ink },
-    time: { ...T.caption, color: V4.ink3, marginTop: 1 },
+    name: { ...T.bodyB, fontSize: 15, color: V4.ink },
+    time: { ...T.small, color: V4.ink3, marginTop: 1 },
 
     actionChip: {
-        flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start',
-        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 5, marginTop: 12,
+        flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '45%',
+        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 5,
     },
-    actionText: { ...T.caption, color: V4.ink2 },
-    note: { ...T.body, color: V4.ink, marginTop: 10 },
-    proof: { width: '100%', height: 200, borderRadius: R4.md, marginTop: 12, backgroundColor: V4.surface },
+    actionText: { ...T.caption, color: V4.ink2, flexShrink: 1 },
+    proof: { width: '100%', aspectRatio: 1.6, borderRadius: 18, borderCurve: 'continuous', marginTop: 14, backgroundColor: V4.surface },
+    note: { ...T.body, fontSize: 15, lineHeight: 22, color: V4.ink, marginTop: 12 },
     aiBox: { backgroundColor: V4.surface, borderRadius: R4.md, padding: 12, marginTop: 12, gap: 6 },
     aiHead: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     aiLabel: { ...T.caption, fontSize: 11, color: V4.red },
     aiText: { ...T.small, color: V4.ink2 },
 
-    footer: {
-        flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14,
-        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line, paddingTop: 12,
-    },
-    fBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    report: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-    reportText: { ...T.caption, color: V4.ink4 },
-    fCount: { ...T.caption, color: V4.ink3 },
-    fCountOn: { color: V4.red },
-    reactionRow: { flexDirection: 'row', gap: 6, marginLeft: 'auto' },
+    reactionRow: { flexDirection: 'row', gap: 6, marginTop: 12 },
     reaction: {
         flexDirection: 'row', alignItems: 'center', gap: 3,
         backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 5,
@@ -209,6 +168,16 @@ const styles = StyleSheet.create({
     reactionOn: { backgroundColor: V4.redSoft },
     reactionEmoji: { fontSize: 13 },
     reactionCount: { ...T.caption, color: V4.ink3 },
+
+    footer: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22,
+        marginTop: 12, paddingTop: 12,
+        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
+    },
+    fBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4 },
+    fText: { ...T.small, fontSize: 13.5, color: V4.ink2 },
+    fTextMuted: { color: V4.ink3 },
+    fCountOn: { color: V4.red },
 
     empty: { alignItems: 'center', gap: 10, paddingVertical: 30 },
     emptyText: { ...T.body, color: V4.ink3, textAlign: 'center' },

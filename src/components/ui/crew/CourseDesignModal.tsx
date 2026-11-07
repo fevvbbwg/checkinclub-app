@@ -14,7 +14,6 @@ import Animated, {
     Easing,
     FadeInDown,
     FadeOutUp,
-    ZoomIn,
     useAnimatedStyle,
     useSharedValue,
     withRepeat,
@@ -24,13 +23,13 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons';
 import { SURVEY_OPTIONS } from '@/hooks/goal/useCreateGoal';
 import { useCrewCourseDesign } from '@/hooks/crew/useCrewCourseDesign';
-import GoalAdditionalStep from '@/components/ui/goal/steps/GoalAdditionalStep';
 import GoalResultStep from '@/components/ui/goal/steps/GoalResultStep2';
 
 import Aura from '@components/v4/Aura';
 import Button from '@components/v4/Button';
 import Press from '@components/v4/Press';
 import { L4, R4, S4, T, V4 } from '@/constants/v4';
+import { PickChip, SaysLine, StepBar } from './CrewKit';
 import IconButton from '@components/v4/IconButton';
 
 interface CourseDesignModalProps {
@@ -42,25 +41,6 @@ interface CourseDesignModalProps {
 }
 
 const rise = (i: number) => FadeInDown.delay(60 + i * 55).springify().damping(18).stiffness(170);
-
-/** 고른 칩만 빨갛게 들어오고, 체크가 튀어나온다 */
-function SurveyOption({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-    return (
-        <Press
-            scale={0.94}
-            haptic="select"
-            onPress={onPress}
-            style={[styles.option, selected && styles.optionOn]}
-        >
-            {selected && (
-                <Animated.View entering={ZoomIn.springify().damping(12).stiffness(260)}>
-                    <Ionicons name="checkmark-circle" size={15} color={V4.red} />
-                </Animated.View>
-            )}
-            <Text style={[styles.optionText, selected && styles.optionTextOn]}>{label}</Text>
-        </Press>
-    );
-}
 
 const GEN_LINES = [
     '크루 목표를 읽는 중',
@@ -124,6 +104,8 @@ function GeneratingScreen() {
 export default function CourseDesignModal({ visible, crewId, goalTitle, onClose, onSuccess }: CourseDesignModalProps) {
     const insets = useSafeAreaInsets();
     const [focusNote, setFocusNote] = useState(false);
+    const [customTexts, setCustomTexts] = useState<Record<string, string>>({});
+    const [focusQ, setFocusQ] = useState<string | null>(null);
 
     const design = useCrewCourseDesign(crewId, goalTitle, () => {
         design.reset();
@@ -132,8 +114,11 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
 
     const handleClose = () => {
         design.reset();
+        setCustomTexts({});
         onClose();
     };
+
+    const stepAt = design.step === 'survey' ? 1 : design.step === 'done' ? 3 : 2;
 
     const isComplete = !!(
         design.lifestyle &&
@@ -145,11 +130,17 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
     );
 
     const renderHeader = (title: string, showClose = true) => (
-        <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
-            <IconButton icon={showClose ? 'close' : 'chevron-back'} onPress={showClose ? handleClose : design.handleBackToSurvey} />
-            <Text style={styles.barTitle}>{title}</Text>
-            <View style={styles.iconSlot} />
-        </View>
+        <>
+            <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
+                <IconButton icon="chevron-back" onPress={showClose ? handleClose : design.handleBackToSurvey} />
+                <Text style={styles.barTitle}>{title}</Text>
+                <View style={styles.iconSlot} />
+            </View>
+            {/* 설문 → 정밀 진단 → 코스 선택. 넘어갈 때마다 칸이 차오른다 */}
+            <View style={styles.stepBar}>
+                <StepBar total={3} at={stepAt} />
+            </View>
+        </>
     );
 
     const questions: { q: string; options: { value: string; label: string }[]; value: any; set: (v: any) => void }[] = [
@@ -165,46 +156,35 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
             {renderHeader('나만의 레이스 설계')}
             <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                <Animated.View entering={rise(0)} style={styles.hero}>
-                    <View style={[styles.heroIcon, S4.red]}>
-                        <Ionicons name="sparkles" size={26} color={V4.onRed} />
-                    </View>
-                    <Text style={styles.heroTitle}>AI 감독관의 정밀 진단</Text>
-                    <Text style={styles.heroSub}>
-                        “{goalTitle}” 목표를 가장 효율적으로 달성할 수 있는 코스를 설계합니다.
-                    </Text>
+                <Animated.View entering={rise(0)}>
+                    <SaysLine text="크루 목표에 맞게 내 상황을 알려 주세요." />
                 </Animated.View>
 
-                {questions.map((item, i) => (
-                    <Animated.View key={item.q} entering={rise(i + 1)} style={styles.question}>
-                        <View style={styles.qHead}>
-                            <Text style={[styles.qNo, !!item.value && styles.qNoOn]}>Q{i + 1}</Text>
+                <Animated.View entering={rise(1)} style={styles.card}>
+                    <Text style={styles.goalLine} numberOfLines={2}>{goalTitle}</Text>
+                    {questions.map((item) => (
+                        <View key={item.q} style={styles.question}>
                             <Text style={styles.qText}>{item.q}</Text>
+                            <View style={styles.options}>
+                                {item.options.map((opt) => (
+                                    <PickChip
+                                        key={opt.value}
+                                        label={opt.label}
+                                        active={item.value === opt.value}
+                                        onPress={() => item.set(opt.value)}
+                                    />
+                                ))}
+                            </View>
                         </View>
-                        <View style={styles.options}>
-                            {item.options.map((opt) => (
-                                <SurveyOption
-                                    key={opt.value}
-                                    label={opt.label}
-                                    selected={item.value === opt.value}
-                                    onPress={() => item.set(opt.value)}
-                                />
-                            ))}
-                        </View>
-                    </Animated.View>
-                ))}
+                    ))}
+                </Animated.View>
 
-                <Animated.View entering={rise(questions.length + 1)} style={styles.question}>
-                    <View style={styles.qHead}>
-                        <Text style={styles.qText}>감독관에게 전달할 추가 메모</Text>
-                        <View style={styles.need}>
-                            <Text style={styles.needText}>선택</Text>
-                        </View>
-                    </View>
+                <Animated.View entering={rise(2)} style={styles.noteBlock}>
+                    <Text style={styles.noteLabel}>감독관에게 전달할 추가 메모</Text>
                     <TextInput
                         style={[styles.note, focusNote && styles.noteFocus]}
                         placeholder="예: 무릎이 약해요, 야근이 잦아요..."
-                        placeholderTextColor={V4.ink4}
+                        placeholderTextColor={V4.ink3}
                         value={design.extraNote}
                         onChangeText={design.setExtraNote}
                         multiline
@@ -217,31 +197,82 @@ export default function CourseDesignModal({ visible, crewId, goalTitle, onClose,
 
             <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
                 <Button
-                    label={design.loadingAdditional ? 'AI가 추가 질문 생성 중...' : '다음'}
-                    icon={design.loadingAdditional ? 'sparkles' : 'flash'}
+                    label={design.loadingAdditional ? '추가 질문을 만드는 중' : '다음'}
+                    loading={design.loadingAdditional}
                     disabled={!isComplete || design.loadingAdditional}
                     onPress={design.handleNextToAdditional}
+                    style={styles.footBtn}
                 />
             </View>
         </KeyboardAvoidingView>
     );
 
+    const pickAnswer = (id: string, opt: string) => {
+        setCustomTexts((p) => ({ ...p, [id]: '' }));
+        design.handleSelectAnswer(id, opt);
+    };
+    const typeAnswer = (id: string, text: string) => {
+        setCustomTexts((p) => ({ ...p, [id]: text }));
+        design.handleSelectAnswer(id, text);
+    };
+
     const renderAdditionalStep = () => (
-        <>
-            {renderHeader('추가 질문', false)}
-            <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-                <GoalAdditionalStep
-                    title={goalTitle}
-                    additionalQuestions={design.additionalQuestions}
-                    additionalAnswers={design.additionalAnswers}
-                    handleSelectAnswer={design.handleSelectAnswer}
-                    loading={design.loading}
-                    loadingAdditional={design.loadingAdditional}
-                    handleBack={design.handleBackToSurvey}
-                    handleCreate={design.handleGenerate}
-                />
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+            {renderHeader('AI 감독관의 정밀 진단', false)}
+            <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                <Animated.View entering={rise(0)}>
+                    <SaysLine text="조금만 더 알려 주면 내 상황에 맞는 코스가 나와요." />
+                </Animated.View>
+
+                {design.additionalQuestions.length > 0 && (
+                    <Animated.View entering={rise(1)} style={styles.card}>
+                        {design.additionalQuestions.map((q, idx) => (
+                            <View key={q.id} style={styles.question}>
+                                <Text style={styles.qText}>
+                                    <Text style={styles.qNo}>Q{idx + 1}  </Text>
+                                    {q.question}
+                                </Text>
+                                <View style={styles.options}>
+                                    {q.options.map((opt: string) => (
+                                        <PickChip
+                                            key={opt}
+                                            label={opt}
+                                            active={design.additionalAnswers[q.id] === opt && !customTexts[q.id]}
+                                            onPress={() => pickAnswer(q.id, opt)}
+                                        />
+                                    ))}
+                                </View>
+                                {q.allowCustomInput && (
+                                    <TextInput
+                                        style={[styles.custom, focusQ === q.id && styles.noteFocus]}
+                                        placeholder="직접 입력"
+                                        placeholderTextColor={V4.ink3}
+                                        value={customTexts[q.id] ?? ''}
+                                        onChangeText={(t) => typeAnswer(q.id, t)}
+                                        onFocus={() => setFocusQ(q.id)}
+                                        onBlur={() => setFocusQ(null)}
+                                    />
+                                )}
+                            </View>
+                        ))}
+                    </Animated.View>
+                )}
+
+                <Press scale={0.96} onPress={design.handleGenerate} disabled={design.loading} style={styles.skipBtn}>
+                    <Text style={styles.skipText}>건너뛰고 바로 설계하기</Text>
+                </Press>
             </ScrollView>
-        </>
+
+            <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                <Button
+                    label="코스 설계 시작"
+                    onPress={design.handleGenerate}
+                    disabled={design.loading || design.loadingAdditional}
+                    loading={design.loading}
+                    style={styles.footBtn}
+                />
+            </View>
+        </KeyboardAvoidingView>
     );
 
     const renderGeneratingStep = () => (
@@ -302,47 +333,39 @@ const styles = StyleSheet.create({
 
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 6 },
     iconSlot: { width: 40 },
-    barTitle: { flex: 1, textAlign: 'center', ...T.bodyB, color: V4.ink },
+    barTitle: { flex: 1, textAlign: 'center', ...T.h, fontSize: 17, color: V4.ink },
 
-    scroll: { paddingHorizontal: L4.pad, paddingTop: 8, paddingBottom: 40 },
+    scroll: { paddingHorizontal: L4.pad, paddingTop: 14, paddingBottom: 40, gap: 14 },
+    stepBar: { paddingHorizontal: L4.pad, marginTop: 6 },
 
-    hero: { alignItems: 'center', paddingTop: 12, paddingBottom: 8 },
-    heroIcon: {
-        width: 64, height: 64, borderRadius: 32, backgroundColor: V4.red,
-        alignItems: 'center', justifyContent: 'center',
+    card: {
+        backgroundColor: V4.bg, borderRadius: R4.card, borderCurve: 'continuous',
+        padding: 18, gap: 18, ...S4.card,
     },
-    heroTitle: { ...T.title, color: V4.ink, marginTop: 16, textAlign: 'center' },
-    heroSub: { ...T.body, color: V4.ink3, marginTop: 8, textAlign: 'center' },
-
-    question: { marginTop: 26 },
-    qHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-    qNo: { ...T.caption, color: V4.ink3, backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
-    qNoOn: { color: V4.red, backgroundColor: V4.redSoft },
-    qText: { ...T.bodyB, color: V4.ink },
+    goalLine: { ...T.small, color: V4.ink3 },
+    question: { gap: 10 },
+    qNo: { fontFamily: 'WantedSans-Bold', color: V4.red },
+    qText: { ...T.bodyB, fontSize: 15, lineHeight: 21, color: V4.ink },
     options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    option: {
-        flexDirection: 'row', alignItems: 'center', gap: 6,
-        paddingHorizontal: 14, paddingVertical: 10, borderRadius: R4.full,
-        backgroundColor: V4.surface, borderWidth: 1.5, borderColor: 'transparent',
-    },
-    optionOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
-    optionText: { ...T.small, color: V4.ink2 },
-    optionTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.red },
 
-    need: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: R4.full, backgroundColor: V4.surface },
-    needText: { ...T.caption, fontSize: 11, color: V4.ink3 },
+    noteBlock: { gap: 10, marginTop: 4 },
+    noteLabel: { ...T.bodyB, fontFamily: 'WantedSans-Bold', color: V4.ink, paddingHorizontal: 4 },
     note: {
-        ...T.body, color: V4.ink, minHeight: 110, textAlignVertical: 'top',
+        ...T.body, fontSize: 15, color: V4.ink, minHeight: 58, textAlignVertical: 'top',
+        backgroundColor: V4.bg, borderRadius: 22, borderCurve: 'continuous', borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 18, paddingTop: 17, paddingBottom: 15,
+    },
+    noteFocus: { borderColor: V4.red },
+    custom: {
+        ...T.body, color: V4.ink,
         backgroundColor: V4.surface, borderRadius: R4.md, borderWidth: 1.5, borderColor: 'transparent',
-        paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14,
+        paddingHorizontal: 16, paddingVertical: 12,
     },
-    noteFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    skipBtn: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 10 },
+    skipText: { ...T.small, color: V4.ink3, textDecorationLine: 'underline' },
 
-    footer: {
-        paddingHorizontal: L4.pad, paddingTop: 12,
-        backgroundColor: V4.bg,
-        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
-    },
+    footer: { paddingHorizontal: L4.pad, paddingTop: 10 },
+    footBtn: { height: 58 },
 
     gen: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 60 },
     genStage: { width: 220, height: 220, alignItems: 'center', justifyContent: 'center' },

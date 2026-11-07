@@ -191,6 +191,8 @@ export const useCrewSettings = () => {
     const dangerButtonText = isLeader ? '크루 삭제하기' : '크루 탈퇴하기';
 
     return {
+        crewId,
+        isLeader,
         formState: {
             crewName,
             setCrewName,

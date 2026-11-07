@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import crewService from '@/services/CrewService';
 import goalService from '@/services/goalService';
@@ -13,7 +13,13 @@ export const useMyCrew = () => {
 
     const crewId = Number(params.id);
 
-    const [activeTab, setActiveTab] = useState<TabType>('dashboard');
+    const TABS: TabType[] = ['dashboard', 'feed', 'member', 'analysis', 'notice', 'profile'];
+    const initialTab = TABS.includes(params.tab as TabType) ? (params.tab as TabType) : 'dashboard';
+    const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+    // 같은 화면에 다른 탭으로 다시 들어오면 그 탭으로 맞춘다
+    useEffect(() => {
+        if (TABS.includes(params.tab as TabType)) setActiveTab(params.tab as TabType);
+    }, [params.tab]);
     const [crewDetail, setCrewDetail] = useState<any>(null);
     const [realMembers, setRealMembers] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -83,6 +89,11 @@ export const useMyCrew = () => {
         myLevel: `LV ${Math.min(10, myProfile?.vehicleLevel ?? 1)}`,
         consecutiveDays: myProfile?.currentStreak ?? 0,
         coverImageUrl: crewDetail?.coverImageUrl,
+        // 요약 헤더용 — 비어 있으면 화면에서 그 줄을 뺀다
+        trackTheme: crewDetail?.trackTheme ?? crewDetail?.category ?? null,
+        goalLine: (crewDetail?.crewGoal && crewDetail.crewGoal !== crewDetail?.name
+            ? crewDetail.crewGoal
+            : String(crewDetail?.description ?? '').split('\n')[0]) || '',
     };
 
     const memberProgress = crewDetail?.members || [
@@ -243,12 +254,22 @@ export const useMyCrew = () => {
         }
     };
 
+    // 댓글 화면 머리에 원글을 다시 그릴 수 있게 원글의 짧은 정보도 같이 넘긴다
     const handleOpenComments = (checkInId: number) => {
-        console.log(`LOG [Comments 클릭] 체크인 ID: ${checkInId}번 댓글창 이동 시작`);
-
+        const post = feeds.find((f) => f.checkInId === checkInId);
         router.push({
             pathname: '/crew/CrewComment',
-            params: { checkInId: String(checkInId) }
+            params: {
+                checkInId: String(checkInId),
+                ...(post ? {
+                    author: post.nickname ?? '',
+                    authorId: post.userId != null ? String(post.userId) : '',
+                    avatar: post.profileImageUrl ?? '',
+                    photo: post.proofImageUrl ?? '',
+                    note: post.note ?? post.actionTitle ?? '',
+                    at: post.checkinTime ?? post.checkinDate ?? '',
+                } : {}),
+            },
         });
     };
 
@@ -270,6 +291,12 @@ export const useMyCrew = () => {
         loading,
         loadCrewData,
         myGoalId: myGoal?.goalId ?? null,
+        myGoalProgress: myGoal
+            ? {
+                completionRate: Math.round(myGoal.completionRate ?? 0),
+                dDayLabel: myGoal.dDayLabel ?? (myGoal.daysRemaining != null ? `D-${myGoal.daysRemaining}` : null),
+            }
+            : null,
         todayAllDone,
         todayCompletedCount,
         todayTotalCount,

@@ -11,21 +11,31 @@ import crewService from '@/services/CrewService';
 import { resolveImageUrl } from '@utils/image';
 import Press from '@components/v4/Press';
 import Aura from '@components/v4/Aura';
-import { L4, R4, T, V4 } from '@/constants/v4';
+import { L4, R4, S4, T, V4 } from '@/constants/v4';
 import IconButton from '@components/v4/IconButton';
+import { fullImageUrl, MemberFace, postTime, timeAgo } from '@components/ui/crew/CrewKit';
 
-function Avatar({ name, uri }: { name?: string; uri?: string | null }) {
-    const src = uri ? resolveImageUrl(uri) : '';
-    if (src) return <Image source={{ uri: src }} style={styles.avatar} />;
+/** 댓글을 단 원글 — 피드에서 넘겨받은 짧은 정보로 다시 그린다 */
+function PostCard({ author, authorId, avatar, photo, note, at }: Record<string, string | undefined>) {
+    const photoUri = fullImageUrl(photo);
     return (
-        <View style={[styles.avatar, styles.avatarEmpty]}>
-            <Text style={styles.avatarText}>{(name ?? '?').slice(0, 1)}</Text>
-        </View>
+        <Animated.View entering={FadeInDown.springify().damping(18)} style={[styles.post, S4.card]}>
+            <View style={styles.postHead}>
+                <MemberFace uri={fullImageUrl(avatar)} seed={authorId ? Number(authorId) : author} size={44} />
+                <View style={styles.flex}>
+                    <Text style={styles.postName} numberOfLines={1}>{author}</Text>
+                    {!!at && <Text style={styles.date}>{postTime(at)}</Text>}
+                </View>
+            </View>
+            {photoUri ? <Image source={{ uri: photoUri }} style={styles.postPhoto} resizeMode="cover" /> : null}
+            {!!note && <Text style={styles.postNote}>{note}</Text>}
+        </Animated.View>
     );
 }
 
 export default function CrewComments() {
-    const { checkInId } = useLocalSearchParams();
+    const params = useLocalSearchParams<Record<string, string>>();
+    const { checkInId } = params;
     const router = useRouter();
     const insets = useSafeAreaInsets();
 
@@ -79,6 +89,7 @@ export default function CrewComments() {
                 <View style={styles.iconSlot} />
             </View>
 
+
             {loading ? (
                 <View style={styles.center}>
                     <ActivityIndicator color={V4.red} />
@@ -95,13 +106,13 @@ export default function CrewComments() {
                                 entering={FadeInDown.delay(Math.min(index, 8) * 45).springify().damping(18).stiffness(170)}
                                 style={[styles.commentItem, mine && styles.commentMine]}
                             >
-                                <Avatar name={item.nickname} uri={item.profileImageUrl} />
+                                <MemberFace uri={resolveImageUrl(item.profileImageUrl) || null} seed={item.userId ?? item.nickname} me={mine} size={40} />
                                 <View style={styles.flex}>
                                     <View style={styles.metaRow}>
                                         <Text style={[styles.nickname, mine && styles.nicknameMine]} numberOfLines={1}>
                                             {item.nickname}
                                         </Text>
-                                        <Text style={styles.date}>{item.createdAt}</Text>
+                                        <Text style={styles.date}>{timeAgo(item.createdAt) || item.createdAt}</Text>
                                     </View>
                                     <Text style={styles.content}>{item.content}</Text>
                                 </View>
@@ -116,14 +127,17 @@ export default function CrewComments() {
                             <Text style={styles.emptyText}>첫 응원을 남겨보세요</Text>
                         </View>
                     }
+                    // 원글은 목록 머리에 붙여 댓글과 함께 스크롤된다
+                    ListHeaderComponent={params.author ? <PostCard {...params} /> : undefined}
                     contentContainerStyle={styles.list}
                     keyboardShouldPersistTaps="handled"
                 />
             )}
 
             <View style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+                <View style={[styles.inputPill, S4.card, focused && styles.inputFocus]}>
                 <TextInput
-                    style={[styles.input, focused && styles.inputFocus]}
+                    style={styles.input}
                     placeholder="응원 한마디를 남겨 주세요"
                     placeholderTextColor={V4.ink4}
                     value={newComment}
@@ -148,6 +162,7 @@ export default function CrewComments() {
                         </View>
                     )}
                 </View>
+                </View>
             </View>
         </KeyboardAvoidingView>
     );
@@ -160,46 +175,51 @@ const styles = StyleSheet.create({
     header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 10 },
     iconSlot: { width: 40 },
     headerCenter: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 6 },
-    headerTitle: { ...T.bodyB, color: V4.ink },
+    headerTitle: { ...T.h, fontSize: 17, color: V4.ink },
     headerCount: { ...T.bodyB, color: V4.ink3 },
 
     center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    list: { paddingHorizontal: L4.pad, paddingTop: 8, paddingBottom: 16, gap: 8, flexGrow: 1 },
+    list: { paddingHorizontal: L4.pad, paddingTop: 8, paddingBottom: 16, gap: 6, flexGrow: 1 },
+
+    post: {
+        backgroundColor: V4.bg, borderRadius: R4.card, borderCurve: 'continuous',
+        padding: 18, marginBottom: 12,
+    },
+    postHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    postName: { ...T.bodyB, fontSize: 15, color: V4.ink },
+    postPhoto: { width: '100%', aspectRatio: 1.6, borderRadius: 18, marginTop: 14, backgroundColor: V4.surface },
+    postNote: { ...T.body, fontSize: 15, lineHeight: 22, color: V4.ink, marginTop: 12 },
 
     commentItem: {
         flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-        paddingHorizontal: 14, paddingVertical: 12, borderRadius: R4.md,
+        paddingHorizontal: 6, paddingVertical: 12, borderRadius: R4.md,
     },
-    commentMine: { backgroundColor: V4.redSoft },
-    avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: V4.surface },
-    avatarEmpty: { alignItems: 'center', justifyContent: 'center' },
-    avatarText: { ...T.caption, color: V4.ink2 },
-    metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-    nickname: { flex: 1, ...T.bodyB, fontSize: 14, color: V4.ink },
+    commentMine: { backgroundColor: V4.redSoft, paddingHorizontal: 12 },
+    metaRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+    nickname: { flexShrink: 1, ...T.bodyB, fontSize: 15, color: V4.ink },
     nicknameMine: { color: V4.red },
-    date: { ...T.caption, color: V4.ink4 },
-    content: { ...T.body, color: V4.ink2, marginTop: 3 },
+    date: { ...T.small, color: V4.ink3 },
+    content: { ...T.body, fontSize: 15, lineHeight: 22, color: V4.ink, marginTop: 3 },
 
-    empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 12 },
+    empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 60, gap: 12 },
     emptyIcon: {
         width: 64, height: 64, borderRadius: 32, backgroundColor: V4.redSoft,
         alignItems: 'center', justifyContent: 'center',
     },
     emptyText: { ...T.body, color: V4.ink3 },
 
-    inputBar: {
-        flexDirection: 'row', alignItems: 'flex-end', gap: 10,
-        paddingHorizontal: 16, paddingTop: 10,
-        backgroundColor: V4.bg,
-        borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line,
+    inputBar: { paddingHorizontal: 16, paddingTop: 8 },
+    inputPill: {
+        flexDirection: 'row', alignItems: 'flex-end', gap: 8,
+        backgroundColor: V4.bg, borderRadius: 28, borderCurve: 'continuous',
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingLeft: 18, paddingRight: 6, paddingVertical: 6,
     },
     input: {
-        flex: 1, ...T.body, color: V4.ink,
-        minHeight: 44, maxHeight: 110,
-        backgroundColor: V4.bg, borderRadius: 22, borderWidth: 1.5, borderColor: 'transparent',
-        paddingHorizontal: 18, paddingTop: 11, paddingBottom: 11,
+        flex: 1, ...T.body, fontSize: 15, color: V4.ink,
+        minHeight: 44, maxHeight: 110, paddingTop: 12, paddingBottom: 11,
     },
-    inputFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    inputFocus: { borderColor: V4.red },
     sendSlot: { width: 44, height: 44 },
     sendBtn: {
         width: 44, height: 44, borderRadius: 22, backgroundColor: V4.red,
