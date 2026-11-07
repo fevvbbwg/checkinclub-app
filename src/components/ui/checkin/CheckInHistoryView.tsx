@@ -20,6 +20,7 @@ import { useRecordGoals } from '@hooks/checkin/useRecordGoals';
 import Screen from '@components/v4/Screen';
 import Segment from '@components/v4/Segment';
 import Card from '@components/v4/Card';
+import ErrorState from '@components/v4/state/ErrorState';
 import BottomNav from '@components/v4/BottomNav';
 import type { CheckInFeedItem } from '@/types/goal';
 import { R4, T, V4 } from '@/constants/v4';
@@ -27,6 +28,7 @@ import { R4, T, V4 } from '@/constants/v4';
 interface CheckInHistoryFormProps {
     items: any[];
     loading: boolean;
+    error?: string | null;
     loadHistory: () => void;
     filter: FilterType;
     setFilter: (filter: FilterType) => void;
@@ -161,6 +163,7 @@ function LogTab({ items, filter, setFilter }: { items: CheckInFeedItem[]; filter
 export default function CheckInHistoryView({
     items,
     loading,
+    error,
     loadHistory,
     filter,
     setFilter,
@@ -193,6 +196,17 @@ export default function CheckInHistoryView({
             <View style={styles.loading}>
                 <ActivityIndicator color={V4.red} />
                 <Text style={styles.loadingText}>레이스 기록 불러오는 중...</Text>
+            </View>
+        );
+    }
+
+    if (error && items.length === 0 && filter === 'ALL') {
+        return (
+            <View style={styles.screen}>
+                <Screen showBack title="체크인 기록" refreshing={false} onRefresh={loadHistory}>
+                    <ErrorState title="체크인 기록을 불러오지 못했어요" onRetry={loadHistory} retrying={loading} />
+                </Screen>
+                <BottomNav currentTab="dashboard" />
             </View>
         );
     }

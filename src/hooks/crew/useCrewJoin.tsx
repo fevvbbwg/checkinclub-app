@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 import crewService, { CrewJoinResponse } from '@services/CrewService';
@@ -12,6 +12,7 @@ export const useCrewJoin = () => {
 
     const [crewDetail, setCrewDetail] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [step, setStep] = useState<Step>('survey');
     const [joinResult, setJoinResult] = useState<CrewJoinResponse | null>(null);
@@ -23,25 +24,27 @@ export const useCrewJoin = () => {
     const [pastAttempt, setPastAttempt] = useState('');
     const [motivation, setMotivation] = useState('');
 
-    useEffect(() => {
-        const fetchCrewDetail = async () => {
-            if (!crewId || Number.isNaN(crewId)) {
-                setLoading(false);
-                return;
-            }
-            setLoading(true);
-            try {
-                const data = await crewService.getCrewDetail(crewId);
-                setCrewDetail(data);
-            } catch (error) {
-                console.error('가입 크루 상세 조회 실패:', error);
-                Alert.alert('오류', '크루 정보를 불러오지 못했어요.');
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchCrewDetail();
+    const loadCrewDetail = useCallback(async () => {
+        if (!crewId || Number.isNaN(crewId)) {
+            setLoading(false);
+            return;
+        }
+        setLoading(true);
+        setError(null);
+        try {
+            const data = await crewService.getCrewDetail(crewId);
+            setCrewDetail(data);
+        } catch (e) {
+            console.log('가입 크루 상세 조회 실패:', e);
+            setError('크루 정보를 불러오지 못했어요.');
+        } finally {
+            setLoading(false);
+        }
     }, [crewId]);
+
+    useEffect(() => {
+        loadCrewDetail();
+    }, [loadCrewDetail]);
 
     const crewInfo = {
         title: crewDetail?.name ?? crewDetail?.crewName ?? '크루',
@@ -95,7 +98,10 @@ export const useCrewJoin = () => {
 
     return {
         crewInfo,
+        hasCrew: !!crewDetail,
         loading,
+        error,
+        loadCrewDetail,
         submitting,
         step,
         joinResult,

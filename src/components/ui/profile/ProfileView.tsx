@@ -12,6 +12,7 @@ import Press from '@components/v4/Press';
 import Progress from '@components/v4/Progress';
 import MorphText from '@components/v4/MorphText';
 import Segment from '@components/v4/Segment';
+import ErrorState from '@components/v4/state/ErrorState';
 import IconButton from '@components/v4/IconButton';
 import { CrewInitial, Pill } from '@components/ui/crew/CrewKit';
 import { statusLabel } from '@components/ui/checkin/recordKit';
@@ -127,6 +128,23 @@ export default function ProfileView({ activeTab, setActiveTab, profile, loading,
                 <ActivityIndicator color={V4.red} />
                 <Text style={styles.loadingText}>프로필을 불러오는 중...</Text>
             </View>
+        );
+    }
+
+    // 한 번도 받지 못했으면 빈 기본값(@guest · LV 1) 대신 오류만 보여 준다
+    if (error && !profile.userId) {
+        return (
+            <Screen aura right={<IconButton icon="settings-outline" onPress={() => router.push('/profile/settings' as any)} />}>
+                <ErrorState
+                    fill
+                    title="프로필을 불러오지 못했어요"
+                    body="로그인이 만료됐거나 네트워크 문제일 수 있어요."
+                    onRetry={() => loadProfile?.()}
+                />
+                <Press scale={0.96} onPress={handleLogout} style={styles.logoutLink} accessibilityRole="button">
+                    <Text style={styles.logoutLinkText}>다시 로그인하기</Text>
+                </Press>
+            </Screen>
         );
     }
 
@@ -367,6 +385,8 @@ const styles = StyleSheet.create({
     loadingText: { ...T.small, color: V4.ink3 },
 
     errorCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    logoutLink: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 16 },
+    logoutLinkText: { ...T.small, color: V4.ink3, textDecorationLine: 'underline' },
     retry: { backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 14, paddingVertical: 8 },
     retryText: { ...T.caption, color: V4.onRed },
 

@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Screen from '@components/v4/Screen';
+import ErrorState from '@components/v4/state/ErrorState';
 import Button from '@components/v4/Button';
 import Card from '@components/v4/Card';
 import Chip from '@components/v4/Chip';
@@ -134,12 +135,13 @@ export default function GoalRaceScreen() {
         loadAIHistory();
     }, [loadAIHistory]);
 
+    // 레이스 결과는 본인 목표만 만든다 — 관람 모드에선 부르지 않는다
     useEffect(() => {
-        if (isRaceOver) {
+        if (isRaceOver && !isReadOnly) {
             loadRaceResult();
             setPostmortemVisible(true);
         }
-    }, [isRaceOver, loadRaceResult]);
+    }, [isRaceOver, isReadOnly, loadRaceResult]);
 
     useEffect(() => {
         if (
@@ -257,10 +259,7 @@ export default function GoalRaceScreen() {
                 )}
 
                 {!feedData ? (
-                    <View style={styles.empty}>
-                        <Ionicons name="flag-outline" size={32} color={V4.ink4} />
-                        <Text style={styles.centerText}>목표 데이터를 불러오지 못했어요</Text>
-                    </View>
+                    <ErrorState title="레이스 기록을 불러오지 못했어요" onRetry={onRefresh} retrying={isLoading} />
                 ) : (
                     <>
                         <Animated.View entering={rise(1)} style={styles.views}>

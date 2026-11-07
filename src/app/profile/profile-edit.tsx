@@ -17,6 +17,7 @@ import { useEditProfile } from '@hooks/profile/useEditProfile';
 import Aura from '@components/v4/Aura';
 import Button from '@components/v4/Button';
 import Press from '@components/v4/Press';
+import ErrorState from '@components/v4/state/ErrorState';
 import { L4, R4, T, V4 } from '@/constants/v4';
 import IconButton from '@components/v4/IconButton';
 import Supervisor from '@components/supervisor/Supervisor';
@@ -41,7 +42,7 @@ export default function ProfileEditScreen() {
     const { supervisor } = useSupervisor();
 
     const {
-        loading, saving,
+        loading, error, loadProfile, saving,
         nickname, setNickname,
         userHandle, setUserHandle,
         vehicleName, setVehicleName,
@@ -53,6 +54,19 @@ export default function ProfileEditScreen() {
         return (
             <View style={[styles.root, styles.center]}>
                 <ActivityIndicator color={V4.red} />
+            </View>
+        );
+    }
+
+    if (error) {
+        return (
+            <View style={styles.root}>
+                <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
+                    <IconButton icon="chevron-back" onPress={() => router.back()} />
+                    <Text style={styles.barTitle}>프로필 편집</Text>
+                    <View style={styles.iconSlot} />
+                </View>
+                <ErrorState fill title="프로필을 불러오지 못했어요" onRetry={loadProfile} />
             </View>
         );
     }

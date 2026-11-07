@@ -8,6 +8,7 @@ import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
 import Button from '@components/v4/Button';
+import ErrorState from '@components/v4/state/ErrorState';
 import { activeDates, streakRuns } from '@/utils/checkinSummary';
 import type { CheckInFeedItem } from '@/types/goal';
 import { T, V4 } from '@/constants/v4';
@@ -32,7 +33,7 @@ const label = (item: CheckInFeedItem) => {
 };
 
 export default function RecordsHomeScreen() {
-    const { items, loading, loadHistory } = useCheckInHistory();
+    const { items, loading, error, loadHistory } = useCheckInHistory();
     const list = items as CheckInFeedItem[];
     const days = useMemo(() => activeDates(list).length, [list]);
     const longest = useMemo(() => streakRuns(list)[0]?.days ?? 0, [list]);
@@ -52,6 +53,8 @@ export default function RecordsHomeScreen() {
 
             {loading && list.length === 0 ? (
                 <ActivityIndicator color={V4.red} style={styles.spinner} />
+            ) : error && list.length === 0 ? (
+                <ErrorState title="체크인 기록을 불러오지 못했어요" onRetry={loadHistory} />
             ) : (
                 <>
                     <Animated.View entering={rise(1)} style={styles.stats}>

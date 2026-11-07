@@ -8,6 +8,7 @@ import { resolveImageUrl } from '@utils/image';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Button from '@components/v4/Button';
+import ErrorState from '@components/v4/state/ErrorState';
 import { PickChip, SaysLine } from './CrewKit';
 import { R4, S4, T, V4 } from '@/constants/v4';
 
@@ -49,6 +50,16 @@ export default function CrewJoinForm(props: any) {
         return (
             <View style={styles.center}>
                 <ActivityIndicator color={V4.red} />
+            </View>
+        );
+    }
+
+    if (props.error && !props.hasCrew) {
+        return (
+            <View style={styles.root}>
+                <Screen showBack onBack={props.handleBack} title="크루 가입하기">
+                    <ErrorState title="크루 정보를 불러오지 못했어요" onRetry={props.loadCrewDetail} />
+                </Screen>
             </View>
         );
     }

@@ -27,6 +27,7 @@ import MorphText from '@components/v4/MorphText';
 import StreamText from '@components/v4/StreamText';
 import Sheet from '@components/v4/Sheet';
 import Aura from '@components/v4/Aura';
+import ErrorState from '@components/v4/state/ErrorState';
 import { R4, T, V4 } from '@/constants/v4';
 import Chip from '@components/v4/Chip';
 import ChoiceCard from '@components/ui/goal/ChoiceCard';
@@ -124,7 +125,7 @@ export default function GoalFeedScreen() {
 
     const [selectedHeatmapDate, setSelectedHeatmapDate] = useState<string | null>(null);
 
-    const { data, loading, filter, setFilter, loadFeed } = useGoalFeed(parsedGoalId);
+    const { data, loading, error, filter, setFilter, loadFeed } = useGoalFeed(parsedGoalId);
     const { heatmap, loading: heatmapLoading, loadHeatmap } = useGoalHeatmap(parsedGoalId);
     const { history: aiHistory, loadHistory: loadAIHistory } = useGoalAIHistory(parsedGoalId);
 
@@ -225,6 +226,7 @@ export default function GoalFeedScreen() {
         if (ended) {
             setRaceResultLoading(true);
             goalService.getRaceResult(parsedGoalId)
+                .then((saved) => saved ?? goalService.createRaceResult(parsedGoalId))
                 .then(setRaceResult)
                 .catch(() => {})
                 .finally(() => setRaceResultLoading(false));
@@ -456,10 +458,12 @@ export default function GoalFeedScreen() {
 
     if (!data) {
         return (
-            <View style={styles.center}>
-                <Ionicons name="flag-outline" size={30} color={V4.ink4} />
-                <Text style={styles.centerText}>목표 피드를 불러오지 못했어요</Text>
-            </View>
+            <Screen showBack title="목표 피드">
+                <ErrorState
+                    title={error ? '목표 피드를 불러오지 못했어요' : '목표를 찾지 못했어요'}
+                    onRetry={() => loadFeed(filter)}
+                />
+            </Screen>
         );
     }
 

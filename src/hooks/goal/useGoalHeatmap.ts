@@ -14,7 +14,7 @@ export const useGoalHeatmap = (goalId: number) => {
             const data = await goalService.getGoalHeatmap(goalId);
             setHeatmap(data);
         } catch (error) {
-            console.error('goal heatmap load error', error);
+            console.log('goal heatmap load error', error);
         } finally {
             setLoading(false);
         }

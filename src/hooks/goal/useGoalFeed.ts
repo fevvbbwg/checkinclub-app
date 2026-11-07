@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import goalService from '@services/goalService';
 import { GoalFeedResponse } from '../../types/goal';
 
@@ -8,16 +7,18 @@ export type GoalFeedFilterType = 'ALL' | 'EXECUTION' | 'MEASUREMENT';
 export const useGoalFeed = (goalId: number) => {
     const [data, setData] = useState<GoalFeedResponse | null>(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState<GoalFeedFilterType>('ALL');
 
     const loadFeed = useCallback(async (nextFilter?: GoalFeedFilterType) => {
         try {
             setLoading(true);
+            setError(null);
             const result = await goalService.getGoalFeed(goalId, nextFilter ?? filter);
             setData(result);
         } catch (error: any) {
             console.log('goal feed error', error?.response?.data || error);
-            Alert.alert('오류', '목표별 피드를 불러오지 못했어요');
+            setError('목표별 피드를 불러오지 못했어요.');
         } finally {
             setLoading(false);
         }
@@ -31,6 +32,7 @@ export const useGoalFeed = (goalId: number) => {
     return {
         data,
         loading,
+        error,
         filter,
         setFilter,
         loadFeed,

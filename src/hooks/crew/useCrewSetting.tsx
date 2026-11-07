@@ -34,7 +34,7 @@ export const useCrewSettings = () => {
             }));
             setMembers(mappedMembers);
         } catch (error) {
-            console.error('크루 멤버 조회 실패:', error);
+            console.log('크루 멤버 조회 실패:', error);
         }
     };
 
@@ -60,7 +60,7 @@ export const useCrewSettings = () => {
                 const currentCrew = myCrews.find((crew) => crew.crewId === crewId);
                 setIsLeader(currentCrew?.isLeader ?? false);
             } catch (error) {
-                console.error('크루 설정 데이터 조회 실패:', error);
+                console.log('크루 설정 데이터 조회 실패:', error);
             } finally {
                 setLoading(false);
             }

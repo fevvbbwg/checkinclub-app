@@ -8,6 +8,7 @@ import { resolveImageUrl } from '@utils/image';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
+import ErrorState from '@components/v4/state/ErrorState';
 import { CoachLine, koDate } from '@components/ui/goal/parts';
 import { R4, T, V4 } from '@/constants/v4';
 
@@ -38,7 +39,7 @@ function TaskRow({ title, sub, done, first }: { title: string; sub: string; done
 export default function GoalCheckinsScreen() {
     const { goalId } = useLocalSearchParams<{ goalId: string }>();
     const parsedGoalId = Number(goalId);
-    const { data, loading, loadData } = useGoalCheckins(parsedGoalId);
+    const { data, loading, error, loadData } = useGoalCheckins(parsedGoalId);
     const [open, setOpen] = useState<number | null>(null);
 
     if (loading && !data) {
@@ -53,10 +54,7 @@ export default function GoalCheckinsScreen() {
     if (!data) {
         return (
             <Screen showBack aura title="체크인">
-                <Card style={styles.empty}>
-                    <Ionicons name="document-outline" size={28} color={V4.ink4} />
-                    <Text style={styles.emptyText}>체크인 기록을 불러오지 못했어요</Text>
-                </Card>
+                <ErrorState title={error ? '목표별 체크인을 불러오지 못했어요' : '목표를 찾지 못했어요'} onRetry={loadData} />
             </Screen>
         );
     }
