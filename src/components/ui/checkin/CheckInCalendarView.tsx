@@ -12,6 +12,7 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons';
 
 import Card from '@components/v4/Card';
+import DayAgendaCard from '@components/ui/calendar/DayAgendaCard';
 import Press from '@components/v4/Press';
 import MorphText from '@components/v4/MorphText';
 import { R4, Spring, T, V4 } from '@/constants/v4';
@@ -286,6 +287,10 @@ export default function CheckInCalendarView({
                         <Text style={styles.legendText}>일부 완료</Text>
                     </View>
                 </Card>
+            </Animated.View>
+
+            <Animated.View entering={rise(1)}>
+                <DayAgendaCard date={selectedDate || todayStr} />
             </Animated.View>
 
             <Animated.View entering={rise(1)} style={styles.statRow}>

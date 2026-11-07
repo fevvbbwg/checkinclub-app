@@ -38,7 +38,7 @@ export default function CheckInFeedView({
         <Screen
             showBack
             aura
-            title="CHECK-IN FEED"
+            title="체크인 피드"
             subtitle="오늘까지 쌓인 인증 기록들이 게시글처럼 모여 있어요"
             refreshing={loading}
             onRefresh={() => loadFeed(filter)}
