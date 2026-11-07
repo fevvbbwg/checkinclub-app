@@ -1,59 +1,61 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring, ZoomIn } from 'react-native-reanimated';
+import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import GoalInputStep from './steps/GoalInputStep';
 import GoalValidateStep from './steps/GoalValidateStep';
-import GoalSurveyStep from './steps/GoalSurveyStep';
+import GoalSurveyStep, { SURVEY_COUNT, firstOpenQuestion } from './steps/GoalSurveyStep';
 import GoalAdditionalStep from './steps/GoalAdditionalStep';
 import GoalResultStep from './steps/GoalResultStep2';
+import CourseDrawing from './CourseDrawing';
+import { StepLabel } from './parts';
 import Screen from '@components/v4/Screen';
-import { R4, Spring, T, V4 } from '@/constants/v4';
+import { R4, Spring, V4 } from '@/constants/v4';
 
-const STEPS = ['목표', '설문', 'AI 질문', '코스'];
-
-const STEP_TITLES = ['어떤 목표인가요?', '나에 대해 알려주기', 'AI 추가 질문', '코스 확인'];
-
-function stepIndex(step: string) {
-    if (step === 'survey') return 1;
-    if (step === 'additional' || step === 'generating') return 2;
-    if (step === 'done') return 3;
-    return 0;
+/** 지금 단계가 흐름 전체에서 어디쯤인지 — 막대 길이로만 보여 준다 */
+function stepMeta(step: string, q: number): { label: string; fill: number } {
+    switch (step) {
+        case 'validate':
+            return { label: '2 / 4 단계', fill: 0.4 };
+        case 'survey':
+            return { label: `Question ${Math.min(q + 1, SURVEY_COUNT)} of ${SURVEY_COUNT}`, fill: 0.42 + 0.3 * (Math.min(q, SURVEY_COUNT) / SURVEY_COUNT) };
+        case 'additional':
+        case 'generating':
+            return { label: '3 / 4 단계', fill: 0.78 };
+        case 'done':
+            return { label: '4 / 4 단계', fill: 1 };
+        default:
+            return { label: '1 / 4 단계', fill: 0.2 };
+    }
 }
 
-/** 한 칸. 지금 칸은 빨강이 스프링으로 차오르고, 지난 칸엔 체크가 튀어나온다 */
-function StepCell({ label, state }: { label: string; state: 'done' | 'now' | 'next' }) {
-    const fill = useSharedValue(state === 'next' ? 0 : 1);
+/** 단계 막대. 빨강에서 산호빛으로 번지는 띠가 스프링으로 늘어난다 */
+function StepBar({ fill }: { fill: number }) {
+    const [w, setW] = useState(0);
+    const x = useSharedValue(0);
     useEffect(() => {
-        fill.value = withSpring(state === 'next' ? 0 : 1, Spring.gentle);
-    }, [state, fill]);
-    const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }));
+        if (w > 0) x.value = withSpring(w * fill, Spring.gentle);
+    }, [fill, w, x]);
+    const bar = useAnimatedStyle(() => ({ width: x.value }));
+    const onLayout = (e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width);
 
     return (
-        <View style={styles.cell}>
-            <View style={styles.track}>
-                <Animated.View style={[styles.fill, bar]} />
-            </View>
-            <View style={styles.cellLabelRow}>
-                {state === 'done' && (
-                    <Animated.View entering={ZoomIn.springify().damping(12)}>
-                        <Ionicons name="checkmark-circle" size={13} color={V4.red} />
-                    </Animated.View>
+        <View style={styles.track} onLayout={onLayout}>
+            <Animated.View style={[styles.fill, bar]}>
+                {w > 0 && (
+                    <Svg width={w} height={6}>
+                        <Defs>
+                            <LinearGradient id="goalStepBar" x1="0" y1="0" x2="1" y2="0">
+                                <Stop offset="0" stopColor={V4.redDeep} />
+                                <Stop offset="1" stopColor={V4.coral} />
+                            </LinearGradient>
+                        </Defs>
+                        <Rect width={w} height={6} fill="url(#goalStepBar)" />
+                    </Svg>
                 )}
-                <Text style={[styles.cellLabel, state !== 'next' && styles.cellLabelOn]}>{label}</Text>
-            </View>
-        </View>
-    );
-}
-
-function StepProgress({ current }: { current: number }) {
-    return (
-        <View style={styles.progress}>
-            {STEPS.map((label, i) => (
-                <StepCell key={label} label={label} state={i < current ? 'done' : i === current ? 'now' : 'next'} />
-            ))}
+            </Animated.View>
         </View>
     );
 }
@@ -111,6 +113,15 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
     const [showStartDatePicker, setShowStartDatePicker] = useState(false);
     const [showTargetDatePicker, setShowTargetDatePicker] = useState(false);
 
+    const answers = [props.lifestyle, props.availableTime, props.hardTime, props.experienceLevel, props.pastAttempt, props.motivation];
+    const [surveyIndex, setSurveyIndex] = useState(0);
+
+    // 설문에 들어올 때마다 아직 안 고른 첫 질문부터 연다
+    useEffect(() => {
+        if (props.step === 'survey') setSurveyIndex(firstOpenQuestion(answers));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [props.step]);
+
     const renderStep = () => {
         switch (props.step) {
             case 'validate':
@@ -128,8 +139,8 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
                 return (
                     <GoalSurveyStep
                         title={props.title}
-                        startDate={props.startDate}
-                        targetDate={props.targetDate}
+                        index={surveyIndex}
+                        setIndex={setSurveyIndex}
                         lifestyle={props.lifestyle}
                         setLifestyle={props.setLifestyle}
                         availableTime={props.availableTime}
@@ -146,7 +157,6 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
                         setUserContext={props.setUserContext}
                         loading={props.loading}
                         loadingAdditional={props.loadingAdditional}
-                        handleBack={props.handleBackToInput}
                         handleNext={props.handleNextToAdditional}
                     />
                 );
@@ -160,7 +170,6 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
                         handleSelectAnswer={props.handleSelectAnswer}
                         loading={props.loading}
                         loadingAdditional={props.loadingAdditional}
-                        handleBack={props.handleBackToSurvey}
                         handleCreate={props.handleCreate}
                     />
                 );
@@ -201,37 +210,38 @@ export default function CreateGoalView(props: CreateGoalViewProps) {
         }
     };
 
-    const current = stepIndex(props.step);
+    const meta = stepMeta(props.step, surveyIndex);
+    const designing = props.step === 'generating' || (props.step === 'done' && props.loadingCandidates);
 
-    // 위쪽 뒤로가기는 앞 단계로 돌아간다 — 흐름을 통째로 나가면 답한 내용이 사라진다
+    // 위쪽 뒤로가기는 앞 단계로 돌아간다 — 흐름을 통째로 나가면 답한 내용이 사라진다.
+    // 설문 안에서는 한 질문씩 되돌아간다
     const back = () => {
         if (props.loading || props.step === 'generating') return;
-        if (props.step === 'validate' || props.step === 'survey') props.handleBackToInput();
+        if (props.step === 'survey' && surveyIndex > 0) setSurveyIndex((i) => i - 1);
+        else if (props.step === 'validate' || props.step === 'survey') props.handleBackToInput();
         else if (props.step === 'additional') props.handleBackToSurvey();
         else router.back();
     };
 
     return (
-        <Screen
-            showBack
-            onBack={back}
-            eyebrow={`${current + 1} / ${STEPS.length} 단계`}
-            title={STEP_TITLES[current]}
-        >
-            <StepProgress current={current} />
-            <Animated.View key={props.step} entering={FadeIn.duration(220)}>
-                {renderStep()}
-            </Animated.View>
-        </Screen>
+        <View style={styles.root}>
+            <Screen showBack onBack={back}>
+                <View style={styles.head}>
+                    <StepBar fill={meta.fill} />
+                    <StepLabel text={meta.label} />
+                </View>
+                <Animated.View key={props.step} entering={FadeIn.duration(220)}>
+                    {renderStep()}
+                </Animated.View>
+            </Screen>
+            {designing && <CourseDrawing title={props.step === 'done' ? '다른 코스를 그리고 있어요' : undefined} />}
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    progress: { flexDirection: 'row', gap: 6, marginTop: -6, marginBottom: 6 },
-    cell: { flex: 1, gap: 6 },
-    track: { height: 4, borderRadius: R4.full, backgroundColor: V4.surface2, overflow: 'hidden' },
-    fill: { flex: 1, backgroundColor: V4.red, borderRadius: R4.full, transformOrigin: 'left' },
-    cellLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-    cellLabel: { ...T.caption, fontSize: 11, color: V4.ink4 },
-    cellLabelOn: { color: V4.ink },
+    root: { flex: 1 },
+    head: { gap: 14, marginTop: 4, marginBottom: 2 },
+    track: { height: 6, borderRadius: R4.full, backgroundColor: V4.surface2, overflow: 'hidden' },
+    fill: { height: 6, borderRadius: R4.full, overflow: 'hidden' },
 });

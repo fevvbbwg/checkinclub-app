@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { CandidateGroup, CandidateAction } from '@/types/goal';
 import actionService, { ClassifiedAction } from '@services/ActionService';
@@ -9,15 +9,13 @@ import Button from '@components/v4/Button';
 import Card from '@components/v4/Card';
 import Press from '@components/v4/Press';
 import Segment from '@components/v4/Segment';
-import MorphText from '@components/v4/MorphText';
 import StreamText from '@components/v4/StreamText';
+import Supervisor from '@components/supervisor/Supervisor';
+import { useSupervisor } from '@/context/SupervisorContext';
+import { CoachLine, Tag } from '../parts';
 import { R4, T, V4 } from '@/constants/v4';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
-
-const ACT_ICONS: IconName[] = ['flag-outline', 'checkmark-done-outline', 'flame-outline', 'star-outline'];
-
-const rise = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(170);
+const rise = (i: number) => FadeInDown.delay(60 + Math.min(i, 8) * 70).springify().damping(18).stiffness(170);
 
 interface Assessment { summary: string; insights: string[]; suggestion: string }
 interface CustomAct { title: string }
@@ -77,38 +75,79 @@ interface Props {
     onComplete?: () => void;
 }
 
-/** AI 의 한마디. 빛 위에 얹고, 말은 단어 단위로 흘러나온다 */
-function Coach({ text }: { text: string }) {
+const KIND_LABEL = (kind?: string) => (kind === 'MEASUREMENT' ? '측정' : '노력');
+
+/** 화면 머리 — 큰 제목과 한 줄 설명 */
+function Head({ title, sub }: { title: string; sub?: string }) {
     return (
-        <Animated.View entering={rise(0)} style={styles.coach}>
-            <Aura height={140} strength={0.9} fade={null} />
-            <View style={styles.coachHead}>
-                <Ionicons name="sparkles" size={14} color={V4.red} />
-                <Text style={styles.coachLabel}>AI 감독관</Text>
-            </View>
-            <StreamText text={text} style={styles.coachText} delay={120} maxDuration={900} />
+        <Animated.View entering={rise(0)} style={styles.head}>
+            <Text style={styles.title}>{title}</Text>
+            {!!sub && <Text style={styles.sub}>{sub}</Text>}
         </Animated.View>
     );
 }
 
-function ActDot({ i }: { i: number }) {
+/** 입력 칸 하나 — 이름표가 위에 붙는다 */
+function Field({ label, value, onChangeText, placeholder, multiline, editable = true }: {
+    label: string;
+    value: string;
+    onChangeText?: (t: string) => void;
+    placeholder?: string;
+    multiline?: boolean;
+    editable?: boolean;
+}) {
+    const [focus, setFocus] = useState(false);
     return (
-        <View style={[styles.actDot, i === 0 && styles.actDotHot]}>
-            <Ionicons name={ACT_ICONS[i % ACT_ICONS.length]} size={14} color={i === 0 ? V4.onRed : V4.ink2} />
+        <View style={styles.field}>
+            <Text style={styles.fieldLabel}>{label}</Text>
+            <TextInput
+                style={[styles.fieldInput, focus && styles.inputFocus, !editable && styles.fieldStatic]}
+                value={value}
+                onChangeText={onChangeText}
+                placeholder={placeholder}
+                placeholderTextColor={V4.ink4}
+                multiline={multiline}
+                editable={editable}
+                onFocus={() => setFocus(true)}
+                onBlur={() => setFocus(false)}
+                accessibilityLabel={label}
+            />
+        </View>
+    );
+}
+
+/** 유형 표시 — 서버가 유형 변경을 받지 않는 곳에선 누를 수 없는 모양으로 둔다 */
+function KindStatic({ measure }: { measure: boolean }) {
+    return (
+        <View style={styles.field}>
+            <Text style={styles.fieldLabel}>유형</Text>
+            <View style={styles.kindTrack}>
+                {['노력형 (O/X)', '측정형 (수치)'].map((t, i) => {
+                    const on = (i === 1) === measure;
+                    return (
+                        <View key={t} style={[styles.kindCell, on && styles.kindCellOn]}>
+                            <Text style={[styles.kindText, on && styles.kindTextOn]}>{t}</Text>
+                        </View>
+                    );
+                })}
+            </View>
         </View>
     );
 }
 
 export default function GoalResultStep2(props: Props) {
     const { candidates, loadingCandidates, handleSelectCandidates, handleRegenerate, handleBack, userContext, onComplete, goal } = props;
+    const { supervisor } = useSupervisor();
 
-    const [view, setView] = useState<'candidates' | 'assessment' | 'builder' | 'confirmCustom'>('candidates');
+    const [view, setView] = useState<'candidates' | 'edit' | 'builder' | 'confirmCustom'>('candidates');
+    const [picked, setPicked] = useState(0);
     const [classified, setClassified] = useState<ClassifiedAction[]>([]);
     const [classifying, setClassifying] = useState(false);
     const [submitting, setSubmitting] = useState<number | null>(null);
     const [editingGroup, setEditingGroup] = useState<number | null>(null);
     const [edits, setEdits] = useState<Record<number, string>>({});
     const [descEdits, setDescEdits] = useState<Record<number, string>>({});
+    const [guideEdits, setGuideEdits] = useState<Record<number, string>>({});
     const [assessment, setAssessment] = useState<Assessment | null>(null);
     const [loadingAssessment, setLoadingAssessment] = useState(false);
     const [customActions, setCustomActions] = useState<CustomAct[]>([]);
@@ -117,53 +156,73 @@ export default function GoalResultStep2(props: Props) {
     const [addFocus, setAddFocus] = useState(false);
     const [guideFocus, setGuideFocus] = useState<number | null>(null);
 
-    const startEdit = (group: CandidateGroup) => {
+    const group: CandidateGroup | undefined = candidates[Math.min(picked, Math.max(candidates.length - 1, 0))];
+
+    const startEdit = (g: CandidateGroup) => {
         const initT: Record<number, string> = {};
         const initD: Record<number, string> = {};
-        (group.actions ?? []).forEach((a) => {
+        const initG: Record<number, string> = {};
+        (g.actions ?? []).forEach((a) => {
             if (a.actionId != null) {
                 initT[a.actionId] = a.title;
                 initD[a.actionId] = a.description ?? '';
+                initG[a.actionId] = a.verificationGuide ?? '';
             }
         });
-        setEdits((prev) => ({ ...prev, ...initT }));
-        setDescEdits((prev) => ({ ...prev, ...initD }));
-        setEditingGroup(group.candidateGroupId);
+        setEdits(initT);
+        setDescEdits(initD);
+        setGuideEdits(initG);
+        setEditingGroup(g.candidateGroupId);
+        setView('edit');
     };
 
-    const selectGroup = async (group: CandidateGroup) => {
-        setSubmitting(group.candidateGroupId);
+    const cancelEdit = () => {
+        setEditingGroup(null);
+        setEdits({});
+        setDescEdits({});
+        setGuideEdits({});
+        setView('candidates');
+    };
+
+    const selectGroup = async (g: CandidateGroup) => {
+        setSubmitting(g.candidateGroupId);
         try {
-            if (editingGroup === group.candidateGroupId) {
-                const changed = (group.actions ?? []).filter((a) => {
+            if (editingGroup === g.candidateGroupId) {
+                const changed = (g.actions ?? []).filter((a) => {
                     if (a.actionId == null) return false;
                     const t = edits[a.actionId];
                     const d = descEdits[a.actionId];
+                    const v = guideEdits[a.actionId];
                     const titleChanged = t != null && t.trim().length > 0 && t.trim() !== a.title;
                     const descChanged = d != null && d !== (a.description ?? '');
-                    return titleChanged || descChanged;
+                    const guideChanged = v != null && v.trim().length > 0 && v.trim() !== (a.verificationGuide ?? '');
+                    return titleChanged || descChanged || guideChanged;
                 });
                 for (const a of changed) {
+                    const v = guideEdits[a.actionId];
+                    const guideChanged = v != null && v.trim().length > 0 && v.trim() !== (a.verificationGuide ?? '');
                     await actionService.updateAction(a.actionId, {
                         title: (edits[a.actionId] ?? a.title).trim() || a.title,
                         description: descEdits[a.actionId] ?? a.description ?? '',
+                        // 인증 방법은 고쳤을 때만 보낸다
+                        ...(guideChanged ? { verificationGuide: v.trim() } : {}),
                     });
                 }
             }
-            await handleSelectCandidates(group.candidateGroupId);
+            await handleSelectCandidates(g.candidateGroupId);
         } finally {
             setSubmitting(null);
         }
     };
 
     const goToAssessment = async () => {
-        setView('assessment');
+        setView('builder');
         if (!assessment && userContext) {
             setLoadingAssessment(true);
             try {
                 setAssessment(normalizeAssessment(await actionService.getAssessment(userContext)));
             } catch {
-                setAssessment({ summary: '지금은 분석을 불러오지 못했어요.', insights: [], suggestion: '직접 코스를 만들어볼까요?' });
+                setAssessment({ summary: '지금은 진단을 불러오지 못했어요.', insights: [], suggestion: '직접 코스를 만들어 볼까요?' });
             } finally {
                 setLoadingAssessment(false);
             }
@@ -242,104 +301,97 @@ export default function GoalResultStep2(props: Props) {
     if (loadingCandidates) {
         return (
             <View style={styles.center}>
-                <View style={styles.loadStage}>
-                    <View style={styles.loadGlow}>
-                        <Aura height={260} strength={1.4} fade={null} glow />
-                    </View>
-                    <View style={styles.loadCore}>
-                        <Ionicons name="sparkles" size={30} color={V4.onRed} />
-                    </View>
-                </View>
-                <Text style={styles.loadingText}>코스를 가져오는 중...</Text>
+                <ActivityIndicator color={V4.red} />
+                <Text style={styles.loadingText}>다른 코스를 그리는 중...</Text>
             </View>
         );
     }
 
-    if (view === 'assessment') {
+    // 직접 코스 만들기 — 진단을 먼저 보여 주고, 그 아래에서 행동을 하나씩 넣는다
+    if (view === 'builder') {
+        const rows: { k: string; v: string }[] = [];
+        if (assessment?.summary) rows.push({ k: '상황', v: assessment.summary });
+        (assessment?.insights ?? []).forEach((ins) => rows.push({ k: '살펴볼 점', v: ins }));
+        if (assessment?.suggestion) rows.push({ k: '제안', v: assessment.suggestion });
+
         return (
-            <View>
-                <Coach text="추천이 안 맞을 수 있죠. 먼저 지금 상황을 정리해 드릴게요." />
-                {loadingAssessment ? (
-                    <View style={styles.centerSm}>
-                        <ActivityIndicator color={V4.red} />
-                        <Text style={styles.loadingText}>진단 중...</Text>
-                    </View>
-                ) : (
-                    <Animated.View entering={rise(1)}>
-                        <Card>
-                            <Text style={styles.cardTitle}>AI 감독관 진단</Text>
-                            {!!assessment?.summary && (
-                                <StreamText text={assessment.summary} style={styles.diagSummary} maxDuration={1200} />
-                            )}
-                            <View style={styles.insList}>
-                                {(assessment?.insights ?? []).map((ins, i) => (
-                                    <Animated.View key={i} entering={rise(i + 2)} style={styles.ins}>
-                                        <ActDot i={i} />
-                                        <Text style={styles.insText}>{ins}</Text>
+            <View style={styles.wrap}>
+                <Head title="직접 코스 만들기" />
+
+                <Animated.View entering={rise(1)}>
+                    <Card padding={20} style={styles.diag}>
+                        <Aura height={180} strength={0.8} fade={null} />
+                        <View style={styles.diagTop}>
+                            <Supervisor config={supervisor} size={56} mood="idle" glow={0.5} />
+                            <View style={styles.flex}>
+                                <Text style={styles.diagLabel}>{supervisor.name} 진단</Text>
+                                <Text style={styles.diagLine}>추천이 안 맞을 수 있죠. 먼저 지금 상황을 정리해 드릴게요.</Text>
+                            </View>
+                        </View>
+                        {loadingAssessment ? (
+                            <View style={styles.diagLoading}>
+                                <ActivityIndicator color={V4.red} />
+                                <Text style={styles.loadingText}>진단하는 중...</Text>
+                            </View>
+                        ) : rows.length > 0 ? (
+                            <View style={styles.dl}>
+                                {rows.map((r, i) => (
+                                    <Animated.View key={`${r.k}-${i}`} entering={rise(i + 2)} style={styles.dlRow}>
+                                        <Text style={styles.dt}>{r.k}</Text>
+                                        {i === 0
+                                            ? <StreamText text={r.v} style={styles.dd} maxDuration={900} />
+                                            : <Text style={styles.dd}>{r.v}</Text>}
                                     </Animated.View>
                                 ))}
                             </View>
-                            {assessment?.suggestion ? (
-                                <View style={styles.quote}>
-                                    <Ionicons name="bulb-outline" size={16} color={V4.red} />
-                                    <Text style={styles.quoteText}>{assessment.suggestion}</Text>
-                                </View>
-                            ) : null}
-                        </Card>
-                    </Animated.View>
-                )}
-                <View style={styles.btnStack}>
-                    <Button label="이 분석으로 직접 코스 만들기" onPress={() => setView('builder')} />
-                    <Button label="추천 코스 다시 보기" variant="secondary" onPress={() => setView('candidates')} />
-                </View>
-            </View>
-        );
-    }
+                        ) : null}
+                    </Card>
+                </Animated.View>
 
-    if (view === 'builder') {
-        return (
-            <View>
-                {assessment?.suggestion ? (
-                    <View style={styles.recall}>
-                        <Ionicons name="sparkles" size={14} color={V4.red} />
-                        <Text style={styles.recallText} numberOfLines={2}>{assessment.suggestion}</Text>
-                    </View>
-                ) : null}
-                <Text style={styles.builderTitle}>어떤 행동을 넣을까요?</Text>
+                <Animated.View entering={rise(2)}>
+                    <Card padding={20}>
+                        <Text style={styles.cardTitle}>어떤 행동을 넣을까요?</Text>
+                        <View style={styles.bactList}>
+                            {customActions.map((a, i) => (
+                                <Animated.View
+                                    key={`${i}-${a.title}`}
+                                    entering={FadeInDown.springify().damping(18)}
+                                    layout={LinearTransition.springify().damping(18)}
+                                    style={styles.bact}
+                                >
+                                    <Text style={styles.bactTitle} numberOfLines={1}>{a.title}</Text>
+                                    <Tag label="매일" tone="white" />
+                                    <Press
+                                        scale={0.85}
+                                        onPress={() => setCustomActions((prev) => prev.filter((_, idx) => idx !== i))}
+                                        hitSlop={8}
+                                        style={styles.del}
+                                        accessibilityLabel={`${a.title} 빼기`}
+                                    >
+                                        <Ionicons name="close" size={14} color={V4.ink3} />
+                                    </Press>
+                                </Animated.View>
+                            ))}
+                        </View>
 
-                <View style={styles.bactList}>
-                    {customActions.map((a, i) => (
-                        <Animated.View key={`${i}-${a.title}`} entering={FadeInDown.springify().damping(18)} style={styles.bact}>
-                            <ActDot i={i} />
-                            <Text style={styles.bactTitle} numberOfLines={1}>{a.title}</Text>
-                            <Text style={styles.freq}>매일</Text>
-                            <Press
-                                scale={0.85}
-                                onPress={() => setCustomActions((prev) => prev.filter((_, idx) => idx !== i))}
-                                hitSlop={8}
-                                style={styles.del}
-                            >
-                                <Ionicons name="close" size={14} color={V4.ink3} />
+                        <View style={styles.addRow}>
+                            <TextInput
+                                style={[styles.addInput, addFocus && styles.inputFocus]}
+                                placeholder="행동 이름 (예: 영어 단어 30개)"
+                                placeholderTextColor={V4.ink4}
+                                value={newTitle}
+                                onChangeText={setNewTitle}
+                                onSubmitEditing={addAction}
+                                returnKeyType="done"
+                                onFocus={() => setAddFocus(true)}
+                                onBlur={() => setAddFocus(false)}
+                            />
+                            <Press scale={0.88} haptic="medium" onPress={addAction} style={styles.addBtn} accessibilityLabel="행동 넣기">
+                                <Ionicons name="add" size={22} color={V4.onRed} />
                             </Press>
-                        </Animated.View>
-                    ))}
-                </View>
-
-                <View style={styles.addRow}>
-                    <TextInput
-                        style={[styles.addInput, addFocus && styles.inputFocus]}
-                        placeholder="행동 이름 (예: 영어 단어 30개)"
-                        placeholderTextColor={V4.ink4}
-                        value={newTitle}
-                        onChangeText={setNewTitle}
-                        onSubmitEditing={addAction}
-                        onFocus={() => setAddFocus(true)}
-                        onBlur={() => setAddFocus(false)}
-                    />
-                    <Press scale={0.88} haptic="medium" onPress={addAction} style={styles.addBtn}>
-                        <Ionicons name="add" size={22} color={V4.onRed} />
-                    </Press>
-                </View>
+                        </View>
+                    </Card>
+                </Animated.View>
 
                 <View style={styles.btnStack}>
                     <Button
@@ -348,10 +400,7 @@ export default function GoalResultStep2(props: Props) {
                         loading={classifying}
                         disabled={classifying || customActions.length === 0}
                     />
-                    <Press scale={0.96} onPress={() => setView('assessment')} style={styles.linkBtn}>
-                        <Ionicons name="chevron-back" size={14} color={V4.ink3} />
-                        <Text style={styles.linkText}>진단으로 돌아가기</Text>
-                    </Press>
+                    <Button label="추천 코스 다시 보기" variant="secondary" onPress={() => setView('candidates')} />
                 </View>
             </View>
         );
@@ -359,29 +408,30 @@ export default function GoalResultStep2(props: Props) {
 
     if (view === 'confirmCustom') {
         return (
-            <View>
-                <Coach text="입력하신 행동은 그대로 두고, 측정형/노력형만 맞춰봤어요. 맞지 않으면 눌러서 바꾸세요." />
+            <View style={styles.wrap}>
+                <Head title="행동 유형 확인" />
+                <Animated.View entering={rise(1)}>
+                    <CoachLine text="입력하신 행동은 그대로 두고, 측정형 · 노력형만 맞춰 봤어요. 맞지 않으면 눌러서 바꿔 주세요." />
+                </Animated.View>
 
-                <View style={styles.list}>
-                    {classified.map((c, i) => {
-                        const measure = c.kind === 'MEASUREMENT';
-                        return (
-                            <Animated.View key={i} entering={rise(i + 1)}>
-                                <Card>
-                                    <View style={styles.confirmTop}>
-                                        <ActDot i={i} />
-                                        <Text style={styles.confirmTitle}>{c.title}</Text>
-                                    </View>
-
+                {classified.map((c, i) => {
+                    const measure = c.kind === 'MEASUREMENT';
+                    return (
+                        <Animated.View key={i} entering={rise(i + 2)}>
+                            <Card padding={20}>
+                                <Field label="행동 이름" value={c.title} editable={false} />
+                                <View style={styles.field}>
+                                    <Text style={styles.fieldLabel}>유형</Text>
                                     <Segment
                                         tabs={['노력형 (O/X)', '측정형 (수치)']}
                                         active={measure ? 1 : 0}
                                         onChange={(idx) => { if ((idx === 1) !== measure) toggleKind(i); }}
                                     />
-
-                                    <Text style={styles.guideLabel}>인증 방법</Text>
+                                </View>
+                                <View style={styles.field}>
+                                    <Text style={styles.fieldLabel}>인증 방법</Text>
                                     <TextInput
-                                        style={[styles.guideInput, guideFocus === i && styles.inputFocus]}
+                                        style={[styles.fieldInput, guideFocus === i && styles.inputFocus]}
                                         value={c.verificationGuide}
                                         onChangeText={(t) => setGuide(i, t)}
                                         placeholder={measure ? '예: 체중(kg)을 입력해 인증' : '예: 완료 후 사진으로 체크인'}
@@ -390,22 +440,20 @@ export default function GoalResultStep2(props: Props) {
                                         onFocus={() => setGuideFocus(i)}
                                         onBlur={() => setGuideFocus(null)}
                                     />
-                                </Card>
-                            </Animated.View>
-                        );
-                    })}
-                </View>
+                                </View>
+                            </Card>
+                        </Animated.View>
+                    );
+                })}
 
                 <View style={styles.btnStack}>
                     <Button
-                        label="이 코스로 시작하기"
-                        icon="flag"
+                        label="이 코스로 시작"
                         onPress={submitConfirmed}
                         loading={creating}
                         disabled={creating || classified.length === 0}
                     />
                     <Press scale={0.96} onPress={() => setView('builder')} style={styles.linkBtn}>
-                        <Ionicons name="chevron-back" size={14} color={V4.ink3} />
                         <Text style={styles.linkText}>행동 다시 편집</Text>
                     </Press>
                 </View>
@@ -413,214 +461,195 @@ export default function GoalResultStep2(props: Props) {
         );
     }
 
+    // 코스 직접 수정 — 고른 코스의 행동마다 이름 · 설명 · 인증 방법을 고친다
+    if (view === 'edit' && group && editingGroup === group.candidateGroupId) {
+        const actions = group.actions ?? [];
+        return (
+            <View style={styles.wrap}>
+                <Head title="코스 직접 수정" sub="행동을 숫자 기준으로 구체적으로 고치면 완주 확률이 올라가요." />
+                {actions.map((a: CandidateAction, ai: number) => (
+                    <Animated.View key={a.actionId ?? ai} entering={rise(ai + 1)}>
+                        <Card padding={20}>
+                            {a.actionId != null ? (
+                                <>
+                                    <Field
+                                        label="행동 이름"
+                                        value={edits[a.actionId] ?? a.title}
+                                        onChangeText={(t) => setEdits((prev) => ({ ...prev, [a.actionId]: t }))}
+                                        placeholder="예: 스쿼트 20개"
+                                    />
+                                    <Field
+                                        label="행동 설명"
+                                        value={descEdits[a.actionId] ?? a.description ?? ''}
+                                        onChangeText={(t) => setDescEdits((prev) => ({ ...prev, [a.actionId]: t }))}
+                                        placeholder="예: 천천히 정자세로 20개"
+                                        multiline
+                                    />
+                                    <KindStatic measure={a.kind === 'MEASUREMENT'} />
+                                    <Field
+                                        label="인증 방법"
+                                        value={guideEdits[a.actionId] ?? a.verificationGuide ?? ''}
+                                        onChangeText={(t) => setGuideEdits((prev) => ({ ...prev, [a.actionId]: t }))}
+                                        placeholder="예: 완료 후 체크"
+                                        multiline
+                                    />
+                                </>
+                            ) : (
+                                <Field label="행동 이름" value={a.title} editable={false} />
+                            )}
+                        </Card>
+                    </Animated.View>
+                ))}
+                <View style={styles.btnStack}>
+                    <Button
+                        label="수정한 코스로 시작"
+                        onPress={() => selectGroup(group)}
+                        loading={submitting === group.candidateGroupId}
+                        disabled={submitting !== null}
+                    />
+                    <Press scale={0.96} onPress={cancelEdit} style={styles.linkBtn}>
+                        <Text style={styles.linkText}>고치지 않고 돌아가기</Text>
+                    </Press>
+                </View>
+            </View>
+        );
+    }
+
     return (
-        <View>
-            <Coach text="목표에 맞는 코스를 설계했어요. 어떤 행동이 들어가는지 보고 골라보세요." />
+        <View style={styles.wrap}>
+            <Head title="이 코스로 달려 볼까요?" sub="목표에 맞는 코스를 설계했어요. 어떤 행동이 들어가는지 보고 골라 보세요." />
 
-            <View style={styles.list}>
-                {candidates.map((group, gi) => {
-                    const isRec = gi === 0;
-                    const actions = group.actions ?? [];
-                    const editing = editingGroup === group.candidateGroupId;
-                    return (
-                        <Animated.View key={group.candidateGroupId} entering={rise(gi + 1)}>
-                            <Card padding={0} style={[styles.course, isRec && styles.courseRec]}>
-                                {isRec && <Aura height={160} strength={0.6} fade={V4.bg} />}
-                                <View style={styles.coursePad}>
-                                    <View style={styles.cardHead}>
-                                        <Text style={styles.theme}>{group.theme || `코스 ${group.setIndex}`}</Text>
-                                        {isRec ? (
-                                            <Animated.View entering={ZoomIn.delay(300).springify().damping(12)} style={styles.recBadge}>
-                                                <Ionicons name="sparkles" size={11} color={V4.onRed} />
-                                                <Text style={styles.recText}>추천</Text>
-                                            </Animated.View>
-                                        ) : null}
-                                    </View>
-                                    {group.description ? <Text style={styles.cdesc}>{group.description}</Text> : null}
-
-                                    <View style={styles.aHeadRow}>
-                                        <View style={styles.countRow}>
-                                            <Text style={styles.alabel}>포함된 행동</Text>
-                                            <MorphText value={actions.length} style={styles.acount} />
+            {candidates.map((g, gi) => {
+                const isRec = gi === 0;
+                const on = gi === picked;
+                const actions = g.actions ?? [];
+                return (
+                    <Animated.View key={g.candidateGroupId} entering={rise(gi + 1)}>
+                        <Card
+                            padding={0}
+                            onPress={() => setPicked(gi)}
+                            style={[styles.course, on && styles.courseOn]}
+                        >
+                            {on && <Aura height={160} strength={0.7} fade={null} />}
+                            <View style={styles.coursePad} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+                                <View style={styles.cardHead}>
+                                    <Text style={styles.theme}>{g.theme || `코스 ${g.setIndex}`}</Text>
+                                    {isRec ? (
+                                        <Animated.View entering={ZoomIn.delay(300).springify().damping(12)} style={styles.recBadge}>
+                                            <Text style={styles.recText}>추천</Text>
+                                        </Animated.View>
+                                    ) : (
+                                        <View style={[styles.ring, on && styles.ringOn]}>
+                                            {on && <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.ringFill} />}
                                         </View>
-                                        <Press
-                                            scale={0.92}
-                                            onPress={() => (editing ? setEditingGroup(null) : startEdit(group))}
-                                            hitSlop={8}
-                                            style={[styles.editToggle, editing && styles.editToggleOn]}
-                                        >
-                                            <Ionicons name={editing ? 'checkmark' : 'create-outline'} size={13} color={editing ? V4.onRed : V4.ink2} />
-                                            <Text style={[styles.editToggleText, editing && styles.editToggleTextOn]}>
-                                                {editing ? '수정 완료' : '직접 수정'}
-                                            </Text>
-                                        </Press>
-                                    </View>
+                                    )}
+                                </View>
+                                {!!g.description && <Text style={styles.cdesc}>{g.description}</Text>}
 
+                                <View style={styles.acts}>
                                     {actions.map((a: CandidateAction, ai: number) => (
-                                        <View key={a.actionId ?? ai} style={[styles.act, ai > 0 && styles.actDivider]}>
-                                            <ActDot i={ai} />
-                                            <View style={styles.flex}>
-                                                {editing && a.actionId != null ? (
-                                                    <Animated.View entering={FadeIn.duration(180)}>
-                                                        <TextInput
-                                                            style={styles.actEditInput}
-                                                            value={edits[a.actionId] ?? a.title}
-                                                            onChangeText={(t) => setEdits((prev) => ({ ...prev, [a.actionId]: t }))}
-                                                            placeholder="행동 이름 (예: 스쿼트 20개)"
-                                                            placeholderTextColor={V4.ink4}
-                                                            multiline
-                                                        />
-                                                        <TextInput
-                                                            style={styles.actEditDesc}
-                                                            value={descEdits[a.actionId] ?? a.description ?? ''}
-                                                            onChangeText={(t) => setDescEdits((prev) => ({ ...prev, [a.actionId]: t }))}
-                                                            placeholder="행동 설명 (예: 천천히 정자세로 20개)"
-                                                            placeholderTextColor={V4.ink4}
-                                                            multiline
-                                                        />
-                                                    </Animated.View>
-                                                ) : (
-                                                    <>
-                                                        <Text style={styles.actTitle}>{(a.actionId != null && edits[a.actionId]) ? edits[a.actionId] : a.title}</Text>
-                                                        {(a.actionId != null && descEdits[a.actionId] != null ? descEdits[a.actionId] : a.description)
-                                                            ? <Text style={styles.actDesc}>{a.actionId != null && descEdits[a.actionId] != null ? descEdits[a.actionId] : a.description}</Text>
-                                                            : null}
-                                                    </>
-                                                )}
-                                            </View>
-                                            {!editing && a.difficultyLevel ? <Text style={styles.freq}>난이도 {a.difficultyLevel}</Text> : null}
+                                        <View key={a.actionId ?? ai} style={styles.act}>
+                                            <Tag label={KIND_LABEL(a.kind)} tone={on ? 'white' : 'soft'} />
+                                            <Text style={styles.actTitle} numberOfLines={2}>
+                                                {(a.actionId != null && edits[a.actionId]) ? edits[a.actionId] : a.title}
+                                            </Text>
                                         </View>
                                     ))}
-
-                                    {editing ? <Text style={styles.editHint}>행동을 숫자 기준으로 구체적으로 수정하면 완주 확률이 올라가요.</Text> : null}
-
-                                    <Button
-                                        label={editing ? '수정한 코스로 시작' : '이 코스로 시작'}
-                                        variant={isRec ? 'primary' : 'secondary'}
-                                        onPress={() => selectGroup(group)}
-                                        loading={submitting === group.candidateGroupId}
-                                        disabled={submitting !== null}
-                                        style={styles.pick}
-                                    />
                                 </View>
-                            </Card>
-                        </Animated.View>
-                    );
-                })}
-            </View>
+                            </View>
+                        </Card>
+                    </Animated.View>
+                );
+            })}
 
-            <View style={styles.btnStack}>
-                <Button
-                    label="다른 코스 다시 받기"
-                    icon="refresh"
-                    variant="ghost"
-                    onPress={handleRegenerate}
-                    disabled={submitting !== null}
-                />
-                <Press scale={0.96} onPress={goToAssessment} style={styles.linkBtn}>
-                    <Text style={styles.linkText}>마음에 드는 코스가 없어요</Text>
-                    <Ionicons name="chevron-forward" size={14} color={V4.ink3} />
-                </Press>
-            </View>
+            {!!group && (
+                <Animated.View entering={FadeIn.duration(220)} style={styles.btnStack}>
+                    <Button
+                        label="이 코스로 시작"
+                        onPress={() => selectGroup(group)}
+                        loading={submitting === group.candidateGroupId}
+                        disabled={submitting !== null}
+                    />
+                    <View style={styles.btnRow}>
+                        <Button label="직접 수정" variant="secondary" onPress={() => startEdit(group)} disabled={submitting !== null} style={styles.flex} />
+                        <Button label="다른 코스 받기" variant="secondary" onPress={handleRegenerate} disabled={submitting !== null} style={styles.flex} />
+                    </View>
+                </Animated.View>
+            )}
+
+            <Press scale={0.96} onPress={goToAssessment} style={styles.linkBtn} accessibilityRole="button">
+                <Text style={[styles.linkText, styles.underline]}>마음에 드는 코스가 없어요</Text>
+            </Press>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1 },
-    center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40 },
-    centerSm: { alignItems: 'center', justifyContent: 'center', paddingVertical: 30 },
-    loadStage: { width: 160, height: 160, alignItems: 'center', justifyContent: 'center' },
-    loadGlow: { position: 'absolute', width: 260, height: 260, left: -50, top: -50 },
-    loadCore: {
-        width: 76, height: 76, borderRadius: 38, backgroundColor: V4.red,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    loadingText: { ...T.small, color: V4.ink3, marginTop: 12 },
+    wrap: { gap: 14, marginTop: 10 },
+    center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
+    loadingText: { ...T.small, color: V4.ink3 },
 
-    coach: {
-        overflow: 'hidden', backgroundColor: V4.redSoft, borderRadius: R4.card,
-        padding: 18, marginBottom: 14, gap: 8,
-    },
-    coachHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-    coachLabel: { ...T.caption, color: V4.red },
-    coachText: { ...T.body, color: V4.ink },
+    head: { gap: 8, marginBottom: 2 },
+    title: { ...T.hero, fontSize: 27, lineHeight: 36, color: V4.ink },
+    sub: { ...T.body, color: V4.ink2 },
 
-    list: { gap: 12 },
-    course: { overflow: 'hidden' },
-    courseRec: { borderColor: V4.redTint, borderWidth: 1 },
+    course: { overflow: 'hidden', borderWidth: 1.5, borderColor: 'transparent' },
+    courseOn: { backgroundColor: V4.redSoft, borderColor: V4.red },
     coursePad: { padding: 18 },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     theme: { flex: 1, ...T.h, color: V4.ink },
-    recBadge: {
-        flexDirection: 'row', alignItems: 'center', gap: 3,
-        backgroundColor: V4.red, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4,
-    },
-    recText: { ...T.caption, fontSize: 11, color: V4.onRed },
-    cdesc: { ...T.small, color: V4.ink3, marginTop: 6 },
-
-    aHeadRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 4 },
-    countRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
-    alabel: { ...T.caption, color: V4.ink3 },
-    acount: { ...T.caption, color: V4.ink },
-    editToggle: {
-        flexDirection: 'row', alignItems: 'center', gap: 4,
-        backgroundColor: V4.surface, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 6,
-    },
-    editToggleOn: { backgroundColor: V4.red },
-    editToggleText: { ...T.caption, color: V4.ink2 },
-    editToggleTextOn: { color: V4.onRed },
-
-    act: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
-    actDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: V4.line },
-    actDot: {
-        width: 30, height: 30, borderRadius: 15, backgroundColor: V4.surface,
+    recBadge: { backgroundColor: V4.redTint, borderRadius: R4.full, paddingHorizontal: 10, paddingVertical: 4 },
+    recText: { ...T.caption, color: V4.red },
+    ring: {
+        width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: V4.ink3,
         alignItems: 'center', justifyContent: 'center',
     },
-    actDotHot: { backgroundColor: V4.red },
-    actTitle: { ...T.bodyB, fontSize: 14, color: V4.ink },
-    actDesc: { ...T.small, fontSize: 12, color: V4.ink3, marginTop: 1 },
-    actEditInput: {
-        ...T.bodyB, fontSize: 14, color: V4.ink, minHeight: 40, textAlignVertical: 'top',
-        backgroundColor: V4.bg, borderWidth: 1.5, borderColor: V4.red, borderRadius: R4.sm,
-        paddingHorizontal: 12, paddingVertical: 8,
-    },
-    actEditDesc: {
-        ...T.small, color: V4.ink2, minHeight: 36, marginTop: 6, textAlignVertical: 'top',
-        backgroundColor: V4.surface, borderRadius: R4.sm, paddingHorizontal: 12, paddingVertical: 8,
-    },
-    editHint: { ...T.small, color: V4.red, marginTop: 6 },
-    freq: {
-        ...T.caption, fontSize: 11, color: V4.ink2, backgroundColor: V4.surface,
-        borderRadius: R4.full, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden',
-    },
-    pick: { marginTop: 14 },
+    ringOn: { borderColor: V4.red },
+    ringFill: { width: 14, height: 14, borderRadius: 7, backgroundColor: V4.red },
+    cdesc: { ...T.small, color: V4.ink3, marginTop: 4 },
+    acts: { gap: 8, marginTop: 12 },
+    act: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    actTitle: { flex: 1, ...T.body, color: V4.ink },
 
-    btnStack: { gap: 10, marginTop: 16 },
-    linkBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 8 },
+    btnStack: { gap: 10, marginTop: 6 },
+    btnRow: { flexDirection: 'row', gap: 10 },
+    linkBtn: { alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
     linkText: { ...T.small, color: V4.ink3 },
+    underline: { textDecorationLine: 'underline' },
 
-    cardTitle: { ...T.h, color: V4.ink, marginBottom: 10 },
-    diagSummary: { ...T.body, color: V4.ink },
-    insList: { gap: 10, marginTop: 14 },
-    ins: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    insText: { flex: 1, ...T.small, color: V4.ink2 },
-    quote: {
-        flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-        backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 14, marginTop: 14,
+    field: { gap: 8, marginBottom: 14 },
+    fieldLabel: { ...T.bodyB, color: V4.ink },
+    fieldInput: {
+        ...T.body, color: V4.ink, minHeight: 48, textAlignVertical: 'top',
+        backgroundColor: V4.surface, borderRadius: R4.md, borderCurve: 'continuous',
+        borderWidth: 1.5, borderColor: 'transparent',
+        paddingHorizontal: 16, paddingVertical: 13,
     },
-    quoteText: { flex: 1, ...T.small, color: V4.ink },
+    fieldStatic: { color: V4.ink2 },
+    inputFocus: { backgroundColor: V4.bg, borderColor: V4.red },
+    kindTrack: { flexDirection: 'row', backgroundColor: V4.surface, borderRadius: R4.full, padding: 4 },
+    kindCell: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: R4.full },
+    kindCellOn: { backgroundColor: V4.bg },
+    kindText: { ...T.small, color: V4.ink3 },
+    kindTextOn: { fontFamily: 'WantedSans-SemiBold', color: V4.ink },
 
-    recall: {
-        flexDirection: 'row', alignItems: 'center', gap: 8,
-        backgroundColor: V4.redSoft, borderRadius: R4.md, padding: 12, marginBottom: 16,
-    },
-    recallText: { flex: 1, ...T.small, color: V4.ink },
-    builderTitle: { ...T.h, color: V4.ink, marginBottom: 12 },
+    cardTitle: { ...T.h, color: V4.ink, marginBottom: 12 },
+
+    diag: { overflow: 'hidden' },
+    diagTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    diagLabel: { ...T.caption, fontSize: 12, color: V4.red },
+    diagLine: { ...T.body, color: V4.ink, marginTop: 2 },
+    diagLoading: { alignItems: 'center', gap: 8, paddingVertical: 16 },
+    dl: { gap: 10, marginTop: 14 },
+    dlRow: { flexDirection: 'row', gap: 14 },
+    dt: { width: 60, ...T.small, color: V4.ink3 },
+    dd: { flex: 1, ...T.small, fontSize: 13, lineHeight: 19, color: V4.ink },
+
     bactList: { gap: 8 },
     bact: {
-        flexDirection: 'row', alignItems: 'center', gap: 10,
-        backgroundColor: V4.surface, borderRadius: R4.md, padding: 12,
+        flexDirection: 'row', alignItems: 'center', gap: 8,
+        backgroundColor: V4.surface, borderRadius: R4.md, paddingHorizontal: 14, paddingVertical: 12,
     },
     bactTitle: { flex: 1, ...T.bodyB, fontSize: 14, color: V4.ink },
     del: {
@@ -636,15 +665,5 @@ const styles = StyleSheet.create({
     addBtn: {
         width: 50, height: 50, borderRadius: 25, backgroundColor: V4.red,
         alignItems: 'center', justifyContent: 'center',
-    },
-    inputFocus: { backgroundColor: V4.bg, borderColor: V4.red },
-
-    confirmTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-    confirmTitle: { flex: 1, ...T.bodyB, color: V4.ink },
-    guideLabel: { ...T.caption, color: V4.ink3, marginTop: 16, marginBottom: 8 },
-    guideInput: {
-        minHeight: 48, ...T.small, color: V4.ink, textAlignVertical: 'top',
-        backgroundColor: V4.surface, borderRadius: R4.md, borderWidth: 1.5, borderColor: 'transparent',
-        paddingHorizontal: 14, paddingVertical: 12,
     },
 });

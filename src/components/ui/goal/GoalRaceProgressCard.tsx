@@ -133,12 +133,12 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
                         <Text style={styles.coachLabel}>AI 감독관</Text>
                     </View>
                     <Text style={styles.coachText}>
-                        {characterEmotion === 'overjoyed' && '최고야! 이 기세 그대로 달려!'}
-                        {characterEmotion === 'happy'     && '좋은 흐름이야. 계속 유지해봐!'}
-                        {characterEmotion === 'annoyed'   && '조금 더 힘내봐. 아직 괜찮아.'}
-                        {characterEmotion === 'angry'     && '지금 멈추면 안 돼!!'}
-                        {characterEmotion === 'sad'       && '쉬어가도 돼. 다시 시작하면 돼.'}
-                        {characterEmotion === 'instruct'  && '코스를 확인하고 다음 액션을 준비해!'}
+                        {characterEmotion === 'overjoyed' && '최고예요. 이 기세 그대로 달려요.'}
+                        {characterEmotion === 'happy'     && '좋은 흐름이에요. 이대로 이어 가요.'}
+                        {characterEmotion === 'annoyed'   && '조금만 더 힘내요. 아직 괜찮아요.'}
+                        {characterEmotion === 'angry'     && '여기서 멈추기엔 아까워요. 오늘 하나만 해 봐요.'}
+                        {characterEmotion === 'sad'       && '쉬어 가도 괜찮아요. 다시 시작하면 돼요.'}
+                        {characterEmotion === 'instruct'  && '코스를 확인하고 다음 할 일을 준비해요.'}
                     </Text>
                 </Card>
             </Animated.View>
