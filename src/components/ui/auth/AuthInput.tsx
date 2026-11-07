@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     box: {
         height: 54, borderRadius: R4.full, paddingHorizontal: 18,
         flexDirection: 'row', alignItems: 'center', gap: 10,
-        backgroundColor: V4.surface, borderWidth: 1.5, borderColor: 'transparent',
+        backgroundColor: V4.bg, borderWidth: 1.5, borderColor: 'transparent',
     },
     boxFocus: { backgroundColor: V4.bg, borderColor: V4.red },
     input: { flex: 1, ...T.body, color: V4.ink, padding: 0, height: '100%' },
