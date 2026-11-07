@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView } from 'react-native';
+import { Alert, type ScrollViewInstance } from 'react-native';
 import aiChatService from '@services/aiChatService';
 import {
     AIChatResponse,
@@ -29,7 +29,7 @@ export const useAIChatting = () => {
     const [loading, setLoading] = useState(false);
     const [initialLoading, setInitialLoading] = useState(true);
 
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ScrollViewInstance>(null);
 
     const scrollToBottom = () => {
         setTimeout(() => {
