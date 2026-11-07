@@ -134,7 +134,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
     const [checkingIn, setCheckingIn] = useState(false);
     const [result, setResult] = useState<{
         aiFeedback?: string; currentStreak?: number; distanceEarned?: number;
-        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; goalCompletionRate?: number; actionTitle?: string;
+        expGained?: number; isVehicleUpgraded?: boolean; newVehicleLevel?: number; newVehicleName?: string; remainingTodayTasks?: number; paceDown?: boolean; goalCompletionRate?: number; actionTitle?: string;
     } | null>(null);
 
     useEffect(() => {
@@ -238,6 +238,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                 newVehicleLevel: res.newVehicleLevel,
                 newVehicleName: res.newVehicleName,
                 remainingTodayTasks: res.remainingTodayTasks,
+                paceDown: res.paceDown,
                 goalCompletionRate: res.goalCompletionRate,
                 actionTitle: res.actionTitle,
             });
@@ -448,6 +449,7 @@ export default function QuickCheckInSheet({ visible, onClose }: QuickCheckInShee
                 newVehicleLevel={result?.newVehicleLevel}
                 newVehicleName={result?.newVehicleName}
                 remainingTodayTasks={result?.remainingTodayTasks}
+                paceDown={result?.paceDown}
                 goalCompletionRate={result?.goalCompletionRate}
                 actionTitle={result?.actionTitle}
                 onClose={() => setResult(null)}
