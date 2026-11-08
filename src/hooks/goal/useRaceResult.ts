@@ -10,8 +10,8 @@ export function useRaceResult(goalId: number) {
         if (!goalId || Number.isNaN(goalId)) return;
         try {
             setLoading(true);
-            const result = await goalService.getRaceResult(goalId);
-            setReport(result);
+            const saved = await goalService.getRaceResult(goalId);
+            setReport(saved ?? (await goalService.createRaceResult(goalId)));
         } catch {
             setReport(null);
         } finally {

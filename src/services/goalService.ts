@@ -67,8 +67,15 @@ const goalService = {
         return response.data.data;
     },
 
-    getRaceResult: async (goalId: number): Promise<RaceResultReport> => {
+    // 저장된 결과만 읽는다. 아직 만들지 않았으면 null
+    getRaceResult: async (goalId: number): Promise<RaceResultReport | null> => {
         const response = await apiClient.get(`/goals/${goalId}/race-result`);
+        return response.data.data ?? null;
+    },
+
+    // 결과를 만든다. 이미 있으면 서버가 기존 결과를 돌려준다
+    createRaceResult: async (goalId: number): Promise<RaceResultReport> => {
+        const response = await apiClient.post(`/goals/${goalId}/race-result`);
         return response.data.data;
     },
 
