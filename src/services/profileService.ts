@@ -39,15 +39,6 @@ const uploadProfileImage = async (photoUri: string): Promise<string> => {
     return imagePath.startsWith('http') ? imagePath : `${SERVER_BASE_URL}${imagePath}`;
 };
 
-const doCheckin = async (): Promise<void> => {
-    try {
-        await api.post('/api/profile/checkin');
-    } catch (error) {
-        console.error('체크인 요청 실패:', error);
-        throw error;
-    }
-};
-
 const getMyFeed = async (): Promise<FeedActivity[]> => {
     try {
         return [];
@@ -62,7 +53,6 @@ const profileService = {
     updateProfile,
     uploadProfileImage,
     getMyFeed,
-    doCheckin,
 };
 
 export default profileService;
