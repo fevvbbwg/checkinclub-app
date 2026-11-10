@@ -76,6 +76,19 @@ export default function CoachHomeScreen() {
                     </Card>
                 </Animated.View>
 
+                <Animated.View entering={rise(2)}>
+                    <Card>
+                        <Row
+                            icon="person-circle"
+                            color="#B05CE0"
+                            tint="rgba(176,92,224,0.14)"
+                            title="체키가 아는 나"
+                            sub="체키가 알고 있는 내 패턴을 보고 고쳐요"
+                            onPress={() => router.push('/coach/me' as any)}
+                        />
+                    </Card>
+                </Animated.View>
+
                 {fresh && (
                     <Animated.View entering={rise(2)}>
                         <Card>

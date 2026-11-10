@@ -1,5 +1,7 @@
 import apiClient from './api';
-import { AiConsent, Briefing, CoachStyle, DailyCondition, Situation, SituationType } from '@/types/coach';
+import {
+    AiConsent, AnswerEvidence, AnswerVerdict, Briefing, CoachMemory, CoachStyle, DailyCondition, MemoryProfile, Situation, SituationType,
+} from '@/types/coach';
 
 const coachService = {
     // 오늘의 브리핑. 서버가 하루 한 건을 저장하고, 컨디션 등이 바뀌면 다시 계산한다
@@ -57,6 +59,47 @@ const coachService = {
     setConsent: async (trainingConsent: boolean): Promise<AiConsent> => {
         const response = await apiClient.put('/users/me/ai-consent', { trainingConsent });
         return response.data.data;
+    },
+
+    // 체키가 아는 나
+    getMemoryProfile: async (): Promise<MemoryProfile> => {
+        const response = await apiClient.get('/coach/memories');
+        return response.data.data;
+    },
+
+    refreshMemories: async (): Promise<MemoryProfile> => {
+        const response = await apiClient.post('/coach/memories/refresh');
+        return response.data.data;
+    },
+
+    // 체키에게 알려주기. validUntil 을 비우면 계속 기억한다
+    addNote: async (statement: string, validUntil?: string | null): Promise<CoachMemory> => {
+        const response = await apiClient.post('/coach/memories', { statement, validUntil: validUntil ?? null });
+        return response.data.data;
+    },
+
+    judgeMemory: async (memoryId: number, verdict: 'CONFIRM' | 'REJECT'): Promise<CoachMemory> => {
+        const response = await apiClient.post(`/coach/memories/${memoryId}/verdict`, { verdict });
+        return response.data.data;
+    },
+
+    deleteMemory: async (memoryId: number): Promise<void> => {
+        await apiClient.delete(`/coach/memories/${memoryId}`);
+    },
+
+    // 왜 이걸 추천했나
+    getAnswerEvidence: async (eventId: number): Promise<AnswerEvidence> => {
+        const response = await apiClient.get(`/coach/answers/${eventId}/evidence`);
+        return response.data.data;
+    },
+
+    // 반영한 내용 문장을 돌려준다
+    sendAnswerFeedback: async (
+        eventId: number,
+        body: { verdict: AnswerVerdict; memoryId?: number; reason?: string; remember?: boolean },
+    ): Promise<string[]> => {
+        const response = await apiClient.post(`/coach/answers/${eventId}/feedback`, body);
+        return response.data.data?.applied ?? [];
     },
 };
 

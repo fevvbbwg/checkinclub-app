@@ -48,3 +48,36 @@ export type Situation = {
 export type CoachStyle = 'WARM' | 'FIRM' | 'DATA';
 
 export type AiConsent = { trainingConsent: boolean; consentedAt?: string | null };
+
+export type CoachMemory = {
+    memoryId: number;
+    kind: string;
+    statement: string;
+    confidence: number;
+    source: 'CHECKIN_AGG' | 'USER_STATED' | 'AI_EXTRACT';
+    status: 'ACTIVE' | 'CANDIDATE' | 'WEAK' | 'DISCARDED';
+    lastSeen: string;
+    validUntil?: string | null;
+    userVerdict?: 'CONFIRMED' | 'REJECTED' | null;
+};
+
+export type MemoryProfile = {
+    survey: string[];
+    surveyAnswered: number;
+    surveyTotal: number;
+    checkinCount: number;
+    facts: CoachMemory[];
+    notes: CoachMemory[];
+};
+
+export type AnswerEvidence = {
+    eventId: number;
+    purpose: 'CHAT' | 'BRIEFING';
+    createdAt: string;
+    question?: string | null;
+    lines: string[];
+    memories: CoachMemory[];
+};
+
+export type AnswerVerdict =
+    | 'HELPFUL' | 'TIME_MISMATCH' | 'TOO_MANY' | 'TOO_FEW' | 'SITUATION_DIFFERENT' | 'TONE' | 'WRONG_EVIDENCE';

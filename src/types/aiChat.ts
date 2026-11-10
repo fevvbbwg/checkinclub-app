@@ -5,6 +5,8 @@ export interface ChatMessage {
     role: MessageRole;
     content: string;
     quickReplies?: string[];
+    /** 이 답변의 AI 호출 기록. 근거 보기와 의견 남기기에 쓴다 */
+    eventId?: number;
 }
 
 export interface ChatMessageDto {
@@ -28,4 +30,6 @@ export interface AIChatResponse {
     sessionId: number;
     userMessage: ChatMessageDto;
     aiMessage: ChatMessageDto;
+    evidence?: { text: string; layer: string; memoryId?: number | null }[];
+    eventId?: number | null;
 }
