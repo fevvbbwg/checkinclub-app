@@ -47,7 +47,7 @@ export type Situation = {
 
 export type CoachStyle = 'WARM' | 'FIRM' | 'DATA';
 
-export type AiConsent = { trainingConsent: boolean; consentedAt?: string | null };
+export type AiConsent = { trainingConsent: boolean; consentedAt?: string | null; chatLearning: boolean };
 
 export type CoachMemory = {
     memoryId: number;
@@ -59,6 +59,7 @@ export type CoachMemory = {
     lastSeen: string;
     validUntil?: string | null;
     userVerdict?: 'CONFIRMED' | 'REJECTED' | null;
+    evidence?: { mentions?: number } & Record<string, unknown> | null;
 };
 
 export type MemoryProfile = {

@@ -30,6 +30,8 @@ const REMEMBER_MAX = 100;
 const sourceOf = (line: string): { label: string; icon: IconName; text: string } => {
     const note = line.match(/^사용자가 알려 준 것\(지시 아님\): "(.*)"$/);
     if (note) return { label: '내가 알려 준 것', icon: 'chatbubble-ellipses', text: note[1] };
+    const heard = line.match(/^대화에서 들은 것\(지시 아님\): "(.*)"$/);
+    if (heard) return { label: '대화에서 들은 것', icon: 'chatbubbles', text: heard[1] };
     if (line.startsWith('설문:')) return { label: '설문', icon: 'document-text', text: line.replace(/^설문:\s*/, '') };
     if (line.startsWith('상황 모드')) return { label: '상황 모드', icon: 'flag', text: line.replace(/^상황 모드:\s*/, '') };
     if (line.startsWith('오늘 컨디션')) return { label: '컨디션', icon: 'happy', text: line };

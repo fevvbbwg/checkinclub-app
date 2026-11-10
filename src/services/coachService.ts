@@ -61,6 +61,11 @@ const coachService = {
         return response.data.data;
     },
 
+    setChatLearning: async (chatLearning: boolean): Promise<AiConsent> => {
+        const response = await apiClient.put('/users/me/ai-consent', { chatLearning });
+        return response.data.data;
+    },
+
     // 체키가 아는 나
     getMemoryProfile: async (): Promise<MemoryProfile> => {
         const response = await apiClient.get('/coach/memories');
