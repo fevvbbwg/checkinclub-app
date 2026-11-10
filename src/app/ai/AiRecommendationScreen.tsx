@@ -339,6 +339,16 @@ function RecommendationDetail({
                             {rec.expectedSuccessRate != null && <Evidence text={`예상 성공률 ${rec.expectedSuccessRate}%`} source="AI 분석" />}
                         </Block>
                     )}
+                    {rec.eventId != null && (
+                        <Press
+                            scale={0.96}
+                            onPress={() => router.push(`/coach/answer/${rec.eventId}` as any)}
+                            style={styles.evidenceLink}
+                            accessibilityRole="link"
+                        >
+                            <Text style={styles.linkText}>체키가 쓴 근거 보기 · 틀렸으면 고치기</Text>
+                        </Press>
+                    )}
                 </Card>
             </Animated.View>
 
@@ -430,5 +440,6 @@ const styles = StyleSheet.create({
     btnKeep: { flex: 1 },
     btnApprove: { flex: 2 },
     link: { alignItems: 'center', paddingVertical: 10 },
+    evidenceLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 4 },
     linkText: { ...T.small, color: V4.ink2, textDecorationLine: 'underline' },
 });

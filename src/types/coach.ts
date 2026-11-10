@@ -73,7 +73,7 @@ export type MemoryProfile = {
 
 export type AnswerEvidence = {
     eventId: number;
-    purpose: 'CHAT' | 'BRIEFING';
+    purpose: 'CHAT' | 'BRIEFING' | 'REDESIGN';
     createdAt: string;
     question?: string | null;
     lines: string[];
