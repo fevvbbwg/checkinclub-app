@@ -36,7 +36,8 @@ export default function CoachStyleScreen() {
         setError(null);
         try {
             setSaved(await coachService.setStyle(style));
-            router.back();
+            if (router.canGoBack()) router.back();
+            else router.replace('/coach' as any);
         } catch (e) {
             setError(errorMessage(e));
         } finally {

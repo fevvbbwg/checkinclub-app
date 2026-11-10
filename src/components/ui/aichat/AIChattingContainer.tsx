@@ -9,7 +9,7 @@ import {
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { CoachTabs } from '@components/coach/CoachTabs';
 import Animated, {
     FadeIn,
@@ -265,11 +265,24 @@ function Message({
             {face
                 ? <Supervisor config={config} size={AVATAR} mood={fresh ? 'happy' : 'idle'} still interactive={false} />
                 : <View style={styles.avatarGap} />}
-            <View style={styles.aiBubble}>
-                {fresh ? (
-                    <StreamText text={message.content} style={styles.aiText} maxDuration={1400} />
-                ) : (
-                    <Text style={styles.aiText}>{message.content.replace(/\*\*/g, '')}</Text>
+            <View style={styles.aiCol}>
+                <View style={styles.aiBubble}>
+                    {fresh ? (
+                        <StreamText text={message.content} style={styles.aiText} maxDuration={1400} />
+                    ) : (
+                        <Text style={styles.aiText}>{message.content.replace(/\*\*/g, '')}</Text>
+                    )}
+                </View>
+                {message.eventId != null && (
+                    <Press
+                        scale={0.96}
+                        onPress={() => router.push({ pathname: '/coach/answer/[eventId]', params: { eventId: String(message.eventId) } } as any)}
+                        style={styles.why}
+                        accessibilityLabel="왜 이렇게 답했나요"
+                    >
+                        <Ionicons name="sparkles" size={12} color={V4.ink3} />
+                        <Text style={styles.whyText}>왜 이렇게 답했나요</Text>
+                    </Press>
                 )}
             </View>
         </Animated.View>
@@ -299,8 +312,11 @@ const styles = StyleSheet.create({
 
     aiRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
     avatarGap: { width: AVATAR },
+    aiCol: { flexShrink: 1, maxWidth: '78%', gap: 4 },
+    why: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 4, minHeight: 32 },
+    whyText: { ...T.caption, color: V4.ink3 },
     aiBubble: {
-        flexShrink: 1, maxWidth: '78%',
+        flexShrink: 1, alignSelf: 'flex-start',
         backgroundColor: V4.bg, borderRadius: 20, borderCurve: 'continuous',
         paddingVertical: 10, paddingHorizontal: 14,
     },

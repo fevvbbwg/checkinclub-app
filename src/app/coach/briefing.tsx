@@ -146,6 +146,15 @@ export default function BriefingScreen() {
                         <Card>
                             <CardTitle icon="sparkles" color="#B05CE0" title="왜 이렇게 판단했나요" />
                             {reasons.map((r, i) => <Reason key={r.title} {...r} last={i === reasons.length - 1} />)}
+                            {briefing.eventId != null && (
+                                <Press
+                                    scale={0.98}
+                                    onPress={() => router.push({ pathname: '/coach/answer/[eventId]', params: { eventId: String(briefing.eventId) } } as any)}
+                                    accessibilityLabel="이 판단이 맞나요"
+                                >
+                                    <Text style={styles.link}>이 판단이 맞나요?</Text>
+                                </Press>
+                            )}
                         </Card>
                     </Animated.View>
                 )}

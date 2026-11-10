@@ -103,7 +103,7 @@ export const useAIChatting = () => {
                 content: trimmed,
             };
 
-            const aiMessage = mapMessageDtoToChatMessage(data.aiMessage);
+            const aiMessage = { ...mapMessageDtoToChatMessage(data.aiMessage), eventId: data.eventId ?? undefined };
 
             setMessages(prev => {
                 const withoutTemp = prev.filter(msg => msg.id !== optimisticUserMessage.id);
