@@ -257,13 +257,15 @@ export interface AIRecommendationResponse {
     recommendedDescription: string;
     recommendedRecurrenceRule: string;
     aiReasoning: string;
-    expectedSuccessRate: number;
+    expectedSuccessRate?: number | null;
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
     analysisContent: string;
     triggerReason: string;
     originalGoalId: number;
     originalActionId: number;
     createdAt: string;
+    // 이 제안을 만든 AI 호출 기록. 있으면 쓴 근거를 볼 수 있다
+    eventId?: number | null;
 }
 
 export interface CheckInFeedItem {
