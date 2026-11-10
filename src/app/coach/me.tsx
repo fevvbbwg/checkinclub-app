@@ -21,6 +21,15 @@ const STATUS_NOTE: Record<CoachMemory['status'], string> = {
     DISCARDED: '쓰지 않아요',
 };
 
+// 대화에서 들은 것은 몇 번 들었는지와 기한으로 설명한다
+const learnedNote = (m: CoachMemory) => {
+    if (m.status === 'CANDIDATE') return '알려 준 것과 달라서, 맞다고 해 주면 써요';
+    if (m.status === 'WEAK') return '한동안 다시 듣지 못해서 쓰지 않아요';
+    const mentions = Number(m.evidence?.mentions ?? 1);
+    const heard = mentions > 1 ? `대화에서 ${mentions}번 들었어요` : '대화에서 들었어요';
+    return m.validUntil ? `${heard} · ${untilLabel(m.validUntil)}` : heard;
+};
+
 const untilLabel = (iso?: string | null) => {
     if (!iso) return '계속';
     const [, m, d] = iso.split('-').map(Number);
@@ -94,6 +103,14 @@ export default function CoachMeScreen() {
         }
     };
 
+    const factRow = (m: CoachMemory, i: number, note: string) => (
+        <View key={m.memoryId} style={[styles.item, i > 0 && styles.divider]}>
+            <Text style={[styles.itemTitle, m.status !== 'ACTIVE' && styles.itemDim]}>{m.statement}</Text>
+            <Text style={styles.itemSub}>{m.userVerdict === 'CONFIRMED' ? '맞다고 알려 줬어요 · ' : ''}{note}</Text>
+            <YesNo busy={busy === m.memoryId} confirmed={m.userVerdict === 'CONFIRMED'} onYes={() => judge(m, 'CONFIRM')} onNo={() => judge(m, 'REJECT')} />
+        </View>
+    );
+
     if (failed) {
         return (
             <Screen showBack title="체키가 아는 나">
@@ -107,6 +124,9 @@ export default function CoachMeScreen() {
     if (!data) {
         return <Screen showBack title="체키가 아는 나"><ActivityIndicator color={V4.red} style={styles.spinner} /></Screen>;
     }
+
+    const ruleFacts = data.facts.filter((m) => m.source !== 'AI_EXTRACT');
+    const learned = data.facts.filter((m) => m.source === 'AI_EXTRACT');
 
     return (
         <Screen showBack title="체키가 아는 나" onRefresh={load} refreshing={false}>
@@ -132,27 +152,31 @@ export default function CoachMeScreen() {
             <Animated.View entering={rise(2)}>
                 <Card>
                     <CardTitle icon="bar-chart" color="#4D8DFF" title="기록으로 본 나" />
-                    {data.facts.length === 0 ? (
+                    {ruleFacts.length === 0 ? (
                         <View style={styles.empty}>
                             <Text style={styles.body}>체크인이 쌓이면 체키가 알아낸 패턴을 여기 보여 드려요. 기록이 적을 때는 지어내지 않아요.</Text>
                             <Button label="지금 다시 계산" variant="secondary" icon="refresh" onPress={recompute} loading={refreshing} />
                         </View>
-                    ) : data.facts.map((m, i) => (
-                        <View key={m.memoryId} style={[styles.item, i > 0 && styles.divider]}>
-                            <Text style={[styles.itemTitle, m.status !== 'ACTIVE' && styles.itemDim]}>{m.statement}</Text>
-                            <Text style={styles.itemSub}>
-                                {m.userVerdict === 'CONFIRMED' ? '맞다고 알려 줬어요 · ' : ''}{STATUS_NOTE[m.status]}
-                            </Text>
-                            <YesNo busy={busy === m.memoryId} confirmed={m.userVerdict === 'CONFIRMED'} onYes={() => judge(m, 'CONFIRM')} onNo={() => judge(m, 'REJECT')} />
-                        </View>
-                    ))}
-                    {data.facts.length > 0 && (
+                    ) : ruleFacts.map((m, i) => factRow(m, i, STATUS_NOTE[m.status]))}
+                    {ruleFacts.length > 0 && (
                         <Text style={styles.hint}>'달라요'를 누르면 다음 답변부터 근거에서 빠져요</Text>
                     )}
                 </Card>
             </Animated.View>
 
             <Animated.View entering={rise(3)}>
+                <Card>
+                    <CardTitle icon="chatbubbles" color="#2BB673" title="대화에서 알게 된 것" />
+                    {learned.length === 0
+                        ? <Text style={styles.body}>체키와 이야기하며 말한 생활 리듬이나 선호를 여기 모아요. 건강이나 돈 이야기는 기억하지 않아요.</Text>
+                        : learned.map((m, i) => factRow(m, i, learnedNote(m)))}
+                    {learned.length > 0 && (
+                        <Text style={styles.hint}>잘못 알아들었으면 '달라요'를 눌러 주세요. 다시 기억하지 않아요</Text>
+                    )}
+                </Card>
+            </Animated.View>
+
+            <Animated.View entering={rise(4)}>
                 <Card>
                     <CardTitle icon="chatbubble-ellipses" title="체키에게 알려 준 것" />
                     {data.notes.length === 0 ? (
@@ -176,7 +200,7 @@ export default function CoachMeScreen() {
                 </Card>
             </Animated.View>
 
-            <Animated.View entering={rise(4)}>
+            <Animated.View entering={rise(5)}>
                 <Card>
                     <CardTitle icon="document-text" color="#E8A317" title="설문에서 말한 나" />
                     {data.survey.length === 0

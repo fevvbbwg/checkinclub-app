@@ -22,13 +22,16 @@ export default function CoachStyleScreen() {
     const [saved, setSaved] = useState<CoachStyle | null>(null);
     const [style, setStyle] = useState<CoachStyle>('WARM');
     const [consent, setConsent] = useState<boolean | null>(null);
+    const [learning, setLearning] = useState<boolean | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [consentError, setConsentError] = useState<string | null>(null);
 
     useFocusEffect(useCallback(() => {
         coachService.getStyle().then((s) => { setSaved(s); setStyle(s); }).catch(() => setSaved('WARM'));
-        coachService.getConsent().then((c) => setConsent(c.trainingConsent)).catch(() => setConsent(false));
+        coachService.getConsent()
+            .then((c) => { setConsent(c.trainingConsent); setLearning(c.chatLearning !== false); })
+            .catch(() => { setConsent(false); setLearning(true); });
     }, []));
 
     const save = async () => {
@@ -54,6 +57,18 @@ export default function CoachStyleScreen() {
             setConsent(result.trainingConsent);
         } catch (e) {
             setConsent(!next);
+            setConsentError(errorMessage(e, '바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.'));
+        }
+    };
+
+    const toggleLearning = async (next: boolean) => {
+        setLearning(next);
+        setConsentError(null);
+        try {
+            const result = await coachService.setChatLearning(next);
+            setLearning(result.chatLearning);
+        } catch (e) {
+            setLearning(!next);
             setConsentError(errorMessage(e, '바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.'));
         }
     };
@@ -104,10 +119,17 @@ export default function CoachStyleScreen() {
                             ? <ActivityIndicator size="small" color={V4.ink3} />
                             : <Toggle value={consent} onValueChange={toggleConsent} />}
                     />
+                    <SettingRow
+                        title="대화에서 배우기"
+                        sub="대화에서 생활 리듬이나 선호를 기억해 다음 답변에 써요. 건강이나 돈 이야기는 기억하지 않아요."
+                        right={learning == null
+                            ? <ActivityIndicator size="small" color={V4.ink3} />
+                            : <Toggle value={learning} onValueChange={toggleLearning} />}
+                    />
                 </SettingsCard>
                 {!!consentError && <Text style={styles.error}>{consentError}</Text>}
                 <Text style={styles.hint}>
-                    학습 동의와 상관없이, 대화와 브리핑을 만들 때는 체키가 고른 근거 몇 줄이 외부 AI 모델로 전달돼요. 캘린더 일정 제목은 보내지 않아요.
+                    기억한 내용은 '체키가 아는 나'에서 보고 지울 수 있어요. 학습 동의와 상관없이, 대화와 브리핑을 만들 때는 체키가 고른 근거 몇 줄이 외부 AI 모델로 전달돼요. 캘린더 일정 제목은 보내지 않아요.
                 </Text>
             </Animated.View>
         </Screen>
