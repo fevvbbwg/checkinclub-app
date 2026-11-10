@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import coachService from '@services/coachService';
 import calendarService from '@services/calendarService';
@@ -24,6 +25,9 @@ type Data = {
     briefing: Briefing;
     agenda: AgendaDay | null;
 };
+
+// 컨디션 화면의 세 가지 기분과 같은 이름
+const moodLabel = (score: number) => (score >= 4 ? '힘이 나요' : score === 3 ? '보통이에요' : '지쳐요');
 
 const dateLabel = (d: string) => {
     const date = new Date(`${d}T00:00:00+09:00`);
@@ -118,6 +122,23 @@ export default function BriefingScreen() {
                             <Text style={styles.statLabel}>{s.l}</Text>
                         </View>
                     ))}
+                </Animated.View>
+
+                <Animated.View entering={rise(2)}>
+                    <Press
+                        scale={0.98}
+                        onPress={() => router.push({ pathname: '/coach/condition', params: { from: 'briefing' } } as any)}
+                        style={styles.conditionRow}
+                        accessibilityLabel="오늘 컨디션 남기기"
+                    >
+                        <Ionicons name="happy" size={20} color={V4.red} />
+                        <Text style={styles.conditionText}>
+                            {briefing.conditionScore == null
+                                ? '오늘 컨디션을 알려 주면 분량을 맞춰요'
+                                : `오늘 기분 '${moodLabel(briefing.conditionScore)}'에 맞췄어요`}
+                        </Text>
+                        <Text style={styles.link2}>{briefing.conditionScore == null ? '남기기' : '바꾸기'}</Text>
+                    </Press>
                 </Animated.View>
 
                 {reasons.length > 0 && (
@@ -215,6 +236,18 @@ const styles = StyleSheet.create({
     hour: { ...T.caption, color: V4.ink3, fontVariant: ['tabular-nums'] },
     note: { ...T.small, color: V4.ink2, marginTop: 8 },
     link: { ...T.bodyB, color: V4.red, marginTop: 10 },
+    conditionRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        minHeight: 48,
+        paddingHorizontal: 14,
+        borderRadius: R4.md,
+        borderCurve: 'continuous',
+        backgroundColor: V4.redSoft,
+    },
+    conditionText: { ...T.bodyB, color: V4.ink, flex: 1 },
+    link2: { ...T.bodyB, color: V4.red },
     order: { flexDirection: 'row', gap: 10, marginBottom: 14 },
     orderNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: V4.redSoft, alignItems: 'center', justifyContent: 'center' },
     orderNumText: { ...T.caption, color: V4.red },

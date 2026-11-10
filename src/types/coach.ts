@@ -30,3 +30,21 @@ export type Briefing = {
     currentStreak: number;
     eventId?: number | null;
 };
+
+export type DailyCondition = { date: string; score: number; note?: string | null };
+
+export type SituationType = 'EXAM' | 'BUSY' | 'TRAVEL' | 'REST' | 'OTHER';
+
+export type Situation = {
+    situationId: number;
+    type: SituationType;
+    label: string;
+    startDate: string;
+    endDate: string;
+    note?: string | null;
+    active: boolean;
+};
+
+export type CoachStyle = 'WARM' | 'FIRM' | 'DATA';
+
+export type AiConsent = { trainingConsent: boolean; consentedAt?: string | null };

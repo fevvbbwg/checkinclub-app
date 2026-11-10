@@ -24,6 +24,9 @@ const ITEMS: { icon: IconName; label: string; color: string; tint: string; href:
     { icon: 'construct', label: '재설계', color: '#16A085', tint: 'rgba(22,160,133,0.14)', href: '/ai/AiRecommendationScreen' },
     { icon: 'document-text', label: '리포트', color: '#F5264A', tint: 'rgba(245,38,74,0.12)', href: '/report/shelf' },
     { icon: 'chatbubble-ellipses', label: '대화', color: '#8B6CFF', tint: 'rgba(139,108,255,0.14)', href: '/aiChat/AIChattingScreen' },
+    { icon: 'happy', label: '컨디션', color: '#E8A317', tint: 'rgba(232,163,23,0.15)', href: '/coach/condition' },
+    { icon: 'flag', label: '상황 모드', color: '#4D8DFF', tint: 'rgba(77,141,255,0.14)', href: '/coach/situation' },
+    { icon: 'mic', label: '코칭 스타일', color: '#16A085', tint: 'rgba(22,160,133,0.14)', href: '/coach/style' },
 ];
 const ASK = ['오늘 뭐부터 할까?', '왜 재설계가 필요해?', '이번 주 요약', '쉬어도 될까?'];
 
@@ -111,7 +114,7 @@ export default function CoachHomeScreen() {
 const styles = StyleSheet.create({
     flex: { flex: 1 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
-    item: { width: '20%', alignItems: 'center', gap: 5 },
+    item: { width: '25%', alignItems: 'center', gap: 5 },
     tile: { width: 44, height: 44, borderRadius: 15, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
     label: { ...T.caption, fontSize: 10.5, color: V4.ink, letterSpacing: -0.3 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 8 },
