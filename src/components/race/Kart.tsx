@@ -27,6 +27,7 @@ import Animated, {
 import Supervisor from '@components/supervisor/Supervisor';
 import type { SupervisorConfig } from '@components/supervisor/config';
 import { CAR_SPECS, CarLayer, CarWheel, clampLevel } from './carShapes';
+import { useMyVehicleColor } from '@services/vehicleService';
 
 const W = 200;
 const H = 122;
@@ -166,7 +167,7 @@ export default function Kart({
     /** VehicleLevel 1~10 */
     level?: number;
     width?: number;
-    /** 차체 색. 비우면 그 레벨의 기본 색 */
+    /** 차체 색. 비우면 내 차는 고른 색, 그 밖엔 그 레벨의 기본 색 */
     body?: string;
     delay?: number;
     still?: boolean;
@@ -174,7 +175,9 @@ export default function Kart({
     style?: StyleProp<ViewStyle>;
 }) {
     const spec = CAR_SPECS[clampLevel(level)];
-    const color = locked ? LOCKED_BODY : body ?? spec.color;
+    // 감독관이 탄 차는 내 차다. 다른 레이서는 body 를 따로 넘긴다
+    const mine = useMyVehicleColor(!!driver && body == null);
+    const color = locked ? LOCKED_BODY : body ?? (driver ? mine : undefined) ?? spec.color;
     const stay = still || locked;
     const k = width / W;
     const K = spec.squeeze;

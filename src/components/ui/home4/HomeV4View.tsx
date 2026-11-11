@@ -18,6 +18,7 @@ import { HomeSkeleton } from '@components/v4/state/Skeleton';
 import Aura from '@components/v4/Aura';
 import ActivityPanel from './ActivityPanel';
 import HomeShortcuts from './HomeShortcuts';
+import IconButton from '@components/v4/IconButton';
 import GoalCarousel from './GoalCarousel';
 import { clampLevel } from '@components/race/carShapes';
 import Supervisor from '@components/supervisor/Supervisor';
@@ -232,6 +233,7 @@ export default function HomeV4View(props: any) {
 
             <Screen
                 showBell
+                right={<IconButton icon="search" onPress={() => router.push('/search' as any)} />}
                 eyebrow={todayLabel()}
                 refreshing={loading}
                 onRefresh={props.loadDashboard}
