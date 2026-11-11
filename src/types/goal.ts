@@ -131,6 +131,8 @@ export interface CandidateGroup {
     theme: string;
     description: string;
     actions: CandidateAction[];
+    /** 이 후보들을 만든 AI 호출 기록. 기본 후보면 없음 */
+    eventId?: number | null;
 }
 
 export interface CheckInRequest {
