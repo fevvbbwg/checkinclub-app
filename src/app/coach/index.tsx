@@ -27,6 +27,9 @@ const ITEMS: { icon: IconName; label: string; color: string; tint: string; href:
     { icon: 'happy', label: '컨디션', color: '#E8A317', tint: 'rgba(232,163,23,0.15)', href: '/coach/condition' },
     { icon: 'flag', label: '상황 모드', color: '#4D8DFF', tint: 'rgba(77,141,255,0.14)', href: '/coach/situation' },
     { icon: 'mic', label: '코칭 스타일', color: '#16A085', tint: 'rgba(22,160,133,0.14)', href: '/coach/style' },
+    { icon: 'trending-up', label: '완주 전망', color: '#F5264A', tint: 'rgba(245,38,74,0.12)', href: '/coach/forecast' },
+    { icon: 'git-branch', label: '만약 플랜', color: '#4D8DFF', tint: 'rgba(77,141,255,0.14)', href: '/coach/what-if' },
+    { icon: 'refresh-circle', label: '주간 회고', color: '#B05CE0', tint: 'rgba(176,92,224,0.14)', href: '/coach/retrospect' },
 ];
 const ASK = ['오늘 뭐부터 할까?', '왜 재설계가 필요해?', '이번 주 요약', '쉬어도 될까?'];
 
