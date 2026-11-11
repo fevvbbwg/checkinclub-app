@@ -9,12 +9,19 @@ import Press from '@components/v4/Press';
 import Button from '@components/v4/Button';
 import Progress from '@components/v4/Progress';
 import Kart from '@components/race/Kart';
-import { clampLevel } from '@components/race/carShapes';
+import { CAR_SPECS, clampLevel } from '@components/race/carShapes';
 import { VEHICLE_LEVELS } from '@/constants/vehicle';
+import vehicleService, { VEHICLE_COLORS, VehicleColorKey, VehicleStyle } from '@services/vehicleService';
+import { errorMessage } from '@services/coachService';
 import { useSupervisor } from '@/context/SupervisorContext';
 import { R4, T, V4 } from '@/constants/v4';
 
 const num = (n: number) => n.toLocaleString('ko-KR');
+// 마지막 글자에 받침이 있으면 '은'
+const eun = (word: string) => {
+    const c = word.charCodeAt(word.length - 1);
+    return word + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? '은' : '는');
+};
 
 export default function GarageScreen() {
     const { supervisor } = useSupervisor();
@@ -22,6 +29,11 @@ export default function GarageScreen() {
     const [level, setLevel] = useState(1);
     const [exp, setExp] = useState(0);
     const [picked, setPicked] = useState(1);
+    const [style, setStyle] = useState<VehicleStyle | null>(null);
+    // 고르는 중인 색. undefined 는 아직 안 건드림, null 은 기본 색
+    const [draft, setDraft] = useState<VehicleColorKey | null | undefined>(undefined);
+    const [saving, setSaving] = useState(false);
+    const [colorError, setColorError] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         setState('loading');
@@ -31,6 +43,7 @@ export default function GarageScreen() {
             setLevel(lv);
             setPicked(lv);
             setExp(d.exp ?? 0);
+            vehicleService.getStyle().then(setStyle).catch(() => setStyle(null));
             setState('ready');
         } catch {
             setState('error');
@@ -60,6 +73,24 @@ export default function GarageScreen() {
     const next = VEHICLE_LEVELS[level];
     const percent = next ? ((exp - current.requiredExp) / (next.requiredExp - current.requiredExp)) * 100 : 100;
     const left = next ? Math.max(0, next.requiredExp - exp) : 0;
+    const chosen = draft === undefined ? style?.color ?? null : draft;
+    const preview = chosen ? VEHICLE_COLORS[chosen] : CAR_SPECS[clampLevel(picked)].color;
+    const dirty = draft !== undefined && draft !== (style?.color ?? null);
+    const lockedOptions = style?.options.filter((o) => !o.unlocked) ?? [];
+
+    const saveColor = async () => {
+        setSaving(true);
+        setColorError(null);
+        try {
+            setStyle(await vehicleService.setColor(chosen));
+            setDraft(undefined);
+        } catch (e) {
+            setColorError(errorMessage(e));
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const status = picked === level ? '지금 타는 차' : owned ? '지나온 차' : `${num(car.requiredExp)} EXP에 열려요`;
 
     return (
@@ -67,7 +98,7 @@ export default function GarageScreen() {
             <Animated.View entering={FadeInDown.springify().damping(18)}>
                 <Card padding={20} style={styles.hero}>
                     <Animated.View key={picked} entering={FadeIn.duration(180)}>
-                        <Kart driver={supervisor} level={picked} width={240} locked={!owned} />
+                        <Kart driver={supervisor} level={picked} width={240} locked={!owned} body={preview} />
                     </Animated.View>
                     <View style={[styles.lv, !owned && styles.lvLocked]}>
                         {!owned && <Ionicons name="lock-closed" size={11} color={V4.ink2} />}
@@ -77,6 +108,38 @@ export default function GarageScreen() {
                     <Text style={styles.status}>{status}</Text>
                 </Card>
             </Animated.View>
+
+            {!!style && (
+                <Animated.View entering={FadeInDown.delay(40).springify().damping(18)}>
+                    <Card padding={18} style={styles.colorCard}>
+                        <Text style={styles.rowTitle}>차체 색</Text>
+                        <View style={styles.swatches}>
+                            <Press scale={0.9} onPress={() => setDraft(null)} style={styles.swatchCell}
+                                   accessibilityLabel="기본 색" accessibilityState={{ selected: chosen == null }}>
+                                <View style={[styles.swatch, styles.swatchDefault, { backgroundColor: CAR_SPECS[clampLevel(picked)].color }, chosen == null && styles.swatchOn]} />
+                                <Text style={styles.swatchLabel}>기본</Text>
+                            </Press>
+                            {style.options.map((o) => (
+                                <Press key={o.key} scale={0.9} disabled={!o.unlocked} onPress={() => setDraft(o.key)} style={styles.swatchCell}
+                                       accessibilityLabel={`${o.label}${o.unlocked ? '' : `, 연속 ${o.requiredStreak}일에 열려요`}`}
+                                       accessibilityState={{ selected: chosen === o.key, disabled: !o.unlocked }}>
+                                    <View style={[styles.swatch, { backgroundColor: VEHICLE_COLORS[o.key] }, !o.unlocked && styles.swatchLocked, chosen === o.key && styles.swatchOn]}>
+                                        {!o.unlocked && <Ionicons name="lock-closed" size={13} color="#fff" />}
+                                    </View>
+                                    <Text style={styles.swatchLabel}>{o.label}</Text>
+                                </Press>
+                            ))}
+                        </View>
+                        {lockedOptions.length > 0 && (
+                            <Text style={styles.small}>
+                                {eun(lockedOptions.map((o) => o.label).join('와 '))} 연속 {lockedOptions[0].requiredStreak}일에 열려요 · 지금 최장 {style.longestStreak}일
+                            </Text>
+                        )}
+                        {!!colorError && <Text style={styles.colorError}>{colorError}</Text>}
+                        {dirty && <Button label="이 색으로 저장" icon="checkmark" onPress={saveColor} loading={saving} />}
+                    </Card>
+                </Animated.View>
+            )}
 
             <Animated.View entering={FadeInDown.delay(70).springify().damping(18)}>
                 <Card padding={18}>
@@ -118,6 +181,15 @@ export default function GarageScreen() {
 }
 
 const styles = StyleSheet.create({
+    colorCard: { gap: 12 },
+    swatches: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
+    swatchCell: { width: '25%', alignItems: 'center', gap: 4, minHeight: 44 },
+    swatch: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    swatchDefault: { borderWidth: 2, borderColor: '#FFFFFF' },
+    swatchLocked: { opacity: 0.35 },
+    swatchOn: { borderWidth: 3, borderColor: V4.ink },
+    swatchLabel: { ...T.caption, color: V4.ink2 },
+    colorError: { ...T.small, color: V4.red },
     spinner: { marginTop: 80 },
     failed: { gap: 14 },
     failedText: { ...T.body, color: V4.ink2 },
