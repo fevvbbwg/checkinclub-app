@@ -103,4 +103,6 @@ export interface ReportContent {
 export interface ReportDetail {
     summary: ReportSummary;
     content: ReportContent;
+    /** 문장을 쓴 AI 호출 기록. 규칙 문장만 쓴 리포트는 없음 */
+    eventId?: number | null;
 }

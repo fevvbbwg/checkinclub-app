@@ -121,7 +121,7 @@ export default function AnswerEvidenceScreen() {
     return (
         <Screen
             showBack
-            eyebrow={data.purpose === 'BRIEFING' ? '오늘의 브리핑 한마디' : data.purpose === 'REDESIGN' ? '재설계 제안' : question ? `"${question}"` : 'AI 대화'}
+            eyebrow={data.purpose === 'BRIEFING' ? '오늘의 브리핑 한마디' : data.purpose === 'REDESIGN' ? '재설계 제안' : data.purpose === 'REPORT' ? '퍼스널 리포트' : question ? `"${question}"` : 'AI 대화'}
             title={'왜 이렇게\n답했을까요?'}
         >
             <Animated.View entering={rise(0)}>

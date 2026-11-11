@@ -504,6 +504,21 @@ export default function ReportDetailScreen() {
     return <WeeklyReport detail={detail} togglePin={togglePin} />;
 }
 
+/** AI 가 문장을 쓴 리포트에만 있다. 체키가 쓴 근거를 보고 틀린 걸 고치는 화면으로 간다 */
+function EvidenceLink({ eventId }: { eventId?: number | null }) {
+    if (eventId == null) return null;
+    return (
+        <Press
+            scale={0.96}
+            onPress={() => router.push(`/coach/answer/${eventId}` as any)}
+            style={styles.evidenceLink}
+            accessibilityRole="link"
+        >
+            <Text style={styles.linkText}>체키가 쓴 근거 보기 · 틀렸으면 고치기</Text>
+        </Press>
+    );
+}
+
 function PinButton({ pinned, onPress }: { pinned: boolean; onPress: () => void }) {
     return (
         <IconButton
@@ -724,6 +739,7 @@ function WeeklyReport({ detail, togglePin }: { detail: ReportDetail; togglePin: 
                             <Pair k="문장" v={c.aiGenerated ? 'AI 작성' : '규칙 작성'} />
                             <Pair k="숫자" v="규칙 계산" />
                         </Card>
+                        <EvidenceLink eventId={detail.eventId} />
                         <View style={styles.two}>
                             <Button
                                 label={s.pinned ? '고정 해제' : '고정'}
@@ -837,6 +853,7 @@ function RaceReport({ detail, togglePin }: { detail: ReportDetail; togglePin: ()
                         )}
                         <Rise style={styles.block}>
                             <Closing text={c.closing} />
+                            <EvidenceLink eventId={detail.eventId} />
                             <Button
                                 label="다음 레이스 준비하기"
                                 icon="arrow-forward"
@@ -870,6 +887,8 @@ function RaceHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub
 }
 
 const styles = StyleSheet.create({
+    evidenceLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+    linkText: { ...T.small, color: V4.ink2, textDecorationLine: 'underline' },
     flex: { flex: 1 },
     flex15: { flex: 1.5 },
     center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 80, gap: 10 },
