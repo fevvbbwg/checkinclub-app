@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { CandidateGroup, CandidateAction } from '@/types/goal';
 import actionService, { ClassifiedAction } from '@services/ActionService';
 import Aura from '@components/v4/Aura';
@@ -562,6 +563,17 @@ export default function GoalResultStep2(props: Props) {
                 );
             })}
 
+            {candidates[0]?.eventId != null && (
+                <Press
+                    scale={0.96}
+                    onPress={() => router.push(`/coach/answer/${candidates[0].eventId}` as any)}
+                    style={styles.evidenceLink}
+                    accessibilityRole="link"
+                >
+                    <Text style={[styles.linkText, styles.underline]}>체키가 쓴 근거 보기 · 틀렸으면 고치기</Text>
+                </Press>
+            )}
+
             {!!group && (
                 <Animated.View entering={FadeIn.duration(220)} style={styles.btnStack}>
                     <Button
@@ -615,6 +627,7 @@ const styles = StyleSheet.create({
     btnStack: { gap: 10, marginTop: 6 },
     btnRow: { flexDirection: 'row', gap: 10 },
     linkBtn: { alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
+    evidenceLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
     linkText: { ...T.small, color: V4.ink3 },
     underline: { textDecorationLine: 'underline' },
 
