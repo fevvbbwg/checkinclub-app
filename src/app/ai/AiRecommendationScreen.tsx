@@ -316,7 +316,6 @@ function RecommendationDetail({
                     <View style={styles.dl}>
                         {!!rec.recommendedDescription && <Row k="방법" v={rec.recommendedDescription} />}
                         <Row k="반복" v={rec.recommendedRecurrenceRule === 'DAILY' ? '매일' : '매주'} />
-                        {rec.expectedSuccessRate != null && <Row k="예상 성공률" v={`${rec.expectedSuccessRate}%`} />}
                     </View>
                 </Card>
             </Animated.View>
@@ -335,9 +334,7 @@ function RecommendationDetail({
                         </Block>
                     )}
                     {!!rec.aiReasoning && (
-                        <Block title="재설계 이유" body={rec.aiReasoning} last>
-                            {rec.expectedSuccessRate != null && <Evidence text={`예상 성공률 ${rec.expectedSuccessRate}%`} source="AI 분석" />}
-                        </Block>
+                        <Block title="재설계 이유" body={rec.aiReasoning} last />
                     )}
                     {rec.eventId != null && (
                         <Press

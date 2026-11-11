@@ -259,7 +259,6 @@ export interface AIRecommendationResponse {
     recommendedDescription: string;
     recommendedRecurrenceRule: string;
     aiReasoning: string;
-    expectedSuccessRate?: number | null;
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
     analysisContent: string;
     triggerReason: string;
@@ -283,6 +282,8 @@ export interface CheckInFeedItem {
     note?: string;
     proofImageUrl?: string;
     aiFeedback?: string;
+    /** 피드백을 만든 AI 호출 기록. 근거 보기에 쓴다 */
+    eventId?: number | null;
     status: string;
     valueReported?: number;
     distanceEarned: number;
