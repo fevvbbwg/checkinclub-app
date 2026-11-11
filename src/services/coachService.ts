@@ -1,10 +1,36 @@
 import apiClient from './api';
 import {
-    AiConsent, AnswerEvidence, AnswerVerdict, Briefing, CoachMemory, CoachStyle, DailyCondition, MemoryProfile, Situation, SituationType,
+    AiConsent, AnswerEvidence, AnswerVerdict, Briefing, CoachMemory, CoachStyle, DailyCondition, Forecast, MemoryProfile, Retro, RetroChange, RetroResult, Situation, SituationType, WhatIf, WhatIfPlan,
 } from '@/types/coach';
 
 const coachService = {
     // 오늘의 브리핑. 서버가 하루 한 건을 저장하고, 컨디션 등이 바뀌면 다시 계산한다
+    getForecast: async (goalId: number): Promise<Forecast> => {
+        const response = await apiClient.get(`/coach/forecast/${goalId}`);
+        return response.data.data;
+    },
+
+    getWhatIf: async (): Promise<WhatIf> => {
+        const response = await apiClient.get('/coach/what-if');
+        return response.data.data;
+    },
+
+    // 지우기는 다른 기억과 같이 deleteMemory
+    addWhatIf: async (when: string, then: string, reason?: string | null): Promise<WhatIfPlan> => {
+        const response = await apiClient.post('/coach/what-if', { when, then, reason: reason ?? null });
+        return response.data.data;
+    },
+
+    getRetro: async (): Promise<Retro> => {
+        const response = await apiClient.get('/coach/retrospect');
+        return response.data.data;
+    },
+
+    submitRetro: async (body: { best: string | null; hard: string | null; reason: string | null; change: RetroChange }): Promise<RetroResult> => {
+        const response = await apiClient.post('/coach/retrospect', body);
+        return response.data.data;
+    },
+
     getTodayBriefing: async (): Promise<Briefing> => {
         const response = await apiClient.post('/coach/briefing/today');
         return response.data.data;
