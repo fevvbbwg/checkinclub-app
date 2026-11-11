@@ -6,6 +6,7 @@ import { useCheckInHistory } from '@hooks/checkin/useCheckInHistory';
 import Screen from '@components/v4/Screen';
 import Card from '@components/v4/Card';
 import Button from '@components/v4/Button';
+import Press from '@components/v4/Press';
 import ErrorState from '@components/v4/state/ErrorState';
 import Aura from '@components/v4/Aura';
 import StreamText from '@components/v4/StreamText';
@@ -104,6 +105,16 @@ export default function CheckInFeedbackScreen() {
                         <Card>
                             <Text style={styles.label}>피드백 전문</Text>
                             <Text style={styles.body}>{advice}</Text>
+                            {item.eventId != null && (
+                                <Press
+                                    scale={0.96}
+                                    onPress={() => router.push(`/coach/answer/${item.eventId}` as any)}
+                                    style={styles.evidenceLink}
+                                    accessibilityRole="link"
+                                >
+                                    <Text style={styles.linkText}>체키가 쓴 근거 보기 · 틀렸으면 고치기</Text>
+                                </Press>
+                            )}
                         </Card>
                     </Animated.View>
                 )}
@@ -130,6 +141,8 @@ const styles = StyleSheet.create({
     label: { ...T.caption, color: V4.red, marginBottom: 10 },
     photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: R4.md, backgroundColor: V4.surface, marginBottom: 12 },
     body: { ...T.body, lineHeight: 22, color: V4.ink },
+    evidenceLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 4 },
+    linkText: { ...T.small, color: V4.ink2, textDecorationLine: 'underline' },
     info: { overflow: 'hidden', gap: 4 },
     infoHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
     infoTitle: { ...T.h, color: V4.ink },
