@@ -184,7 +184,10 @@ const styles = StyleSheet.create({
     colorCard: { gap: 12 },
     swatches: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
     swatchCell: { width: '25%', alignItems: 'center', gap: 4, minHeight: 44 },
-    swatch: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    swatch: {
+        width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+        borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
+    },
     swatchDefault: { borderWidth: 2, borderColor: '#FFFFFF' },
     swatchLocked: { opacity: 0.35 },
     swatchOn: { borderWidth: 3, borderColor: V4.ink },
