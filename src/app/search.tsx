@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
     field: {
         flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 12,
-        borderRadius: R4.full, backgroundColor: '#FFFFFF', borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
+        borderRadius: R4.full, backgroundColor: V4.bg, borderWidth: StyleSheet.hairlineWidth, borderColor: V4.line,
     },
     input: { ...T.body, flex: 1, color: V4.ink, paddingVertical: 0 },
     clear: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
