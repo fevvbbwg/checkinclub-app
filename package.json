@@ -1,6 +1,6 @@
 {
   "name": "checkinclub_front_app",
-  "main": "expo-router/entry",
+  "main": "index",
   "version": "1.0.0",
   "overrides": {
     "@react-navigation/core": "7.21.1"

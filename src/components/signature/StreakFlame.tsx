@@ -144,7 +144,7 @@ export function StreakFlame({ streak, width, height, style }: {
     }));
 
     return (
-        <Canvas style={[{ width, height }, style]} pointerEvents="none">
+        <Canvas style={StyleSheet.flatten([{ width, height }, style])} pointerEvents="none">
             <Fill>
                 <Shader source={SRC} uniforms={uniforms} />
             </Fill>
