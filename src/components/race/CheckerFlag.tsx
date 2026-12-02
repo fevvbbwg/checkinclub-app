@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleProp, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { Canvas, Circle, Group, Rect } from '@shopify/react-native-skia';
 import { Easing, useDerivedValue, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
@@ -23,7 +23,7 @@ export default function CheckerFlag({ size = 70, style }: { size?: number; style
     const y0 = 6;
 
     return (
-        <Canvas style={[{ width: size, height: size * 1.25 }, style]}>
+        <Canvas style={StyleSheet.flatten([{ width: size, height: size * 1.25 }, style])}>
             <Group transform={[{ scale: k }]}>
                 {/* 깃대 */}
                 <Rect x={8} y={2} width={3.4} height={82} color={INK} />

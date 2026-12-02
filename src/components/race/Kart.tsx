@@ -222,7 +222,7 @@ export default function Kart({
     return (
         <View style={[canvasStyle, style]}>
             {!!spec.back && (
-                <Canvas style={[styles.layer, canvasStyle]}>
+                <Canvas style={StyleSheet.flatten([styles.layer, canvasStyle])}>
                     <Group transform={placed}>
                         <Group transform={squeezed}>
                             {spec.back.map((l, i) => <Layer key={i} l={l} color={color} />)}
@@ -238,7 +238,7 @@ export default function Kart({
                 </Animated.View>
             )}
 
-            <Canvas style={[styles.layer, canvasStyle]}>
+            <Canvas style={StyleSheet.flatten([styles.layer, canvasStyle])}>
                 <Group transform={placed}>
                     <Group transform={squeezed}>
                         {!!spec.shadow && (
