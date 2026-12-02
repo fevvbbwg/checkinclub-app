@@ -19,9 +19,15 @@ export interface FindIdRequest {
     phone: string;
 }
 
+export interface PasswordResetCodeRequest {
+    userId: string;
+    phone: string;
+}
+
 export interface FindPasswordRequest {
     userId: string;
     phone: string;
+    code: string;
     newPassword: string;
 }
 
@@ -64,6 +70,11 @@ const authService = {
     findId: async (data: FindIdRequest): Promise<string> => {
         const response = await apiClient.post('/users/find-id', data);
         return response.data.data.username;
+    },
+
+    // 비밀번호 재설정 1단계: 가입 이메일로 인증번호 받기
+    sendPasswordResetCode: async (data: PasswordResetCodeRequest): Promise<void> => {
+        await apiClient.post('/users/reset-password/code', data);
     },
 
     resetPassword: async (data: FindPasswordRequest): Promise<boolean> => {
