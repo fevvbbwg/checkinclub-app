@@ -8,11 +8,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import tokenStorage from '@/types/tokenStorage';
 import apiClient from '@services/api';
 import { usePushToken } from '@hooks/notifications/usePushToken';
+import { useNotificationNavigation } from '@hooks/notifications/useNotificationNavigation';
 
 export default function MainScreen() {
     const { token } = useLocalSearchParams();
     const [isLoaded, setIsLoaded] = useState(false);
     usePushToken();
+    useNotificationNavigation(isLoaded);
 
     useEffect(() => {
         let cancelled = false;

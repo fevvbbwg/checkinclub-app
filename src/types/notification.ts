@@ -3,6 +3,7 @@ export type NotiType =
     | 'AI_REPORT'
     | 'CHECKIN_CREATED'
     | 'CHECKIN_STATUS'
+    | 'CHECKIN_REMINDER'
     | 'CREW_ACTIVITY'
     | 'COMMENT'
     | 'REACTION'
