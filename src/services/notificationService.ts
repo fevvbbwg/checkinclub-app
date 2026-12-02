@@ -16,6 +16,15 @@ function normalize(raw: any): AppNotification[] {
         .filter((n) => n.title.length > 0);
 }
 
+/** 서버의 알림 설정. reminderHour · reminderBand 는 지난 리포트가 정한 내 알림 시각 (없으면 null) */
+export interface NotificationSettings {
+    checkinReminder: boolean;
+    reportAlert: boolean;
+    pushRegistered: boolean;
+    reminderHour: number | null;
+    reminderBand: string | null;
+}
+
 const notificationService = {
     /** 받은 알림 그대로 — 비어 있으면 빈 목록, 요청이 실패하면 던진다 */
     getNotifications: async (): Promise<AppNotification[]> => {
@@ -27,6 +36,16 @@ const notificationService = {
         try {
             await apiClient.patch(`/notifications/${id}/read`);
         } catch {}
+    },
+
+    getSettings: async (): Promise<NotificationSettings> => {
+        const res = await apiClient.get('/notifications/settings');
+        return res.data?.data ?? res.data;
+    },
+
+    updateSettings: async (patch: Partial<Pick<NotificationSettings, 'checkinReminder' | 'reportAlert'>>): Promise<NotificationSettings> => {
+        const res = await apiClient.patch('/notifications/settings', patch);
+        return res.data?.data ?? res.data;
     },
 
     markAllRead: async (): Promise<void> => {

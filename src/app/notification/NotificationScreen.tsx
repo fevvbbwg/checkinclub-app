@@ -58,6 +58,14 @@ export default function NotificationScreen() {
     }, [items, group]);
     const buckets = BUCKET_ORDER.filter((b) => grouped[b]?.length);
 
+    // 아직 안 읽은 가장 최근 리포트 알림은 목록 위에 크게 띄운다 (AI 가 쓴 요약이 한눈에 보이게)
+    const spotlight = useMemo(() => {
+        if (group !== 'ALL' && group !== 'AI') return null;
+        return [...items]
+            .filter((n) => n.type === 'AI_REPORT' && !n.read && !!n.link)
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
+    }, [items, group]);
+
     const markRead = (item: AppNotification) => {
         if (item.read) return;
         setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, read: true } : n)));
@@ -107,6 +115,22 @@ export default function NotificationScreen() {
                 />
             ) : (
                 <Animated.View key={group} entering={FadeIn.duration(200)} style={styles.list}>
+                    {spotlight && (
+                        <Animated.View entering={FadeInDown.springify().damping(18)}>
+                            <Press scale={0.98} haptic="select" onPress={() => onPress(spotlight)} style={styles.spot} accessibilityRole="link">
+                                <View style={styles.spotHead}>
+                                    <Ionicons name="sparkles" size={14} color={V4.red} />
+                                    <Text style={styles.spotEyebrow}>새 AI 리포트</Text>
+                                </View>
+                                <Text style={styles.spotTitle}>{spotlight.title}</Text>
+                                <Text style={styles.spotBody} numberOfLines={3}>{spotlight.body}</Text>
+                                <View style={styles.spotCta}>
+                                    <Text style={styles.spotCtaText}>리포트 보기</Text>
+                                    <Ionicons name="arrow-forward" size={14} color={V4.red} />
+                                </View>
+                            </Press>
+                        </Animated.View>
+                    )}
                     {buckets.length === 0 && (
                         <View style={styles.center}>
                             <Ionicons name="file-tray-outline" size={30} color={V4.ink4} />
@@ -146,6 +170,16 @@ const styles = StyleSheet.create({
     emptyText: { ...T.body, color: V4.ink3 },
     bucket: { gap: 10 },
     bucketLabel: { ...T.h, color: V4.ink, marginLeft: 2 },
+    spot: {
+        padding: 16, borderRadius: 18, gap: 6,
+        backgroundColor: 'rgba(245,38,74,0.08)', borderWidth: 1, borderColor: 'rgba(245,38,74,0.18)',
+    },
+    spotHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    spotEyebrow: { ...T.small, color: V4.red, fontFamily: 'WantedSans-SemiBold' },
+    spotTitle: { ...T.h, color: V4.ink },
+    spotBody: { ...T.body, color: V4.ink2, lineHeight: 20 },
+    spotCta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+    spotCtaText: { ...T.bodyB, color: V4.red },
     archive: { alignItems: 'center', justifyContent: 'center', minHeight: 48 },
     archiveText: { ...T.bodyB, color: V4.ink },
 });

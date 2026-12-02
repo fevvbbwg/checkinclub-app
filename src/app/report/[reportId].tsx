@@ -504,6 +504,37 @@ export default function ReportDetailScreen() {
     return <WeeklyReport detail={detail} togglePin={togglePin} />;
 }
 
+// 서버(ReportNudge)와 같은 표: 체크인이 가장 많았던 시간대에 이 시각 알림을 보낸다
+const BAND_HOUR: Record<string, number> = { dawn: 7, morning: 9, afternoon: 14, evening: 19, night: 21 };
+
+/** 처방 카드 아래 — 이 리포트로 언제 알림이 오는지. 기록이 모자라면 그리지 않는다 */
+function ReminderNote({ content }: { content: ReportContent }) {
+    if (!content.enoughData) return null;
+    // 체크인 3번 미만이면 서버도 시간대를 정하지 않는다
+    if (content.timeBands.reduce((sum, b) => sum + b.count, 0) < 3) return null;
+    const top = [...content.timeBands].filter((b) => b.count > 0).sort((a, b) => b.count - a.count)[0];
+    const hour = top ? BAND_HOUR[top.key] : undefined;
+    if (!top || hour == null) return null;
+    const when = hour < 12 ? `오전 ${hour}시` : `오후 ${hour === 12 ? 12 : hour - 12}시`;
+    return (
+        <Press
+            scale={0.98}
+            onPress={() => router.push('/profile/notification-settings' as any)}
+            style={styles.reminder}
+            accessibilityRole="button"
+        >
+            <Ionicons name="alarm-outline" size={18} color={V4.red} />
+            <View style={{ flex: 1 }}>
+                <Text style={styles.reminderTitle}>매일 {when}, 체크인 알림을 보내요</Text>
+                <Text style={styles.reminderSub}>
+                    {top.label}({top.range})에 가장 잘 됐어요. 남은 체크인이 있을 때만, 약한 요일엔 하나만 하자고 알려요
+                </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={14} color={V4.ink3} />
+        </Press>
+    );
+}
+
 /** AI 가 문장을 쓴 리포트에만 있다. 체키가 쓴 근거를 보고 틀린 걸 고치는 화면으로 간다 */
 function EvidenceLink({ eventId }: { eventId?: number | null }) {
     if (eventId == null) return null;
@@ -708,6 +739,7 @@ function WeeklyReport({ detail, togglePin }: { detail: ReportDetail; togglePin: 
                                         <Pair wide k="잘 되는 날" v={c.prescription.focusDays.join(' · ')} />
                                     )}
                                 </View>
+                                <ReminderNote content={c} />
                             </AiCard>
                             {c.missions.length > 0 && <Missions reportId={s.reportId} missions={c.missions} title="다음 주 미션" />}
                             <Closing text={c.closing} />
@@ -919,6 +951,12 @@ const styles = StyleSheet.create({
     secSub: { ...T.body, color: V4.ink2, marginTop: 4 },
 
     nm: { ...T.caption, fontSize: 12, color: V4.red },
+    reminder: {
+        flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12,
+        paddingVertical: 12, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(245,38,74,0.08)',
+    },
+    reminderTitle: { ...T.bodyB, fontSize: 14, color: V4.ink },
+    reminderSub: { ...T.small, color: V4.ink2, marginTop: 2, lineHeight: 17 },
     big: { ...T.h, fontFamily: 'WantedSans-Bold', fontSize: 18, lineHeight: 25, letterSpacing: -0.6, color: V4.ink },
     body: { ...T.body, fontSize: 14, lineHeight: 21, color: V4.ink2 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
