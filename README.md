@@ -1,56 +1,75 @@
-# Welcome to your Expo app 👋
+# CheckInClub · 사용자 앱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**목표를 정하고, 매일의 작은 실행을 기록하며, 크루와 함께 이어가는 앱**
 
-## Get started
+CheckInClub은 목표를 세우는 순간부터 체크인과 회고까지 하나의 흐름으로 연결하려는 프로젝트입니다. 이 저장소는 Android 에뮬레이터에서 실행한 Expo 사용자 앱입니다. 운영 데이터는 [백엔드](https://github.com/fevvbbwg/checkinclub-backend)에 저장되고, 운영자는 [관리자 웹](https://github.com/fevvbbwg/checkinclub-admin)에서 활동과 신고를 확인합니다.
 
-1. Install dependencies
+## 사용 흐름
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```mermaid
+flowchart LR
+    A[홈에서 목표 시작] --> B[목표 문장과 기간 설정]
+    B --> C[실행 코스 선택]
+    C --> D[오늘의 행동 체크인]
+    D --> E[기록·피드 확인]
+    E --> F[크루에서 함께 활동]
+    E --> G[문제 있는 게시물 신고]
+    D --> H[서버에 활동 저장]
+    F --> H
+    G --> H
+    H --> I[관리자 웹에서 조회·처리]
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+사용자 화면과 관리자 화면은 같은 서버의 데이터를 봅니다. 체크인과 신고처럼 운영자가 확인해야 하는 변경이 저장되면 서버의 변경 알림을 받은 관리자 웹이 해당 데이터를 다시 조회하는 구조입니다.
 
-### Other setup steps
+## 실제 앱 화면
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+아래 화면은 Android 에뮬레이터에서 시연용 계정으로 직접 실행해 촬영했습니다. 수치와 크루는 개발용 데이터입니다.
 
-## Learn more
+### 1. 홈 · 오늘 할 일로 들어가는 출발점
 
-To learn more about developing your project with Expo, look at the following resources:
+<img src="docs/portfolio/app-home.png" alt="CheckInClub 홈 화면" width="300" />
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+홈에서 현재 상태와 목표·체크인·피드·크루로 가는 길을 한눈에 보여줍니다. 시연용 목표와 크루를 만든 계정의 홈입니다. 오늘의 안내와 주요 메뉴에서 목표 관리, 체크인, 피드, 크루로 이동할 수 있습니다.
 
-## Join the community
+### 2. 목표 만들기 · 하고 싶은 일을 한 문장으로
 
-Join our community of developers creating universal apps.
+<img src="docs/portfolio/app-goal.png" alt="목표 입력 화면" width="300" />
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+목표 문장과 기간을 정하는 첫 단계입니다. 다음 단계에서 문장을 점검하고 생활 패턴을 물어 실행 계획을 제안합니다. 사진은 목표를 저장하기 전의 입력 화면입니다.
+
+### 3. 목표 관리 · 저장된 목표와 진행 상태
+
+<img src="docs/portfolio/app-goals.png" alt="시연용 목표가 저장된 목표 관리 화면" width="300" />
+
+실제로 만든 시연용 목표가 ‘진행 중’ 목록에 나타난 모습입니다. 카드에서 진행률과 남은 기간을 확인하고 할 일·기록으로 이동할 수 있습니다.
+
+### 4. 크루 · 함께하는 활동
+
+<img src="docs/portfolio/app-crew.png" alt="시연용 아침 걷기 크루가 보이는 크루 화면" width="300" />
+
+시연용 크루 ‘아침 걷기 크루’를 서버에 만든 뒤 앱의 ‘내 크루’에서 확인했습니다. 크루 대시보드로 들어가 멤버와 활동을 살펴볼 수 있습니다.
+
+## 앱과 운영 화면의 연결
+
+| 앱에서 하는 일 | 관리자가 확인하는 곳 |
+| --- | --- |
+| 목표와 체크인 생성 | 목표·체크인 목록, 운영 통계 |
+| 피드 반응과 신고 | 체크인 피드, 신고 처리함 |
+| 크루 생성과 참여 | 크루 목록과 상세 |
+| 회원 요청 제출 | 통합 처리함, 회원 관리 |
+
+관리자 웹의 모든 화면이 즉시 갱신되는 것으로 소개하지는 않습니다. 저장 후 변경 알림을 받는 화면은 관련 API를 다시 조회하며, 연결이 끊기거나 조회가 실패하면 재조회가 필요합니다.
+
+## 기술과 로컬 실행
+
+Expo SDK 58 · React Native · Expo Router · TypeScript · Spring Boot API 연동
+
+```bash
+npm ci
+npx expo start
+```
+
+Android 에뮬레이터에서는 Expo Go로 열 수 있습니다. API 서버 주소는 로컬 환경 파일의 `EXPO_PUBLIC_API_URL`과 에뮬레이터용 `EXPO_PUBLIC_API_EMULATOR_URL`로 지정합니다. 에뮬레이터에서 호스트 PC에 접속할 때는 보통 `10.0.2.2`를 사용합니다. 서버와 PostgreSQL이 먼저 실행 중이어야 로그인과 데이터 조회가 됩니다.
+
+이 화면들은 시연용 계정과 테스트 데이터로 촬영했습니다. 이번 확인에서는 목표 저장과 크루 표시를 확인했고, 목표 뒤에 이어지는 AI 코스 자동 생성 단계에서 오류가 나 추가 점검이 필요합니다.
