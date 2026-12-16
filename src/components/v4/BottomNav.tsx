@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16, zIndex: 30,
     },
     capsule: { flex: 1, height: H, borderRadius: R4.full },
-    capsuleInner: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: PAD, backgroundColor: V4.bg },
+    capsuleInner: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: PAD },
     pill: {
         position: 'absolute', top: PAD, bottom: PAD, left: PAD,
         borderRadius: R4.full, backgroundColor: 'rgba(240,40,60,0.12)',

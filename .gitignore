@@ -30,6 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
+.env
+.env.*
+!.env.example
 # local env files
 .env*.local
 
@@ -55,3 +58,5 @@ docs/design/fonts/
 # 발표 자료 (브리핑·중간발표 덱) — 로컬에만 둡니다
 docs/*.pptx
 docs/*.pdf
+# editor temporary files
+*.swp
