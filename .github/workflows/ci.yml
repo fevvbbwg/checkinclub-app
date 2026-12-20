@@ -16,3 +16,14 @@ jobs:
       - run: npm ci
       - run: npx expo install --check
       - run: npx expo export --platform android --output-dir /tmp/checkinclub-export
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build Android emulator APK
+        working-directory: android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --max-workers=2
+      - name: Upload Android emulator APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkinclub-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
