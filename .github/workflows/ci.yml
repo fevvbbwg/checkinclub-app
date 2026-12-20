@@ -18,13 +18,13 @@ jobs:
       - run: npx tsc --noEmit --pretty false
       - run: npx expo export --platform android --output-dir /tmp/checkinclub-export
       - run: npx expo prebuild --platform android --no-install
-      - name: Build Android emulator APK
+      - name: Build standalone Android APK
         working-directory: android
-        run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --max-workers=2
-      - name: Upload Android emulator APK
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --max-workers=2
+      - name: Upload standalone Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: checkinclub-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: checkinclub-android-release
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
