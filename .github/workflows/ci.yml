@@ -15,6 +15,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx expo install --check
+      - run: npx tsc --noEmit --pretty false
       - run: npx expo export --platform android --output-dir /tmp/checkinclub-export
       - run: npx expo prebuild --platform android --no-install
       - name: Build Android emulator APK

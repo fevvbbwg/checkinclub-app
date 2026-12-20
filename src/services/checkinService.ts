@@ -93,7 +93,7 @@
 // };
 //
 // export default checkInService;
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native'; // ★ OS별 URI 처리를 위해 추가
 import { CheckInFeedItem, CheckInRequest, CheckInResponse } from '../types/goal';
 import apiClient from './api';
