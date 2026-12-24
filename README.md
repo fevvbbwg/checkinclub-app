@@ -97,4 +97,8 @@ npx expo start
 
 Android 에뮬레이터에서는 Expo Go로 열 수 있습니다. API 서버 주소는 로컬 환경 파일의 `EXPO_PUBLIC_API_URL`과 에뮬레이터용 `EXPO_PUBLIC_API_EMULATOR_URL`로 지정합니다. 에뮬레이터에서 호스트 PC에 접속할 때는 보통 `10.0.2.2`를 사용합니다. 서버와 PostgreSQL이 먼저 실행 중이어야 로그인과 데이터 조회가 됩니다.
 
+`.env.example`의 HTTPS 주소는 예시이므로 실제 서버 주소로 바꿔야 합니다. `EXPO_PUBLIC_API_EMULATOR_URL`은 개발 모드의 에뮬레이터에서만 우선 적용되고, 웹은 `EXPO_PUBLIC_API_WEB_URL`을 사용합니다. 로컬 HTTP 서버는 디버그 앱에서 사용하며 릴리스 앱에는 HTTPS 서버 주소를 지정합니다. 환경 변수는 앱을 빌드할 때 포함되므로 주소를 바꾸면 다시 빌드해야 합니다.
+
+CI에서 만드는 `checkinclub-android-local-qa` APK는 에뮬레이터의 테스트 서버 전용입니다. `CHECKINCLUB_LOCAL_QA=1`과 `EXPO_PUBLIC_API_URL=http://10.0.2.2:8082`를 설정하면 해당 주소에 한해 HTTP를 허용합니다. 시연용 계정과 로컬 서버에서만 사용하세요. 일반 배포 빌드에서는 이 설정을 켜지 않고 실제 HTTPS API 주소를 지정해야 합니다.
+
 이 화면들은 시연용 계정과 테스트 데이터로 촬영했습니다. 이전 촬영에서는 목표 저장과 크루 표시를 확인했고 AI 코스 생성 중 오류가 발생했습니다. 이후 요청 시간 제한을 수정한 로컬 시연에서는 코스 후보 생성·선택과 체크인 완료까지 확인했습니다. 후보 선택 장면은 촬영하지 못했습니다. [시연 범위와 화면 보기](https://github.com/fevvbbwg/checkinclub-portfolio/blob/main/USER_APP.md)

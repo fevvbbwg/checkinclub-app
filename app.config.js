@@ -3,6 +3,7 @@ module.exports = ({ config }) => {
 
   return {
     ...config,
+    plugins: [...(config.plugins || []), './plugins/withLocalQaNetwork'],
     ...(projectId
       ? {
           extra: {
