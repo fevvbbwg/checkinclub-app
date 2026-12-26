@@ -23,7 +23,7 @@ module.exports = function withLocalQaNetwork(config) {
       const dir = path.join(mod.modRequest.platformProjectRoot, 'app', 'src', 'main', 'res', 'xml');
       await fs.promises.mkdir(dir, { recursive: true });
       await fs.promises.writeFile(path.join(dir, 'checkinclub_local_qa_network.xml'),
-        '<?xml version="1.0" encoding="utf-8"?>\n<network-security-config>\n  <domain-config cleartextTrafficPermitted="true">\n    <domain>10.0.2.2</domain>\n  </domain-config>\n</network-security-config>\n');
+        '<?xml version="1.0" encoding="utf-8"?>\n<network-security-config>\n  <domain-config cleartextTrafficPermitted="true">\n    <domain includeSubdomains="false">10.0.2.2</domain>\n  </domain-config>\n</network-security-config>\n');
       return mod;
     }]);
   }
