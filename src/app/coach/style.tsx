@@ -129,7 +129,7 @@ export default function CoachStyleScreen() {
                 </SettingsCard>
                 {!!consentError && <Text style={styles.error}>{consentError}</Text>}
                 <Text style={styles.hint}>
-                    기억한 내용은 '체키가 아는 나'에서 보고 지울 수 있어요. 학습 동의와 상관없이, 대화와 브리핑을 만들 때는 체키가 고른 근거 몇 줄이 외부 AI 모델로 전달돼요. 캘린더 일정 제목은 보내지 않아요.
+                    {"기억한 내용은 '체키가 아는 나'에서 보고 지울 수 있어요. 학습 동의와 상관없이, 대화와 브리핑을 만들 때는 체키가 고른 근거 몇 줄이 외부 AI 모델로 전달돼요. 캘린더 일정 제목은 보내지 않아요."}
                 </Text>
             </Animated.View>
         </Screen>
