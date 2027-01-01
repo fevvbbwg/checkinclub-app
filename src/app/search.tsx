@@ -116,7 +116,7 @@ export default function SearchScreen() {
                 {!!query && loading && !result && <ActivityIndicator color={V4.red} style={styles.spinner} />}
                 {!!query && failed && <Text style={styles.empty}>찾지 못했어요. 연결을 확인하고 다시 시도해 주세요.</Text>}
                 {!!query && !loading && !failed && result && total === 0 && (
-                    <Text style={styles.empty}>'{query}'와 맞는 기록이 없어요.</Text>
+                    <Text style={styles.empty}>{`'${query}'와 맞는 기록이 없어요.`}</Text>
                 )}
 
                 {shown.map((s) => (
@@ -155,7 +155,7 @@ export default function SearchScreen() {
                         <Ionicons name="chatbubble-ellipses" size={18} color="#8B6CFF" />
                         <View style={styles.flex}>
                             <Text style={styles.title}>체키에게 묻기</Text>
-                            <Text style={styles.sub} numberOfLines={1}>"{query}에 대해 알려줘"</Text>
+                            <Text style={styles.sub} numberOfLines={1}>{`"${query}에 대해 알려줘"`}</Text>
                         </View>
                         <Ionicons name="chevron-forward" size={15} color={V4.ink4} />
                     </Press>

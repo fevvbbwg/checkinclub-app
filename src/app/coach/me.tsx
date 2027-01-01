@@ -159,7 +159,7 @@ export default function CoachMeScreen() {
                         </View>
                     ) : ruleFacts.map((m, i) => factRow(m, i, STATUS_NOTE[m.status]))}
                     {ruleFacts.length > 0 && (
-                        <Text style={styles.hint}>'달라요'를 누르면 다음 답변부터 근거에서 빠져요</Text>
+                        <Text style={styles.hint}>{"'달라요'를 누르면 다음 답변부터 근거에서 빠져요"}</Text>
                     )}
                 </Card>
             </Animated.View>
@@ -171,7 +171,7 @@ export default function CoachMeScreen() {
                         ? <Text style={styles.body}>체키와 이야기하며 말한 생활 리듬이나 선호를 여기 모아요. 건강이나 돈 이야기는 기억하지 않아요.</Text>
                         : learned.map((m, i) => factRow(m, i, learnedNote(m)))}
                     {learned.length > 0 && (
-                        <Text style={styles.hint}>잘못 알아들었으면 '달라요'를 눌러 주세요. 다시 기억하지 않아요</Text>
+                        <Text style={styles.hint}>{"잘못 알아들었으면 '달라요'를 눌러 주세요. 다시 기억하지 않아요"}</Text>
                     )}
                 </Card>
             </Animated.View>
