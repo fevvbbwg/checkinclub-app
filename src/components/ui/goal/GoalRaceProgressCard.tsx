@@ -62,7 +62,7 @@ export function GoalRaceProgressCard({ data, heatmap, aiHistory = [] }: Props) {
     const characterEmotion = getCharacterEmotion(progress, hasConsecutiveFailures);
 
     const todayStr  = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const weekDates = useMemo(getWeekDates, []);
+    const weekDates = useMemo(() => getWeekDates(), []);
     const dayLabels = ['월', '화', '수', '목', '금', '토', '일'];
     const completedSectors = Math.min(Math.ceil((progress / 100) * 4), 4);
 
